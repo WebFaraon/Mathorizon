@@ -349,7 +349,7 @@
 
   function Editor(wb, opts) {
     this.wb = wb; this.o = opts || {};
-    this.fs = this.o.fs || Math.round(Math.max(1, Math.min(80, 40 / wb._scale)));   // about 40 screen px tall at any zoom
+    this.fs = this.o.fs || Math.round(Math.max(1, Math.min(20000, 40 / wb._scale)));   // about 40 screen px tall at any zoom (bigger in board units when zoomed out)
     this.color = this.o.color || wb._color || '#1a1a1a';
     this.latex = '';
     this.res = null;
@@ -400,7 +400,7 @@
     this.goBtn.addEventListener('click', function () { self.commit(); });
     dock.querySelector('.wbm__size').addEventListener('click', function (e) {
       var b = e.target.closest('.wbm__sz'); if (!b) return;
-      self.fs = Math.max(8, Math.min(140, self.fs * (b.dataset.d === '1' ? 1.18 : 0.85)));
+      self.fs = Math.max(1, Math.min(20000, self.fs * (b.dataset.d === '1' ? 1.18 : 0.85)));
       self._render();
     });
     // un clic pe casetă desface tastatura ascunsă

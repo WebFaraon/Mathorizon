@@ -948,6 +948,68 @@
         };
       }
     },
+    'prisma-triunghiulara': {
+      label: 'Prismă triunghiulară',
+      icon: '<path d="M3 19H15L9 8Z"/><path d="M21 14 15 3"/><path d="M15 19 21 14"/><path d="M9 8 15 3"/><path d="M9 14H21M15 3 9 14M3 19 9 14" stroke-dasharray="0.1 2.6"/>',
+      build: function (cx, cy) {
+        // front triangle + the same triangle pushed back (up and to the right); the right slope face and the front face are the ones seen,
+        // so only the three edges around the back-left-bottom corner A' are hidden
+        var hw = 62, hh = 50, depthLen = 75, depthAngle = -36 * Math.PI / 180;
+        var dx = Math.cos(depthAngle) * depthLen, dy = Math.sin(depthAngle) * depthLen;
+        var ox = cx - dx / 2, oy = cy - dy / 2;
+        var A = { x: ox - hw, y: oy + hh }, B = { x: ox + hw, y: oy + hh }, C = { x: ox, y: oy - hh };
+        var A2 = { x: A.x + dx, y: A.y + dy }, B2 = { x: B.x + dx, y: B.y + dy }, C2 = { x: C.x + dx, y: C.y + dy };
+        return {
+          subpaths: [[A, B, C, A], [B2, C2], [B, B2], [C, C2]],
+          hidden: [[A2, B2], [C2, A2], [A, A2]]
+        };
+      }
+    },
+    'trunchi-piramida-patrata': {
+      label: 'Trunchi de piramidă patrulateră',
+      icon: '<path d="M3 21H15"/><path d="M15 21 21 17"/><path d="M7 10H13L16 8H10Z"/><path d="M3 21 7 10"/><path d="M15 21 13 10"/><path d="M21 17 16 8"/><path d="M21 17 9 17 3 21M9 17 10 8" stroke-dasharray="0.1 2.6"/>',
+      build: function (cx, cy) {
+        var hw = 80, dx = 52, dy = 36, botY = cy + 52, t = 0.5, H = 100;
+        var p0 = { x: cx - hw, y: botY }, p1 = { x: cx + hw - dx, y: botY }, p2 = { x: cx + hw, y: botY - dy }, p3 = { x: cx - hw + dx, y: botY - dy };
+        var c = { x: (p0.x + p2.x) / 2, y: (p0.y + p2.y) / 2 };
+        var up = function (p) { return { x: c.x + (p.x - c.x) * t, y: c.y + (p.y - c.y) * t - H }; };
+        var q0 = up(p0), q1 = up(p1), q2 = up(p2), q3 = up(p3);
+        // like the cube: the back, left and bottom faces are hidden, so p3's three edges are the hidden ones
+        return {
+          subpaths: [[p0, p1], [p1, p2], [q0, q1, q2, q3, q0], [p0, q0], [p1, q1], [p2, q2]],
+          hidden: [[p2, p3], [p3, p0], [p3, q3]]
+        };
+      }
+    },
+    'trunchi-piramida-triunghiulara': {
+      label: 'Trunchi de piramidă triunghiulară',
+      icon: '<path d="M3 20H21"/><path d="M3 20 7.5 10.2"/><path d="M21 20 16.5 10.2"/><path d="M7.5 10.2H16.5L12 7.7Z"/><path d="M21 20 12 15 3 20M12 15V7.7" stroke-dasharray="0.1 2.6"/>',
+      build: function (cx, cy) {
+        var hw = 84, baseY = cy + 56, backY = cy + 22, t = 0.5, H = 100;
+        var p0 = { x: cx - hw, y: baseY }, p1 = { x: cx + hw, y: baseY }, p2 = { x: cx, y: backY };
+        var c = { x: (p0.x + p1.x + p2.x) / 3, y: (p0.y + p1.y + p2.y) / 3 };
+        var up = function (p) { return { x: c.x + (p.x - c.x) * t, y: c.y + (p.y - c.y) * t - H }; };
+        var q0 = up(p0), q1 = up(p1), q2 = up(p2);
+        // same convention as the triangular pyramid: only the front face and the top are seen, the back vertex p2 touches hidden faces only
+        return {
+          subpaths: [[p0, p1], [p0, q0], [p1, q1], [q0, q1, q2, q0]],
+          hidden: [[p1, p2], [p0, p2], [p2, q2]]
+        };
+      }
+    },
+    'trunchi-con': {
+      label: 'Trunchi de con',
+      icon: '<path d="M3 19a9 3 0 0 0 18 0"/><ellipse cx="12" cy="6" rx="5" ry="1.8"/><path d="M7 6 3 19"/><path d="M17 6 21 19"/><path d="M3 19a9 3 0 0 1 18 0" stroke-dasharray="0.1 2.6"/>',
+      build: function (cx, cy) {
+        var rx = 80, ry = 22, rxT = 40, ryT = 12, topY = cy - 58, baseY = cy + 56;
+        var front = ellipseArcPts(cx, baseY, rx, ry, 0, Math.PI, 24);
+        var back  = ellipseArcPts(cx, baseY, rx, ry, Math.PI, 2 * Math.PI, 24);
+        return {
+          subpaths: [front, ellipsePts(cx, topY, rxT, ryT, 28), [{ x: cx - rxT, y: topY }, { x: cx - rx, y: baseY }], [{ x: cx + rxT, y: topY }, { x: cx + rx, y: baseY }]],
+          hidden: [back]
+        };
+      }
+    },
     sfera: {
       label: 'Sferă',
       icon: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12a9.5 3.2 0 0 0 19 0"/><path d="M2.5 12a9.5 3.2 0 0 1 19 0" stroke-dasharray="0.1 2.6"/>',
@@ -965,7 +1027,7 @@
     }
   };
   var SHAPE_IDS_2D = ['patrat', 'tri-echilateral', 'tri-isoscel', 'tri-dreptunghic', 'trapez', 'paralelogram', 'romb', 'pentagon', 'hexagon', 'octagon', 'stea', 'cerc', 'patrat-rotunjit', 'semicerc'];
-  var SHAPE_IDS_3D = ['cub', 'piramida-patrata', 'piramida-triunghiulara', 'con', 'cilindru', 'sfera'];
+  var SHAPE_IDS_3D = ['cub', 'prisma-triunghiulara', 'piramida-patrata', 'piramida-triunghiulara', 'trunchi-piramida-patrata', 'trunchi-piramida-triunghiulara', 'con', 'trunchi-con', 'cilindru', 'sfera'];
 
   /* Where an object is, in board units (cached in obj.data.bb, dropped whenever the object moves or changes). Everything that needs "which objects
      are near here" (culling, the dirty-region repaint, hit tests) reads this instead of asking Fabric to recompute coordinates. */
@@ -1345,12 +1407,23 @@
     line: '<path d="M6.4 17.6 17.6 6.4"/><circle cx="5.4" cy="18.6" r="1.9"' + DUO + '/><circle cx="18.6" cy="5.4" r="1.9"' + DUO + '/>',
     dashed: '<path d="M7.2 16.8 16.8 7.2" stroke-dasharray="2.2 2.6"/><circle cx="5.4" cy="18.6" r="1.9"' + DUO + '/><circle cx="18.6" cy="5.4" r="1.9"' + DUO + '/>',
     arrow: '<path d="M5.5 18.5 18 6"/><path d="M10.5 5.6h7.9v7.9"/><circle cx="5.5" cy="18.5" r="1.4"' + DUO + '/>',
-    figures: '<path d="M8.2 4.2 13.2 12.8H3.2z"' + DUO + '/><circle cx="16.6" cy="8.2" r="4.1"/><rect x="11" y="13.6" width="9.5" height="7" rx="1.8"' + DUO + '/>',
+    figures: '<path d="M12 4.2 20.8 19.6H3.2z"' + DUO + '/>',
     mouse: '<rect x="6.4" y="3" width="11.2" height="18" rx="5.6"' + DUO + '/><path d="M12 7.2v3.8"/>',
     stylus: '<rect x="3" y="12.2" width="12.2" height="8.4" rx="2.2"' + DUO + '/><path d="M20 4 11.4 12.6"/><path d="m17.8 3.2 3 3" stroke-width="2.8"/><path d="m11.4 12.6-.6 2.3 2.3-.6"/>',
     image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.6"/><circle cx="9" cy="10" r="1.9"' + DUO + '/><path d="m4 17.4 4.7-4.5a1.6 1.6 0 0 1 2.2 0l3.1 3 2-2 4.5 4"/>',
     grid: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.2"' + DUO + '/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>'
   };
+
+  // Cursors of the Pan and Select tools: the system hand and arrow are white on a dark system theme and vanish on the white paper, so
+  // these are drawn here (a dark shape with a white halo, the same recipe as the eraser's), and they stay visible on any ground.
+  var PAN_HAND_GLYPH = '<path d="M8 12.6V6.3a1.45 1.45 0 0 1 2.9 0V11"/><path d="M10.9 10.6V4.7a1.45 1.45 0 0 1 2.9 0v6"/><path d="M13.8 10.6V6a1.45 1.45 0 0 1 2.9 0v7.4"/><path d="M16.7 9.6a1.45 1.45 0 0 1 2.9 0v5.2c0 3.4-2.6 6-6 6h-.9c-2.1 0-3.5-.8-4.8-2.3l-3-3.5a1.4 1.4 0 0 1 2-1.9L8 14.2"/>';
+  var PAN_FIST_GLYPH = '<path d="M6.2 12.4v-1.2a1.5 1.5 0 0 1 3 0v-.9a1.5 1.5 0 0 1 3 0v.2a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0v4.2c0 3.2-2.6 5.8-5.8 5.8h-1c-2 0-3.4-.8-4.600-2.200l-2.300-2.700a1.400 1.400 0 0 1 2-1.800l1.300 1.200"/>';
+  var PAN_CURSOR = haloCursor(PAN_HAND_GLYPH, 12, 12, 'grab');
+  var PANNING_CURSOR = haloCursor(PAN_FIST_GLYPH, 12, 13, 'grabbing');
+  var SELECT_CURSOR = 'url("data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
+    '<path d="M4.5 2.8v16.2l4.3-4 2.9 6 2.9-1.4-2.9-5.9 5.8-.3z" fill="#1a1a1a" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" paint-order="stroke"/>' +
+    '</svg>') + '") 4 3, default';
 
   function toolBtn(tool, icon, title) {
     return '<button type="button" class="dc-tool-btn' + (tool === 'pen' ? ' dc-tool-btn--active' : '') +
@@ -1517,6 +1590,8 @@
           // js/drawing-canvas.js's own (.wb-canvas-wrap is already
           // position:relative, so this needs no whiteboard-specific CSS).
           '<div class="dc-input-hint" id="wbInputHint" role="status" aria-live="polite">Folosește pixul digital pentru a scrie</div>' +
+          // the board is covered (and cannot be written on) until everything on it has loaded; the owl only shows if that takes a moment
+          '<div class="wb-loading is-on" id="wbLoading" role="status" aria-live="polite"><span class="owl owl--md" data-owl="load" aria-hidden="true"></span><b>Se încarcă tabla…</b><div class="bm-leave__bar"><i></i></div></div>' +
         '</div>' +
       '</div>';
     container.appendChild(wrap);
@@ -1539,6 +1614,10 @@
     this._fabricEl   = wrap.querySelector('#wbFabricCanvas');
     this._lockedBannerEl = wrap.querySelector('#wbLockedBanner');
     this._inputHint  = wrap.querySelector('#wbInputHint');
+    this._loadEl     = wrap.querySelector('#wbLoading');
+    this._loadN      = 1;                       // the first load starts with the board (it ends in _loadDone)
+    var selfL = this;
+    this._loadT = setTimeout(function () { if (selfL._loadEl && selfL._loadN > 0) selfL._loadEl.classList.add('is-vis'); }, 220);
     this._applyLockedUi();
     this._applyInputMode(); // reflect the persisted preference in the UI
     // the equation editor's libraries (about 1 MB compressed) are fetched quietly a few seconds after the board opens, so the first press of the key is quick
@@ -1630,8 +1709,8 @@
     var cur =
       (this._locked && tool !== 'pan') ? 'not-allowed' :
       tool === 'eraser' ? ERASER_CURSOR :
-      tool === 'pan' ? 'grab' :
-      tool === 'select' ? 'default' :
+      tool === 'pan' ? PAN_CURSOR :
+      tool === 'select' ? SELECT_CURSOR :
       (tool === 'pen' || tool === 'pencil') ? penCursor(this._color, Math.max(6, Math.round(this._width * this._scale))) :
       tool === 'highlighter' ? HIGHLIGHTER_CURSOR :
       tool === 'text' ? TEXT_CURSOR :
@@ -2000,6 +2079,27 @@
   // with zoom level at all, there's no more size-vs-sharpness tradeoff to
   // manage either — Fabric's own retina scaling (uncapped, automatic) and
   // this._dpr below can both just stay at full quality always.
+  /* Where you were, per lesson and board: the centre of the view and the scale (in board units, so it survives another window size). */
+  Whiteboard.prototype._camKey = function (key) { return 'wb_cam_v1_' + this._sessionId + '_' + this._userId + '_' + key; };
+  Whiteboard.prototype._readSavedCam = function (key) {
+    if (this._readOnly) return null;
+    try {
+      var v = JSON.parse(localStorage.getItem(this._camKey(key)) || 'null');
+      if (v && isFinite(v.s) && isFinite(v.cx) && isFinite(v.cy) && v.s > 0) return v;
+    } catch (e) { /* storage may be blocked */ }
+    return null;
+  };
+  Whiteboard.prototype._saveCam = function () {
+    if (this._readOnly || this._destroyed || this._panX == null || !this._board || !this._viewportW || !this._scale) return;
+    try {
+      localStorage.setItem(this._camKey(this._board.key), JSON.stringify({
+        s: Math.round(this._scale * 100000) / 100000,
+        cx: Math.round((this._viewportW / 2 - this._panX) / this._scale * 10) / 10,
+        cy: Math.round((this._viewportH / 2 - this._panY) / this._scale * 10) / 10
+      }));
+    } catch (e) { /* ignore */ }
+  };
+
   Whiteboard.prototype._applySize = function () {
     if (this._destroyed) return;
     // The viewport size from the LAST time this ran — needed to figure out
@@ -2019,16 +2119,18 @@
     // the user's own zoom factor, this._zoom) rather than resetting the
     // camera on every resize — null _panX specifically means "never sized
     // before", the only time we instead center on the board's own middle.
-    var centerLogicalX, centerLogicalY;
+    var centerLogicalX, centerLogicalY, savedCam = null;
     if (this._panX == null) {
-      centerLogicalX = LOGICAL_W / 2;
-      centerLogicalY = LOGICAL_H / 2;
+      savedCam = this._readSavedCam(COMMON_KEY);       // coming back to the board: the place and the zoom where you left it
+      centerLogicalX = savedCam ? savedCam.cx : LOGICAL_W / 2;
+      centerLogicalY = savedCam ? savedCam.cy : LOGICAL_H / 2;
     } else {
       centerLogicalX = (oldVw / 2 - this._panX) / this._scale;
       centerLogicalY = (oldVh / 2 - this._panY) / this._scale;
     }
 
     this._baseScale = baseScale;
+    if (savedCam) this._zoom = savedCam.s / baseScale;
     this._zoom = Math.max(MIN_SCALE / baseScale, Math.min(MAX_SCALE / baseScale, this._zoom));
     this._viewportW = vw;
     this._viewportH = vh;
@@ -2510,6 +2612,17 @@
       for (var ky = Math.ceil(wy0 / step), ky1 = Math.floor(wy1 / step); ky <= ky1; ky++) { var yd = Math.round(ky * step * S + py0) + 0.5; ctx.moveTo(0, yd); ctx.lineTo(W, yd); }
       ctx.stroke();
     }
+    // a picture is opaque: the grid layer lies above the tiles, so the pixels over each picture are cleared (the picture shows as it is)
+    var objs = this._fabricCanvas._objects;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    for (var n = 0; n < objs.length && objs[n].data && objs[n].data.isImage; n++) {
+      var im = objs[n];
+      if (!im.visible || (this._dragObjs && this._dragObjs.indexOf(im) >= 0)) continue;
+      var rc = im.getBoundingRect(true, true);
+      ctx.fillRect(Math.floor(rc.left * S + px0), Math.floor(rc.top * S + py0), Math.ceil(rc.width * S) + 1, Math.ceil(rc.height * S) + 1);
+    }
+    ctx.globalCompositeOperation = 'source-over';
   };
 
   // Paints (or repaints) one tile of the current level and returns it.
@@ -2612,6 +2725,8 @@
   Whiteboard.prototype._renderBoxes = function (boxes) {
     if (this._destroyed || this._bg || !boxes.length) return;
     this._ovRegion(boxes);
+    var o0 = this._fabricCanvas._objects[0];
+    if (this._gridOn && o0 && o0.data && o0.data.isImage) this._gridDraw();     // a picture was added, moved or removed: the cleared part of the grid follows
     if (this._gestureXform || !this._tl || !this._rend) return;     // the layers are scaled during a zoom: the settle paints everything
     var tiles = this._tlTilesFor(unionBoxes(boxes)), now = tiles.length <= 8;
     for (var i = 0; i < tiles.length; i++) {
@@ -2642,6 +2757,11 @@
 
   Whiteboard.prototype._syncViewport = function () {
     var dpr = this._dpr;
+    if (!this._readOnly) {                     // remember the camera (a moment after it stops moving)
+      var selfC = this;
+      clearTimeout(this._camSaveT);
+      this._camSaveT = setTimeout(function () { selfC._saveCam(); }, 400);
+    }
     this._panX = Math.round(this._panX * dpr) / dpr;
     this._panY = Math.round(this._panY * dpr) / dpr;
     this._camAt = performance.now();
@@ -2864,7 +2984,7 @@
         self._dirty = true;
       }
       if (st.erasing) self._erasedThisDrag = null;
-      if (st.panning) self._overlayEl.style.cursor = 'grab';
+      if (st.panning) self._overlayEl.style.cursor = PAN_CURSOR;
       delete self._activePtrs[pid];
     });
     this._pinching = true;
@@ -2903,7 +3023,7 @@
           panning: true, startX: e.clientX, startY: e.clientY,
           panStartX: self._panX, panStartY: self._panY
         };
-        el.style.cursor = 'grabbing';
+        el.style.cursor = PANNING_CURSOR;
         return;
       }
 
@@ -2925,7 +3045,7 @@
             panning: true, startX: e.clientX, startY: e.clientY,
             panStartX: self._panX, panStartY: self._panY
           };
-          el.style.cursor = 'grabbing';
+          el.style.cursor = PANNING_CURSOR;
           return;
         }
       }
@@ -2938,7 +3058,7 @@
           panning: true, startX: e.clientX, startY: e.clientY,
           panStartX: self._panX, panStartY: self._panY
         };
-        el.style.cursor = 'grabbing';
+        el.style.cursor = PANNING_CURSOR;
         return;
       }
       // Same rule as drawing: pen (the stylus) is always allowed, mouse/
@@ -3022,7 +3142,7 @@
           lastSentAt: 0, lastSentPos: null
         };
         self._dirty = true; // repaint highlight boxes for the (possibly just-changed) selection
-        el.style.cursor = 'grabbing';
+        el.style.cursor = PANNING_CURSOR;
         return;
       }
 
@@ -3215,7 +3335,7 @@
         return;
       }
       if (st.moving) {
-        el.style.cursor = 'default';
+        el.style.cursor = SELECT_CURSOR;
         if (st.dragLayerOn) self._endDragLayer();
         // Unthrottled — the throttled broadcasts during the drag may have
         // skipped the very last point, and this is the one every other
@@ -3229,7 +3349,7 @@
         return;
       }
       if (st.resizing) {
-        el.style.cursor = 'default';
+        el.style.cursor = SELECT_CURSOR;
         if (st.dragLayerOn) self._endDragLayer();
         var finalScale = self._myObjectScales.get(st.objId) || 1;
         var fOff = self._myObjectOffsets.get(st.objId) || { dx: 0, dy: 0 };
@@ -3281,7 +3401,7 @@
         // stroke below, just as a revert instead of a delete since the
         // object already existed. Nothing was ever sent to the DB for a
         // cancelled drag, so there's nothing to undo there either.
-        el.style.cursor = 'default';
+        el.style.cursor = SELECT_CURSOR;
         var revertMoves = st.objIds.map(function (id) {
           var so = st.startOffsets[id];
           self._setObjectOffset(id, so.dx, so.dy);
@@ -3294,7 +3414,7 @@
         return;
       }
       if (st.resizing) {
-        el.style.cursor = 'default';
+        el.style.cursor = SELECT_CURSOR;
         self._setObjectScale(st.objId, st.startScale);
         self._dirty = true;
         if (st.dragLayerOn) self._endDragLayer();
@@ -3484,13 +3604,18 @@
     if (!def) return;
     var cx = (this._viewportW / 2 - this._panX) / this._scale;
     var cy = (this._viewportH / 2 - this._panY) / this._scale;
-    var built = def.build(cx, cy);
+    // The figure is drawn at its design size around the origin and then scaled by 1 / zoom (zoom 1 = the whole board fits the window), so it
+    // covers the same part of the window at every zoom: smaller in board units when zoomed in, bigger when zoomed out. The line follows.
+    var k = 1 / Math.max(1e-6, this._zoom);
+    var scaleAt = function (pts) { return pts.map(function (p) { return { x: cx + p.x * k, y: cy + p.y * k }; }); };
+    var built = def.build(0, 0);
+    built = Array.isArray(built) ? built.map(scaleAt) : { subpaths: built.subpaths.map(scaleAt), hidden: built.hidden.map(scaleAt) };
     // A 2D shape's build() is still a plain array of subpaths (no edge of a
     // flat figure is ever hidden); a 3D body's is {subpaths, hidden} — see
     // SHAPE_DEFS's own comment.
     var visible = Array.isArray(built) ? built : built.subpaths;
     var hidden  = Array.isArray(built) ? [] : built.hidden;
-    var width = this._width;
+    var width = this._width * k;
     var path = visible.map(function (pts) {
       return pts.map(function (p, i) { return (i === 0 ? 'M ' : 'L ') + p.x + ' ' + p.y; }).join(' ');
     }).join(' ');
@@ -3518,7 +3643,7 @@
     if (hidden.length) {
       // the hidden edges stay stored as plain polylines (plus the visible part of the path and the dash rhythm), so a resize can
       // lay the dashes out again at the same on-screen length instead of stretching them (see _rebuildDashes)
-      var r2 = function (n) { return Math.round(n * 100) / 100; };
+      var r2 = function (n) { return Math.round(n * 10000) / 10000; };
       shapeJson.vpath = visPath;
       shapeJson.hidden = hidden.map(function (pts) { return pts.map(function (p) { return { x: r2(p.x), y: r2(p.y) }; }); });
       shapeJson.dashOn = width * 3;
@@ -3609,13 +3734,15 @@
   // (measureText alone would put it flush against the edge).
   var TEXT_WIDTH_PAD = 10;
   var TEXT_LINE_HEIGHT = 1.3;       // the editor's CSS line-height (.wb-text-editor), and about what Fabric's own line height comes to
-  var TEXT_SCREEN_TARGET_PX = 56;   // a new text is about this tall on the screen at any zoom, within [TEXT_MIN_FONT, TEXT_DEFAULT_FONT_SIZE] logical
+  var TEXT_SCREEN_TARGET_PX = 44;   // a new text is about this tall on the screen at any zoom (smaller in board units when zoomed in, bigger when zoomed out)
   var TEXT_MIN_FONT = 10;
   Whiteboard.prototype._defaultTextSize = function () {
-    return Math.round(Math.max(1, Math.min(TEXT_DEFAULT_FONT_SIZE, TEXT_SCREEN_TARGET_PX / this._scale)));
+    return Math.round(Math.max(1, Math.min(20000, TEXT_SCREEN_TARGET_PX / this._scale)));
   };
   Whiteboard.prototype._clampTextWidth = function (text, fontSizeLogical) {
-    return Math.min(Math.max(measureTextWidth(text, fontSizeLogical) + TEXT_WIDTH_PAD, TEXT_MIN_WIDTH), TEXT_MAX_WIDTH);
+    // a big font (zoomed far out) needs proportionally wider limits, or every line would wrap after a few letters
+    var kf = Math.max(1, fontSizeLogical / TEXT_DEFAULT_FONT_SIZE);
+    return Math.min(Math.max(measureTextWidth(text, fontSizeLogical) + TEXT_WIDTH_PAD * kf, TEXT_MIN_WIDTH * kf), TEXT_MAX_WIDTH * kf);
   };
 
   // Re-lays-out the live editing <textarea> from this._textEditing's fixed
@@ -5010,6 +5137,8 @@
       if (self._onBoardsReady && !self._readOnly) self._onBoardsReady(self._multi);
     });
     this._loadFirst();
+    // a safety net: if a load never answers, the board is not left covered for ever
+    setTimeout(function () { if (!self._destroyed && self._loadN > 0) { self._loadN = 0; self._loadState(0); } }, 25000);
   };
 
   // The first load. A student (and the replay of a finished lesson) gets everything the row security lets them see in one go and the
@@ -5026,19 +5155,19 @@
           return base().order('seq', { ascending: true }).then(function (res2) {
             common.loading = false;
             if (self._destroyed) return;
-            if (res2.error) { console.error('[Whiteboard] load failed', res2.error); return; }
+            if (res2.error) { console.error('[Whiteboard] load failed', res2.error); self._loadState(-1); return; }
             common.loaded = true;
-            self._addRowsSliced(common, res2.data || []);
+            self._addRowsSliced(common, res2.data || []).then(function () { self._loadDone(common); });
           });
         }
         common.loading = false; common.loaded = true;
-        self._addRowsSliced(common, res.data || []);
+        self._addRowsSliced(common, res.data || []).then(function () { self._loadDone(common); });
       });
       return;
     }
     base().order('seq', { ascending: true }).then(function (res) {
       if (self._destroyed) return;
-      if (res.error) { console.error('[Whiteboard] load failed', res.error); return; }
+      if (res.error) { console.error('[Whiteboard] load failed', res.error); self._loadState(-1); return; }
       var rows = res.data || [], groups = new Map();
       rows.forEach(function (row) {
         var b = self._boardForRow(row);
@@ -5052,6 +5181,7 @@
       [common].concat(Array.from(groups.keys()).filter(function (b) { return b !== common; })).forEach(function (b) {
         b.loaded = true;
         chain = chain.then(function () { return self._addRowsSliced(b, groups.get(b) || []); });
+        if (b === common) chain = chain.then(function () { self._loadDone(common); });     // the board on screen is ready: it can be written on
       });
       if (self._readOnly && self._onBoardsReady) self._onBoardsReady(true);
     });
@@ -5062,13 +5192,16 @@
     if (b.loaded || b.loading) return;
     var self = this;
     b.loading = true;
+    var covers = b === this._board;            // a board opened on screen covers the window while it loads
+    if (covers) this._loadState(1);
     this._boardFilter(this._supabase.from('whiteboard_objects').select('*').eq('session_id', this._sessionId), b)
       .order('seq', { ascending: true }).then(function (res) {
         b.loading = false;
-        if (self._destroyed || b.evicted) return;
-        if (res.error) { console.error('[Whiteboard] board load failed', res.error); return; }
+        if (self._destroyed || b.evicted) { if (covers && !self._destroyed) self._loadState(-1); return; }
+        if (res.error) { console.error('[Whiteboard] board load failed', res.error); if (covers) self._loadState(-1); return; }
         b.loaded = true;
-        self._addRowsSliced(b, res.data || []);
+        var p = self._addRowsSliced(b, res.data || []);
+        if (covers) p.then(function () { self._loadDone(b); });
       });
   };
 
@@ -5086,6 +5219,32 @@
         if (at < rows.length) setTimeout(slice, 0); else resolve();
       })();
     });
+  };
+
+  // One more board is loading (+1) or one has finished (-1). While any is, the board is covered and cannot be written on.
+  Whiteboard.prototype._loadState = function (delta) {
+    this._loadN = Math.max(0, (this._loadN || 0) + delta);
+    var el = this._loadEl;
+    if (!el) return;
+    var self = this;
+    clearTimeout(this._loadT);
+    if (this._loadN > 0) {
+      el.classList.add('is-on');
+      if (!el.classList.contains('is-vis')) this._loadT = setTimeout(function () { if (!self._destroyed && self._loadN > 0) el.classList.add('is-vis'); }, 220);
+    } else {
+      el.classList.remove('is-vis');
+      el.classList.remove('is-on');
+    }
+  };
+  // Pictures arrive after their rows (each is fetched and decoded): the board stays covered until they are in, but not longer than a few seconds.
+  Whiteboard.prototype._loadDone = function (b) {
+    var self = this, t0 = Date.now();
+    (function wait() {
+      if (self._destroyed) return;
+      var pend = b && b.data && b.data._imgPending ? b.data._imgPending.size : 0;
+      if (!pend || Date.now() - t0 > 6000) { self._loadState(-1); return; }
+      setTimeout(wait, 150);
+    })();
   };
 
   Whiteboard.prototype.supportsBoards = function () { return !!this._multi; };
@@ -5141,6 +5300,7 @@
     this._touchPositions = {};
     this._pinching = false;
     clearTimeout(this._gestureTimer);
+    this._saveCam();       // the board that is left: where you were is remembered
     // the camera is kept per board, as the centre of the view and the zoom, so it survives a window resize in between
     var vw = this._viewportW || 1, vh = this._viewportH || 1;
     prev.cam = { zoom: this._zoom, cx: (vw / 2 - this._panX) / this._scale, cy: (vh / 2 - this._panY) / this._scale };
@@ -5155,6 +5315,7 @@
     this._applyLockedUi();
     // camera of the new board
     var c = b.cam;
+    if (!c) { var sv = this._readSavedCam(b.key); if (sv) c = { zoom: sv.s / this._baseScale, cx: sv.cx, cy: sv.cy }; }
     this._zoom = c ? c.zoom : 1;
     this._scale = this._baseScale * this._zoom;
     if (c) { this._panX = vw / 2 - c.cx * this._scale; this._panY = vh / 2 - c.cy * this._scale; }
@@ -5192,6 +5353,7 @@
   /* ---- Teardown ---- */
 
   Whiteboard.prototype.destroy = function () {
+    try { clearTimeout(this._camSaveT); this._saveCam(); } catch (e) { /* ignore */ }
     this._destroyed = true;
     // Discards rather than commits — and, since _destroyed is already
     // true, _finishTextEditor's own guard skips any Supabase call entirely.

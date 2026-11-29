@@ -789,3 +789,17 @@ html body.pm .wb-fullscreen .wb-roster-dropdown__empty { padding: 16px 10px; col
 @media (max-width: 640px) {
   html body.pm .wb-fullscreen .wb-roster-dropdown { width: auto; }
 }
+
+/* ---- the board is covered, and cannot be written on, until everything on it has loaded (2026-11-30) ---- */
+.wb-board .wb-loading,
+.wb-fullscreen .wb-loading {
+  position: absolute; inset: 0; z-index: 80; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(255, 255, 255, 0.84); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity .22s ease; cursor: progress; pointer-events: auto; touch-action: none;
+}
+.wb-loading.is-on { display: flex; }
+.wb-loading.is-vis { opacity: 1; }
+.wb-loading .owl { --ow: 118px; }
+.wb-loading b { font-size: 1.05rem; font-weight: 800; color: #3F236E; letter-spacing: -0.01em; }
+.wb-loading .bm-leave__bar { width: 170px; background: rgba(63, 35, 110, 0.14); }
+@media (prefers-reduced-motion: reduce) { .wb-loading { transition: none; } }
