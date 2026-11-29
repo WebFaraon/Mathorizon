@@ -141,7 +141,8 @@ export function validate(model, linked) {
       if (hasBoth && l.level == null) add('warn', 'teacher-level', tab, 'AA' + l.row, `Rândul ${l.row} nu are nivelul profesorului: plata iese 0.`);
       if (l.level != null) level.add(l.level);
       if (g.size && paying > g.size) add('warn', 'over-paying', tab, 'C' + l.row, `Rândul ${l.row}: ${paying} elevi taxați într-o grupă de ${g.size} (plata se calculează proporțional peste plafon: ${l.cachedPay}).`);
-      if (hasBoth && g.size && l.level != null) {
+      // the new format pays by the register's own formula (CONFIGURARI S:V, Q, M:N: 5 levels, its own rules); the tables in pay.mjs are the old format's, so the comparison would flag every lesson
+      if (hasBoth && g.size && l.level != null && !cfg.newFormat) {
         const exp = paying ? lessonPay(g.size, paying, l.level, g.mode || (cfg.newFormat ? 'offline' : undefined)) : 0;
         if (l.cachedPay != null && !near(exp, l.cachedPay, 0.51) && paying <= g.size) add('warn', 'pay', tab, 'C' + l.row, `Rândul ${l.row}: plata din registru (${l.cachedPay}) diferă de calculul meu (${round2(exp)}).`);
       }

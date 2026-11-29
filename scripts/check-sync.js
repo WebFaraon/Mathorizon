@@ -684,6 +684,13 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
       ok(mm.total.layout === 'new' && mm.total.tabs.length === 1 && mm.total.tabs[0].name === 'Marți 16:00-17:00', 'new format: the Total list starts at H, the Online / Offline counts in F4:G4 are not tab names');
       const vmodel = validate(mm);
       ok(!vmodel.some(i => i.code === 'format' || i.code === 'format-mode' || i.code === 'price'), 'new format: a group of 10 online with a price is valid: ' + JSON.stringify(vmodel.filter(i => ['format', 'format-mode', 'price'].includes(i.code)).map(i => i.code)));
+      // the teacher's pay of a lesson: the old format is compared with the platform's table, the new one is the register's own formula (no comparison)
+      {
+        const les = { row: 9, dateText: '01.11.2026', topic: 'x', iso: '2026-11-01', weekday: 7, marks: { D: { code: 'P', raw: 'PREZENT' } }, level: 1, cachedPay: 999 };
+        const withLesson = cfg => ({ groups: [Object.assign({}, mm.groups[0], { lessons: [les] })], config: cfg, total: mm.total, meta: mm.meta });
+        ok(validate(withLesson(Object.assign({}, mm.config, { newFormat: false }))).some(i => i.code === 'pay'), 'old format: a lesson pay that differs from the platform table is reported');
+        ok(!validate(withLesson(Object.assign({}, mm.config, { newFormat: true }))).some(i => i.code === 'pay'), 'new format: the pay comes from the register formula, no comparison with the old table');
+      }
       const bad1 = pw(new MemoryBook({ G: { cells: Object.assign({}, gbook.data['Marți 16:00-17:00'].cells, { C1: { v: 'Offline' }, A2: { v: 'Format invalid' } }) }, CONFIGURARI: { hidden: true, cells: cfgN } }, 'x.xlsx'), {});
       const v1 = validate(bad1).map(i => i.code);
       ok(v1.includes('format-mode') && v1.includes('price'), 'new format: 10 students offline and a price that is not a number are errors (costs would be 0): ' + v1.join(','));
