@@ -888,7 +888,7 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
   }
   // the newest registers have a fourth general tab, "Remunerare" (pay rates): it is not a group; and a file name without a school year gets the current one
   {
-    const { valuesBook } = await import(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'sync-core.mjs'));
+    const { valuesBook } = await import(core);
     const rem = [['Remunerarea profesorilor, lecții online (lei / lecție)'], [], [], [], ['lei / lecție'], [], [], [], [], ['REMUNERAREA CU ELEVI EXTRA'], ['Nivel'], ['Nivel 1']];
     const m = parseWorkbook(valuesBook({ tabs: [{ title: 'Total achitări', values: [] }, { title: 'Disponibilitate', values: [] }, { title: 'Remunerare', values: rem }] }, 'Registru - Hibrid - Nume Prenume.xlsx'));
     ok(m.groups.length === 0, 'the Remunerare tab is not read as a group: ' + m.groups.length);
@@ -896,7 +896,7 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
   }
   // the payments table of the new Total achitări has a title and a column header above its rows: they are not payments
   {
-    const { valuesBook } = await import(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'sync-core.mjs'));
+    const { valuesBook } = await import(core);
     const tot = [[], [], [], [], [], ['Evidența achitărilor', '', '', '', ''], ['Data', 'Suma'], ['05.10.2026', 300], ['Luni', 'x'], ['12.10.2026', '']];
     const m = parseWorkbook(valuesBook({ tabs: [{ title: 'Total achitări', values: tot }, { title: 'Disponibilitate', values: [] }] }, 'Registru - Hibrid - Nume Prenume.xlsx'));
     const rows = m.total.payments.map(p => p.row).join(',');
@@ -904,7 +904,7 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
   }
   // a NEW register (general tabs, no group tab yet) is read and its checks stored; a register that HAD groups and now shows none is refused (access lost, structure broken)
   {
-    const { syncWorkbook } = await import(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'sync-core.mjs'));
+    const { syncWorkbook } = await import(core);
     const data = { title: 'Registru - Hibrid - Nume Prenume', tabs: [{ title: 'Total achitări', sheetId: 1, values: [] }, { title: 'Disponibilitate', sheetId: 2, values: [] }, { title: 'Remunerare', sheetId: 3, values: [['Remunerarea profesorilor']] }] };
     const mk = hashes => ({ hashes: async () => new Map(hashes), applyGroup: async () => {}, prune: async () => 0 });
     const wb = { id: 'w1', spreadsheet_id: 's', title: 't', school_year_from: null, drive_modified: null, last_full_sync_at: null, teacher_data: {} };
