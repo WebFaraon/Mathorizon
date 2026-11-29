@@ -894,6 +894,14 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
     ok(m.groups.length === 0, 'the Remunerare tab is not read as a group: ' + m.groups.length);
     ok(m.meta.yearFrom >= 2025 && m.meta.yearTo === m.meta.yearFrom + 1 && m.meta.yearGuessed === true, 'a file name without a year gets the current school year: ' + JSON.stringify(m.meta));
   }
+  // the payments table of the new Total achitări has a title and a column header above its rows: they are not payments
+  {
+    const { valuesBook } = await import(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'sync-core.mjs'));
+    const tot = [[], [], [], [], [], ['Evidența achitărilor', '', '', '', ''], ['Data', 'Suma'], ['05.10.2026', 300], ['Luni', 'x'], ['12.10.2026', '']];
+    const m = parseWorkbook(valuesBook({ tabs: [{ title: 'Total achitări', values: tot }, { title: 'Disponibilitate', values: [] }] }, 'Registru - Hibrid - Nume Prenume.xlsx'));
+    const rows = m.total.payments.map(p => p.row).join(',');
+    ok(rows === '8,10', 'title, header and text-only rows of the payments table are skipped, a real payment and a dated row without a sum are kept: ' + rows);
+  }
   // a NEW register (general tabs, no group tab yet) is read and its checks stored; a register that HAD groups and now shows none is refused (access lost, structure broken)
   {
     const { syncWorkbook } = await import(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'sync-core.mjs'));

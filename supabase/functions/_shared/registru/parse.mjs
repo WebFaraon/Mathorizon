@@ -267,6 +267,8 @@ function parseTotal(book, name) {
     if (!a && !bv) continue;
     const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(a);
     const sum = bv ? parseFloat(String(bv.v).replace(',', '.')) : null;
+    // a row with neither a date nor a number is a title or a column header ("Evidența achitărilor", "Data" / "Suma"), not a payment
+    if (!m && !Number.isFinite(sum)) continue;
     payments.push({ row: r, dateText: a, iso: m ? `${m[3]}-${m[2]}-${m[1]}` : null, sum: Number.isFinite(sum) ? sum : null });
   }
   const tabs = [];
