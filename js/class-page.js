@@ -421,7 +421,7 @@
       <div class="classes-modal__dialog cd-ls" role="dialog" aria-modal="true" aria-labelledby="lsTitle">
         <div class="classes-modal__head">
           <h3 id="lsTitle"><img class="cd-keyico cd-keyico--head" src="assets/images/class/program.svg" alt="" width="30" height="30"> Orarul lecțiilor</h3>
-          <button class="icon-btn" id="lsClose" aria-label="Închide">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="lsClose" title="Închide" aria-label="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body" id="lsBody"></div>
       </div>`;
@@ -679,7 +679,7 @@
       <div class="wz-dialog tp-dialog" role="dialog">
         <div class="wz-head">
           <span class="wz-head__title">Profilul profesorului</span>
-          <button class="icon-btn" id="tpCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="tpCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="wz-body" id="tpBody">
           <div class="classes-loading"><div class="classes-spinner"></div><p>Se încarcă…</p></div>
@@ -1407,9 +1407,7 @@
       BM.initCustomSelects(main);
       _watchSumarRegister();
 
-      const sidebar = document.getElementById('sumarSidebar');
-      if (sidebar) sidebar.innerHTML = _renderClassInfoCard();
-      document.getElementById('nivelDetailRow')?.addEventListener('click', openNivelModal);
+      _paintSumarSidebar();
     } catch (e) {
       main.innerHTML = `
         <div class="cd-placeholder">
@@ -1418,6 +1416,25 @@
           <p class="cd-placeholder__desc">${BM.esc(e.message)}</p>
         </div>`;
     }
+  }
+
+  /* the right column of Sumar: the general info card and, for a class made from a register group, a big key that opens the group's Google Sheet */
+  function _renderRegistryKey() {
+    const reg = _sumarReg;
+    if (!reg || !reg.url) return '';
+    const sub = reg.group && reg.group.syncedAt ? 'Sincronizat ' + relTime(reg.group.syncedAt) : 'Se deschide în Google Sheets';
+    return `
+      <a class="cd-regkey" id="cdRegKey" href="${BM.esc(reg.url)}" target="_blank" rel="noopener" title="Deschide registrul grupei în Google Sheets">
+        <span class="cd-regkey__ico"><img src="assets/images/class/registru.svg" alt="" width="44" height="44"></span>
+        <span class="cd-regkey__txt"><b>Registrul grupei</b><small>${BM.esc(sub)}</small></span>
+        <span class="cd-regkey__go" aria-hidden="true">${icon('external-link', { size: 18 })}</span>
+      </a>`;
+  }
+  function _paintSumarSidebar() {
+    const sidebar = document.getElementById('sumarSidebar');
+    if (!sidebar) return;
+    sidebar.innerHTML = _renderClassInfoCard() + _renderRegistryKey();
+    document.getElementById('nivelDetailRow')?.addEventListener('click', openNivelModal);
   }
 
   /* ─── A. Ce urmează ──────────────────────────────────────────────── */
@@ -1635,7 +1652,7 @@
         ${inGroup.map(row).join('')}
         ${left.length ? `<div class="sumar-roster__sep">Au plecat din grupă</div>${left.map(row).join('')}` : ''}
       </div>`;
-    const sync = reg.group.syncedAt ? `<p class="sumar-roster__sync">Din registru, la zi ${relTime(reg.group.syncedAt)}. O schimbare făcută în Sheets apare aici în câteva secunde.${reg.url ? ` <a href="${BM.esc(reg.url)}" target="_blank" rel="noopener">Deschide registrul grupei</a>` : ''}</p>` : '';
+    const sync = reg.group.syncedAt ? `<p class="sumar-roster__sync"><i class="sumar-roster__sync-led" aria-hidden="true"></i><span>Din registru, la zi ${relTime(reg.group.syncedAt)}. O schimbare făcută în Sheets apare aici în câteva secunde.</span></p>` : '';
     return empty + loose + sync;
   }
 
@@ -2357,16 +2374,29 @@
     if (sidebar) sidebar.innerHTML = renderTemeSidebar(assignments);
   }
 
-  function temeEmpty(isTeacher) {
+  /* "nothing here yet" told by the owl: it sits on the page (no card), a speech bubble says the message, a small icon of the thing floats beside it */
+  function _owlEmpty(kind, title, text, look) {
     return `
-      <div class="teme-empty">
-        <div class="teme-empty__icon">${crIco('teme', 64)}</div>
-        <h3>${isTeacher ? 'Nicio temă creată' : 'Nicio temă disponibilă'}</h3>
-        <p>${isTeacher
-          ? 'Adaugă prima temă pentru elevii din clasă.'
-          : 'Profesorul nu a adăugat nicio temă încă.'}</p>
-      </div>
-    `;
+      <div class="cr-owlempty cr-owlempty--${kind}" role="status">
+        <div class="cr-owlempty__say">
+          <b>${BM.esc(title)}</b>
+          <span>${BM.esc(text)}</span>
+        </div>
+        <div class="cr-owlempty__stage">
+          <span class="cr-owlempty__float cr-owlempty__float--a">${crIco(kind === 'sim' ? 'simulari' : 'teme', 46)}</span>
+          <span class="cr-owlempty__spark cr-owlempty__spark--a" aria-hidden="true"></span>
+          <span class="cr-owlempty__spark cr-owlempty__spark--b" aria-hidden="true"></span>
+          <span class="cr-owlempty__owl"><span class="owl" data-owl="idle" data-owl-look="${look}" aria-hidden="true"></span></span>
+          <span class="cr-owlempty__ground" aria-hidden="true"></span>
+        </div>
+      </div>`;
+  }
+
+  function temeEmpty(isTeacher) {
+    return _owlEmpty('teme',
+      isTeacher ? 'Nicio temă creată' : 'Nicio temă disponibilă',
+      isTeacher ? 'Adaugă prima temă pentru elevii din clasă.' : 'Profesorul nu a adăugat nicio temă încă.',
+      'pencil');
   }
 
   function dueBadge(dueDateStr) {
@@ -2599,7 +2629,7 @@
       <div class="classes-modal__dialog">
         <div class="classes-modal__head">
           <h3>${crIco('nivel', 34)} Nivel matematică</h3>
-          <button class="icon-btn" id="nivelCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="nivelCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body">
           <p class="wz-subtitle">Nivelul grupei se poate schimba în timp, actualizează-l oricând nu mai reflectă realitatea.</p>
@@ -2651,9 +2681,7 @@
         classData.math_level = selected;
         BM.toast('Nivelul a fost actualizat.', 'success');
         close();
-        const sidebar = document.getElementById('sumarSidebar');
-        if (sidebar) sidebar.innerHTML = _renderClassInfoCard();
-        document.getElementById('nivelDetailRow')?.addEventListener('click', openNivelModal);
+        _paintSumarSidebar();
       } catch (e) {
         BM.toast('Eroare: ' + e.message, 'error');
         btn.disabled = false; btn.textContent = 'Salvează';
@@ -2695,11 +2723,11 @@
       <div class="classes-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="notifInfoT">
         <div class="classes-modal__head">
           <h3 id="notifInfoT"><img class="cd-keyico cd-keyico--head" src="assets/images/class/notificari.svg" alt="" width="30" height="30"> Notificări pentru această clasă</h3>
-          <button class="icon-btn" id="notifInfoCloseBtn" aria-label="Închide">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="notifInfoCloseBtn" title="Închide" aria-label="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body">
           <ul class="notif-info__list">
-            <li>${icon('message-circle', { size: 16 })} un mesaj nou în clasă</li>
+            <li>${crIco('mesaje', 22)} un mesaj nou în clasă</li>
             <li>${crIco('teme', 22)} o temă nouă</li>
             <li>${crIco('simulari', 22)} o simulare programată sau pornită</li>
           </ul>
@@ -3463,7 +3491,7 @@
       <div class="classes-modal__dialog av-dialog">
         <div class="classes-modal__head">
           <h3>${BM.esc(a.title)}</h3>
-          <button class="icon-btn" id="avCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="avCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body av-body">
           ${a.archived_at
@@ -3999,7 +4027,7 @@
         <div class="wz-head">
           <span class="wz-head__title">${wz.existingId ? 'Editează Tema' : 'Temă Nouă'}</span>
           <div class="wz-steps" id="wzSteps"></div>
-          <button class="icon-btn" id="wzCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="wzCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="wz-body" id="wzBody"></div>
         <div class="wz-foot">
@@ -4827,12 +4855,10 @@
   }
 
   function simEmpty(isTeacher) {
-    return `
-      <div class="teme-empty">
-        <div class="teme-empty__icon">${crIco('simulari', 64)}</div>
-        <h3>${isTeacher ? 'Nicio simulare creată' : 'Nicio simulare disponibilă'}</h3>
-        <p>${isTeacher ? 'Creează prima simulare pentru clasă.' : 'Profesorul nu a pornit nicio simulare încă.'}</p>
-      </div>`;
+    return _owlEmpty('sim',
+      isTeacher ? 'Nicio simulare creată' : 'Nicio simulare disponibilă',
+      isTeacher ? 'Creează prima simulare pentru clasă.' : 'Profesorul nu a pornit nicio simulare încă.',
+      'glasses');
   }
 
   function simCardTeacher(s, attempts, memberCount) {
@@ -4984,7 +5010,7 @@
           <h3>${crIco('simulari', 26)} ${BM.esc(s.title)}</h3>
           <div style="display:flex;gap:6px;align-items:center">
             <button class="icon-btn" id="simLiveItemsBtn" title="Vezi exercițiile">${icon('clipboard-list', { size: 20 })}</button>
-            <button class="icon-btn" id="simLiveCloseBtn">${icon('x', { size: 16 })}</button>
+            <button class="icon-btn cd-x" id="simLiveCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
           </div>
         </div>
         <div class="classes-modal__body" id="simLiveBody">
@@ -5013,7 +5039,7 @@
       <div class="classes-modal__dialog sim-live-dialog">
         <div class="classes-modal__head">
           <h3>${icon('clipboard-list', { size: 20 })} Exerciții: ${BM.esc(sim.title)}</h3>
-          <button class="icon-btn" id="simItemsCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simItemsCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body" id="simItemsBody">
           <div class="classes-loading"><div class="classes-spinner"></div></div>
@@ -5160,7 +5186,7 @@
       <div class="classes-modal__dialog sim-qv-dialog">
         <div class="classes-modal__head">
           <h3 id="simQvTitle">Se încarcă…</h3>
-          <button class="icon-btn" id="simQvCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simQvCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body" id="simQvBody">
           <div class="classes-loading"><div class="classes-spinner"></div></div>
@@ -5254,7 +5280,7 @@
       <div class="classes-modal__dialog sim-live-dialog">
         <div class="classes-modal__head">
           <h3 id="simDetailTitle">Se încarcă…</h3>
-          <button class="icon-btn" id="simDetailCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simDetailCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body" id="simDetailBody">
           <div class="classes-loading"><div class="classes-spinner"></div></div>
@@ -5416,7 +5442,7 @@
       <div class="classes-modal__dialog">
         <div class="classes-modal__head">
           <h3>${crIco('sablon', 28)} Salvează ca șablon</h3>
-          <button class="icon-btn" id="simSaveTplCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simSaveTplCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body">
           ${existingTpl ? `
@@ -5527,7 +5553,7 @@
       <div class="classes-modal__dialog sim-tpl-dialog">
         <div class="classes-modal__head">
           <h3>${crIco('sablon', 28)} Șabloane salvate</h3>
-          <button class="icon-btn" id="simTplCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simTplCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="classes-modal__body sim-tpl-body" id="simTplBody">
           <div class="classes-loading"><div class="classes-spinner"></div></div>
@@ -5699,7 +5725,7 @@
         <div class="wz-head">
           <span class="wz-head__title">${simWiz.existingId ? 'Editează Simularea' : 'Simulare Nouă'}</span>
           <div class="wz-steps" id="simWzSteps"></div>
-          <button class="icon-btn" id="simWzCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simWzCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="wz-body" id="simWzBody"></div>
         <div class="wz-foot">
@@ -6035,7 +6061,7 @@
       <div class="wz-dialog sim-picker-dialog" role="dialog">
         <div class="wz-head">
           <span class="wz-head__title">Adaugă exercițiu</span>
-          <button class="icon-btn" id="simPickerCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simPickerCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="wz-body">
           <div class="sim-picker-tabs">
@@ -6089,7 +6115,7 @@
       <div class="wz-dialog sim-picker-dialog" role="dialog">
         <div class="wz-head">
           <span class="wz-head__title">Adaugă exerciții din culegere</span>
-          <button class="icon-btn" id="simPickerCloseBtn">${icon('x', { size: 16 })}</button>
+          <button class="icon-btn cd-x" id="simPickerCloseBtn" title="Închide">${icon('x', { size: 16 })}</button>
         </div>
         <div class="wz-body">
           <div id="simPickerBody">${_simPickerCulegereHtml()}</div>

@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<path d="M3 32Q18 19 32 19Q46 19 61 32Q46 45 32 45Q18 45 3 32Z" fill="#CFC4E8" transform="translate(0 3)"/>
-<path d="M3 32Q18 19 32 19Q46 19 61 32Q46 45 32 45Q18 45 3 32Z" fill="#FFFFFF" stroke="#CFC4E8" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="32" cy="32" r="11" fill="#2C1952" transform="translate(0 2)"/>
-<circle cx="32" cy="32" r="11" fill="#5B2FB3"/>
-<circle cx="32" cy="32" r="5.4" fill="#2C1952"/>
-<circle cx="36" cy="28" r="3" fill="#FFFFFF"/>
-<circle cx="28.6" cy="35.4" r="1.4" fill="#A6DB2E"/>
-<path d="M52 7Q53.1 11.4 57.5 12.5Q53.1 13.6 52 18Q50.9 13.6 46.5 12.5Q50.9 11.4 52 7Z" fill="#FFD23F"/>
-<path d="M9 49.6Q9.64 52.36 12.4 53Q9.64 53.64 9 56.4Q8.36 53.64 5.6 53Q8.36 52.36 9 49.6Z" fill="#7BB403"/>
+<defs><clipPath id="lens"><path d="M4 32C14 10 50 10 60 32C50 54 14 54 4 32Z"/></clipPath></defs>
+<path d="M4 32C14 10 50 10 60 32C50 54 14 54 4 32Z" fill="#BFB1E2" transform="translate(0 3.5)"/>
+<path d="M4 32C14 10 50 10 60 32C50 54 14 54 4 32Z" fill="#ECE5FA"/>
+<g clip-path="url(#lens)">
+<circle cx="32" cy="32" r="15.5" fill="#2C1952" transform="translate(0 2.6)"/>
+<circle cx="32" cy="32" r="15.5" fill="#6B3FD4"/>
+<path d="M17 38A15.5 15.5 0 0 0 47 38Q32 44 17 38Z" fill="#4B27A0"/>
+<circle cx="32" cy="32" r="7" fill="#24123F"/>
+</g>
+<circle cx="37.2" cy="26.4" r="4.4" fill="#FFFFFF"/>
+<circle cx="27.6" cy="37.6" r="2" fill="#A6DB2E"/>
+<path d="M54 6Q55.1 10.4 59.5 11.5Q55.1 12.6 54 17Q52.9 12.6 48.5 11.5Q52.9 10.4 54 6Z" fill="#FFD23F"/>
 </svg>
