@@ -1794,6 +1794,7 @@
     const container = document.getElementById('fluxFeed');
     if (!container) return;
 
+    _fluxCloseMenu();
     container.innerHTML = `
       <div class="msg-panel">
         <div class="msg-panel__header">
@@ -1810,6 +1811,7 @@
         </button>
         <div class="msg-panel__typing" id="fluxTypingIndicator" hidden></div>
         <form class="msg-panel__composer" id="fluxComposerForm">
+          <div class="msg-panel__reply" id="fluxReplyBar" hidden></div>
           <label class="msg-panel__label" for="fluxComposerInput">Scrie un mesaj clasei</label>
           <div class="msg-panel__row">
             <textarea id="fluxComposerInput" class="msg-panel__input" rows="1" maxlength="4000"
@@ -1925,8 +1927,6 @@
   function _fluxMessageHTML(post, grouped) {
     const isTeacherAuthor = post.author_id === classData.teacher_id;
     const mine       = BMAuth.user && post.author_id === BMAuth.user.id;
-    const canDelete  = mine;
-
     const date    = new Date(post.created_at);
     const timeStr = date.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
     const fullStr = date.toLocaleString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1934,9 +1934,15 @@
     const contentHTML = BM.esc(post.content || '').replace(/\n/g, '<br>');
     const titleHTML   = post.title ? `<div class="msg-bubble__title">${BM.esc(post.title)}</div>` : '';
 
+    // a reply carries a snapshot of the message it answers (author and a short snippet), so it still reads right after the original is deleted
+    const replyHTML = (post.reply_to || post.reply_snippet) ? `
+            <button type="button" class="msg-bubble__reply" data-reply-to="${post.reply_to || ''}" title="Vezi mesajul la care răspunde">
+              <b>${BM.esc(post.reply_author || 'Mesaj')}</b><span>${BM.esc(post.reply_snippet || '')}</span>
+            </button>` : '';
+
     return `
       <div class="msg-bubble${grouped ? ' msg-bubble--grouped' : ''}${mine ? ' msg-bubble--mine' : ''}${isTeacherAuthor ? ' msg-bubble--teacher' : ''}"
-           data-post-id="${post.id}" data-author-id="${post.author_id}" data-created-at="${post.created_at}">
+           data-post-id="${post.id}" data-author-id="${post.author_id}" data-author-name="${BM.esc(post.author_name || '')}" data-created-at="${post.created_at}">
         <div class="msg-bubble__gutter">${grouped
           ? `<span class="msg-bubble__time-hover">${timeStr}</span>`
           : _fluxAvatarHTML(post)}</div>
@@ -1949,6 +1955,7 @@
             </div>
           `}
           <div class="msg-bubble__box">
+            ${replyHTML}
             ${titleHTML}
             <div class="msg-bubble__content">${contentHTML}</div>
           </div>
@@ -1956,7 +1963,6 @@
             ${_fluxReactionsHTML(post.id)}
           </div>
         </div>
-        ${canDelete ? `<button type="button" class="msg-bubble__delete" data-id="${post.id}" title="Șterge mesajul">${icon('x', { size: 14 })}</button>` : ''}
       </div>
     `;
   }
@@ -1980,7 +1986,8 @@
         </button>`;
     }).join('');
 
-    return `${chips}<button type="button" class="msg-reaction-add" data-post-id="${postId}" title="Reacționează">+</button>`;
+    // reacting, replying, copying and deleting live in the menu of the message (right click, or a long press on a phone); only the reactions already given show here
+    return chips;
   }
 
   function _wireFluxReactionEl(el) {
@@ -1988,32 +1995,210 @@
     el.querySelectorAll('.msg-reaction-chip').forEach(btn => {
       btn.addEventListener('click', () => _fluxToggleReaction(btn.dataset.postId, btn.dataset.emoji));
     });
-    el.querySelectorAll('.msg-reaction-add').forEach(btn => {
-      btn.addEventListener('click', () => _fluxOpenReactionPicker(btn, btn.dataset.postId));
-    });
   }
 
   function _wireFluxMessageEl(bubbleEl) {
     _wireFluxReactionEl(bubbleEl.querySelector('.msg-bubble__reactions'));
-    bubbleEl.querySelector('.msg-bubble__delete')?.addEventListener('click', function () {
-      _fluxDeleteMessage(this.dataset.id);
+    bubbleEl.querySelector('.msg-bubble__reply')?.addEventListener('click', function () {
+      _fluxJumpToMessage(this.dataset.replyTo);
     });
+
+    // right click on a computer
+    bubbleEl.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      if (Date.now() - _fluxLongPressAt < 900) return;         // a long press already opened it (Android also fires contextmenu)
+      _fluxOpenMenu(bubbleEl, e.clientX, e.clientY);
+    });
+
+    // a long press on a phone or tablet
+    let timer = null, sx = 0, sy = 0;
+    const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    bubbleEl.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || e.target.closest('.msg-reaction-chip, .msg-bubble__reply')) return;
+      sx = e.clientX; sy = e.clientY;
+      cancel();
+      timer = setTimeout(() => {
+        timer = null;
+        _fluxLongPressAt = Date.now();
+        if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) { /* ignore */ } }
+        _fluxOpenMenu(bubbleEl, sx, sy);
+      }, 460);
+    });
+    bubbleEl.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => bubbleEl.addEventListener(t, cancel));
+    // lifting the finger after the long press must not also tap a reaction or the quoted message under it
+    bubbleEl.addEventListener('click', e => {
+      if (Date.now() - _fluxLongPressAt < 700) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
   }
 
-  function _fluxOpenReactionPicker(anchorBtn, postId) {
-    document.querySelectorAll('.msg-reaction-picker').forEach(p => p.remove());
-    const picker = document.createElement('div');
-    picker.className = 'msg-reaction-picker';
-    picker.innerHTML = FLUX_REACTIONS.map(e => `<button type="button" class="msg-reaction-picker__opt">${e}</button>`).join('');
-    anchorBtn.parentElement.appendChild(picker);
-    picker.querySelectorAll('button').forEach((b, i) => {
-      b.addEventListener('click', () => { _fluxToggleReaction(postId, FLUX_REACTIONS[i]); picker.remove(); });
+  /* ─── The menu of a message: Reply, React, Copy, Delete (only yours) ─────────────────────────────────────────────── */
+  let _fluxLongPressAt = 0;
+  let _fluxMenuEl = null, _fluxMenuOff = null;
+  const MSG_MENU_ICO = {
+    reply: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>',
+    react: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="3"/><path d="M4 16c-1.1 0-2-.9-2-2V5c0-1.7 1.3-3 3-3h9c1.1 0 2 .9 2 2"/></svg>'
+  };
+
+  function _fluxCloseMenu() {
+    if (_fluxMenuEl) { _fluxMenuEl.remove(); _fluxMenuEl = null; }
+    document.querySelectorAll('.msg-bubble--menu').forEach(b => b.classList.remove('msg-bubble--menu'));
+    if (_fluxMenuOff) { _fluxMenuOff(); _fluxMenuOff = null; }
+  }
+
+  function _fluxPlaceMenu(menu, x, y) {
+    const pad = 10;
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    let left = x, top = y;
+    if (left + w > window.innerWidth - pad) left = x - w;               // not enough room at the right: open to the left of the pointer
+    if (top + h > window.innerHeight - pad) top = y - h;                // and upwards when near the bottom
+    menu.style.left = Math.max(pad, Math.min(left, window.innerWidth - w - pad)) + 'px';
+    menu.style.top = Math.max(pad, Math.min(top, window.innerHeight - h - pad)) + 'px';
+  }
+
+  function _fluxMessageText(bubbleEl) {
+    const sel = window.getSelection ? String(window.getSelection()) : '';
+    const content = bubbleEl.querySelector('.msg-bubble__content');
+    if (sel.trim() && content && window.getSelection().anchorNode && content.contains(window.getSelection().anchorNode)) return sel;
+    return (content ? content.innerText : '').trim();
+  }
+
+  async function _fluxCopyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (err) { /* ignore */ }
+      ta.remove();
+    }
+    BM.toast('Mesajul a fost copiat.', 'success');
+  }
+
+  function _fluxOpenMenu(bubbleEl, x, y) {
+    _fluxCloseMenu();
+    if (!bubbleEl.isConnected) return;
+    const postId = bubbleEl.dataset.postId;
+    const mine = !!BMAuth.user && bubbleEl.dataset.authorId === BMAuth.user.id;
+    const text = _fluxMessageText(bubbleEl);
+
+    const menu = document.createElement('div');
+    menu.className = 'msg-menu';
+    menu.setAttribute('role', 'menu');
+    menu.innerHTML = `
+      <button type="button" class="msg-menu__item" role="menuitem" data-act="reply">${MSG_MENU_ICO.reply}<span>Răspunde</span></button>
+      <button type="button" class="msg-menu__item" role="menuitem" data-act="react">${MSG_MENU_ICO.react}<span>Reacționează</span></button>
+      <button type="button" class="msg-menu__item" role="menuitem" data-act="copy">${MSG_MENU_ICO.copy}<span>Copiază</span></button>
+      ${mine ? `<span class="msg-menu__sep" role="separator"></span>
+      <button type="button" class="msg-menu__item msg-menu__item--danger" role="menuitem" data-act="delete">${icon('trash-2', { size: 20 })}<span>Șterge</span></button>` : ''}`;
+    document.body.appendChild(menu);
+    _fluxMenuEl = menu;
+    bubbleEl.classList.add('msg-bubble--menu');
+    _fluxPlaceMenu(menu, x, y);
+    menu.querySelector('.msg-menu__item')?.focus({ preventScroll: true });
+
+    const showEmojis = () => {
+      const mineReact = (_fluxReactionsByPost[postId] || []).find(r => r.user_id === BMAuth.user?.id);
+      menu.classList.add('msg-menu--emojis');
+      menu.innerHTML = `<div class="msg-menu__emojis" role="group" aria-label="Alege o reacție">${FLUX_REACTIONS.map(em =>
+        `<button type="button" class="msg-menu__emoji${mineReact && mineReact.emoji === em ? ' is-on' : ''}" data-emoji="${em}" aria-label="${em}">${em}</button>`).join('')}</div>`;
+      _fluxPlaceMenu(menu, x, y);
+      menu.querySelector('.msg-menu__emoji')?.focus({ preventScroll: true });
+    };
+
+    menu.addEventListener('click', e => {
+      const emoji = e.target.closest('.msg-menu__emoji');
+      if (emoji) { _fluxCloseMenu(); _fluxToggleReaction(postId, emoji.dataset.emoji); return; }
+      const item = e.target.closest('.msg-menu__item');
+      if (!item) return;
+      const act = item.dataset.act;
+      if (act === 'react') { showEmojis(); return; }
+      _fluxCloseMenu();
+      if (act === 'reply') _fluxStartReply({ id: postId, author: bubbleEl.dataset.authorName || 'Mesaj', snippet: text.replace(/\s+/g, ' ').slice(0, 120) });
+      else if (act === 'copy') _fluxCopyText(text);
+      else if (act === 'delete' && mine) _fluxDeleteMessage(postId);
     });
+    menu.addEventListener('keydown', e => {
+      const items = [...menu.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+
+    // closes on anything else: a click elsewhere, Escape, scrolling, resizing
+    const onDown = e => { if (!menu.contains(e.target)) _fluxCloseMenu(); };
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); _fluxCloseMenu(); } };
+    const onAway = () => _fluxCloseMenu();
     setTimeout(() => {
-      document.addEventListener('click', function close(e) {
-        if (!picker.contains(e.target) && e.target !== anchorBtn) { picker.remove(); document.removeEventListener('click', close); }
-      });
+      if (_fluxMenuEl !== menu) return;
+      document.addEventListener('pointerdown', onDown, true);
+      document.addEventListener('contextmenu', onDown, true);
     }, 0);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', onAway);
+    window.addEventListener('scroll', onAway, true);
+    _fluxMenuOff = () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('contextmenu', onDown, true);
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', onAway);
+      window.removeEventListener('scroll', onAway, true);
+    };
+  }
+
+  /* scroll to the message a reply points at and flash it */
+  function _fluxJumpToMessage(postId) {
+    const el = postId ? document.querySelector(`.msg-bubble[data-post-id="${postId}"]`) : null;
+    if (!el) { BM.toast('Mesajul original nu mai este în listă.', 'info'); return; }
+    el.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.remove('msg-bubble--flash');
+    void el.offsetWidth;
+    el.classList.add('msg-bubble--flash');
+    setTimeout(() => el.classList.remove('msg-bubble--flash'), 1800);
+  }
+
+  /* ─── The unsent message and the reply in progress survive a reload of the panel (switching to another browser tab and back rebuilds it) ─── */
+  let _fluxReply = null;          // { id, author, snippet } while a reply is being written
+  const _fluxDraftKey = () => 'bm_flux_draft_' + (classData ? classData.id : '') + '_' + (BMAuth.user ? BMAuth.user.id : '');
+  function _fluxSaveDraft() {
+    const input = document.getElementById('fluxComposerInput');
+    const text = input ? input.value : '';
+    try {
+      if (!text.trim() && !_fluxReply) localStorage.removeItem(_fluxDraftKey());
+      else localStorage.setItem(_fluxDraftKey(), JSON.stringify({ text, reply: _fluxReply, ts: Date.now() }));
+    } catch (e) { /* storage may be blocked */ }
+  }
+  function _fluxLoadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(_fluxDraftKey()) || 'null');
+      if (d && typeof d.text === 'string') return d;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function _fluxPaintReplyBar() {
+    const bar = document.getElementById('fluxReplyBar');
+    if (!bar) return;
+    bar.hidden = !_fluxReply;
+    if (!_fluxReply) { bar.innerHTML = ''; return; }
+    bar.innerHTML = `
+      <span class="msg-reply__ico">${MSG_MENU_ICO.reply}</span>
+      <span class="msg-reply__txt"><b>Răspunzi lui ${BM.esc(_fluxReply.author)}</b><span>${BM.esc(_fluxReply.snippet)}</span></span>
+      <button type="button" class="msg-reply__x" id="fluxReplyCancel" aria-label="Renunță la răspuns" title="Renunță la răspuns">${icon('x', { size: 14 })}</button>`;
+    document.getElementById('fluxReplyCancel').onclick = () => { _fluxCancelReply(); document.getElementById('fluxComposerInput')?.focus(); };
+  }
+  function _fluxStartReply(r) {
+    _fluxReply = r;
+    _fluxPaintReplyBar();
+    _fluxSaveDraft();
+    const input = document.getElementById('fluxComposerInput');
+    if (input) { input.focus({ preventScroll: false }); }
+  }
+  function _fluxCancelReply() {
+    _fluxReply = null;
+    _fluxPaintReplyBar();
+    _fluxSaveDraft();
   }
 
   async function _fluxToggleReaction(postId, emoji) {
@@ -2088,11 +2273,20 @@
       input.style.height = Math.min(input.scrollHeight, 140) + 'px';
       btn.disabled = !input.value.trim();
     };
-    input.addEventListener('input', () => { autoGrow(); _fluxBroadcastTyping(); });
+    input.addEventListener('input', () => { autoGrow(); _fluxBroadcastTyping(); _fluxSaveDraft(); });
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+      else if (e.key === 'Escape' && _fluxReply) { e.preventDefault(); e.stopPropagation(); _fluxCancelReply(); }
     });
     form.addEventListener('submit', e => { e.preventDefault(); _fluxSendMessage(); });
+
+    // what was typed but not sent (and the reply in progress) comes back after the panel is rebuilt or the page reloaded
+    const draft = _fluxLoadDraft();
+    if (draft) {
+      if (!input.value) input.value = draft.text;
+      if (draft.reply && draft.reply.id && !_fluxReply) _fluxReply = draft.reply;
+    }
+    _fluxPaintReplyBar();
     autoGrow();
   }
 
@@ -2105,22 +2299,37 @@
     btn.disabled = true;
     input.disabled = true;
     try {
-      const { data, error } = await BMAuth.supabase
-        .from('class_posts')
-        .insert({
-          class_id:          classData.id,
-          author_id:         BMAuth.user.id,
-          author_name:       BMAuth.displayName(),
-          author_avatar_url: BMAuth.avatarUrl() || null,
-          title:             null,
-          content
-        })
-        .select()
-        .single();
+      const row = {
+        class_id:          classData.id,
+        author_id:         BMAuth.user.id,
+        author_name:       BMAuth.displayName(),
+        author_avatar_url: BMAuth.avatarUrl() || null,
+        title:             null,
+        content
+      };
+      let replyDropped = false;
+      let res;
+      if (_fluxReply) {
+        res = await BMAuth.supabase.from('class_posts')
+          .insert(Object.assign({}, row, { reply_to: _fluxReply.id, reply_author: _fluxReply.author, reply_snippet: _fluxReply.snippet }))
+          .select().single();
+        // the reply columns come with a migration: until it is run the message still goes out, only without the link to the original
+        if (res.error && /reply_/i.test(res.error.message || '')) {
+          replyDropped = true;
+          res = await BMAuth.supabase.from('class_posts').insert(row).select().single();
+        }
+      } else {
+        res = await BMAuth.supabase.from('class_posts').insert(row).select().single();
+      }
+      const { data, error } = res;
       if (error) throw error;
+      if (replyDropped) BM.toast('Mesajul a fost trimis, dar răspunsul nu se poate lega încă de mesajul original.', 'info');
 
       input.value = '';
       input.style.height = 'auto';
+      _fluxReply = null;
+      _fluxPaintReplyBar();
+      try { localStorage.removeItem(_fluxDraftKey()); } catch (e) { /* ignore */ }
       BMPush?.sendClassPush(classData.id, 'message', { snippet: content.slice(0, 80) });
 
       // Realtime normally appends the bubble in well under a second — this
