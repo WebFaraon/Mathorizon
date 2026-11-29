@@ -1026,6 +1026,7 @@
       }
     }
   };
+  var SHAPE_MIN_K = 0.13;      // the smallest a stamped figure or body gets, as a fraction of its design size
   var SHAPE_IDS_2D = ['patrat', 'tri-echilateral', 'tri-isoscel', 'tri-dreptunghic', 'trapez', 'paralelogram', 'romb', 'pentagon', 'hexagon', 'octagon', 'stea', 'cerc', 'patrat-rotunjit', 'semicerc'];
   var SHAPE_IDS_3D = ['cub', 'prisma-triunghiulara', 'piramida-patrata', 'piramida-triunghiulara', 'trunchi-piramida-patrata', 'trunchi-piramida-triunghiulara', 'con', 'trunchi-con', 'cilindru', 'sfera'];
 
@@ -3605,8 +3606,10 @@
     var cx = (this._viewportW / 2 - this._panX) / this._scale;
     var cy = (this._viewportH / 2 - this._panY) / this._scale;
     // The figure is drawn at its design size around the origin and then scaled by 1 / zoom (zoom 1 = the whole board fits the window), so it
-    // covers the same part of the window at every zoom: smaller in board units when zoomed in, bigger when zoomed out. The line follows.
-    var k = 1 / Math.max(1e-6, this._zoom);
+    // covers the same part of the window at every zoom: smaller in board units when zoomed in, bigger when zoomed out. But never smaller than
+    // SHAPE_MIN_K (about 22 x 20 board units for the biggest ones): a tinier one cannot be worked on even at the maximum zoom. Past that
+    // limit it simply grows on the screen with the zoom, as everything else on the board does.
+    var k = Math.max(SHAPE_MIN_K, 1 / Math.max(1e-6, this._zoom));
     var scaleAt = function (pts) { return pts.map(function (p) { return { x: cx + p.x * k, y: cy + p.y * k }; }); };
     var built = def.build(0, 0);
     built = Array.isArray(built) ? built.map(scaleAt) : { subpaths: built.subpaths.map(scaleAt), hidden: built.hidden.map(scaleAt) };
@@ -3615,7 +3618,7 @@
     // SHAPE_DEFS's own comment.
     var visible = Array.isArray(built) ? built : built.subpaths;
     var hidden  = Array.isArray(built) ? [] : built.hidden;
-    var width = this._width * k;
+    var width = this._width;      // the line is as thick as the width picked in the toolbar (board units), whatever the zoom the figure is stamped at
     var path = visible.map(function (pts) {
       return pts.map(function (p, i) { return (i === 0 ? 'M ' : 'L ') + p.x + ' ' + p.y; }).join(' ');
     }).join(' ');
@@ -4502,7 +4505,9 @@
 
   Whiteboard.prototype._hitTolerance = function (objId, strokeWidth, pad) {
     var scale = this._inkScale(objId);
-    return ((strokeWidth || 2) / 2 + pad) * scale;
+    // the slack (pad) was a number of board units: far zoomed in a click 75 px away grabbed the figure, far zoomed out it had to be exact.
+    // It is now about the same few screen pixels it was at the default zoom (0.78 px per unit) at every zoom.
+    return (strokeWidth || 2) / 2 * scale + pad * 0.78 / this._scale;
   };
 
   // Eraser tool — drag over any of MY OWN strokes to delete them one at a
@@ -4995,7 +5000,11 @@
       // _hitTolerance is — see its own comment — or a shrunk shape's halo
       // stays frozen at its original size and comically swallows it whole.
       var haloScale = self._inkScale(id);
-      var haloWidth = ((obj.strokeWidth || 2) + 3) * haloScale;
+      // a figure, a text, a formula or a picture: its own line plus about 4 screen pixels (3 board units were 100 px when zoomed far in);
+      // freehand ink keeps the older rule
+      var haloWidth = (obj.data.isShape || obj.data.isText || obj.data.isImage)
+        ? (obj.strokeWidth || 0) * haloScale + 4 / self._scale
+        : ((obj.strokeWidth || 2) + 3) * haloScale;
       subpaths.forEach(function (pts) {
         drawHaloSeg(ctx, pts, 'rgba(37,99,235,0.45)', haloWidth, 1);
       });
