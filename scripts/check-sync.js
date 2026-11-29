@@ -894,6 +894,22 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
     ok(m.groups.length === 0, 'the Remunerare tab is not read as a group: ' + m.groups.length);
     ok(m.meta.yearFrom >= 2025 && m.meta.yearTo === m.meta.yearFrom + 1 && m.meta.yearGuessed === true, 'a file name without a year gets the current school year: ' + JSON.stringify(m.meta));
   }
+  // a NEW register (general tabs, no group tab yet) is read and its checks stored; a register that HAD groups and now shows none is refused (access lost, structure broken)
+  {
+    const { syncWorkbook } = await import(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'sync-core.mjs'));
+    const data = { title: 'Registru - Hibrid - Nume Prenume', tabs: [{ title: 'Total achitări', sheetId: 1, values: [] }, { title: 'Disponibilitate', sheetId: 2, values: [] }, { title: 'Remunerare', sheetId: 3, values: [['Remunerarea profesorilor']] }] };
+    const mk = hashes => ({ hashes: async () => new Map(hashes), applyGroup: async () => {}, prune: async () => 0 });
+    const wb = { id: 'w1', spreadsheet_id: 's', title: 't', school_year_from: null, drive_modified: null, last_full_sync_at: null, teacher_data: {} };
+    const r1 = await syncWorkbook({ wb, read: async () => data, peek: async () => null, db: mk([]), force: true });
+    ok(r1.full && r1.seen === 0 && Array.isArray(r1.issues && r1.issues.items), 'a new register with no group tab is read, issues are kept: ' + JSON.stringify(Object.keys(r1)));
+    let threw = false;
+    try { await syncWorkbook({ wb, read: async () => data, peek: async () => null, db: mk([['5', 'h']]), force: true }); } catch (e) { threw = /nicio grupă/.test(e.message); }
+    ok(threw, 'a register that had groups and now shows none is refused');
+    const none = { title: 'Altceva', tabs: [{ title: 'Foaie1', sheetId: 9, values: [] }] };
+    let threw2 = false;
+    try { await syncWorkbook({ wb, read: async () => none, peek: async () => null, db: mk([]), force: true }); } catch (e) { threw2 = /nicio grupă/.test(e.message); }
+    ok(threw2, 'a file with no general tabs is not taken for a register');
+  }
   console.log(`SYNC: ${pass} checks passed, ${fail} failed`);
   if (fail) { console.log(fails.join('\n')); process.exit(1); }
 })();

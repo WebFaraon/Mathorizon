@@ -104,9 +104,11 @@ export async function syncWorkbook({ wb, read, peek, db, force }) {
   const m = parseWorkbook(book, { yearFrom: wb.school_year_from || null });
   if (wb.school_year_from && !titleHasYear(data.title)) out.notes.push('anul școlar nu se vede în titlu: am folosit anul din setări');
   out.issues = packIssues(validate(m, linkPeople(m)));
-  if (!m.groups.length) throw new Error('Registrul nu arată nicio grupă: nu schimb nimic (poate accesul lipsește sau structura s-a stricat).');
   const sheetOf = new Map(data.tabs.map(t => [t.title, t.sheetId]));
   const stored = await db.hashes(wb.id);
+  // No group at all is an error ONLY when the platform already has groups of this register (access lost or the structure broken: change nothing) or the file does not look like a
+  // register. A NEW register with its general tabs and no group tab yet (groups are made later, from the console) is read normally: its checks are stored and nothing is pruned.
+  if (!m.groups.length && (stored.size > 0 || !(m.total || m.availability))) throw new Error('Registrul nu arată nicio grupă: nu schimb nimic (poate accesul lipsește sau structura s-a stricat).');
   const keep = [];
   for (const g of m.groups) {
     out.seen++;
