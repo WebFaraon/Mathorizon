@@ -69,7 +69,8 @@
 
   const SUBJECTS = ['Matematica', 'L.română', 'Fizica', 'Istoria', 'Chimie', 'Biologie', 'Engleza', 'Geografie'];
   const GRADES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-  const LEVELS = ['4-5', '5-6', '6-7', '7-8', '8-9', '9-10'];
+  const LADDER = ['4-5', '5-6', '6-7', '7-8', '8-9', '9-10'];                  // the levels of the ladder (demo groups use only these)
+  const LEVELS = ['Repetat', ...LADDER];                                         // every level the registers have (their list in CONFIGURARI): "Repetat" is a group of its own, not a step of the ladder
 
   const GROUP_STATUS = [
     { id: 'activ', name: 'Activ' },
@@ -182,7 +183,7 @@
       id: 'g' + String(i + 1).padStart(3, '0'),
       project, regime, subject, grade,
       profile: gi >= 9 ? (R() < 0.62 ? 'Real' : 'Uman') : null,
-      level: pick(LEVELS),
+      level: pick(LADDER),
       size, status, teacher: teacher.id,
       days: days.slice(), start, duration,
       room: null,
@@ -249,7 +250,7 @@
       manager: pick(managers).id,
       balance,
       presence: pres,
-      level: pick(LEVELS),
+      level: pick(LADDER),
       group: group ? group.id : null,
       joinedAt: iso(addDays(today, -int(3, 380)))
     };
@@ -438,7 +439,7 @@
   }
 
   /* ---- transfers ---- */
-  const LEVEL_I = l => LEVELS.indexOf(l);
+  const LEVEL_I = l => (l === 'Repetat' ? 100 : LADDER.indexOf(l));            // a repeat group is far from every step of the ladder, and next to another repeat group
   /* The groups a set of students could move to: the same way of teaching (an offline group only offers offline groups,
      an online one only online groups), the same subject, grade and profile, not closed, with room for all of them, never
      one they already were in. Ordered: if the group he leaves is Activ, the Activ groups come first; then by level (the

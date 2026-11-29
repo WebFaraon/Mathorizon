@@ -793,6 +793,8 @@ html body.pm:has(#classRoot) .cd-level--green { background: #EAF6D2; border-colo
 html body.pm:has(#classRoot) .cd-level--blue { background: #EFE9FB; border-color: #D3C6EE; color: #4B2A86; }
 html body.pm:has(#classRoot) .cd-level--amber { background: #FFF3E0; border-color: #F5D39B; color: #94500A; }
 html body.pm:has(#classRoot) .cd-level--red { background: #FDEBEF; border-color: #F4C1CC; color: #A01E3A; }
+html body.pm:has(#classRoot) .cd-level--grey { background: #EEEBF5; border-color: #D5CFE4; color: #5A5278; }
+html[data-theme="dark"] body.pm:has(#classRoot) .cd-level--grey { background: #2A2540; border-color: #4A4466; color: #C9C2E0; }
 html[data-theme="dark"] body.pm:has(#classRoot) .cd-level--green { background: #25351A; border-color: #3F6B00; color: #B6E83A; }
 html[data-theme="dark"] body.pm:has(#classRoot) .cd-level--blue { background: #2E2350; border-color: #4D3C85; color: #D8C8FA; }
 html[data-theme="dark"] body.pm:has(#classRoot) .cd-level--amber { background: #3A2A12; border-color: #7A5418; color: #FFC878; }
@@ -813,6 +815,8 @@ html body.pm:has(#classRoot) #nivelPicker .cls-day-chip {
 }
 html body.pm:has(#classRoot) #nivelPicker .cls-day-chip::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #9A8FB8; box-shadow: 0 0 0 3px rgba(154, 143, 184, 0.22); }
 html body.pm:has(#classRoot) #nivelPicker .cls-day-chip[data-level="9-10"]::before { background: #6BB000; box-shadow: 0 0 0 3px rgba(107, 176, 0, 0.22); }
+html body.pm:has(#classRoot) #nivelPicker .cls-day-chip[data-level="8-9"]::before { background: #6BB000; box-shadow: 0 0 0 3px rgba(107, 176, 0, 0.22); }
+html body.pm:has(#classRoot) #nivelPicker .cls-day-chip[data-level="4-5"]::before { background: #E0405E; box-shadow: 0 0 0 3px rgba(224, 64, 94, 0.22); }
 html body.pm:has(#classRoot) #nivelPicker .cls-day-chip[data-level="7-8"]::before { background: #6B3FC4; box-shadow: 0 0 0 3px rgba(107, 63, 196, 0.22); }
 html body.pm:has(#classRoot) #nivelPicker .cls-day-chip[data-level="6-7"]::before { background: #F29A1A; box-shadow: 0 0 0 3px rgba(242, 154, 26, 0.22); }
 html body.pm:has(#classRoot) #nivelPicker .cls-day-chip[data-level="5-6"]::before { background: #E0405E; box-shadow: 0 0 0 3px rgba(224, 64, 94, 0.22); }

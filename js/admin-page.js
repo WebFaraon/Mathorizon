@@ -78,6 +78,9 @@
     '7-8':  { label:'OK',         cls:'tag--blue'  },
     '6-7':  { label:'Mediocru',   cls:'tag--amber' },
     '5-6':  { label:'Slab',       cls:'tag--red'   },
+    '8-9':  { label:'Bun',        cls:'tag--green' },
+    '4-5':  { label:'Foarte slab', cls:'tag--red'  },
+    'Repetat': { label:'Repetare', cls:'tag--blue' },
   };
 
   /* ── Professor section ── */

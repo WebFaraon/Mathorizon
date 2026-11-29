@@ -528,6 +528,7 @@ body:has(#classRoot) {
   .cd-level--blue { background: transparent; color: var(--k-blue); }
   .cd-level--amber { background: transparent; color: var(--k-orange-ink); }
   .cd-level--red { background: transparent; color: var(--k-red); }
+  .cd-level--grey { background: transparent; color: var(--k-ink-2, #6B6290); }
 }
 
 /* ---- Motion: the plate powers on, the tab keys drop in, panels are dealt.

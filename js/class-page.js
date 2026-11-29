@@ -2520,11 +2520,16 @@
     // word about their own group. Color still carries the same tiering.
     const mathLevelMap = {
       '9-10': { cls: 'cd-level--green' },
+      '8-9':  { cls: 'cd-level--green' },
       '7-8':  { cls: 'cd-level--blue'  },
       '6-7':  { cls: 'cd-level--amber' },
       '5-6':  { cls: 'cd-level--red'   },
+      '4-5':  { cls: 'cd-level--red'   },
+      'Repetat': { cls: 'cd-level--grey' },
     };
     const lvl      = classData.math_level ? mathLevelMap[classData.math_level] : null;
+    // a class made from a register group takes its level from the register (cell A6 of the group's tab) at every read: a level typed here would be overwritten, so it is only shown
+    const fromRegister = !!classData.reg_group_id;
     const maxEl    = classData.max_students;
     const grade    = classData.school_grade;
 
@@ -2552,12 +2557,12 @@
           <span class="cd-info-card__detail-lbl">Format</span>
           <span class="cd-info-card__detail-val">${classData.lesson_type === 'online' ? 'Online' : 'Offline'}</span>
         </div>` : ''}
-        <div class="cd-info-card__detail cd-info-card__detail--clickable" id="nivelDetailRow" title="Click pentru a schimba nivelul grupei">
+        <div class="cd-info-card__detail${fromRegister ? '' : ' cd-info-card__detail--clickable'}"${fromRegister ? ' title="Nivelul grupei se schimbă în registru"' : ' id="nivelDetailRow" title="Click pentru a schimba nivelul grupei"'}>
           <span class="cd-info-card__detail-icon">${crIco('nivel', 34)}</span>
           <span class="cd-info-card__detail-lbl">Nivel</span>
           ${lvl
             ? `<span class="cd-level-badge ${lvl.cls}">${BM.esc(classData.math_level)}</span>`
-            : `<span class="cd-info-card__detail-val cd-info-card__detail-val--muted">Setează</span>`}
+            : `<span class="cd-info-card__detail-val cd-info-card__detail-val--muted">${fromRegister ? 'Nealeasă' : 'Setează'}</span>`}
         </div>
       </div>`;
 
@@ -2583,7 +2588,7 @@
   // recreated.
   function openNivelModal() {
     document.getElementById('nivelModal')?.remove();
-    const levels = ['9-10', '7-8', '6-7', '5-6'];
+    const levels = ['9-10', '8-9', '7-8', '6-7', '5-6', '4-5', 'Repetat'];       // the levels of the registers
     const current = classData.math_level;
 
     const modal = document.createElement('div');
