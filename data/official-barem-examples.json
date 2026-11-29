@@ -2003,5 +2003,63 @@
       }
     ],
     "subcategoryId": "integrale"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Inecuație irațională cu necunoscuta și în afara radicalului",
+    "enunt": "Rezolvați în $\\mathbb{R}$ inecuația\n$$\\sqrt{2+x} \\ge x$$",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea totalității de sisteme: $x < 0$ și $2 + x \\ge 0$, sau $x \\ge 0$ și $2 + x \\ge x^2$ (câte 2 p. pentru fiecare sistem)",
+        "puncte_maxime": 4
+      },
+      {
+        "nr": 2,
+        "descriere": "Rezolvarea inecuației $2 + x \\ge x^2$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea răspunsului corect: $\\boxed{[-2; 2]}$",
+        "puncte_maxime": 2
+      }
+    ],
+    "subcategoryId": "inec-irationale"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Inecuație irațională cu factor trigonometric",
+    "enunt": "Rezolvați în $\\mathbb{R}$ inecuația\n$$\\left(\\sqrt{4 - x^2} - x\\right)(1 + \\sin x) \\le 0$$",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea $x \\in [-2; 2]$",
+        "puncte_maxime": 1
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $1 + \\sin x \\ge 0$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea și rezolvarea inecuației $\\sqrt{4 - x^2} - x \\le 0$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 4,
+        "descriere": "Rezolvarea pe $[-2; 2]$ a ecuației $1 + \\sin x = 0$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 5,
+        "descriere": "Obținerea răspunsului corect: $\\boxed{\\left[\\sqrt{2}; 2\\right] \\cup \\left\\{-\\frac{\\pi}{2}\\right\\}}$",
+        "puncte_maxime": 1
+      }
+    ],
+    "subcategoryId": "inec-irationale"
   }
 ]

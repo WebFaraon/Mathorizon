@@ -21,7 +21,7 @@
      See renderExercises/renderFilterBar below for what this toggles. ---- */
   const RARITY_SUBCATS = new Set([
     'calcul-algebric', 'polinoame', 'complexe',
-    'inec-rationale', 'ec-irationale', 'ec-exp', 'ec-log', 'inec-log', 'inec-exp', 'trigonometrie',
+    'inec-rationale', 'inec-irationale', 'ec-irationale', 'ec-exp', 'ec-log', 'inec-log', 'inec-exp', 'trigonometrie',
     'geo-plana', 'geo-spatiu',
     'limite', 'derivate', 'integrale', 'siruri', 'progresii',
     'ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6', 'ex7', 'ex8', 'ex9', 'ex10', 'ex11', 'ex12'   // clasa a 9-a: itemii examenului
