@@ -25,7 +25,7 @@ const serialDate = cell => {
   const mi = dt.getUTCMonth();
   return { y: dt.getUTCFullYear(), mi, d: dt.getUTCDate(), weekday: ((dt.getUTCDay() + 6) % 7) + 1, name: MONTHS[mi][0].toUpperCase() + MONTHS[mi].slice(1) };
 };
-const GENERAL = new Set(['total achitari', 'disponibilitate', 'disponibilitate vara', 'configurari']);
+const GENERAL = new Set(['total achitari', 'disponibilitate', 'disponibilitate vara', 'configurari', 'remunerare']);      // 'remunerare': the pay-rates tab of the newest registers, not a group
 const DAYS = { luni: 1, marti: 2, miercuri: 3, joi: 4, vineri: 5, sambata: 6, sambat: 6, duminica: 7 };
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const MARK = { 'prezent': 'P', 'absent': 'A', 'prima lectie gratuita': 'G', 'absent motivat': 'M', 'absent prima lectie gratuita': 'B' };
@@ -279,6 +279,8 @@ function parseTotal(book, name) {
 export function parseWorkbook(book, opts) {
   const meta = titleOf(book.source || '');
   if (opts && opts.yearFrom && !meta.yearFrom) { meta.yearFrom = opts.yearFrom; meta.yearTo = opts.yearFrom + 1; }       // the school year set by hand, when the title has none
+  // a file name without a school year ("Registru - Hibrid - Nume") and none set by hand: the CURRENT school year (September to August), said in the checks as "year-inferred"
+  if (!meta.yearFrom) { const d = new Date(); const y = d.getUTCMonth() >= 7 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; meta.yearFrom = y; meta.yearTo = y + 1; meta.yearGuessed = true; }
   const year = meta.yearFrom;
   const names = book.sheetNames;
   const find = k => names.find(n => plain(n) === k);

@@ -886,6 +886,14 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
       ok(sameSecret('abc123', 'abc123') && !sameSecret('abc123', 'abc124') && !sameSecret('abc', 'abcd') && !sameSecret('', '') && !sameSecret(null, 'x') && !sameSecret('x', undefined), 'hook: the key is compared whole, an empty key never matches');
     }
   }
+  // the newest registers have a fourth general tab, "Remunerare" (pay rates): it is not a group; and a file name without a school year gets the current one
+  {
+    const { valuesBook } = await import(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'sync-core.mjs'));
+    const rem = [['Remunerarea profesorilor, lecții online (lei / lecție)'], [], [], [], ['lei / lecție'], [], [], [], [], ['REMUNERAREA CU ELEVI EXTRA'], ['Nivel'], ['Nivel 1']];
+    const m = parseWorkbook(valuesBook({ tabs: [{ title: 'Total achitări', values: [] }, { title: 'Disponibilitate', values: [] }, { title: 'Remunerare', values: rem }] }, 'Registru - Hibrid - Nume Prenume.xlsx'));
+    ok(m.groups.length === 0, 'the Remunerare tab is not read as a group: ' + m.groups.length);
+    ok(m.meta.yearFrom >= 2025 && m.meta.yearTo === m.meta.yearFrom + 1 && m.meta.yearGuessed === true, 'a file name without a year gets the current school year: ' + JSON.stringify(m.meta));
+  }
   console.log(`SYNC: ${pass} checks passed, ${fail} failed`);
   if (fail) { console.log(fails.join('\n')); process.exit(1); }
 })();

@@ -59,7 +59,7 @@ async function send(token, method, url, body) {
   }
 }
 
-const GENERAL = new Set(['total achitari', 'disponibilitate', 'disponibilitate vara', 'configurari']);
+const GENERAL = new Set(['total achitari', 'disponibilitate', 'disponibilitate vara', 'configurari', 'remunerare']);      // 'remunerare': the pay-rates tab of the newest registers, not a group
 const plain = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const q = t => "'" + t.replace(/'/g, "''") + "'";
 
