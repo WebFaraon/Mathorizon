@@ -43,7 +43,7 @@ export function validate(model, linked) {
     const paid = round2(T.payments.reduce((t, p) => t + (p.sum || 0), 0));
     if (T.paidTotal != null && !near(paid, T.paidTotal, 0.5)) add('warn', 'paid-total', tab, 'E2', `Suma achitată din registru (${T.paidTotal}) diferă de suma plăților din listă (${paid}).`);
     const earned = round2(groups.filter(inTotal).reduce((t, g) => t + (g.cachedTotalPay || 0), 0));
-    if (T.earnedTotal != null && !near(earned, T.earnedTotal, 1)) add('warn', 'earned-total', tab, 'E3', `„Suma pentru toate lecțiile” din registru (${T.earnedTotal}) diferă de suma grupelor din listă (${earned}).`);
+    if (T.earnedTotal != null && !near(earned, T.earnedTotal, 1)) add('warn', 'earned-total', tab, 'E3', `„Suma pentru toate lecțiile” din registru (${T.earnedTotal}) diferă de suma grupelor din listă (${earned}).` + (near(T.earnedTotal, 0, 0.5) && earned > 0 ? ' Dacă și celelalte totaluri sunt 0, coloana H din „Total achitări” nu are formule (totalurile adună din ea) sau registrul nu a recalculat încă.' : ''));
   }
 
   /* ---- what the teacher can do ---- */
