@@ -339,8 +339,15 @@ export function plan(book, cmd) {
   const fn = PLANNERS[cmd.type];
   if (!fn) return invalid('type', 'Comandă necunoscută: ' + cmd.type);
   if (!book.sheetNames.includes(cmd.tab)) return invalid('tab', 'Fila nu există în registru.');
-  return fn(book, cmd, readConfig(book));
+  const cfg = readConfig(book);
+  if (cfg.broken && LIST_COMMANDS.has(cmd.type)) return invalid('config-broken', BROKEN_MSG);
+  return fn(book, cmd, cfg);
 }
+
+/* The commands that write something checked against the lists of CONFIGURARI (managers, states...). When CONFIGURARI shows #REF! (the register was never allowed to import
+   from the master file) the lists are empty, the checks cannot run and the dropdown cells refuse the write: a half-made group or student. Refused before anything is written. */
+export const LIST_COMMANDS = new Set(['ADD_STUDENT', 'SET_MANAGER', 'SET_GROUP', 'REPL_TAB_UPDATE']);
+export const BROKEN_MSG = 'CONFIGURARI din registru nu se citește (#REF!): importul din fișierul-mamă nu e permis. Deschide registrul, apasă „Permite accesul” pe CONFIGURARI și încearcă din nou. Nu am scris nimic.';
 
 export const COMMANDS = Object.keys(PLANNERS);
 
@@ -355,6 +362,7 @@ export const COMMANDS = Object.keys(PLANNERS);
 export function planTransfer(bookFrom, bookTo, cmd) {
   if (!bookFrom.sheetNames.includes(cmd.fromTab) || !bookTo.sheetNames.includes(cmd.toTab)) return invalid('tab', 'Una din file nu mai există în registru.');
   const sF = bookFrom.sheet(cmd.fromTab), sT = bookTo.sheet(cmd.toTab), cfg = readConfig(bookTo);
+  if (cfg.broken) return invalid('config-broken', BROKEN_MSG);
   const old = locate(sF, cmd.student);
   if (!old) return NOT_FOUND();
   const oldStatus = norm(sF.text(8, old.col));

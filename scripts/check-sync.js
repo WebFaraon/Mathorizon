@@ -916,6 +916,23 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
     const plainCells = toCells([['a', '=1+1']], [['a', 2]]);
     ok(plainCells.A1.v === 'a' && plainCells.B1.f === '1+1' && plainCells.B1.v === 2, 'plain cells and formulas with values are unchanged');
   }
+  // CONFIGURARI that shows #REF! (the register was never allowed to import from the master file): the commands that need its lists are refused before anything is written, a payment is not
+  {
+    const dir = 'file:///' + path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru').replace(/\\/g, '/') + '/';
+    const { MemoryBook: MB } = await import(dir + 'memory-book.mjs');
+    const { plan: pl } = await import(dir + 'commands.mjs');
+    const { planNewGroup } = await import(dir + 'newgroup.mjs');
+    const cells = { A1: { v: 'Grup cu 4 elevi' }, A3: { v: 'Se completează' }, D1: { v: 'Ana Test+37360000001' }, D3: { v: 0, f: 'sum(0)' }, D4: { v: 0, f: 'sum(0)' }, D7: { v: 'X' }, D8: { v: 'Activ' } };
+    const broken = new MB({ G: { cells }, CONFIGURARI: { hidden: true, cells: { A1: { v: '#REF!' }, B1: { v: '#REF!' } } } }, 'b.xlsx');
+    const good = new MB({ G: { cells }, CONFIGURARI: { hidden: true, cells: { A1: { v: 'Manager' }, A2: { v: 'Ion Test' }, B1: { v: 'Starea grupului' }, B2: { v: 'Activ' } } } }, 'g.xlsx');
+    const stu = { id: 'c1', type: 'ADD_STUDENT', tab: 'G', name: 'Test Beta', phone: '060000002', manager: 'Ion Test', status: 'Oră de probă' };
+    const r1 = pl(broken, stu), r2 = pl(broken, { id: 'c2', type: 'SET_MANAGER', tab: 'G', student: { col: 4, name: 'Ana Test', phone: '060000001' }, manager: 'Ion Test' });
+    const r3 = pl(broken, { id: 'c3', type: 'ADD_PAYMENT', tab: 'G', student: { col: 4, name: 'Ana Test', phone: '060000001' }, amount: 10 });
+    const r4 = planNewGroup({ tabs: [{ title: 'G' }], template: { title: 'G' }, config: { broken: true }, configCells: {}, total: null, cmd: { id: 'c4', type: 'NEW_GROUP', group: { size: 4, subject: 'Matematica', grade: 'VII', days: [2], start: 17, duration: 1, teacherLevel: 3 } } });
+    ok(r1.ok === false && r1.code === 'config-broken' && r2.ok === false && r2.code === 'config-broken' && r4.ok === false && r4.code === 'config-broken', 'a register whose CONFIGURARI shows #REF!: ADD_STUDENT, SET_MANAGER and NEW_GROUP are refused with config-broken: ' + [r1.code, r2.code, r4.code]);
+    ok(r3.ok === true, 'a payment does not need the lists: it still goes through on a broken CONFIGURARI: ' + JSON.stringify(r3).slice(0, 120));
+    ok(pl(good, stu).ok === true, 'the same student on a register with readable lists is accepted: ' + JSON.stringify(pl(good, stu)).slice(0, 140));
+  }
   // the payments table of the new Total achitări has a title and a column header above its rows: they are not payments
   {
     const { valuesBook } = await import(core);

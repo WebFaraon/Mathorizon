@@ -70,6 +70,7 @@ export { firstFree } from './total.mjs';
 export function planNewGroup({ tabs, template, config, configCells, total, cmd }) {
   const g = cmd.group || {};
   const cfg = config || {};
+  if (cfg.broken) return invalid('config-broken', 'CONFIGURARI din registru nu se citește (#REF!): importul din fișierul-mamă nu e permis. Deschide registrul, apasă „Permite accesul” pe CONFIGURARI și încearcă din nou. Nu am scris nimic.');
   const size = +g.size, days = (g.days || []).map(Number), duration = +g.duration || 1, start = +g.start;
   if (!SIZES.includes(size)) return invalid('size', 'Formatul grupei trebuie să fie 1, 2, 3, 4, 5, 6, 8 sau 10 elevi.');
   const mode = /^online/i.test(String(g.mode || '')) ? 'Online' : 'Offline';
