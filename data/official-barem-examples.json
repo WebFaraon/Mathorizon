@@ -2476,5 +2476,333 @@
       }
     ],
     "subcategoryId": "inec-log"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Ecuație trigonometrică cu radical la numitor",
+    "enunt": "Rezolvați în $\\mathbb{R}$ ecuația\n$$\\frac{2\\cos^2 x + \\cos x}{\\sqrt{\\sin x}} = 0$$",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea sistemului: $\\sin x > 0$ și $\\cos x = 0$ sau $\\cos x = -\\frac{1}{2}$ (1 p. pentru $\\sin x > 0$; 1 p. pentru $\\cos x = 0$ sau $\\cos x = -\\frac{1}{2}$)",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Rezolvarea, în condiția $\\sin x > 0$, a ecuației $\\cos x = 0$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Rezolvarea, în condiția $\\sin x > 0$, a ecuației $\\cos x = -\\frac{1}{2}$",
+        "puncte_maxime": 3
+      },
+      {
+        "nr": 4,
+        "descriere": "Scrierea răspunsului corect",
+        "puncte_maxime": 1
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Valoarea unei expresii cu sin 2x și tg x",
+    "enunt": "Determinați valoarea expresiei $E(x) = 169\\sin(2x) - 50\\operatorname{tg} x$, dacă se cunoaște că $\\sin x = \\frac{12}{13}$, $x \\in \\left(\\frac{\\pi}{2}; \\pi\\right)$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea $\\cos^2 x = \\frac{25}{169}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $\\cos x = -\\frac{5}{13}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea valorii $E(x)$, cu răspunsul $\\boxed{0}$ (câte 2 p. pentru fiecare termen al expresiei)",
+        "puncte_maxime": 4
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Expresie trigonometrică cu diferența puterilor a patra",
+    "enunt": "Fie $E(\\alpha) = (\\sin\\alpha + \\cos\\alpha)^2 + \\sin^4\\alpha - \\cos^4\\alpha$. Arătați că $E\\left(\\frac{\\pi}{8}\\right)$ este un număr natural.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "$(\\sin\\alpha + \\cos\\alpha)^2 = 1 + \\sin(2\\alpha)$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $\\sin^4\\alpha - \\cos^4\\alpha = \\sin^2\\alpha - \\cos^2\\alpha = -\\cos(2\\alpha)$",
+        "puncte_maxime": 3
+      },
+      {
+        "nr": 3,
+        "descriere": "$E\\left(\\frac{\\pi}{8}\\right) = 1 + \\sin\\frac{\\pi}{4} - \\cos\\frac{\\pi}{4} = 1$, deci $E\\left(\\frac{\\pi}{8}\\right) \\in \\mathbb{N}$",
+        "puncte_maxime": 3
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Ecuație trigonometrică pentru unghiul unui triunghi",
+    "enunt": "Într-un triunghi, $\\alpha$ este măsura în grade a unui unghi. Determinați $\\alpha$, dacă se cunoaște că $\\cos(2\\alpha) + \\sin\\alpha - 1 = 0$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea ecuației $\\sin\\alpha - 2\\sin^2\\alpha = 0$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea totalității $\\sin\\alpha = 0$ sau $\\sin\\alpha = \\frac{1}{2}$ (câte 1 p. pentru fiecare ecuație)",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Rezolvarea ecuației $\\sin\\alpha = 0$, în condiția $\\alpha \\in (0^\\circ; 180^\\circ)$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 4,
+        "descriere": "Rezolvarea ecuației $\\sin\\alpha = \\frac{1}{2}$, în condiția $\\alpha \\in (0^\\circ; 180^\\circ)$, și scrierea răspunsului corect: $\\boxed{\\{30^\\circ; 150^\\circ\\}}$",
+        "puncte_maxime": 2
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Expresie cu cosinusuri redusă la cos 2α",
+    "enunt": "Fie expresia $E(\\alpha) = (\\cos\\alpha + 1)^2 + (\\cos\\alpha - 1)^2 - 3$. Arătați că valoarea expresiei $2\\sqrt{3} \\cdot E(15^\\circ)$ este un număr natural.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea $E(\\alpha) = 2\\cos^2\\alpha - 1$",
+        "puncte_maxime": 3
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $E(\\alpha) = \\cos(2\\alpha)$",
+        "puncte_maxime": 3
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea $2\\sqrt{3}\\,E(15^\\circ) = 3$",
+        "puncte_maxime": 2
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Numărul de soluții ale unei ecuații cu cos și tg",
+    "enunt": "Determinați numărul de soluții reale ale ecuației $\\dfrac{13\\cos\\alpha + 5}{5\\operatorname{tg}\\alpha + 12} = 0$, care aparțin intervalului $(-\\pi; \\pi)$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea sistemului $13\\cos\\alpha + 5 = 0$ și $5\\operatorname{tg}\\alpha + 12 \\ne 0$ (câte 1 p. pentru fiecare condiție)",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea, din $\\cos\\alpha = -\\frac{5}{13}$, a totalității $\\sin\\alpha = \\frac{12}{13}$ sau $\\sin\\alpha = -\\frac{12}{13}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea, pentru $\\sin\\alpha = \\frac{12}{13}$ și $\\cos\\alpha = -\\frac{5}{13}$, a valorii $\\operatorname{tg}\\alpha = -\\frac{12}{5}$; obținerea, pentru $\\sin\\alpha = -\\frac{12}{13}$ și $\\cos\\alpha = -\\frac{5}{13}$, a valorii $\\operatorname{tg}\\alpha = \\frac{12}{5}$",
+        "puncte_maxime": 3
+      },
+      {
+        "nr": 4,
+        "descriere": "Obținerea răspunsului corect: o soluție, $\\boxed{1}$",
+        "puncte_maxime": 1
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Valoarea unui unghi din tangenta sumei",
+    "enunt": "Determinați valoarea lui $\\beta \\in \\left(\\frac{\\pi}{2}; \\pi\\right)$, pentru care $\\operatorname{tg}(\\alpha + \\beta) = 2$ și $\\operatorname{tg}\\alpha = -3$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea $\\frac{-3 + \\operatorname{tg}\\beta}{1 + 3\\operatorname{tg}\\beta} = 2$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $\\operatorname{tg}\\beta = -1$",
+        "puncte_maxime": 3
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea $\\beta = \\boxed{\\frac{3\\pi}{4}}$",
+        "puncte_maxime": 3
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Sinusul unei sume cu unghiul în cadranul al treilea",
+    "enunt": "Calculați $\\sin\\left(\\alpha + \\frac{\\pi}{3}\\right)$, dacă se cunoaște că $\\cos\\alpha = -\\frac{3}{5}$ și $\\alpha \\in \\left[\\pi; \\frac{3\\pi}{2}\\right]$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea totalității $\\sin\\alpha = -\\frac{4}{5}$ sau $\\sin\\alpha = \\frac{4}{5}$",
+        "puncte_maxime": 3
+      },
+      {
+        "nr": 2,
+        "descriere": "Selectarea, în condiția $\\alpha \\in \\left[\\pi; \\frac{3\\pi}{2}\\right]$, a valorii $\\sin\\alpha = -\\frac{4}{5}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Calcularea valorii $\\sin\\left(\\alpha + \\frac{\\pi}{3}\\right) = \\boxed{\\frac{-4 - 3\\sqrt{3}}{10}}$",
+        "puncte_maxime": 3
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Ecuație trigonometrică cu domeniul dat de un radical",
+    "enunt": "Rezolvați în $\\mathbb{R}$ ecuația\n$$\\frac{18\\cos^2 x + 12\\sin^2 x + 11\\sqrt{3}\\cos x}{\\sqrt{\\pi x - x^2}} = 0$$",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea ecuației $6\\cos^2 x + 11\\sqrt{3}\\cos x + 12 = 0$",
+        "puncte_maxime": 1
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $x \\in (0; \\pi)$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea totalității $\\cos x = -\\frac{4\\sqrt{3}}{3}$ sau $\\cos x = -\\frac{\\sqrt{3}}{2}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 4,
+        "descriere": "Rezolvarea ecuației $\\cos x = -\\frac{4\\sqrt{3}}{3}$",
+        "puncte_maxime": 1
+      },
+      {
+        "nr": 5,
+        "descriere": "Rezolvarea pe $(0; \\pi)$ a ecuației $\\cos x = -\\frac{\\sqrt{3}}{2}$, cu răspunsul $\\boxed{\\left\\{\\frac{5\\pi}{6}\\right\\}}$",
+        "puncte_maxime": 2
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Expresie cu unghi înjumătățit și sin α dat",
+    "enunt": "Fie expresia $E(\\alpha) = \\left(\\sin\\frac{\\alpha}{2} + 3\\cos\\frac{\\alpha}{2}\\right)^2$. Determinați valoarea expresiei $E(\\alpha)$, dacă se cunoaște că $\\alpha \\in \\left(\\frac{\\pi}{2}; \\pi\\right)$ și $\\sin\\alpha = \\frac{4}{5}$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea $E(\\alpha) = 1 + 6\\sin\\frac{\\alpha}{2}\\cos\\frac{\\alpha}{2} + 8\\cos^2\\frac{\\alpha}{2}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $E(\\alpha) = 5 + 3\\sin\\alpha + 4\\cos\\alpha$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea $\\cos\\alpha = -\\frac{3}{5}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 4,
+        "descriere": "Obținerea $E(\\alpha) = \\boxed{5}$",
+        "puncte_maxime": 2
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Expresie cu fracții trigonometrice și unghiul 5π/8",
+    "enunt": "Fie $E(x) = \\dfrac{\\sin x + \\cos x}{\\sin x - \\cos x} + \\dfrac{\\sin x - \\cos x}{\\sin x + \\cos x}$. Determinați $E\\left(\\frac{5\\pi}{8}\\right)$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea $E(x) = \\frac{(\\sin x + \\cos x)^2 + (\\sin x - \\cos x)^2}{\\sin^2 x - \\cos^2 x}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea $E(x) = -\\frac{2}{\\cos(2x)}$ (câte 2 p. pentru numărător și numitorul fracției)",
+        "puncte_maxime": 4
+      },
+      {
+        "nr": 3,
+        "descriere": "Obținerea $E\\left(\\frac{5\\pi}{8}\\right) = \\boxed{2\\sqrt{2}}$",
+        "puncte_maxime": 2
+      }
+    ],
+    "subcategoryId": "trigonometrie"
+  },
+  {
+    "categoryId": "algebra",
+    "titlu": "Sinusul unui unghi dintr-un sistem cu unghi înjumătățit",
+    "enunt": "Fie $\\alpha \\in \\left(\\frac{\\pi}{2}; \\pi\\right)$ și $\\beta \\in \\left(0; \\frac{\\pi}{2}\\right)$, care verifică relațiile:\n$$\\frac{\\alpha}{2} + \\beta = \\frac{\\pi}{2}, \\qquad 27\\sin^2\\alpha + 6\\cos\\alpha - 26 = 0$$\nDeterminați valoarea lui $\\sin\\beta$.",
+    "punctaj_total": 8,
+    "pasi": [
+      {
+        "nr": 1,
+        "descriere": "Obținerea ecuației $27\\cos^2\\alpha - 6\\cos\\alpha - 1 = 0$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 2,
+        "descriere": "Obținerea totalității $\\cos\\alpha = \\frac{1}{3}$ sau $\\cos\\alpha = -\\frac{1}{9}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 3,
+        "descriere": "Selectarea valorii $\\cos\\alpha = -\\frac{1}{9}$",
+        "puncte_maxime": 1
+      },
+      {
+        "nr": 4,
+        "descriere": "Obținerea $\\sin\\beta = \\cos\\frac{\\alpha}{2}$",
+        "puncte_maxime": 2
+      },
+      {
+        "nr": 5,
+        "descriere": "$\\cos\\frac{\\alpha}{2} = \\frac{2}{3}$, deci $\\sin\\beta = \\boxed{\\frac{2}{3}}$",
+        "puncte_maxime": 1
+      }
+    ],
+    "subcategoryId": "trigonometrie"
   }
 ]
