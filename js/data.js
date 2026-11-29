@@ -6885,21 +6885,6 @@ BM.EXERCISES = [
      ALGEBRĂ — Inecuații logaritmice
      ============================================================ */
   {
-    id: 'log-il-001', categoryId: 'algebra', subcategoryId: 'inec-log',
-    difficulty: 'usor', source: 'BAC 2022, Varianta 1',
-    title: 'Inecuație logaritmică simplă',
-    statement: 'Rezolvați în $\\mathbb{R}$ inecuația:\n$$\\log_3(x) < 2$$',
-    solution: 'Domeniu: $x > 0$\n\nBaza $3 > 1$ → funcție crescătoare:\n$$\\log_3(x) < \\log_3(9) \\Rightarrow x < 9$$\n\n$$\\boxed{x \\in (0,\\, 9)}$$'
-  },
-  {
-    id: 'log-il-002', categoryId: 'algebra', subcategoryId: 'inec-log',
-    difficulty: 'mediu', source: 'BAC 2023, Varianta 33',
-    title: 'Inecuație cu baza subunitară',
-    statement: 'Rezolvați în $\\mathbb{R}$ inecuația:\n$$\\log_{0.5}(x+1) < \\log_{0.5}(3-x)$$',
-    solution: 'Domeniu: $x > -1$ și $x < 3$, deci $x \\in (-1, 3)$\n\nBaza $0{,}5 < 1$ → funcție **descrescătoare** → inversăm inegalitatea:\n$$x + 1 > 3 - x \\Rightarrow 2x > 2 \\Rightarrow x > 1$$\n\n$$\\boxed{x \\in (1,\\, 3)}$$'
-  },
-
-  {
     id: 'log-il-003', categoryId: 'algebra', subcategoryId: 'inec-log',
     puncteTotal: 8,
     difficulty: 'usor', source: 'BAC Moldova',
