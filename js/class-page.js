@@ -2584,15 +2584,15 @@
   }
 
   /* "nothing here yet" told by the owl: it sits on the page (no card), a speech bubble says the message, a small icon of the thing floats beside it */
-  function _owlEmpty(kind, title, text, look) {
+  function _owlEmpty(kind, title, text, look, small) {
     return `
-      <div class="cr-owlempty cr-owlempty--${kind}" role="status">
+      <div class="cr-owlempty cr-owlempty--${kind}${small ? ' cr-owlempty--sm' : ''}" role="status">
         <div class="cr-owlempty__say">
           <b>${BM.esc(title)}</b>
           <span>${BM.esc(text)}</span>
         </div>
         <div class="cr-owlempty__stage">
-          <span class="cr-owlempty__float cr-owlempty__float--a">${crIco({ sim: 'simulari', teme: 'teme', elevi: 'admin/elevi' }[kind] || 'teme', 46)}</span>
+          <span class="cr-owlempty__float cr-owlempty__float--a">${crIco({ sim: 'simulari', teme: 'teme', elevi: 'admin/elevi', bank: 'admin/culegeri' }[kind] || 'teme', 46)}</span>
           <span class="cr-owlempty__spark cr-owlempty__spark--a" aria-hidden="true"></span>
           <span class="cr-owlempty__spark cr-owlempty__spark--b" aria-hidden="true"></span>
           <span class="cr-owlempty__owl"><span class="owl" data-owl="idle" data-owl-look="${look}" aria-hidden="true"></span></span>
@@ -6379,7 +6379,7 @@
 
   function _simDiffChipsHtml() {
     return `
-      <div class="cls-form-field">
+      <div class="cls-form-field" id="simDiffField" hidden>
         <label class="cls-form-label">Raritate</label>
         <div class="sim-diff-chips">
           ${SIM_DIFF_CHIPS.map(d => `
@@ -6518,10 +6518,6 @@
     return `
       <div class="sim-picker-bank-grid">
         <div class="sim-picker-bank-col">
-          <div class="cls-form-field">
-            <label class="cls-form-label">Caută exercițiu</label>
-            <input type="text" id="simPickSearch" class="cls-form-input" placeholder="Caută după titlu…">
-          </div>
           ${_simDiffChipsHtml()}
           <div id="simPickResults" class="sim-picker-results"></div>
         </div>
@@ -6532,7 +6528,6 @@
   async function _simPickerBindBank(body) {
     const catSel  = body.querySelector('#simPickCategory');
     const subSel  = body.querySelector('#simPickSubcategory');
-    const searchInput = body.querySelector('#simPickSearch');
 
     if (catSel) {
       catSel.onchange = e => {
@@ -6554,7 +6549,6 @@
         _simPickerRunBankSearch();
       };
     });
-    if (searchInput) searchInput.oninput = BM.debounce(e => { simPicker.query = e.target.value; _simPickerRunBankSearch(); }, 300);
 
     BM.initCustomSelects(body);
     await _simPickerRunBankSearch();
@@ -6570,7 +6564,8 @@
     // Wait for at least a Capitol before querying.
     if (simPicker.useBacTaxonomy && !simPicker.categoryId) {
       simPicker.results = [];
-      resultsEl.innerHTML = `<p class="sim-picker-confirm-placeholder">Alege un capitol pentru a vedea exercițiile disponibile.</p>`;
+      const f0 = document.getElementById('simDiffField'); if (f0) f0.hidden = true;
+      resultsEl.innerHTML = `<p class="sim-picker-confirm-placeholder">${simPicker.gradeCode === '9' ? 'Alege un item' : 'Alege un capitol'} pentru a vedea exercițiile disponibile.</p>`;
       return;
     }
 
@@ -6622,11 +6617,20 @@
     }
 
     simPicker.results = results;
-    const emptyMsg = (!simPicker.useBacTaxonomy && !simPicker.query && !simPicker.difficulty)
-      ? 'Banca e goală pentru clasa asta încă, adaugă exerciții din tab-ul „Adaugă exercițiu nou din poză".'
-      : 'Niciun exercițiu găsit.';
+    // nothing at all (before any rarity is chosen): the rarity keys would filter nothing, so they are hidden and the owl says it
+    const noneAtAll = results.length === 0 && !simPicker.difficulty;
+    const diffField = document.getElementById('simDiffField');
+    if (diffField) diffField.hidden = noneAtAll;
+    document.querySelector('.sim-picker-bank-grid')?.classList.toggle('sim-picker-bank-grid--empty', noneAtAll);
+    const owl = noneAtAll
+      ? (simPicker.useBacTaxonomy
+          ? _owlEmpty('bank', simPicker.gradeCode === '9' ? 'Niciun exercițiu la itemul ăsta' : 'Niciun exercițiu aici încă',
+              'Alege altceva sau adaugă exerciții din poză sau din culegere.', 'glasses', true)
+          : _owlEmpty('bank', 'Banca e goală pentru clasa asta', 'Adaugă exerciții din poză sau din culegere, apoi apar aici.', 'glasses', true))
+      : _owlEmpty('bank', 'Niciun exercițiu cu această raritate', 'Alege altă raritate sau apasă din nou pe cea aleasă.', 'glasses', true);
+    resultsEl.classList.toggle('sim-picker-results--empty', results.length === 0);
     resultsEl.innerHTML = results.length === 0
-      ? `<p class="wz-subtitle">${emptyMsg}</p>`
+      ? owl
       : results.map((ex, idx) => `
           <div class="sim-picker-result" data-idx="${idx}">
             <span class="sim-picker-result__title">${BM.esc(ex.title)}</span>
@@ -6663,7 +6667,7 @@
           <span class="cls-form-hint">${suggested ? 'Extras automat din soluție, verifică înainte de a confirma.' : 'Nu am putut extrage automat un răspuns, introdu-l manual.'} Scrie-l cum l-ar tasta elevul (cu simbolurile ∈ √ etc.), nu cod LaTeX, altfel nu se va potrivi la corectare. Dacă răspunsul are mai multe valori (ex: două rădăcini), scrie-le mereu în aceeași ordine, corectarea compară text exact, nu recunoaște "2, 3" ca fiind identic cu "3, 2".</span>
         </div>
         <div id="simPickOptionsWrap" style="display:none">${_simOptBuilderRowsHtml()}</div>
-        <button class="btn btn--primary" id="simPickConfirmBtn">+ Adaugă la simulare</button>
+        <button class="btn btn--primary" id="simPickConfirmBtn">${crIco('plus', 24)} Adaugă la simulare</button>
       </div>`;
 
     const stEl = document.getElementById('simPickStatementPreview');
@@ -6798,7 +6802,7 @@
             <span class="cls-form-hint">Poți edita textul (ex: șterge numărul exercițiului sau litera subpunctului preluate din poză). Mai jos vezi exact cum va apărea elevului.</span>
             <div class="ae-preview-box" id="simPickAiStatementPreview" style="margin-top:8px"></div>
           </div>
-          <button class="btn btn--primary" id="simPickAiConfirmBtn">+ Adaugă exercițiul la listă</button>
+          <button class="btn btn--primary" id="simPickAiConfirmBtn">${crIco('plus', 24)} Adaugă exercițiul la listă</button>
         </div>`;
       const preview = document.getElementById('simPickAiStatementPreview');
       const statementInput = document.getElementById('simPickAiStatement');
@@ -6817,8 +6821,6 @@
         <div style="padding:12px 14px;border:1px solid #ef4444;border-radius:10px;background:rgba(239,68,68,0.08);color:#ef4444;margin-bottom:16px;font-size:0.88rem">
           ${icon('triangle-alert', { size: 16 })} AI-ul nu și-a putut confirma singur rezultatul la verificare, recalculează manual înainte de a confirma.
         </div>` : ''}
-        ${r.verificare_numerica ? `
-        <div class="cls-form-hint" style="margin-bottom:14px">${icon('search', { size: 16 })} Verificare AI: ${BM.esc(r.verificare_numerica)}</div>` : ''}
         <div class="cls-form-field">
           <label class="cls-form-label">Titlu</label>
           <input type="text" id="simPickAiTitle" class="cls-form-input" value="${BM.esc(r.titlu || '')}">
@@ -6840,7 +6842,7 @@
           <span class="cls-form-hint">Gemini întoarce LaTeX brut, l-am convertit în text simplu (√, ∈, etc.), dar verifică-l înainte de a confirma. Dacă răspunsul are mai multe valori (ex: două rădăcini), scrie-le mereu în aceeași ordine, corectarea compară text exact.</span>
         </div>
         <div id="simPickAiOptionsWrap" style="display:none">${_simOptBuilderRowsHtml()}</div>
-        <button class="btn btn--primary" id="simPickAiConfirmBtn">${simPicker.tab === 'culegere' ? '+ Adaugă exercițiul la listă' : '+ Adaugă la simulare'}</button>
+        <button class="btn btn--primary" id="simPickAiConfirmBtn">${crIco('plus', 24)} ${simPicker.tab === 'culegere' ? 'Adaugă exercițiul la listă' : 'Adaugă la simulare'}</button>
       </div>`;
 
     const preview = document.getElementById('simPickAiStatementPreview');
@@ -6992,14 +6994,13 @@
             <option value="">Se încarcă…</option>
           </select>
         </div>
-        <div class="sim-culegere-summary" id="simCulegereSummaryRow" hidden>
-          <span class="sim-culegere-summary__icon">${icon('library', { size: 16 })}</span>
-          <span class="sim-culegere-summary__title" id="simCulegereSummaryTitle"></span>
-          <button type="button" class="btn btn--surface btn--sm" id="simCulegereChangeBtn">Schimbă culegerea</button>
-        </div>
-
         <div id="simCulegereViewer" class="sim-culegere-viewer" style="display:none">
           <div class="sim-culegere-toolbar">
+            <div class="sim-culegere-summary" id="simCulegereSummaryRow" hidden>
+              ${crIco('admin/culegeri', 30)}
+              <span class="sim-culegere-summary__title" id="simCulegereSummaryTitle"></span>
+              <button type="button" class="btn btn--surface btn--sm" id="simCulegereChangeBtn">Schimbă culegerea</button>
+            </div>
             <button type="button" class="dc-tool-btn" id="simCulegerePrev" title="Pagina anterioară">${icon('arrow-left', { size: 16 })}</button>
             <span class="sim-culegere-page-nav">
               Pagina
@@ -7302,11 +7303,11 @@
     bar.hidden = false;
     bar.innerHTML = `
       <button type="button" class="sim-culegere-queue-toggle${_simCulegereQueuePopoverOpen ? ' sim-culegere-queue-toggle--open' : ''}" id="simCulegereQueueToggle">
-        ${icon('clipboard-list', { size: 14 })}
+        ${crIco('teme', 30)}
         <span>${n} exerciți${n === 1 ? 'u pregătit' : 'i pregătite'}</span>
         <span class="sim-culegere-queue-toggle__chevron">${icon('chevron-up', { size: 14 })}</span>
       </button>
-      <button type="button" class="btn btn--primary" id="simCulegereCommitBtn">+ Adaugă ${n} exerciți${n === 1 ? 'u' : 'i'}</button>`;
+      <button type="button" class="btn btn--primary" id="simCulegereCommitBtn">${crIco('plus', 24)} Adaugă ${n} exerciți${n === 1 ? 'u' : 'i'}</button>`;
 
     document.getElementById('simCulegereQueueToggle').onclick = () => {
       if (_simCulegereQueuePopoverOpen) _closeCulegereQueuePopover();
@@ -7362,10 +7363,10 @@
     // mode==='tema' branch) — only render the badge when there's a real value.
     pop.innerHTML = queue.map((it, i) => `
       <div class="sim-culegere-queue-item">
-        <span class="sim-culegere-queue-item__check">${icon('circle-check', { size: 14 })}</span>
+        <span class="sim-culegere-queue-item__check"><img class="cr-ico" src="assets/images/gamification/bifa.svg" alt="" width="26" height="26"></span>
         <span class="sim-culegere-queue-item__title">${BM.esc(it.title)}</span>
         ${it.points != null ? `<span class="sim-culegere-queue-item__pts">${it.points}p</span>` : ''}
-        <button type="button" class="sim-culegere-queue-item__remove" data-remove-queue="${i}" title="Elimină din listă">${icon('x', { size: 14 })}</button>
+        <button type="button" class="sim-culegere-queue-item__remove" data-remove-queue="${i}" title="Elimină din listă" aria-label="Elimină din listă">${icon('x', { size: 14 })}</button>
       </div>`).join('');
     pop.querySelectorAll('[data-remove-queue]').forEach(btn => {
       btn.onclick = () => {

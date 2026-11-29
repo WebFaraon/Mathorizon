@@ -502,12 +502,24 @@
         <div class="gc-wrap">
           <ol class="gc-list" id="regGrid" aria-label="Grupele tale">${_reg.groups.map(regRowHTML).join('')}</ol>
         </div>
-        <div class="cl-empty cl-empty--solo cl-empty--panel" id="classesFilterEmpty" hidden>
-          <div class="cl-empty__icon">${icon('search-x', { size: 24 })}</div>
-          <h2>Nicio grupă în ziua selectată</h2>
-          <p>Alege altă zi sau apasă „Toate”.</p>
-        </div>
+        ${dayEmptyHTML('Nicio grupă în ziua selectată', 'Alege altă zi sau apasă „Toate”.')}
       </section>`;
+  }
+
+  /* "no group on the selected day", told by the owl (no card): a speech bubble, a small calendar that floats, sparkles and a soft hop (css/owl-empty.css).
+     It keeps the id and the hidden attribute: _applyDayFilter shows it when nothing is left. */
+  function dayEmptyHTML(title, text) {
+    return `
+      <div class="cr-owlempty cr-owlempty--day" id="classesFilterEmpty" role="status" hidden>
+        <div class="cr-owlempty__say"><b>${BM.esc(title)}</b><span>${BM.esc(text)}</span></div>
+        <div class="cr-owlempty__stage">
+          <span class="cr-owlempty__float"><img class="cr-ico" src="assets/images/class/orar.svg" alt="" width="46" height="46"></span>
+          <span class="cr-owlempty__spark cr-owlempty__spark--a" aria-hidden="true"></span>
+          <span class="cr-owlempty__spark cr-owlempty__spark--b" aria-hidden="true"></span>
+          <span class="cr-owlempty__owl"><span class="owl" data-owl="idle" aria-hidden="true"></span></span>
+          <span class="cr-owlempty__ground" aria-hidden="true"></span>
+        </div>
+      </div>`;
   }
 
   /* ═══════════════════════════════════════════════════════════════
@@ -542,11 +554,7 @@
           <ol class="cl-blocks" id="classesGrid" aria-label="Clasele tale">
             ${classes.map((c, i) => teacherBlock(c, memberCounts[c.id] || 0, i, aggStats && aggStats.perClass && aggStats.perClass[c.id])).join('')}
           </ol>
-          <div class="cl-empty cl-empty--solo cl-empty--panel" id="classesFilterEmpty" hidden>
-            <div class="cl-empty__icon">${icon('search-x', { size: 24 })}</div>
-            <h2>Nicio clasă în ziua selectată</h2>
-            <p>Încearcă altă zi sau șterge filtrul.</p>
-          </div>` : teacherEmpty()}
+          ${dayEmptyHTML('Nicio clasă în ziua selectată', 'Încearcă altă zi sau șterge filtrul.')}` : teacherEmpty()}
       </div>
     `);
     _wireCopyKeys();

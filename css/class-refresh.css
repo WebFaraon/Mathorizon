@@ -978,57 +978,9 @@ html body.pm:has(#classRoot) .cd-regkey__go {
 }
 html body.pm:has(#classRoot) .cd-regkey:hover .cd-regkey__go { transform: translate(2px, -2px); background: rgba(255, 255, 255, 0.22); }
 
-/* ---- the owl tells that there is nothing yet (Teme, Simulari) ---- */
+/* the owl scene itself lives in css/owl-empty.css (shared with the Clase list and the exercise picker) */
 html body.pm:has(#classRoot) :is(.teme-list--empty, .sim-list--empty) { display: block; width: 100%; }
-html body.pm:has(#classRoot) .cr-owlempty {
-  position: relative; display: flex; flex-direction: column; align-items: center; padding: 18px 12px 34px; text-align: center;
-}
-html body.pm:has(#classRoot) .cr-owlempty__say {
-  position: relative; z-index: 2; display: flex; flex-direction: column; gap: 4px; max-width: min(400px, 100%); padding: 16px 26px 18px;
-  border: 1.5px solid var(--pm-line-2); border-radius: 20px; background: var(--pm-face); box-shadow: 0 5px 0 0 var(--pm-edge);
-  animation: cr-pop .55s cubic-bezier(.2, 1.4, .4, 1) .1s backwards;
-}
-html body.pm:has(#classRoot) .cr-owlempty__say::after {
-  content: ''; position: absolute; left: 50%; bottom: -11px; width: 18px; height: 18px; box-sizing: border-box;
-  border: 1.5px solid var(--pm-line-2); border-top: 0; border-left: 0; background: var(--pm-face);
-  transform: translateX(-50%) rotate(45deg); border-radius: 0 0 5px 0;
-}
-html body.pm:has(#classRoot) .cr-owlempty__say b { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; color: var(--pm-ink); }
-html body.pm:has(#classRoot) .cr-owlempty__say span { font-size: 0.93rem; font-weight: 600; line-height: 1.45; color: var(--pm-ink-2); }
-html body.pm:has(#classRoot) .cr-owlempty__stage { position: relative; width: min(340px, 100%); height: 210px; margin-top: 4px; }
-html body.pm:has(#classRoot) .cr-owlempty__ground {
-  position: absolute; left: 50%; bottom: 8px; width: 150px; height: 16px; border-radius: 50%; transform: translateX(-50%);
-  background: color-mix(in srgb, var(--pm-violet) 22%, transparent); animation: cr-ground 3.4s ease-in-out infinite;
-}
-html body.pm:has(#classRoot) .cr-owlempty__owl { position: absolute; left: 50%; bottom: 14px; z-index: 1; transform: translateX(-50%); animation: cr-hop 3.4s ease-in-out infinite; }
-html body.pm:has(#classRoot) .cr-owlempty__owl .owl { --ow: 148px; }
-html body.pm:has(#classRoot) .cr-owlempty__float { position: absolute; right: 6px; top: 34px; z-index: 1; animation: cr-bob 3.2s ease-in-out infinite; }
-html body.pm:has(#classRoot) .cr-owlempty__float .cr-ico { filter: drop-shadow(0 3px 0 rgba(31, 16, 53, 0.12)); }
-html body.pm:has(#classRoot) .cr-owlempty__spark { position: absolute; z-index: 1; width: 14px; height: 14px; animation: cr-twinkle 2.6s ease-in-out infinite;
-  background: var(--pm-lime); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-html body.pm:has(#classRoot) .cr-owlempty__spark--a { left: 24px; top: 56px; }
-html body.pm:has(#classRoot) .cr-owlempty__spark--b { right: 62px; bottom: 54px; width: 10px; height: 10px; background: #FFD23F; animation-delay: -1.3s; }
-@keyframes cr-pop { from { opacity: 0; transform: translateY(8px) scale(.85); } to { opacity: 1; transform: none; } }
-@keyframes cr-hop {
-  0%, 62%, 100% { transform: translateX(-50%) translateY(0); }
-  70% { transform: translateX(-50%) translateY(-20px); }
-  78% { transform: translateX(-50%) translateY(0); }
-  84% { transform: translateX(-50%) translateY(-7px); }
-  90% { transform: translateX(-50%) translateY(0); }
-}
-@keyframes cr-ground { 0%, 62%, 100% { transform: translateX(-50%) scaleX(1); opacity: 1; } 70% { transform: translateX(-50%) scaleX(.72); opacity: .6; } 78% { transform: translateX(-50%) scaleX(1); opacity: 1; } 84% { transform: translateX(-50%) scaleX(.9); } 90% { transform: translateX(-50%) scaleX(1); } }
-@keyframes cr-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(4deg); } }
-@keyframes cr-twinkle { 0%, 100% { opacity: .25; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(25deg); } }
-@media (prefers-reduced-motion: reduce) {
-  html body.pm:has(#classRoot) :is(.cr-owlempty__say, .cr-owlempty__owl, .cr-owlempty__ground, .cr-owlempty__float, .cr-owlempty__spark, .sumar-roster__sync-led) { animation: none; }
-  html body.pm:has(#classRoot) .cr-owlempty__spark { opacity: .8; }
-}
-@media (max-width: 600px) {
-  html body.pm:has(#classRoot) .cr-owlempty { padding: 8px 4px 24px; }
-  html body.pm:has(#classRoot) .cr-owlempty__stage { height: 190px; }
-  html body.pm:has(#classRoot) .cr-owlempty__owl .owl { --ow: 132px; }
-  html body.pm:has(#classRoot) .cr-owlempty__float { right: 0; }
-}
+@media (prefers-reduced-motion: reduce) { html body.pm:has(#classRoot) .sumar-roster__sync-led { animation: none; } }
 
 /* ---- the notifications dialog: cards with the frame of the site, a rounded switch plate ---- */
 html body.pm:has(#classRoot) #notifInfoModal .notif-info__list { gap: 10px; margin: 0 0 16px; }
@@ -1240,3 +1192,119 @@ html body.pm:has(#classRoot) .sim-tpl-row__icon { width: 46px; height: 46px; dis
 html body.pm:has(#classRoot) .sim-tpl-row__icon .cr-ico { width: 44px; height: 44px; margin: 0; vertical-align: 0; }
 html body.pm:has(#classRoot) .sim-tpl-row:has(.sim-tpl-row__delete:hover) { filter: none; }
 html body.pm:has(#classRoot) .sim-tpl-row:has(.sim-tpl-row__delete:active) { transform: none; box-shadow: 0 4px 0 0 var(--cm-edge); }
+
+/* ==========================================================================
+   Round thirteen (2026-11-30): the exercise picker of the simulation (Din banca, Din poza, Din culegere)
+   ========================================================================== */
+
+/* ---- the dialog is as wide as its content, the culegere one is wide and tall ---- */
+html body.pm:has(#classRoot) .wz-dialog.sim-picker-dialog { transition: max-width .2s ease; }
+html body.pm:has(#classRoot) .wz-dialog.sim-picker-dialog:not(:has(.sim-culegere-tab)) { max-width: min(94vw, 980px); }
+html body.pm:has(#classRoot) .wz-dialog.sim-picker-dialog:not(:has(.sim-culegere-tab)):has(.wz-upload-zone) { max-width: min(94vw, 740px); }
+html body.pm:has(#classRoot) .wz-dialog.sim-picker-dialog:not(:has(.sim-culegere-tab)):has(.sim-picker-bank-grid--empty) { max-width: min(94vw, 640px); }
+html body.pm:has(#classRoot) #simPickerModal.wz-overlay { padding: 8px; }
+html body.pm:has(#classRoot) .wz-dialog.sim-picker-dialog:has(.sim-culegere-tab) { height: 97vh; max-height: 97vh; }
+html body.pm:has(#classRoot) .sim-picker-dialog .wz-head { padding: 10px 18px; }
+html body.pm:has(#classRoot) .sim-picker-dialog .wz-body { padding-top: 14px; }
+html body.pm:has(#classRoot) .sim-picker-tabs { padding: 0 2px 12px; margin-bottom: 12px; }
+
+/* ---- Din banca: results as rounded cards, a quiet plate for the preview, the owl when there is nothing ---- */
+html body.pm:has(#classRoot) .sim-picker-results {
+  display: flex; flex-direction: column; gap: 10px; max-height: 360px; margin: 0 -6px 6px 0; padding: 2px 8px 8px 2px;
+  border: 0; border-radius: 0; background: none;
+}
+html body.pm:has(#classRoot) .sim-picker-results--empty { max-height: none; overflow: visible; margin: 0; padding: 0; }
+html body.pm:has(#classRoot) .sim-picker-result,
+html body.pm:has(#classRoot) .sim-picker-result:last-child {
+  padding: 10px 14px; border: 1.5px solid var(--pm-line); border-radius: 14px; background: var(--pm-face); box-shadow: 0 3px 0 0 var(--pm-edge);
+  transition: background-color .15s ease, transform .1s ease, box-shadow .1s ease;
+}
+html body.pm:has(#classRoot) .sim-picker-result:hover { background: color-mix(in srgb, var(--pm-tint) 60%, var(--pm-face)); border-color: var(--pm-line-2); }
+html body.pm:has(#classRoot) .sim-picker-result:active { transform: translateY(3px); box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .sim-picker-result__title { font-size: 0.9rem; font-weight: 800; color: var(--pm-ink); }
+html body.pm:has(#classRoot) .sim-picker-confirm-placeholder { padding: 14px 16px; border: 1.5px solid var(--pm-line); border-radius: 14px; background: var(--pm-tint); color: var(--pm-ink-2); font-weight: 600; font-size: 0.88rem; line-height: 1.45; }
+html body.pm:has(#classRoot) .sim-picker-bank-col--confirm { border-left: 1.5px solid var(--pm-line); }
+html body.pm:has(#classRoot) .sim-picker-confirm__statement { border: 1.5px solid var(--pm-line); border-radius: 16px; background: var(--pm-tint); }
+html body.pm:has(#classRoot) .sim-picker-bank-grid--empty { grid-template-columns: minmax(0, 1fr); }
+html body.pm:has(#classRoot) .sim-picker-bank-grid--empty .sim-picker-bank-col--confirm { display: none; }
+html body.pm:has(#classRoot) #simDiffField[hidden] { display: none; }
+
+/* ---- Din culegere: the page as tall as the dialog lets it be, the cursor you can see, a fixed key ---- */
+html body.pm:has(#classRoot) .sim-culegere-tab { gap: 0; }
+html body.pm:has(#classRoot) .sim-culegere-viewer { gap: 8px; }
+html body.pm:has(#classRoot) .sim-culegere-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+html body.pm:has(#classRoot) .sim-culegere-summary {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+html body.pm:has(#classRoot) .sim-culegere-summary[hidden] { display: none; }
+html body.pm:has(#classRoot) .sim-culegere-summary .cr-ico { flex: none; width: 30px; height: 30px; }
+html body.pm:has(#classRoot) .sim-culegere-summary__title { flex: 0 1 auto; font-size: 0.92rem; font-weight: 800; color: var(--pm-ink); }
+html body.pm:has(#classRoot) .sim-culegere-summary .btn { margin-left: 4px; }
+html body.pm:has(#classRoot) .sim-culegere-toolbar .dc-tool-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
+  border: 1.5px solid var(--pm-line-2); border-radius: 12px; background: var(--pm-face); color: var(--pm-ink); box-shadow: 0 3px 0 0 var(--pm-edge);
+  transition: background-color .15s ease, transform .1s ease, box-shadow .1s ease;
+}
+html body.pm:has(#classRoot) .sim-culegere-toolbar .dc-tool-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--pm-tint) 70%, var(--pm-face)); color: var(--pm-violet); }
+html body.pm:has(#classRoot) .sim-culegere-toolbar .dc-tool-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .sim-culegere-toolbar .dc-tool-btn:disabled { box-shadow: none; transform: translateY(3px); opacity: .4; }
+html body.pm:has(#classRoot) .sim-culegere-page-nav { font-weight: 700; color: var(--pm-ink-2); }
+html body.pm:has(#classRoot) .sim-culegere-page-input { border: 1.5px solid var(--pm-line-2); border-radius: 12px; background: var(--pm-face); color: var(--pm-ink); font-weight: 800; }
+html body.pm:has(#classRoot) .sim-culegere-canvas-wrap { border: 1.5px solid var(--pm-line); border-radius: 16px; background: var(--pm-tint); }
+html body.pm:has(#classRoot) .sim-culegere-canvas-wrap canvas {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 3v26M3 16h26' stroke='white' stroke-width='5.4' stroke-linecap='round'/%3E%3Cpath d='M16 3v26M3 16h26' stroke='%233F236E' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%237CB800' stroke='white' stroke-width='1'/%3E%3C/svg%3E") 16 16, crosshair;
+}
+html body.pm:has(#classRoot) .sim-culegere-selection { border: 2px solid var(--pm-violet); border-radius: 6px; background: rgba(91, 47, 179, 0.14); }
+html body.pm:has(#classRoot) .sim-culegere-result-col { padding-left: 22px; padding-bottom: 16px; border-left: 1.5px solid var(--pm-line); }
+html body.pm:has(#classRoot) .sim-culegere-split { gap: 22px; }
+html body.pm:has(#classRoot) .sim-picker-photo-review { margin-top: 14px; padding-top: 14px; padding-bottom: 14px; border-top: 1.5px solid var(--pm-line); }
+
+/* ---- the keys that add an exercise: the lime key of the site, with the gold plus ---- */
+html body.pm:has(#classRoot) :is(#simPickConfirmBtn, #simPickAiConfirmBtn, #simCulegereCommitBtn, #simPickAnalyzeBtn),
+html body.pm:has(#classRoot) :is(#simPickConfirmBtn, #simPickAiConfirmBtn, #simCulegereCommitBtn, #simPickAnalyzeBtn):hover:not(:disabled) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 48px; min-height: 48px; padding: 0 20px 0 14px;
+  border: 1.5px solid var(--k-go-edge, #4F7A00); border-radius: 14px; background: var(--k-go, #7CB800); color: var(--k-go-ink, #1E1631);
+  box-shadow: 0 4px 0 0 var(--k-go-edge, #4F7A00); font-weight: 800; transform: none;
+}
+html body.pm:has(#classRoot) :is(#simPickConfirmBtn, #simPickAiConfirmBtn, #simCulegereCommitBtn, #simPickAnalyzeBtn):hover:not(:disabled) { filter: brightness(0.94); }
+html body.pm:has(#classRoot) :is(#simPickConfirmBtn, #simPickAiConfirmBtn, #simCulegereCommitBtn, #simPickAnalyzeBtn):active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--k-go-edge, #4F7A00); filter: brightness(0.94); }
+html body.pm:has(#classRoot) :is(#simPickConfirmBtn, #simPickAiConfirmBtn, #simCulegereCommitBtn) .cr-ico { width: 26px; height: 26px; margin: 0; }
+html body.pm:has(#classRoot) :is(#simPickConfirmBtn, #simPickAiConfirmBtn) { margin: 6px 0 10px; }
+
+/* ---- the list of the exercises ready to be added: keys and cards, not tinted pills ---- */
+html body.pm:has(#classRoot) .sim-culegere-queue-bar { gap: 12px; margin-top: 10px; padding: 12px 2px 8px; border-top: 1.5px solid var(--pm-line); }
+html body.pm:has(#classRoot) .sim-culegere-queue-toggle {
+  display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; height: 48px; padding: 0 14px 0 8px;
+  border: 1.5px solid var(--pm-line-2); border-radius: 14px; background: var(--pm-face); color: var(--pm-ink);
+  box-shadow: 0 4px 0 0 var(--pm-edge); font-size: 0.92rem; font-weight: 800; cursor: pointer;
+  transition: background-color .15s ease, transform .1s ease, box-shadow .1s ease;
+}
+html body.pm:has(#classRoot) .sim-culegere-queue-toggle .cr-ico { width: 32px; height: 32px; margin: 0; }
+html body.pm:has(#classRoot) .sim-culegere-queue-toggle:hover { background: color-mix(in srgb, var(--pm-tint) 65%, var(--pm-face)); color: var(--pm-ink); border-color: var(--pm-line-2); }
+html body.pm:has(#classRoot) .sim-culegere-queue-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .sim-culegere-queue-toggle--open,
+html body.pm:has(#classRoot) .sim-culegere-queue-toggle--open:hover { background: var(--pm-tint); border-color: var(--pm-violet); box-shadow: 0 4px 0 0 var(--pm-violet-edge); }
+html body.pm:has(#classRoot) .sim-culegere-queue-toggle__chevron { color: var(--pm-ink-2); }
+html body.pm:has(#classRoot) .sim-culegere-queue-popover {
+  gap: 8px; min-width: 300px; max-width: 460px; padding: 10px;
+  border: 1.5px solid var(--pm-line-2); border-radius: 18px; background: var(--pm-paper, var(--pm-face)); box-shadow: 0 5px 0 0 var(--pm-edge), 0 22px 40px -22px rgba(30, 22, 49, 0.45);
+}
+html body.pm:has(#classRoot) .sim-culegere-queue-item {
+  gap: 10px; padding: 7px 8px 7px 8px; border: 1.5px solid var(--pm-line); border-left: 1.5px solid var(--pm-line); border-radius: 14px;
+  background: var(--pm-face); box-shadow: 0 3px 0 0 var(--pm-edge);
+}
+html body.pm:has(#classRoot) .sim-culegere-queue-item__check { display: grid; place-items: center; width: 26px; height: 26px; }
+html body.pm:has(#classRoot) .sim-culegere-queue-item__check .cr-ico { width: 26px; height: 26px; }
+html body.pm:has(#classRoot) .sim-culegere-queue-item__title { font-size: 0.88rem; font-weight: 800; color: var(--pm-ink); }
+html body.pm:has(#classRoot) .sim-culegere-queue-item__pts { padding: 2px 10px; border: 1.5px solid var(--pm-line); border-radius: 999px; background: var(--pm-tint); color: var(--pm-violet); font-size: 0.74rem; font-weight: 800; }
+html body.pm:has(#classRoot) .sim-culegere-queue-item__remove {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; opacity: 1;
+  border: 1.5px solid var(--pm-line-2); border-radius: 10px; background: var(--pm-face); color: var(--pm-ink-2); box-shadow: 0 3px 0 0 var(--pm-edge);
+  transition: background-color .15s ease, color .15s ease, transform .1s ease, box-shadow .1s ease;
+}
+html body.pm:has(#classRoot) .sim-culegere-queue-item__remove svg { transition: transform .22s cubic-bezier(.3, 1.5, .5, 1); }
+html body.pm:has(#classRoot) .sim-culegere-queue-item__remove:hover { background: #FDEBEF; color: #A01E3A; border-color: #F4C1CC; opacity: 1; }
+html body.pm:has(#classRoot) .sim-culegere-queue-item__remove:hover svg { transform: rotate(90deg) scale(1.1); }
+html body.pm:has(#classRoot) .sim-culegere-queue-item__remove:active { transform: translateY(3px); box-shadow: 0 0 0 0 var(--pm-edge); }
+html[data-theme="dark"] body.pm:has(#classRoot) .sim-culegere-queue-item__remove:hover { background: #3A1822; color: #FFA6B8; border-color: #7A2F42; }
+@media (prefers-reduced-motion: reduce) { html body.pm:has(#classRoot) .sim-culegere-queue-item__remove svg { transition: none; } }
