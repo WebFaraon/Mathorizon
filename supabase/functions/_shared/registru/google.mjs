@@ -217,6 +217,9 @@ export function createAdapter(key, spreadsheetId) {
       const r = await send(token, 'POST', base + ':batchUpdate', { requests: [{ duplicateSheet: { sourceSheetId: src.sheetId, newSheetName: title, insertSheetIndex: lastVisible + 1 } }] });
       const sheetId = r.replies[0].duplicateSheet.properties.sheetId;
       ids[title] = sheetId;
+      // the template ("Grup Model") is a hidden tab and a copy keeps that: a group nobody can open from the tab bar (the link in Total achitari does nothing either)
+      try { await send(token, 'POST', base + ':batchUpdate', { requests: [{ updateSheetProperties: { properties: { sheetId, hidden: false }, fields: 'hidden' } }] }); }
+      catch (e) { /* the group is made; the tab can be shown by hand */ }
       return { sheetId };
     },
     /* a tab gets a new name; `cell` ({ tab, a1, v }) is the cell of "Total achitari" that holds the old name (its formulas find the tab by it),
