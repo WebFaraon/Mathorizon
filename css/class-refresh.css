@@ -1198,3 +1198,45 @@ html[data-theme="dark"] .msg-menu__item--danger:hover, html[data-theme="dark"] .
   .msg-menu__emoji { width: 46px; height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { .msg-menu, .msg-panel__reply, .msg-bubble--flash { animation: none !important; } }
+
+/* ==========================================================================
+   Round twelve (2026-11-30): header clear of the top row, schedule icon, rounded
+   lessons dialog, no green dots in the wizards, templates, the owl for no students
+   ========================================================================== */
+
+/* ---- the class header no longer touches the fixed top row (class, streak, tokens) at the top of the page ---- */
+@media (min-width: 601px) {
+  html body.pm:has(#classRoot) .cd-header { margin-top: 22px; }
+}
+
+/* ---- the schedule line of the info card ---- */
+html body.pm:has(#classRoot) .cd-info-card__schedule { display: inline-flex; align-items: center; gap: 6px; }
+html body.pm:has(#classRoot) .cd-info-card__schedule .cr-ico { width: 22px; height: 22px; margin: -3px 0; }
+
+/* ---- "Modifica lectiile": rounded cards, not a rectangular box with hairlines ---- */
+html body.pm:has(#classRoot) .cd-ls__list { display: flex; flex-direction: column; gap: 10px; border: 0; border-radius: 0; margin: 0 0 16px; }
+html body.pm:has(#classRoot) .cd-ls__row,
+html body.pm:has(#classRoot) .cd-ls__row:first-child {
+  padding: 10px 12px 10px 16px;
+  border: 1.5px solid var(--pm-line); border-radius: 16px; background: var(--pm-face); box-shadow: 0 3px 0 0 var(--pm-edge);
+}
+html body.pm:has(#classRoot) .cd-ls__row--moved { border-color: #D3C6EE; background: #F6F2FD; }
+html body.pm:has(#classRoot) .cd-ls__row--extra { border-color: #C9E394; background: #F4FAE6; }
+html body.pm:has(#classRoot) .cd-ls__row--cancelled { border-color: #F4C1CC; background: #FEF4F6; }
+html[data-theme="dark"] body.pm:has(#classRoot) .cd-ls__row--moved { border-color: #4D3C85; background: #2A2145; }
+html[data-theme="dark"] body.pm:has(#classRoot) .cd-ls__row--extra { border-color: #3F6B00; background: #25351A; }
+html[data-theme="dark"] body.pm:has(#classRoot) .cd-ls__row--cancelled { border-color: #7A2F42; background: #3A1822; }
+html body.pm:has(#classRoot) .cd-ls__none { border: 1.5px solid var(--pm-line); border-radius: 16px; background: var(--pm-tint); box-shadow: none; color: var(--pm-ink-2); font-weight: 600; }
+html body.pm:has(#classRoot) .cd-ls__form { border: 1.5px solid var(--pm-line); border-radius: 16px; background: var(--pm-tint); }
+html body.pm:has(#classRoot) .cd-ls__confirm { border: 1.5px solid #F4C1CC; border-radius: 16px; background: #FEF4F6; }
+html[data-theme="dark"] body.pm:has(#classRoot) .cd-ls__confirm { border-color: #7A2F42; background: #3A1822; }
+
+/* ---- the lime dots on the steps and the chosen card of the homework and simulation wizards are gone ---- */
+html body.pm:has(#classRoot) .wz-step-dot--active::after,
+html body.pm:has(#classRoot) .wz-type-card--selected::after { content: none; display: none; }
+
+/* ---- saved templates: the illustrated icon, and pressing the delete key moves only that key ---- */
+html body.pm:has(#classRoot) .sim-tpl-row__icon { width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html body.pm:has(#classRoot) .sim-tpl-row__icon .cr-ico { width: 44px; height: 44px; margin: 0; vertical-align: 0; }
+html body.pm:has(#classRoot) .sim-tpl-row:has(.sim-tpl-row__delete:hover) { filter: none; }
+html body.pm:has(#classRoot) .sim-tpl-row:has(.sim-tpl-row__delete:active) { transform: none; box-shadow: 0 4px 0 0 var(--cm-edge); }

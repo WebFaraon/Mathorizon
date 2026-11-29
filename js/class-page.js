@@ -2592,7 +2592,7 @@
           <span>${BM.esc(text)}</span>
         </div>
         <div class="cr-owlempty__stage">
-          <span class="cr-owlempty__float cr-owlempty__float--a">${crIco(kind === 'sim' ? 'simulari' : 'teme', 46)}</span>
+          <span class="cr-owlempty__float cr-owlempty__float--a">${crIco({ sim: 'simulari', teme: 'teme', elevi: 'admin/elevi' }[kind] || 'teme', 46)}</span>
           <span class="cr-owlempty__spark cr-owlempty__spark--a" aria-hidden="true"></span>
           <span class="cr-owlempty__spark cr-owlempty__spark--b" aria-hidden="true"></span>
           <span class="cr-owlempty__owl"><span class="owl" data-owl="idle" data-owl-look="${look}" aria-hidden="true"></span></span>
@@ -2812,7 +2812,7 @@
           <div class="cd-info-card__main${isMath ? ' cd-info-card__main--pic' : ''}">
             <div class="cd-info-card__icon">${subjectIcon}</div>
             <div class="cd-info-card__subject">${BM.esc(subject)}</div>
-            ${schedule ? `<div class="cd-info-card__schedule">${icon('calendar', { size: 16 })} ${BM.esc(schedule)}</div>` : ''}
+            ${schedule ? `<div class="cd-info-card__schedule">${crIco('orar', 22)} ${BM.esc(schedule)}</div>` : ''}
           </div>
           ${detailsHTML}
         </div>
@@ -3063,12 +3063,7 @@
       if (activeTab !== 'membri') return;
 
       if (!members || members.length === 0) {
-        content.innerHTML = `
-          <div class="cd-placeholder">
-            <div class="cd-placeholder__icon">${icon('users', { size: 48 })}</div>
-            <h3 class="cd-placeholder__title">Niciun elev</h3>
-            <p class="cd-placeholder__desc">Partajează codul de invitație pentru a adăuga elevi în clasă.</p>
-          </div>`;
+        content.innerHTML = _owlEmpty('elevi', 'Niciun elev înscris încă', 'Partajează codul de invitație pentru a adăuga elevi în clasă.', 'book');
         return;
       }
 
@@ -5802,7 +5797,7 @@
     // have no grade recorded, so the badge is just skipped for those.
     body.innerHTML = `<div class="sim-tpl-list">${templates.map(t => `
       <div class="sim-tpl-row" data-tpl-id="${t.id}">
-        <span class="sim-tpl-row__icon">${icon('file', { size: 20 })}</span>
+        <span class="sim-tpl-row__icon">${crIco('sablon', 44)}</span>
         <div class="sim-tpl-row__main">
           <div class="sim-tpl-row__top">
             <span class="sim-tpl-row__title">${BM.esc(t.title)}</span>

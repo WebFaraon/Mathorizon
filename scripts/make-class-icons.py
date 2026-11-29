@@ -178,6 +178,17 @@ tip_ai = svg(
     fill('<circle cx="24" cy="32" r="4.4"/>', LIME) + fill('<circle cx="40" cy="32" r="4.4"/>', LIME) +
     line('M26 41h12', VL, 3) + spark(56, 10, '#FFF1B8', 0.9) + spark(8, 56, VL, 0.8))
 
-for name, body in (('lectie', lectie), ('nivel', nivel), ('teme', teme), ('simulari', simulari), ('matematica', mat), ('plus', plus), ('sablon', sablon), ('prezenta', prezenta), ('elevi-ora', elevi_ora), ('medie', medie), ('marime', marime), ('format', format_), ('mesaje', mesaje), ('tip-text', tip_text), ('tip-pdf', tip_pdf), ('tip-imagini', tip_imagini), ('tip-ai', tip_ai)):
+# Orar: a calendar page with a violet header, a lime day and a gold clock badge (the schedule line of the info card)
+orar = svg(
+    sh('<rect x="5" y="11" width="46" height="45" rx="10"/>', WH, WHE) +
+    fill('<path d="M5 21a10 10 0 0 1 10-10h26a10 10 0 0 1 10 10v6H5Z"/>', V1) +
+    sh('<rect x="15" y="5" width="6" height="14" rx="3"/>', V2, VE, 2) + sh('<rect x="35" y="5" width="6" height="14" rx="3"/>', V2, VE, 2) +
+    fill('<rect x="13" y="33" width="8" height="7" rx="2.2"/>', VL) + fill('<rect x="24" y="33" width="8" height="7" rx="2.2"/>', LIME) +
+    fill('<rect x="13" y="44" width="8" height="6" rx="2.2"/>', VL) +
+    sh('<circle cx="45" cy="45" r="15"/>', GOLD, GOLDE, 3) + fill('<circle cx="45" cy="45" r="10.5"/>', WH) +
+    line('M45 45V38.5', V1, 3.4) + line('M45 45L50 48', ORG, 3.4) + fill('<circle cx="45" cy="45" r="2"/>', V1) +
+    spark(57, 14, VL, 0.9))
+
+for name, body in (('lectie', lectie), ('orar', orar), ('nivel', nivel), ('teme', teme), ('simulari', simulari), ('matematica', mat), ('plus', plus), ('sablon', sablon), ('prezenta', prezenta), ('elevi-ora', elevi_ora), ('medie', medie), ('marime', marime), ('format', format_), ('mesaje', mesaje), ('tip-text', tip_text), ('tip-pdf', tip_pdf), ('tip-imagini', tip_imagini), ('tip-ai', tip_ai)):
     open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8').write(body)
     print(name + '.svg')
