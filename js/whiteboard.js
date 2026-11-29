@@ -3290,7 +3290,7 @@
         // blow it up past readability.
         if (!st.dragLayerOn) { st.dragLayerOn = true; self._beginDragLayer([st.objId]); }
         var newDist = Math.max(1, dist(st.center, pos));
-        var newScale = Math.max(0.15, Math.min(6, st.startScale * (newDist / st.startDist)));
+        var newScale = Math.max(0.15, st.startScale * (newDist / st.startDist));   // no upper limit: a figure can be made as big as you like
         self._setObjectScale(st.objId, newScale);
         self._dirty = true;
         var rnow = (global.performance || Date).now();
