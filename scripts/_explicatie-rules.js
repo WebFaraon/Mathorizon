@@ -32,6 +32,12 @@ const LIMITS = {
 // linia de text sau ies din coloană.
 const BANNED_INLINE = /\\(frac|dfrac|tfrac|int|sum|prod|lim|begin|left|right|boxed)(?![a-zA-Z])/;
 
+/* Lungimea unei formule în rând: \operatorname{tg} se afișează „tg", deci se
+   numără ca numele ei, nu ca cele 16 caractere ale comenzii. */
+function inlineLength(f) {
+  return f.trim().replace(/\\operatorname\{([a-zA-Z]+)\}/g, '$1').length;
+}
+
 const ALLOWED_ROW_START = /^(=|\\Rightarrow|\\Leftrightarrow|\\implies|\\iff)/;
 
 /* Textul care intră în prompt. String.raw, ca backslash-urile LaTeX să
@@ -200,8 +206,8 @@ function lintStatic(text) {
   seg.inline.forEach(f => {
     if (BANNED_INLINE.test(f)) {
       out.push(`formula in rand $${f.slice(0, 24)}$ contine \\frac/\\int/\\sum/\\lim/\\left/\\begin; scrie-o ca $$...$$ pe rand separat (regula 5)`);
-    } else if (f.trim().length > LIMITS.maxInlineChars) {
-      out.push(`formula in rand $${f.slice(0, 24)}...$ are ${f.trim().length} caractere, maximum ${LIMITS.maxInlineChars}; scrie-o ca $$...$$ (regula 4)`);
+    } else if (inlineLength(f) > LIMITS.maxInlineChars) {
+      out.push(`formula in rand $${f.slice(0, 24)}...$ are ${inlineLength(f)} caractere, maximum ${LIMITS.maxInlineChars}; scrie-o ca $$...$$ (regula 4)`);
     }
   });
 
