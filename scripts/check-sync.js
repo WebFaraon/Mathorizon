@@ -894,6 +894,21 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
     ok(m.groups.length === 0, 'the Remunerare tab is not read as a group: ' + m.groups.length);
     ok(m.meta.yearFrom >= 2025 && m.meta.yearTo === m.meta.yearFrom + 1 && m.meta.yearGuessed === true, 'a file name without a year gets the current school year: ' + JSON.stringify(m.meta));
   }
+  // the new format: CONFIGURARI!A1 is ONE IMPORTRANGE that fills the whole table. Google's FORMULA read shows the spilled cells EMPTY (only A1 has the formula), the VALUE read has them all:
+  // the write side used to build CONFIGURARI from the formula grid alone, so the lists (managers, subjects, cabinets...) and the tariffs were missing and every list check was skipped
+  {
+    const dir = 'file:///' + path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru').replace(/\\/g, '/') + '/';
+    const { toCells } = await import(dir + 'google.mjs');
+    const { MemoryBook } = await import(dir + 'memory-book.mjs');
+    const { readConfig } = await import(dir + 'parse.mjs');
+    const values = [['Manager', 'Materia', 'Tarif online'], ['Ana Test', 'Matematica', 190], ['Ion Test', 'Fizica', 230]];
+    const formulas = [['=IMPORTRANGE("x","CONFIGURARI!A1:C3")', '', ''], ['', '', ''], ['', '', '']];
+    const cfg = readConfig(new MemoryBook({ CONFIGURARI: { hidden: true, cells: toCells(formulas, values) } }, 'v.xlsx'));
+    ok(cfg.manager && cfg.manager.join('|') === 'Ana Test|Ion Test', 'spilled cells of an IMPORTRANGE are read as values (managers): ' + JSON.stringify(cfg.manager));
+    ok(cfg.subject && cfg.subject.length === 2 && cfg.newFormat === true, 'spilled subjects and the new format are found: ' + JSON.stringify([cfg.subject, cfg.newFormat]));
+    const plainCells = toCells([['a', '=1+1']], [['a', 2]]);
+    ok(plainCells.A1.v === 'a' && plainCells.B1.f === '1+1' && plainCells.B1.v === 2, 'plain cells and formulas with values are unchanged');
+  }
   // the payments table of the new Total achitări has a title and a column header above its rows: they are not payments
   {
     const { valuesBook } = await import(core);

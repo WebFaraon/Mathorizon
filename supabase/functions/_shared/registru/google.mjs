@@ -110,14 +110,24 @@ export async function driveModified(key, spreadsheetId) {
 /* ---- writing: what a command needs from a live register (see applyAsync in apply.mjs) ---- */
 import { MemoryBook, a1 as cellName, parseA1 } from './memory-book.mjs';
 
-const toCells = (formulas, values) => {
+export const toCells = (formulas, values) => {
   const cells = {};
-  (formulas || []).forEach((row, r) => (row || []).forEach((x, c) => {
-    if (x === '' || x === undefined || x === null) return;
-    const v = values && values[r] ? values[r][c] : undefined;
-    const isF = typeof x === 'string' && x.startsWith('=');
-    cells[cellName(r + 1, c + 1)] = isF ? { v: v === '' ? undefined : v, f: x.slice(1) } : { v: x };
-  }));
+  const fr = formulas || [], vr = values || [];
+  const rows = Math.max(fr.length, vr.length);
+  for (let r = 0; r < rows; r++) {
+    const frow = fr[r] || [], vrow = vr[r] || [];
+    const cols = Math.max(frow.length, vrow.length);
+    for (let c = 0; c < cols; c++) {
+      const x = frow[c], v = vrow[c];
+      if (x === '' || x === undefined || x === null) {
+        // the rest of an array formula (the new format: CONFIGURARI!A1 is ONE IMPORTRANGE that fills the whole table): the formula grid is empty there, the value is not
+        if (v !== '' && v !== undefined && v !== null) cells[cellName(r + 1, c + 1)] = { v };
+        continue;
+      }
+      const isF = typeof x === 'string' && x.startsWith('=');
+      cells[cellName(r + 1, c + 1)] = isF ? { v: v === '' ? undefined : v, f: x.slice(1) } : { v: x };
+    }
+  }
   return cells;
 };
 
