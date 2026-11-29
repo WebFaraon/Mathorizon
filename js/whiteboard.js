@@ -1636,6 +1636,7 @@
       this._selectedIds = new Set();
       this._dirty = true;
     }
+    if (tool !== 'figure') this._disarmShape();       // any other tool drops the figure that was waiting for a drag
     this._tool = tool;
     if (tool === 'pen' || tool === 'pencil' || tool === 'highlighter') this._setPenPreset(tool);
     // the writing options (presets, size) belong to the drawing tools only: pointer, pan, eraser and text close them
@@ -1643,6 +1644,8 @@
     this._toolbarEl.querySelectorAll('[data-tool]').forEach(function (b) {
       b.classList.toggle('dc-tool-btn--active', b.dataset.tool === tool);
     });
+    var figKey = this._toolbarEl.querySelector('.wb-figs-dd .gfe-dropdown__trigger');
+    if (figKey) figKey.classList.toggle('dc-tool-btn--active', tool === 'figure');      // the figures key stays lit while a figure is waiting for its drag
     this._updateCursor();
   };
 
@@ -1768,6 +1771,7 @@
 
   Whiteboard.prototype._showInputHint = function () {
     if (!this._inputHint) return;
+    if (this._hintDefault) this._inputHint.textContent = this._hintDefault;
     this._inputHint.classList.add('dc-input-hint--show');
     var self = this;
     clearTimeout(this._hintTimer);
@@ -1776,7 +1780,21 @@
 
   Whiteboard.prototype._hideInputHint = function () {
     clearTimeout(this._hintTimer);
-    if (this._inputHint) this._inputHint.classList.remove('dc-input-hint--show');
+    if (this._inputHint) {
+      this._inputHint.classList.remove('dc-input-hint--show');
+      if (this._hintDefault) this._inputHint.textContent = this._hintDefault;      // back to the stylus message
+    }
+  };
+
+  // A short message in the same hint bubble (for example how to draw a figure), which goes away by itself.
+  Whiteboard.prototype._flashHint = function (text) {
+    if (!this._inputHint) return;
+    if (!this._hintDefault) this._hintDefault = this._inputHint.textContent;
+    this._inputHint.textContent = text;
+    this._inputHint.classList.add('dc-input-hint--show');
+    var self = this;
+    clearTimeout(this._hintTimer);
+    this._hintTimer = setTimeout(function () { self._hideInputHint(); }, 4200);
   };
 
   // Same open/position/close dance as js/geometry-figure-editor.js's own
@@ -1853,8 +1871,8 @@
       }
       var shapeBtn = e.target.closest('[data-shape]');
       if (shapeBtn) {
-        self._insertShape(shapeBtn.dataset.shape);
         self._closeShapeDropdowns();
+        self._armShape(shapeBtn.dataset.shape);
         return;
       }
       var penKey    = e.target.closest('#wbPenKey');
@@ -1952,6 +1970,7 @@
       if (e.ctrlKey && e.altKey && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); self._togglePerf(); return; }
       if (self._readOnly) return;     // a replay: no shortcuts, no undo
       if (self._math) return;         // the equation editor is open: typing belongs to it
+      if (e.key === 'Escape' && self._tool === 'figure') { self._hideInputHint(); self._setTool('select'); return; }
       var t = document.activeElement;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
@@ -2792,7 +2811,7 @@
 
     this._dirty = true;
     // the overlay (live strokes, selection, a dragged object) is painted at the current camera right away, so it never trails the layers
-    if (this._liveStrokes.size || this._selectedIds.size || this._dragObjs) { this._redrawOverlay(); this._dirty = false; }
+    if (this._liveStrokes.size || this._selectedIds.size || this._dragObjs || this._figPreview) { this._redrawOverlay(); this._dirty = false; }
     // Keeps the text tool's live editing <textarea> anchored to its spot on the BOARD
     if (this._textEditing) this._repositionTextEditor();
     if (this._math) this._math.reposition();
@@ -3091,6 +3110,16 @@
         return;
       }
 
+      // A figure picked from the list: the pointer going down is the corner where it starts, the drag sets its size (see _armShape)
+      if (self._tool === 'figure' && self._armedShape) {
+        self._hideInputHint();
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events have no active pointer */ }
+        self._activePtrs[e.pointerId] = { figure: true, id: self._armedShape };
+        self._figPreview = { id: self._armedShape, start: pos, cur: pos };
+        self._dirty = true;
+        return;
+      }
+
       if (self._tool === 'select') {
         // Checked BEFORE the normal object hit-test below — the handle
         // sits right at a shape's own corner, inside what would otherwise
@@ -3219,6 +3248,11 @@
         self._dirty = true;
         return;
       }
+      if (st.figure) {
+        if (self._figPreview) self._figPreview.cur = pos;
+        self._dirty = true;
+        return;
+      }
       if (st.moving) {
         // a plain click that wiggles a pixel must not take the objects off the committed layer
         if (!st.dragLayerOn) {
@@ -3314,6 +3348,13 @@
       // active tool (self._setTool('pan') sets 'grab' right back anyway).
       if (st.panning) { self._setTool(self._tool); return; }
       if (st.erasing) { self._erasedThisDrag = null; return; }
+      if (st.figure) {
+        var pv = self._figPreview;
+        self._figPreview = null;
+        self._dirty = true;
+        if (pv) self._finishFigure(st.id, pv.start, pv.cur);
+        return;
+      }
       if (st.rubberBand) {
         var rect = normalizedRect(self._activeRubberBand.start, self._activeRubberBand.current);
         self._activeRubberBand = null;
@@ -3395,6 +3436,7 @@
       // active tool (self._setTool('pan') sets 'grab' right back anyway).
       if (st.panning) { self._setTool(self._tool); return; }
       if (st.erasing) { self._erasedThisDrag = null; return; }
+      if (st.figure) { self._figPreview = null; self._dirty = true; return; }       // a cancelled gesture draws nothing
       if (st.rubberBand) { self._activeRubberBand = null; self._dirty = true; return; }
       if (st.moving) {
         // Snap back to wherever it was before this drag — same "the whole
@@ -3600,25 +3642,85 @@
   // fixed default spot rather than making you drag one out. From here on
   // it's just a normal committed stroke — move it with the "select" tool,
   // erase it, undo it — no separate code path for "is this a shape".
-  Whiteboard.prototype._insertShape = function (shapeId) {
+  // Choosing a figure in the list arms it (the list closes) and the board waits for a drag: the corner where the pointer goes down is
+  // where the figure starts, and dragging sets its size, as in iDroo. The figure keeps its proportions and grows toward the pointer.
+  Whiteboard.prototype._armShape = function (shapeId) {
+    if (!SHAPE_DEFS[shapeId] || this._readOnly || this._locked) return;
+    if (this._textEditing) this._finishTextEditor(false);
+    this._armedShape = shapeId;
+    this._figPreview = null;
+    this._setTool('figure');
+    this._flashHint('Trage pe tablă ca să desenezi figura. Un clic o pune la mărimea obișnuită, Esc renunță.');
+  };
+
+  Whiteboard.prototype._disarmShape = function () {
+    this._armedShape = null;
+    this._figPreview = null;
+  };
+
+  // The design shape (about 160 x 150 units) inside the box dragged from a=(x,y) to b=(x,y): proportions kept, anchored at a, grown by the
+  // larger of the two drags. Returns the subpaths already in board coordinates.
+  Whiteboard.prototype._figureGeometry = function (shapeId, a, b) {
+    var def = SHAPE_DEFS[shapeId];
+    var built = def.build(0, 0);
+    var vis = Array.isArray(built) ? built : built.subpaths;
+    var hid = Array.isArray(built) ? [] : built.hidden;
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    vis.concat(hid).forEach(function (pts) { pts.forEach(function (p) {
+      if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y;
+    }); });
+    var W = Math.max(1, x1 - x0), H = Math.max(1, y1 - y0);
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var k = Math.max(Math.abs(dx) / W, Math.abs(dy) / H);
+    var left = dx >= 0 ? a.x : a.x - W * k, top = dy >= 0 ? a.y : a.y - H * k;
+    var map = function (pts) { return pts.map(function (p) { return { x: left + (p.x - x0) * k, y: top + (p.y - y0) * k }; }); };
+    return { visible: vis.map(map), hidden: hid.map(map), k: k };
+  };
+
+  // The drag ended: a real drag makes the figure at the size dragged; a plain click puts it at the usual size around the click.
+  Whiteboard.prototype._finishFigure = function (shapeId, a, b) {
+    var drag = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) * this._scale;
+    if (drag < 8) { this._insertShape(shapeId, a.x, a.y, true); return; }
+    var g = this._figureGeometry(shapeId, a, b);
+    this._commitFigure(shapeId, g.visible, g.hidden, true);
+  };
+
+  // The preview while dragging: the figure in the colour and width it will have (hidden edges dashed), on the overlay.
+  Whiteboard.prototype._drawFigurePreview = function (ctx) {
+    var pv = this._figPreview;
+    if (!pv) return;
+    var g = this._figureGeometry(pv.id, pv.start, pv.cur);
+    var w = this._width;
+    ctx.save();
+    ctx.strokeStyle = this._color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = 0.9;
+    ctx.beginPath();
+    g.visible.forEach(function (pts) { pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }); });
+    g.hidden.forEach(function (pts) {
+      dashedPolylineSegments(pts, w * 3, w * 2.4).forEach(function (seg) { ctx.moveTo(seg[0].x, seg[0].y); ctx.lineTo(seg[1].x, seg[1].y); });
+    });
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  // The usual size (used for a plain click): the design size scaled by 1 / zoom, never smaller than SHAPE_MIN_K, around (cx, cy) or the view centre.
+  Whiteboard.prototype._insertShape = function (shapeId, cx, cy, select) {
     var def = SHAPE_DEFS[shapeId];
     if (!def) return;
-    var cx = (this._viewportW / 2 - this._panX) / this._scale;
-    var cy = (this._viewportH / 2 - this._panY) / this._scale;
-    // The figure is drawn at its design size around the origin and then scaled by 1 / zoom (zoom 1 = the whole board fits the window), so it
-    // covers the same part of the window at every zoom: smaller in board units when zoomed in, bigger when zoomed out. But never smaller than
-    // SHAPE_MIN_K (about 22 x 20 board units for the biggest ones): a tinier one cannot be worked on even at the maximum zoom. Past that
-    // limit it simply grows on the screen with the zoom, as everything else on the board does.
+    if (cx == null) cx = (this._viewportW / 2 - this._panX) / this._scale;
+    if (cy == null) cy = (this._viewportH / 2 - this._panY) / this._scale;
     var k = Math.max(SHAPE_MIN_K, 1 / Math.max(1e-6, this._zoom));
     var scaleAt = function (pts) { return pts.map(function (p) { return { x: cx + p.x * k, y: cy + p.y * k }; }); };
     var built = def.build(0, 0);
-    built = Array.isArray(built) ? built.map(scaleAt) : { subpaths: built.subpaths.map(scaleAt), hidden: built.hidden.map(scaleAt) };
-    // A 2D shape's build() is still a plain array of subpaths (no edge of a
-    // flat figure is ever hidden); a 3D body's is {subpaths, hidden} — see
-    // SHAPE_DEFS's own comment.
-    var visible = Array.isArray(built) ? built : built.subpaths;
-    var hidden  = Array.isArray(built) ? [] : built.hidden;
-    var width = this._width;      // the line is as thick as the width picked in the toolbar (board units), whatever the zoom the figure is stamped at
+    // A 2D shape's build() is still a plain array of subpaths (no edge of a flat figure is ever hidden); a 3D body's is {subpaths, hidden}.
+    var visible = (Array.isArray(built) ? built : built.subpaths).map(scaleAt);
+    var hidden  = (Array.isArray(built) ? [] : built.hidden).map(scaleAt);
+    this._commitFigure(shapeId, visible, hidden, select);
+  };
+
+  // Stores a figure whose subpaths are ready (board coordinates). The line is as thick as the width picked in the toolbar (board units),
+  // whatever the size or the zoom. select: the new figure is selected and the pointer tool is on, so it can be moved or resized at once.
+  Whiteboard.prototype._commitFigure = function (shapeId, visible, hidden, select) {
+    var width = this._width;
     var path = visible.map(function (pts) {
       return pts.map(function (p, i) { return (i === 0 ? 'M ' : 'L ') + p.x + ' ' + p.y; }).join(' ');
     }).join(' ');
@@ -3664,6 +3766,7 @@
       });
       self._dirty = true;
       if (shapeObj) self._paintNewObject(shapeObj);
+      if (select && res.data.id) { self._selectedIds = new Set([res.data.id]); self._setTool('select'); self._dirty = true; }
     });
   };
 
@@ -4919,6 +5022,7 @@
       if (st.points[0].w != null) drawInkPath(ctx, st._ink, st.color);
       else drawSmoothStroke(ctx, st._ink, st.color, st.width, st.opacity);
     });
+    this._drawFigurePreview(ctx);
     this._drawSelectionOverlay(ctx);
   };
 
