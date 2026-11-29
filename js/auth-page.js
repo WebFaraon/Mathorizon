@@ -94,9 +94,8 @@
 
   /* What each field says on the display while you are in it */
   const HINT = {
-    lEmail: 'Email sau nume de utilizator.',
+    lEmail: 'Adresa de e-mail a contului.',
     lPass:  'Parola contului tău.',
-    sName:  'Întâi numele, apoi prenumele. Doar litere.',
     sEmail: () => (_usernameMode ? '3-20 caractere: litere mici, cifre sau _.' : 'Adresa unde primești confirmarea.'),
     sPass:  'Minim 8 caractere.',
     sConf:  'Repetă aceeași parolă.',
@@ -307,7 +306,7 @@
     } else show();
     LCD.mode(tab);
     /* the cursor goes to the first field, but the display keeps its greeting: it prints a field's rule only when the person goes there */
-    setTimeout(() => { if (_tab !== tab) return; const f = $({ login: 'lEmail', signup: 'sName', reset: 'rEmail' }[tab]); if (f) { _quietFocus = true; f.focus({ preventScroll: true }); _quietFocus = false; } }, 220);
+    setTimeout(() => { if (_tab !== tab) return; const f = $({ login: 'lEmail', signup: 'sEmail', reset: 'rEmail' }[tab]); if (f) { _quietFocus = true; f.focus({ preventScroll: true }); _quietFocus = false; } }, 220);
 
     _clearMsg();
     const url = new URL(window.location.href);
@@ -469,35 +468,17 @@
   }
   window.onLogin = onLogin;
 
-  /* Numele complet: doar litere (cu diacritice), spatiu, cratima si apostrof; cel putin doua cuvinte de cate doua litere */
-  const NAME_BAD = /[^\p{L}\s'’-]/gu;
-  function _cleanName(v) { return v.replace(NAME_BAD, '').replace(/\s{2,}/g, ' ').replace(/^[\s'’-]+/, ''); }
-  function _validName(v) {
-    const words = v.trim().split(/\s+/);
-    return words.length >= 2 && words.every(w => /^\p{L}[\p{L}'’-]*\p{L}$/u.test(w));
-  }
-  function _wireName() {
-    const inp = $('sName');
-    if (!inp) return;
-    inp.addEventListener('input', () => {
-      const c = _cleanName(inp.value);
-      if (c !== inp.value) { const pos = inp.selectionStart - (inp.value.length - c.length); inp.value = c; try { inp.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
-    });
-  }
-
   async function onSignup(e) {
     e.preventDefault();
     _clearMsg(); _clearInvalid($('fSignup'));
     if (!sb) return _noService();
-    const name    = $('sName')?.value.trim();
     const contact = $('sEmail')?.value.trim();
     const pass    = $('sPass')?.value;
     const conf    = $('sConf')?.value;
-    if (!name || !contact || !pass || !conf) {
-      _markInvalid([!name && 'sName', !contact && 'sEmail', !pass && 'sPass', !conf && 'sConf'].filter(Boolean));
+    if (!contact || !pass || !conf) {
+      _markInvalid([!contact && 'sEmail', !pass && 'sPass', !conf && 'sConf'].filter(Boolean));
       return _showMsg('Completează toate câmpurile.', true);
     }
-    if (!_validName(name)) { _markInvalid(['sName']); return _showMsg('Scrie numele și prenumele, în ordinea Nume Prenume, doar cu litere (fără cifre, simboluri sau puncte).', true); }
     if (pass.length < 8) { _markInvalid(['sPass']); return _showMsg('Parola trebuie să aibă cel puțin 8 caractere.', true); }
     if (pass !== conf)   { _markInvalid(['sConf']); return _showMsg('Parolele nu coincid.', true); }
 
@@ -512,7 +493,7 @@
         const resp = await fetch('/api/auth/register-username', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password: pass, full_name: name, role: _role })
+          body: JSON.stringify({ username, password: pass, role: _role })
         });
         const data = await resp.json();
         if (!resp.ok) { _setLoading('btnSignup', false); return _showMsg(data.error || 'A apărut o eroare.', true); }
@@ -531,7 +512,7 @@
     if (window.TeoremaWelcome) window.TeoremaWelcome.start({ mode: 'signup' });
     const { data: signUpData, error } = await sb.auth.signUp({
       email: contact, password: pass,
-      options: { data: { full_name: name, role: _role, name_order: 'np' } }
+      options: { data: { role: _role } }
     });
     _setLoading('btnSignup', false);
     if (error) { if (window.TeoremaWelcome) window.TeoremaWelcome.cancel(); return _showMsg(_roError(error.message), true); }
@@ -620,7 +601,7 @@
     _checkGoogle();
     LCD.boot(_tab);
     setTimeout(() => document.body.classList.remove('ap-boot'), 2600);
-    _wireModeKeys(); _wirePassword(); _wireCaps(); _wireHints(); _wireName();
+    _wireModeKeys(); _wirePassword(); _wireCaps(); _wireHints();
   });
 
   document.addEventListener('DOMContentLoaded', async () => {

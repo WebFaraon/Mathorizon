@@ -396,10 +396,8 @@
       var later = false; try { later = !!sessionStorage.getItem('bm_onb_later'); } catch (e) { /* ignore */ }
       if (needNick && !needName && later) return;
       if (!needName && !needNick) return;
-      /* cine s-a inregistrat cu formularul (cu "Nume Prenume") are numele deja scris: doar il confirma; contul Google si cele vechi pornesc goale */
-      var md = (A && A.user && A.user.user_metadata) || {};
-      var prefill = needName && md.name_order === 'np' && validName(String(md.full_name || '')) ? niceName(md.full_name) : '';
-      open({ nickname: p.nickname || '', grade: p.grade || null, role: p.role, needName: needName, nameOnly: needName && !needNick, prefill: prefill });
+      /* campul cu numele porneste mereu gol: numele din Google sau din conturile vechi e de obicei "Prenume Nume" */
+      open({ nickname: p.nickname || '', grade: p.grade || null, role: p.role, needName: needName, nameOnly: needName && !needNick });
     }, function () { /* in tacere */ });
   }
 

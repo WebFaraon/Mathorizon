@@ -22,8 +22,8 @@ module.exports = async function handler(req, res) {
       res.status(400).json({ error: 'Numele de utilizator trebuie să aibă 3-20 caractere: litere mici, cifre sau „_”.' });
       return;
     }
-    if (!cleanName || cleanName.length > 100) {
-      res.status(400).json({ error: 'Numele complet este obligatoriu (cel mult 100 de caractere).' });
+    if (cleanName.length > 100) {
+      res.status(400).json({ error: 'Numele este prea lung (cel mult 100 de caractere).' });
       return;
     }
     if (!password || String(password).length < 8 || String(password).length > 72) {
@@ -46,8 +46,7 @@ module.exports = async function handler(req, res) {
       password,
       email_confirm: true,
       user_metadata: {
-        full_name: cleanName,
-        name_order: 'np',
+        full_name: cleanName || cleanUsername,
         role: safeRole,
         username: cleanUsername,
         is_username_account: true
