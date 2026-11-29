@@ -219,3 +219,19 @@ html.ob-open { overflow: hidden; }
   .ob-act--join { flex-direction: column-reverse; }
   .ob-act--join .ob-go, .ob-skip { flex: none; width: 100%; }
 }
+
+/* pasul cu numele real (Nume Prenume) */
+.ob-fld--name input { padding: 14px 18px; font-size: 1.3rem; }
+.ob-warn {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 14px;
+  background: var(--ob-tint);
+  color: var(--ob-ink2);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}

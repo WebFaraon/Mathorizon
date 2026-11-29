@@ -391,9 +391,20 @@
         const a = window.AdminAccounts.find(list, cols);
         if (!a) { accDD.innerHTML = '<span class="ax-sub">Fără cont</span>'; return; }
         const cur = a.plan || 'free';
-        accDD.innerHTML = `<span class="el-acc"><a class="el-acc__mail" href="mailto:${esc(a.email)}">${esc(a.email)}</a>
+        const isAdmin = !(window.AdminAccess && window.AdminAccess.manager);
+        accDD.innerHTML = `<span class="el-acc"><span class="el-acc__name"><b data-acc-name>${esc(a.full_name || '')}</b>${isAdmin ? ' <button type="button" class="ax-btn ax-btn--sm" data-acc-rename>Schimbă numele</button>' : ''}</span><a class="el-acc__mail" href="mailto:${esc(a.email)}">${esc(a.email)}</a>
           <label class="el-acc__plan"><span class="ax-sub">Pachet</span>
             <select class="ax-select" data-acc-plan data-cur="${esc(cur)}">${[['free', 'Free'], ['standard', 'Standard'], ['premium', 'Premium']].map(([v, n]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${n}</option>`).join('')}</select></label></span>`;
+        const rn = accDD.querySelector('[data-acc-rename]');
+        if (rn) rn.addEventListener('click', async () => {
+          const cur = a.full_name || '';
+          const v = window.prompt('Numele real al contului, în ordinea Nume Prenume (ex. Popescu Ion):', cur);
+          if (v === null || v.trim() === cur.trim()) return;
+          rn.disabled = true;
+          try { await window.AdminAccounts.setRealName(a.user_id, v.trim()); a.full_name = v.trim(); accDD.querySelector('[data-acc-name]').textContent = v.trim(); U.toast('Numele a fost schimbat.'); }
+          catch (e) { U.toast('Numele nu s-a schimbat. Scrie nume și prenume, doar cu litere.', 'warn'); }
+          finally { rn.disabled = false; }
+        });
         const sel = accDD.querySelector('[data-acc-plan]');
         sel.addEventListener('change', async () => {
           sel.disabled = true;

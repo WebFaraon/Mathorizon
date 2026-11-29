@@ -51,9 +51,15 @@ module.exports = async function handler(req, res) {
       return;
     }
 
+    /* numele real din baza are intaietate (coloana apare cu migrarea cu numele real: pana atunci interogarea esueaza si se ignora) */
+    let realName = '';
+    try {
+      const rn = await admin.from('user_profiles').select('real_name').eq('user_id', teacherId).single();
+      if (rn && rn.data && rn.data.real_name) realName = rn.data.real_name;
+    } catch (e) { /* fara coloana */ }
     const meta = targetUserData.user.user_metadata || {};
     res.status(200).json({
-      name:       meta.full_name || meta.name || 'Profesor',
+      name:       realName || meta.full_name || meta.name || 'Profesor',
       avatar_url: meta.custom_avatar_url || meta.avatar_url || null,
       cover_url:  meta.custom_cover_url || null,
       bio:        meta.bio || '',

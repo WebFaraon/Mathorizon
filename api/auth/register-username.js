@@ -47,6 +47,7 @@ module.exports = async function handler(req, res) {
       email_confirm: true,
       user_metadata: {
         full_name: cleanName,
+        name_order: 'np',
         role: safeRole,
         username: cleanUsername,
         is_username_account: true

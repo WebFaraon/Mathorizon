@@ -35,5 +35,12 @@
     if (cache) cache.forEach(a => { if (a.user_id === userId) a.plan = plan; });
   }
 
-  window.AdminAccounts = { load, find, setPlan };
+  /* numele real al contului ("Nume Prenume"): il schimba doar administratorul (admin_set_real_name) */
+  async function setRealName(userId, name) {
+    const r = await sb().rpc('admin_set_real_name', { p_user: userId, p_name: name });
+    if (r.error) throw new Error(r.error.message);
+    if (cache) cache.forEach(a => { if (a.user_id === userId) a.full_name = name; });
+  }
+
+  window.AdminAccounts = { load, find, setPlan, setRealName };
 })();

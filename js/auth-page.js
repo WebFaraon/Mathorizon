@@ -96,7 +96,7 @@
   const HINT = {
     lEmail: 'Email sau nume de utilizator.',
     lPass:  'Parola contului tău.',
-    sName:  'Nume și prenume, doar litere.',
+    sName:  'Întâi numele, apoi prenumele. Doar litere.',
     sEmail: () => (_usernameMode ? '3-20 caractere: litere mici, cifre sau _.' : 'Adresa unde primești confirmarea.'),
     sPass:  'Minim 8 caractere.',
     sConf:  'Repetă aceeași parolă.',
@@ -497,7 +497,7 @@
       _markInvalid([!name && 'sName', !contact && 'sEmail', !pass && 'sPass', !conf && 'sConf'].filter(Boolean));
       return _showMsg('Completează toate câmpurile.', true);
     }
-    if (!_validName(name)) { _markInvalid(['sName']); return _showMsg('Scrie numele complet, nume și prenume, doar cu litere (fără cifre, simboluri sau puncte).', true); }
+    if (!_validName(name)) { _markInvalid(['sName']); return _showMsg('Scrie numele și prenumele, în ordinea Nume Prenume, doar cu litere (fără cifre, simboluri sau puncte).', true); }
     if (pass.length < 8) { _markInvalid(['sPass']); return _showMsg('Parola trebuie să aibă cel puțin 8 caractere.', true); }
     if (pass !== conf)   { _markInvalid(['sConf']); return _showMsg('Parolele nu coincid.', true); }
 
@@ -531,7 +531,7 @@
     if (window.TeoremaWelcome) window.TeoremaWelcome.start({ mode: 'signup' });
     const { data: signUpData, error } = await sb.auth.signUp({
       email: contact, password: pass,
-      options: { data: { full_name: name, role: _role } }
+      options: { data: { full_name: name, role: _role, name_order: 'np' } }
     });
     _setLoading('btnSignup', false);
     if (error) { if (window.TeoremaWelcome) window.TeoremaWelcome.cancel(); return _showMsg(_roError(error.message), true); }

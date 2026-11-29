@@ -32,12 +32,13 @@
         <span class="pr-avatar" id="prAvatar" aria-hidden="true">${esc(initials(name))}</span>
         <div><b id="prWho">${esc(name)}</b><span class="ax-sub">${esc(role)}${email ? ' · ' + esc(email) : ''}</span></div>
       </div>
-      <form class="pr-form" id="prNameForm" novalidate>
+      ${isMgr() ? `<div class="pr-f pr-f--ro"><span>Numele tău real</span><b>${esc(name)}</b></div>
+      <p class="pr-note">Îl scrii o singură dată, la prima intrare. După aceea îl poate schimba doar administratorul: scrie-i dacă trebuie corectat.</p>` : `<form class="pr-form" id="prNameForm" novalidate>
         <label class="pr-f"><span>Numele afișat</span><input class="ax-input" id="prName" name="name" maxlength="80" autocomplete="name" value="${esc(name)}"></label>
         <p class="pr-note">Așa te vede platforma, în meniu și în salut. Nu schimbă numele din registre.</p>
         <div class="pr-err" id="prNameErr" role="alert"></div>
         <div class="pr-keys"><button type="submit" class="ax-btn ax-btn--primary" id="prNameSave">${ico('check', 16)} Salvează numele</button></div>
-      </form>
+      </form>`}
       <div class="pr-official" id="prOfficial"></div>
     </section>`;
   }
@@ -209,7 +210,7 @@
         </header>
         <div class="pr-grid">${accountHTML(a)}${telegramHTML()}</div>
         <div id="prStats"></div>`;
-      root.querySelector('#prNameForm').addEventListener('submit', e => { e.preventDefault(); saveName(root); });
+      const nf = root.querySelector('#prNameForm'); if (nf) nf.addEventListener('submit', e => { e.preventDefault(); saveName(root); });
       wireTelegram(root);
       loadStats(root);
       paintStats(root);

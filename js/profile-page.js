@@ -228,7 +228,7 @@
   const _cleanName = v => v.replace(_NAME_BAD, '').replace(/\s{2,}/g, ' ').replace(/^[\s'’-]+/, '');
   const _validName = v => { const w = v.trim().split(/\s+/); return w.length >= 2 && w.every(x => /^\p{L}[\p{L}'’-]*\p{L}$/u.test(x)); };
 
-  function _showEditBizcardProfileModal({ name, bio, countryCode, phone, socialUrl, isTeacher, sb, onSaved }) {
+  function _showEditBizcardProfileModal({ name, bio, countryCode, phone, socialUrl, isTeacher, sb, onSaved, nameLocked }) {
     const ov = document.createElement('div');
     ov.className = 'prof-modal-overlay';
     ov.innerHTML = `
@@ -237,10 +237,11 @@
         <form id="fEditProfile" novalidate style="text-align:left">
           <div id="editProfileMsg" class="auth-msg" style="display:none;margin-bottom:12px"></div>
           <div class="auth-field" style="margin-bottom:16px">
-            <label class="auth-label" for="editName">Nume afișat</label>
+            <label class="auth-label" for="editName">${nameLocked ? 'Nume real' : 'Nume afișat'}</label>
             <div class="auth-input-wrap">
-              <input class="auth-input" id="editName" type="text" maxlength="60" required value="${BM.esc(name)}">
+              <input class="auth-input" id="editName" type="text" maxlength="60" required value="${BM.esc(name)}"${nameLocked ? ' readonly aria-describedby="editNameHint" style="cursor:default;opacity:.8"' : ''}>
             </div>
+            ${nameLocked ? '<p class="prof-hint-muted" id="editNameHint" style="margin:6px 0 0">Numele real îl poate schimba doar administratorul.</p>' : ''}
           </div>
           ${_nickInfo && _nickInfo.nickname ? `
           <div class="auth-field" style="margin-bottom:16px">
@@ -309,7 +310,7 @@
     const getCountryCode = _mountCountryPicker(ov.querySelector('#editCountry'), countryCode);
     /* the full name takes only letters (with diacritics), spaces, hyphen and apostrophe, like on sign-up */
     const nameIn = ov.querySelector('#editName');
-    if (nameIn) nameIn.addEventListener('input', () => {
+    if (nameIn && !nameLocked) nameIn.addEventListener('input', () => {
       const c = _cleanName(nameIn.value);
       if (c !== nameIn.value) { const pos = nameIn.selectionStart - (nameIn.value.length - c.length); nameIn.value = c; try { nameIn.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
     });
@@ -322,7 +323,7 @@
       else { const sc = document.createElement('script'); sc.src = 'js/onboarding.js'; sc.onload = go; document.body.appendChild(sc); }
     });
     /* the keyboard must not jump up on a phone: the first field is focused only with a mouse on a wide screen */
-    if (!(window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 900px)').matches))) document.getElementById('editName')?.focus();
+    if (!nameLocked && !(window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 900px)').matches))) document.getElementById('editName')?.focus();
 
     function onEsc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onEsc); } }
     document.addEventListener('keydown', onEsc);
@@ -342,16 +343,17 @@
       const newCountry  = newCountryCode ? _countryName(newCountryCode) : '';
       const newPhone    = document.getElementById('editPhone')?.value.trim() || '';
       const newSocial   = document.getElementById('editSocial')?.value.trim() || '';
-      if (!newName) return showMsg('Numele nu poate fi gol.', true);
-      if (newName !== name && !_validName(newName)) return showMsg('Scrie numele complet, nume și prenume, doar cu litere (fără cifre, simboluri sau puncte).', true);
+      if (!nameLocked && !newName) return showMsg('Numele nu poate fi gol.', true);
+      if (!nameLocked && newName !== name && !_validName(newName)) return showMsg('Scrie numele complet, nume și prenume, doar cu litere (fără cifre, simboluri sau puncte).', true);
       if (newSocial && !/^https?:\/\//i.test(newSocial)) return showMsg('Link-ul trebuie să înceapă cu http:// sau https://.', true);
 
       const btn = document.getElementById('btnSaveProfile');
       if (btn) { btn.disabled = true; btn.querySelector('span:first-child').style.opacity = '0'; btn.querySelector('.auth-spin').style.display = ''; }
 
-      const { data, error } = await sb.auth.updateUser({ data: {
-        full_name: newName, bio: newBio, country: newCountry, country_code: newCountryCode, phone: newPhone, social_url: newSocial
-      } });
+      /* numele real nu se trimite din profil: il pune persoana o singura data in wizard, apoi doar administratorul */
+      const fields = { bio: newBio, country: newCountry, country_code: newCountryCode, phone: newPhone, social_url: newSocial };
+      if (!nameLocked) fields.full_name = newName;
+      const { data, error } = await sb.auth.updateUser({ data: fields });
 
       if (btn) { btn.disabled = false; btn.querySelector('span:first-child').style.opacity = ''; btn.querySelector('.auth-spin').style.display = 'none'; }
 
@@ -511,7 +513,7 @@
     const skeleton = document.getElementById('profileSkeleton');
     if (!content || !skeleton) return;
 
-    let name          = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Utilizator';
+    let name          = (window.BMAuth && BMAuth.displayName && BMAuth.displayName()) || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Utilizator';
     const isUsernameAccount = user.user_metadata?.is_username_account === true;
     const email       = isUsernameAccount ? '' : (user.email || '');
     const avatarUrl   = user.user_metadata?.custom_avatar_url
@@ -1085,6 +1087,7 @@
     document.getElementById('btnEditProfile')?.addEventListener('click', () => {
       _showEditBizcardProfileModal({
         name, bio, countryCode, phone, socialUrl, isTeacher, sb,
+        nameLocked: !!(window.BMAuth && BMAuth.role !== 'admin' && BMAuth.realNameKnown !== false),
         onSaved: freshUser => renderProfile(freshUser, sb)
       });
     });

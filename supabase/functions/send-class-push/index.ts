@@ -156,7 +156,10 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const md = (caller.user_metadata ?? {}) as Record<string, unknown>;
-    teacher_name = String(md.full_name ?? md.name ?? teacher_name ?? 'Profesor').replace(/[\u0000-\u001f]/g, ' ').slice(0, 60);
+    // numele real din baza (coloana vine cu migrarea cu numele real; fara ea interogarea da eroare si se ignora)
+    const { data: rn } = await sbAdmin.from('user_profiles').select('real_name').eq('user_id', caller.id).maybeSingle();
+    const realName = rn && typeof (rn as Record<string, unknown>).real_name === 'string' ? String((rn as Record<string, unknown>).real_name) : '';
+    teacher_name = String(realName || (md.full_name ?? md.name ?? teacher_name ?? 'Profesor')).replace(/[\u0000-\u001f]/g, ' ').slice(0, 60);
     extra = {
       snippet:   typeof extra?.snippet === 'string'   ? extra.snippet.slice(0, 140)   : undefined,
       sim_title: typeof extra?.sim_title === 'string' ? extra.sim_title.slice(0, 120) : undefined,

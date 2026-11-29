@@ -17,6 +17,11 @@
   let _userRole      = null;
   let _userStatus    = null;
   let _userPlan      = null;
+  /* Numele real ("Nume Prenume"), pus de persoana o singura data in wizard si schimbat apoi doar de administrator
+     (user_profiles.real_name). _realNameKnown: true = baza are coloana (real_name poate fi null = inca nespus),
+     false = migrarea nu e rulata (nu cerem numele), null = inca nu stim. */
+  let _realName      = null;
+  let _realNameKnown = null;
 
   /* ============================================================
      INIT
@@ -55,6 +60,8 @@
         _userRole   = null;
         _userStatus = null;
         _userPlan   = null;
+        _realName   = null;
+        _realNameKnown = null;
         localStorage.setItem(BM.TOKEN_KEY, '0');
         localStorage.removeItem('bm_solved');
         localStorage.removeItem('bm_streak');
@@ -323,14 +330,24 @@
       // working even mid-rollout, before that migration has run.
       let rows;
       try {
-        rows = await _dbFetch(`user_profiles?user_id=eq.${uid}&select=role,status,plan`);
+        rows = await _dbFetch(`user_profiles?user_id=eq.${uid}&select=role,status,plan,real_name`);
       } catch {
-        rows = await _dbFetch(`user_profiles?user_id=eq.${uid}&select=role,status`);
+        try {
+          rows = await _dbFetch(`user_profiles?user_id=eq.${uid}&select=role,status,plan`);
+        } catch {
+          rows = await _dbFetch(`user_profiles?user_id=eq.${uid}&select=role,status`);
+        }
       }
       if (Array.isArray(rows) && rows.length > 0) {
         _userRole   = rows[0].role;
         _userStatus = rows[0].status;
         _userPlan   = rows[0].plan || 'free';
+        _realNameKnown = Object.prototype.hasOwnProperty.call(rows[0], 'real_name');
+        _realName = (_realNameKnown && rows[0].real_name) || null;
+        try {
+          if (_realName) localStorage.setItem('bm_real_name_' + uid, _realName);
+          else localStorage.removeItem('bm_real_name_' + uid);
+        } catch (e) { /* ignore */ }
         /* Keeps display_name/avatar_url (used by the Capitole leaderboard
            — see get_xp_leaderboard, which reads them instead of touching
            auth.users) reasonably fresh, e.g. after the user changes their
@@ -383,7 +400,9 @@
       // a student who has not picked a nickname and a class yet gets the wizard (js/onboarding.js decides, on calm pages only)
       let onbDone = false;
       try { onbDone = localStorage.getItem('bm_onb_' + currentUser.id) === '1'; } catch (e) {}
-      if ((_userRole === 'elev' || _userRole === 'profesor') && !onbDone) {
+      /* numele real e obligatoriu pentru toti, mai putin administratorul: cine nu l-a spus inca primeste wizardul (js/onboarding.js hotaraste pasii) */
+      const needName = !_realName && _realNameKnown !== false && _userRole !== 'admin';
+      if (((_userRole === 'elev' || _userRole === 'profesor') && !onbDone) || needName) {
         if (window.BMOnboarding) window.BMOnboarding.maybe();
         else if (!document.querySelector('script[src*="js/onboarding.js"]')) {
           const ob = document.createElement('script');
@@ -500,6 +519,12 @@
      ============================================================ */
   function _displayName() {
     if (!currentUser) return '';
+    /* numele real din baza are intaietate (nu cel din contul Google); pana vine din baza, cel tinut minte pentru acest cont */
+    if (_realName) return _realName;
+    try {
+      const cached = localStorage.getItem('bm_real_name_' + currentUser.id);
+      if (cached) return cached;
+    } catch (e) { /* ignore */ }
     return currentUser.user_metadata?.full_name
         || currentUser.user_metadata?.name
         || currentUser.email?.split('@')[0]
@@ -569,6 +594,15 @@
     get status()    { return _userStatus; },
     get plan()      { return _userPlan; },
     displayName:    () => _displayName(),
+    get realName()  { return _realName; },
+    get realNameKnown() { return _realNameKnown; },
+    /* chemata de wizard dupa ce serverul a salvat numele real */
+    setRealName(n) {
+      if (!n || !currentUser) return;
+      _realName = n; _realNameKnown = true;
+      try { localStorage.setItem('bm_real_name_' + currentUser.id, n); } catch (e) { /* ignore */ }
+      document.dispatchEvent(new CustomEvent('bmauth:profile', { detail: { role: _userRole, status: _userStatus, plan: _userPlan, realName: n } }));
+    },
     avatarUrl:      () => _avatarUrl(),
     initials:       () => _initials(),
     saveBacSimulation: (entry) => {

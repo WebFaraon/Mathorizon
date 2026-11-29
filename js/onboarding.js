@@ -11,7 +11,22 @@
   if (window.BMOnboarding) return;
 
   var RE = /^[a-z0-9][a-z0-9_.]{1,18}[a-z0-9]$/;
-  var CALM = /(^\/$|index\.html|parcurs\.html|misiuni\.html|capitole\.html|category\.html|classes\.html|training\.html|profile\.html)$/;
+  /* admin.html: un manager lucreaza doar in consola, iar numele real i se cere si lui */
+  var CALM = /(^\/$|index\.html|parcurs\.html|misiuni\.html|capitole\.html|category\.html|classes\.html|training\.html|profile\.html|admin\.html)$/;
+  /* numele real: 2 pana la 5 cuvinte, doar litere (cu diacritice), cratima sau apostrof in interior; aceeasi regula ca pe server (_clean_real_name) */
+  var NAME_BAD = /[^\p{L}\s'’-]/gu;
+  function cleanName(v) { return String(v || '').replace(NAME_BAD, '').replace(/\s{2,}/g, ' ').replace(/^[\s'’-]+/, ''); }
+  function nameWords(v) { return String(v || '').trim().split(/\s+/).filter(Boolean); }
+  function validName(v) {
+    var w = nameWords(v);
+    return w.length >= 2 && w.length <= 5 && String(v).trim().length <= 60 && w.every(function (x) { return /^\p{L}[\p{L}'’-]*\p{L}$/u.test(x); });
+  }
+  /* scris tot cu litere mici sau tot cu litere mari: litera mare la inceputul fiecarui cuvant (ca pe server) */
+  function niceName(v) {
+    v = nameWords(v).join(' ');
+    if (v !== v.toLowerCase() && v !== v.toUpperCase()) return v;
+    return v.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); });
+  }
   var GRADES = [
     [5, 'V', 'clasa a 5-a'], [6, 'VI', 'clasa a 6-a'], [7, 'VII', 'clasa a 7-a'], [8, 'VIII', 'clasa a 8-a'],
     [9, 'IX', 'clasa a 9-a'], [10, 'X', 'clasa a 10-a'], [11, 'XI', 'clasa a 11-a'], [12, 'XII', 'clasa a 12-a']
@@ -82,12 +97,18 @@
   function open(opts) {
     opts = opts || {};
     if (el) return;
-    /* nickname-ul (si clasa, doar la elevi) e pentru elevi si profesori: un manager sau un admin nu vad wizardul */
+    /* nickname-ul (si clasa, doar la elevi) e pentru elevi si profesori; numele real se cere tuturor, in afara de administrator.
+       Un manager vede doar pasul cu numele. */
     var role0 = opts.role || (window.BMAuth && window.BMAuth.role);
-    if (role0 && role0 !== 'elev' && role0 !== 'profesor') return;
+    if (role0 === 'admin') return;
+    var nickRole = !role0 || role0 === 'elev' || role0 === 'profesor';
+    if (!nickRole && !opts.needName) return;
     css();
-    state = { teacher: role0 === 'profesor', step: 0, nick: opts.nickname || '', grade: opts.grade || null, lockedUntil: opts.lockedUntil || null, status: '', edit: !!opts.edit, timer: 0, saving: false, saved: false, sending: false, code: inviteFromUrl(), name: '' };
-    try { state.name = (window.BMAuth && window.BMAuth.displayName && window.BMAuth.displayName()) || ''; } catch (e) { /* ignore */ }
+    state = { teacher: role0 === 'profesor', role: role0 || 'elev', step: 0, nick: opts.nickname || '', grade: opts.grade || null, lockedUntil: opts.lockedUntil || null, status: '', edit: !!opts.edit, timer: 0, saving: false, saved: false, sending: false, code: inviteFromUrl(), name: '',
+      pre: !!opts.needName && !opts.edit,                         // pasul cu numele real, inaintea celorlalte
+      hadName: !!opts.needName && !opts.edit,
+      nameOnly: !!opts.nameOnly || !nickRole,                      // contul si-a facut deja wizardul (sau nu are unul): doar numele
+      realName: opts.prefill || '' };
     el = document.createElement('div');
     el.className = 'ob';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Profilul tău');
@@ -98,15 +119,32 @@
   }
 
   function dots() {
-    if (state.edit || state.teacher) return '';
-    var out = '';
-    for (var i = 0; i < 3; i++) out += '<i class="' + (i < state.step ? 'done' : i === state.step ? 'on' : '') + '"></i>';
+    if (state.edit || state.nameOnly || (state.teacher && !state.hadName)) return '';
+    if (state.teacher) return '';
+    var off = state.hadName ? 1 : 0, total = 3 + off, pos = state.pre ? 0 : state.step + off, out = '';
+    for (var i = 0; i < total; i++) out += '<i class="' + (i < pos ? 'done' : i === pos ? 'on' : '') + '"></i>';
     return '<div class="ob-dots" aria-hidden="true">' + out + '</div>';
+  }
+
+  function nameStepHTML(s) {
+    var who = s.role === 'profesor' ? 'Elevii te recunosc după el' : s.role === 'manager' ? 'Colegii te recunosc după el' : 'Profesorul te recunoaște după el';
+    return '<div class="ob-owl owl" id="obOwl"></div><h2>Cum te cheamă?</h2>' +
+      '<p>Scrie numele tău real, în ordinea <b>Nume Prenume</b>, de exemplu <b>Popescu Ion</b>. ' + who + ' în clase și în catalog.</p>' +
+      '<label class="ob-fld ob-fld--name" for="obName"><input id="obName" type="text" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="Popescu Ion" value="' + String(s.realName).replace(/"/g, '') + '"></label>' +
+      '<div class="ob-st" id="obSt" role="status"></div>' +
+      '<div class="ob-warn">După ce salvezi, numele nu îl mai poți schimba tu. Dacă greșești, îl corectează administratorul.</div>' +
+      '<div class="ob-act"><button class="ob-go" id="obNext" type="button" disabled>Salvează numele</button></div>';
   }
 
   function render() {
     if (!el) return;
     var s = state, h = '';
+    if (s.pre) {
+      el.innerHTML = '<div class="ob-card">' + dots() + nameStepHTML(s) + '</div>';
+      owl($('#obOwl'), 'idle');
+      bindName();
+      return;
+    }
     if (s.step === 0 && s.edit && s.lockedUntil && Date.parse(s.lockedUntil) > Date.now()) {
       var d = new Date(s.lockedUntil), when = d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
       h = '<div class="ob-owl owl" id="obOwl"></div><h2>Nickname-ul e blocat</h2>' +
@@ -221,6 +259,48 @@
     }
   }
 
+  /* pasul cu numele real: obligatoriu, fara "Mai tarziu"; se salveaza o singura data, apoi doar administratorul il schimba */
+  function bindName() {
+    var s = state, inp = $('#obName'), nx = $('#obNext'), st = $('#obSt');
+    function paint() {
+      var v = inp.value, ok = validName(v);
+      nx.disabled = !ok;
+      var w = nameWords(v);
+      if (!v.trim()) { st.className = 'ob-st'; st.textContent = ''; }
+      else if (w.length < 2) { st.className = 'ob-st'; st.textContent = 'Scrie și prenumele, după nume.'; }
+      else if (!ok) { st.className = 'ob-st bad'; st.textContent = 'Doar litere, între 2 și 5 cuvinte, fiecare cu cel puțin două litere.'; }
+      else { var nn = niceName(v); st.className = 'ob-st ok'; st.textContent = nn !== v.trim().replace(/\s+/g, ' ') ? 'Se va salva: ' + nn : 'Nume: ' + nn; }
+    }
+    inp.addEventListener('input', function () {
+      var c = cleanName(inp.value);
+      if (c !== inp.value) { var pos = (inp.selectionStart || 0) - (inp.value.length - c.length); inp.value = c; try { inp.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
+      s.realName = inp.value; paint();
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !nx.disabled) nx.click(); });
+    paint();
+    setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, 350);
+    nx.onclick = function () {
+      if (s.saving || !validName(inp.value)) return;
+      var c = sb(); if (!c) { st.className = 'ob-st bad'; st.textContent = 'Nu pot salva acum. Reîncearcă.'; return; }
+      s.saving = true; nx.disabled = true; nx.textContent = 'Se salvează…';
+      var undo = function (msg) { s.saving = false; if (!el) return; nx.textContent = 'Salvează numele'; nx.disabled = !validName(inp.value); st.className = 'ob-st bad'; st.textContent = msg; };
+      c.rpc('set_real_name', { p_name: niceName(inp.value) }).then(function (r) {
+        var d = r && r.data;
+        /* 'locked' = numele era deja salvat (alt tab, alt dispozitiv): il luam pe cel din baza si mergem mai departe */
+        if (r.error || !d || (!d.ok && d.error !== 'locked')) {
+          if (d && d.error === 'invalid') return undo('Numele nu e valid. Scrie nume și prenume, doar cu litere.');
+          return undo('Nu s-a putut salva. Reîncearcă peste un moment.');
+        }
+        s.saving = false;
+        try { if (window.BMAuth && BMAuth.setRealName) BMAuth.setRealName(d.name); } catch (e) { /* ignore */ }
+        document.dispatchEvent(new CustomEvent('bm:realname', { detail: { name: d.name } }));
+        s.pre = false;
+        if (s.nameOnly) { close(); if (window.BM && BM.toast) BM.toast('Numele tău a fost salvat.', 'success', 3200); return; }
+        s.step = 0; render();
+      }, function () { undo('Nu s-a putut salva. Verifică conexiunea și reîncearcă.'); });
+    };
+  }
+
   /* salveaza nickname-ul si clasa (o singura data); cb(true) cand sunt salvate */
   function persist(cb) {
     var s = state, c = sb();
@@ -299,15 +379,27 @@
   /* Porneste wizardul daca elevul nu l-a facut inca. */
   function maybe() {
     if (!CALM.test(location.pathname)) return;
-    try { if (sessionStorage.getItem('bm_onb_later') || localStorage.getItem('bm_onb_' + uid()) === '1') return; } catch (e) { /* ignore */ }
+    /* numele real e deja stiut (sau baza nu il are inca: migrarea nu e rulata) */
+    var A = window.BMAuth, nameOk = !!(A && (A.realName || A.realNameKnown === false));
+    try { if (nameOk && (sessionStorage.getItem('bm_onb_later') || localStorage.getItem('bm_onb_' + uid()) === '1')) return; } catch (e) { /* ignore */ }
     var c = sb(); if (!c) return;
     c.rpc('my_student_profile').then(function (r) {
       var p = r && r.data;
       if (r.error || !p) return;                       // migrarea nu e rulata inca, sau nu are profil
-      if (p.role !== 'elev' && p.role !== 'profesor') return;
-      if (p.onboarded) { try { localStorage.setItem('bm_onb_' + uid(), '1'); } catch (e) { /* ignore */ } }
+      if (p.role === 'admin') return;
+      var nickRole = p.role === 'elev' || p.role === 'profesor';
+      /* real_name lipseste din raspuns = functia veche (migrarea cu numele nu e rulata); null = persoana nu si-a spus inca numele */
+      var needName = p.real_name === null;
+      if (nickRole && p.onboarded) { try { localStorage.setItem('bm_onb_' + uid(), '1'); } catch (e) { /* ignore */ } }
       if (p.grade) { try { localStorage.setItem('bm_grade', String(p.grade)); if (p.nickname) localStorage.setItem('bm_nickname', p.nickname); } catch (e) { /* ignore */ } }
-      if (!p.onboarded) open({ nickname: p.nickname || '', grade: p.grade || null, role: p.role });
+      var needNick = nickRole && !p.onboarded;
+      var later = false; try { later = !!sessionStorage.getItem('bm_onb_later'); } catch (e) { /* ignore */ }
+      if (needNick && !needName && later) return;
+      if (!needName && !needNick) return;
+      /* cine s-a inregistrat cu formularul (cu "Nume Prenume") are numele deja scris: doar il confirma; contul Google si cele vechi pornesc goale */
+      var md = (A && A.user && A.user.user_metadata) || {};
+      var prefill = needName && md.name_order === 'np' && validName(String(md.full_name || '')) ? niceName(md.full_name) : '';
+      open({ nickname: p.nickname || '', grade: p.grade || null, role: p.role, needName: needName, nameOnly: needName && !needNick, prefill: prefill });
     }, function () { /* in tacere */ });
   }
 
