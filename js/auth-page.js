@@ -22,7 +22,12 @@
 
   const $ = id => document.getElementById(id);
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FORMS = { login: 'fLogin', signup: 'fSignup', reset: 'fReset' };
+  const FORMS = { login: 'fLogin', signup: 'fSignup', reset: 'fReset', newpw: 'fNewPw' };
+  /* The link in the reset e-mail brings the person back here with type=recovery; Supabase signs them in with it, and the page must ask for a new
+     password instead of sending them on into the app. Kept in sessionStorage so a refresh does not skip the step. */
+  let _recovering = false;
+  const RECOVERY_LINK = /type=recovery/.test(window.location.hash) || /type=recovery/.test(window.location.search);
+  if (RECOVERY_LINK) { try { sessionStorage.setItem('bm_recovery', '1'); } catch (e) { /* ignore */ } }
 
   /* ============================================================
      The stage on the left: the owl talks you through the form in a speech bubble (a short line for the mode, then the rule of the field you
@@ -35,7 +40,8 @@
     const PHRASE = {
       login: 'Bine ai revenit! Hai să continuăm de unde ai rămas.',
       signup: 'Creează-ți contul și pornim de la prima lecție.',
-      reset: 'Nicio grijă. Îți trimitem un link pe email.'
+      reset: 'Nicio grijă. Îți trimitem un link pe email.',
+      newpw: 'Alege o parolă nouă și o ții minte data viitoare.'
     };
     let idx = -1, rot = 0, wait = 0, held = false;
 
@@ -99,7 +105,9 @@
     sEmail: () => (_usernameMode ? '3-20 caractere: litere mici, cifre sau _.' : 'Adresa unde primești confirmarea.'),
     sPass:  'Minim 8 caractere.',
     sConf:  'Repetă aceeași parolă.',
-    rEmail: 'Emailul contului tău.'
+    rEmail: 'Emailul contului tău.',
+    npPass: 'Minim 8 caractere.',
+    npConf: 'Repetă aceeași parolă.'
   };
   const ROLE_HINT = {
     elev: 'Elev: lecții, exerciții și simulări BAC.',
@@ -257,7 +265,7 @@
     document.body.classList.remove('ap-boot');       // the first-paint entrances must not play again
     const prev = _tab;
     _tab = tab;
-    const isReset = tab === 'reset';
+    const isReset = tab === 'reset' || tab === 'newpw';
     const prevEl = $(FORMS[prev]), nextEl = $(FORMS[tab]);
     const modes = document.querySelector('.ap-modes'), divider = $('authDivider'), google = $('authGoogle');
 
@@ -297,7 +305,7 @@
       nextEl.classList.remove('is-in'); void nextEl.offsetWidth; nextEl.classList.add('is-in');
       _swapT2 = setTimeout(() => { nextEl.classList.remove('is-in'); panel.classList.remove('is-resizing'); panel.style.height = ''; }, 560);
     };
-    const order = ['login', 'signup', 'reset'];
+    const order = ['login', 'signup', 'reset', 'newpw'];
     const dir = order.indexOf(tab) > order.indexOf(prev) ? 1 : -1;
     if (prevEl && !calm && prevEl.style.display !== 'none') {
       prevEl.style.setProperty('--ap-dx', dir);
@@ -306,7 +314,7 @@
     } else show();
     LCD.mode(tab);
     /* the cursor goes to the first field, but the display keeps its greeting: it prints a field's rule only when the person goes there */
-    setTimeout(() => { if (_tab !== tab) return; const f = $({ login: 'lEmail', signup: 'sEmail', reset: 'rEmail' }[tab]); if (f) { _quietFocus = true; f.focus({ preventScroll: true }); _quietFocus = false; } }, 220);
+    setTimeout(() => { if (_tab !== tab) return; const f = $({ login: 'lEmail', signup: 'sEmail', reset: 'rEmail', newpw: 'npPass' }[tab]); if (f) { _quietFocus = true; f.focus({ preventScroll: true }); _quietFocus = false; } }, 220);
 
     _clearMsg();
     const url = new URL(window.location.href);
@@ -442,6 +450,8 @@
     if (msg.includes('Email not confirmed'))        return 'Emailul nu a fost confirmat. Verifică inbox-ul.';
     if (msg.includes('User already registered'))    return 'Există deja un cont cu acest email.';
     if (msg.includes('Password should be'))         return 'Parola trebuie să aibă cel puțin 6 caractere.';
+    if (msg.includes('should be different from the old')) return 'Parola nouă trebuie să fie diferită de cea veche.';
+    if (msg.includes('invalid or has expired') || msg.includes('otp_expired') || msg.includes('Auth session missing')) return 'Linkul a expirat sau a fost deja folosit. Cere unul nou.';
     if (msg.includes('rate limit') || msg.includes('over_email_send_rate_limit'))
       return 'Prea multe încercări. Încearcă mai târziu.';
     return msg;
@@ -540,9 +550,34 @@
     _setLoading('btnReset', false);
     if (error) return _showMsg(_roError(error.message), true);
     LCD.hint('Email trimis.');
-    _showMsg('Email trimis! Verifică căsuța poștală.', false);
+    _showMsg('Email trimis! Verifică căsuța poștală și folderul Spam.', false);
   }
   window.onReset = onReset;
+
+  /* After the link from the reset e-mail: the person is already signed in by it, so the only thing left is the new password */
+  async function onNewPw(e) {
+    e.preventDefault();
+    _clearMsg(); _clearInvalid($('fNewPw'));
+    if (!sb) return _noService();
+    const pass = $('npPass')?.value, conf = $('npConf')?.value;
+    if (!pass || !conf) { _markInvalid([!pass && 'npPass', !conf && 'npConf'].filter(Boolean)); return _showMsg('Completează ambele câmpuri.', true); }
+    if (pass.length < 8) { _markInvalid(['npPass']); return _showMsg('Parola trebuie să aibă cel puțin 8 caractere.', true); }
+    if (pass !== conf)   { _markInvalid(['npConf']); return _showMsg('Parolele nu coincid.', true); }
+    _setLoading('btnNewPw', true);
+    const { error } = await sb.auth.updateUser({ password: pass });
+    _setLoading('btnNewPw', false);
+    if (error) {
+      if (/Auth session missing/i.test(error.message || '')) { _recovering = false; try { sessionStorage.removeItem('bm_recovery'); } catch (x) { /* ignore */ } switchTab('reset'); }
+      return _showMsg(_roError(error.message), true);
+    }
+    _recovering = false;
+    try { sessionStorage.removeItem('bm_recovery'); } catch (x) { /* ignore */ }
+    LCD.hint('Parola a fost schimbată.');
+    _showMsg('Parola a fost schimbată. Te conectăm…', false);
+    const { data: { session } } = await sb.auth.getSession();
+    setTimeout(() => { if (session) _redirect(session, false); else switchTab('login'); }, 900);
+  }
+  window.onNewPw = onNewPw;
 
   /* The Google key is lit only when the project has the provider on (Supabase answers it on /auth/v1/settings). Until then it is printed flat
      with "în curând", and a press says why, instead of sending the browser to a page of JSON. */
@@ -595,7 +630,9 @@
     const backCode = params.get('error') || hashQ.get('error');
     if (back) {
       try { localStorage.removeItem('bm_pending_role'); } catch (e) { /* ignore */ }
-      _showMsg(backCode === 'access_denied' ? 'Conectarea cu Google a fost anulată.' : _roError(String(back).replace(/\+/g, ' ')), true);
+      const expiredLink = /otp_expired|invalid or has expired/i.test(String(back) + ' ' + (hashQ.get('error_code') || ''));
+      if (expiredLink) switchTab('reset');             // a used-up or expired reset link: ask for a new one
+      _showMsg(expiredLink ? 'Linkul a expirat sau a fost deja folosit. Cere unul nou.' : backCode === 'access_denied' ? 'Conectarea cu Google a fost anulată.' : _roError(String(back).replace(/\+/g, ' ')), true);
       history.replaceState(null, '', window.location.pathname + (tabParam ? '?tab=' + tabParam : ''));
     }
     _checkGoogle();
@@ -610,8 +647,22 @@
 
     /* If already logged in, redirect immediately */
     const { data: { session } } = await sb.auth.getSession();
+    let recovery = RECOVERY_LINK;
+    try { recovery = recovery || sessionStorage.getItem('bm_recovery') === '1'; } catch (e) { /* ignore */ }
+    if (recovery && !session) {
+      /* the link was used up or has expired: no session came with it */
+      try { sessionStorage.removeItem('bm_recovery'); } catch (e) { /* ignore */ }
+      switchTab('reset');
+      _showMsg('Linkul a expirat sau a fost deja folosit. Cere unul nou.', true);
+    }
+    if (recovery && session) {
+      _recovering = true;
+      if (window.TeoremaWelcome) window.TeoremaWelcome.cancel();
+      history.replaceState(null, '', window.location.pathname + '?tab=newpw');    // the tokens in the address are not needed any more
+      switchTab('newpw');
+    }
     if (!session) { try { sessionStorage.removeItem('teorema_oauth_welcome'); } catch (e) { /* ignore */ } if (window.TeoremaWelcome) window.TeoremaWelcome.cancel(); }
-    if (session) {
+    if (session && !_recovering) {
       /* Back from Google a moment ago counts as a sign-in; a visit with an old session does not. */
       let fromGoogle = false;
       try { const t = Number(sessionStorage.getItem('teorema_oauth_welcome')); sessionStorage.removeItem('teorema_oauth_welcome'); fromGoogle = !!t && Date.now() - t < 10 * 60 * 1000; } catch (e) { /* ignore */ }
@@ -621,6 +672,7 @@
 
     /* Listen for auth state changes (handles OAuth hash) */
     sb.auth.onAuthStateChange((event, session) => {
+      if (_recovering) return;                         // the new password comes first
       if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
         _redirect(session, event === 'SIGNED_IN');
       }
