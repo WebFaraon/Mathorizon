@@ -32,6 +32,8 @@
   --smart-fence-color: var(--m-ink); outline: none;
 }
 .wbm__field::part(virtual-keyboard-toggle), .wbm__field::part(menu-toggle) { display: none; }
+/* the dock is user-select: none (the key labels must not be selectable); with that MathLive cannot place the caret where you click, so the field itself is selectable */
+.wbm__field { -webkit-user-select: text; user-select: text; cursor: text; }
 .wbm__field::part(container) { background: transparent; }
 .wbm__empty { position: absolute; left: 14px; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; font-weight: 600; color: var(--m-ink2); opacity: 0.75; }
 .wbm__go {

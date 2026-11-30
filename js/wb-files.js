@@ -84,7 +84,8 @@
         '<div class="wbf__body" id="wbfBody"></div>' +
         '<div class="wbf__foot" id="wbfFoot" hidden></div>' +
       '</div>';
-    document.body.appendChild(root);
+    // in the browser's full screen only what is inside the full-screen element is shown: the dialog goes there, not to the body
+    (document.fullscreenElement || document.webkitFullscreenElement || document.body).appendChild(root);
     var body = root.querySelector('#wbfBody'), foot = root.querySelector('#wbfFoot'), titleEl = root.querySelector('#wbfTitle'), subEl = root.querySelector('#wbfSub'), backBtn = root.querySelector('#wbfBack');
     var files = [], thumbs = {}, pdfDoc = null, pdfFile = null, picked = new Set(), busy = false, closed = false;
     var fileInput = document.createElement('input');

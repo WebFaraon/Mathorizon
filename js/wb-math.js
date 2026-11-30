@@ -32,9 +32,36 @@
         try { E.soundsDirectory = null; E.plonkSound = null; E.keypressSound = null; } catch (e) {}
         try { E.decimalSeparator = ','; } catch (e) {}
         return m;
-      });
+      })
+      .then(function (m) { return warmFonts().then(function () { return m; }); });
     loadP.catch(function () { loadP = null; });
     return loadP;
+  }
+
+  // MathLive puts its (KaTeX) fonts into the page the first time a field exists, and loads them then. A field drawn before they arrive measures
+  // the highlight and the empty boxes with a fallback font, so the highlight sat to the left of the empty box until the page was reloaded
+  // (and the fonts were in the cache). A hidden field is built once, the libraries wait for its fonts (at most 5 s), and only then the editor opens.
+  function warmFonts() {
+    return new Promise(function (resolve) {
+      var done = false, t = null;
+      function end() { if (done) return; done = true; clearTimeout(t); try { probe.remove(); } catch (e) {} resolve(); }
+      var probe = document.createElement('math-field');
+      probe.setAttribute('inputmode', 'none');
+      probe.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;font-size:26px';
+      try { probe.mathVirtualKeyboardPolicy = 'manual'; } catch (e) {}
+      document.body.appendChild(probe);
+      try { probe.setValue('\\sqrt{\\frac{x^2}{\\square}}\\pi\\sum', { silenceNotifications: true }); } catch (e) {}
+      t = setTimeout(end, 5000);
+      // the font faces are registered a moment after the field exists: wait for them, then for every one to finish loading
+      (function wait(n) {
+        if (done) return;
+        var faces = document.fonts ? Array.from(document.fonts).filter(function (f) { return /KaTeX/i.test(f.family); }) : [];
+        if (!document.fonts || (faces.length && faces.every(function (f) { return f.status === 'loaded' || f.status === 'error'; }))) return end();
+        if (faces.length) faces.forEach(function (f) { try { f.load(); } catch (e) {} });
+        if (n > 80) return end();
+        setTimeout(function () { wait(n + 1); }, 60);
+      })(0);
+    });
   }
 
   /* ======================= din SVG într-un traseu ======================= */
@@ -427,9 +454,24 @@
       mf.inlineShortcuts = sc;
     } catch (e) {}
     if (this.o.latex) mf.setValue(this.o.latex);
+    this._fontsDone = function () { self._redrawField(); };
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', this._fontsDone);
     mf.addEventListener('input', function () { self._onInput(); });
     mf.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { /* Enter lasă MathLive să treacă la linia următoare în matrice */ } });
     this._onInput(true);
+  };
+  // Draws the field again (what is typed and what is selected stay): used when a font finished loading after the field was first drawn.
+  Editor.prototype._redrawField = function () {
+    var mf = this.mf, self = this;
+    clearTimeout(this._rdT);
+    this._rdT = setTimeout(function () {
+      if (self.closed) return;
+      try {
+        var sel = mf.selection, val = mf.getValue('latex');
+        mf.setValue(val, { silenceNotifications: true });
+        if (sel && sel.ranges) mf.selection = sel;
+      } catch (e) { /* the field is only redrawn; nothing is lost if this fails */ }
+    }, 40);
   };
   Editor.prototype._onInput = function (first) {
     var self = this;
@@ -571,7 +613,8 @@
   Editor.prototype.close = function (committed) {
     if (this.closed) return;
     this.closed = true;
-    clearTimeout(this._t); clearTimeout(this._rt); clearInterval(this._ri);
+    clearTimeout(this._t); clearTimeout(this._rt); clearInterval(this._ri); clearTimeout(this._rdT);
+    if (this._fontsDone && document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', this._fontsDone);
     var dock = this.dock, ghost = this.ghost;
     dock.classList.remove('on');
     setTimeout(function () { if (dock.parentNode) dock.parentNode.removeChild(dock); }, 200);

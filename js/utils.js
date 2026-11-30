@@ -705,6 +705,12 @@ BM.postJson = async function (url, body, opts) {
    - opts.closable: adds a manual close (x) button. */
 BM.toast = function(msg, type = 'info', duration = 2800, opts) {
   const container = document.getElementById('toastContainer');
+  // in the browser's full screen only the full-screen element is shown: the container follows it there and comes back to the body after
+  if (container) {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const host = fsEl || document.body;
+    if (container.parentNode !== host) host.appendChild(container);
+  }
   if (!container) return;
   opts = opts || {};
   if (opts.id) {
