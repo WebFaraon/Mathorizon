@@ -758,6 +758,25 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
       // a failure after the column was made: the column is taken away again
       const Rf = mkNew(['Existent 1'], { failBatch: true }), rf = await applyNewGroupAsync(Rf, { id: 'ng-n3', type: 'NEW_GROUP', group: group() });
       ok(rf.status === 'failed' && Rf.calls.removeColumn === 1 && !Rf.bk.cell('Total achitări', 'I4') && Rf.bk.sheetNames.length === 3, 'new group (new format): when writing fails the new tab and the new column are both taken away');
+      // the register of 2026-11-30 (the founder's template): column H is there but has NO formulas, the register's own button writes them at every new group.
+      // The platform writes the same formulas (./total-model.mjs, read from a register made with the button), otherwise the group counts for nothing in E, F, G.
+      {
+        const totalBare = names => { const c = { D6: { v: 'Formatul grupului' }, E6: { v: 'Total' }, F6: { v: 'Online' }, G6: { v: 'Offline' } }; names.forEach((n, i) => { c[String.fromCharCode(72 + i) + '4'] = { v: n }; }); return c; };
+        const mkBare = (names, hooks) => reg2({ 'Total achitări': { cells: totalBare(names) }, 'Grup Model': { cells: grupModel() }, CONFIGURARI: { hidden: true, cells: cfgN } }, hooks);
+        const Rb = mkBare([]), cB = (k) => Rb.bk.cell('Total achitări', k) || {};
+        const b1 = await applyNewGroupAsync(Rb, { id: 'ng-b1', type: 'NEW_GROUP', group: group() });
+        ok(b1.status === 'done' && cB('H4').v === b1.tab && !Rb.calls.copyColumn, 'empty model column: the first group is listed in H, nothing is copied');
+        ok(String(cB('H3').f || '').includes('H$4') && String(cB('H12').f || '').includes('COUNTIF') && String(cB('H28').f || '').includes('nume_foaie, H$4') && String(cB('H32').f || '').length > 100, 'empty model column: the formulas of the model are written in H (earned, statuses, monthly statistics), pointing at H4');
+        const b2 = await applyNewGroupAsync(Rb, { id: 'ng-b2', type: 'NEW_GROUP', group: group({ days: [3] }) });
+        ok(b2.status === 'done' && Rb.calls.copyColumn === 1 && cB('I4').v === b2.tab && String(cB('I3').f || '').includes('I$4') && String(cB('I12').f || '').includes('I$4') && !String(cB('I12').f).includes('H$4'), 'empty model column: the second group is a NEW column I copied from the filled H, its formulas point at I');
+        // a group listed before by a platform without the formulas: the next group repairs its column too
+        const Rr = mkBare(['Grupa veche']), cR = (k) => Rr.bk.cell('Total achitări', k) || {};
+        const b3 = await applyNewGroupAsync(Rr, { id: 'ng-b3', type: 'NEW_GROUP', group: group() });
+        ok(b3.status === 'done' && cR('I4').v === b3.tab && String(cR('I3').f || '').includes('I$4') && String(cR('H3').f || '').includes('H$4') && cR('H4').v === 'Grupa veche', 'a listed group without formulas gets them too (H repaired), the new group is in I');
+        // a failure takes the written formulas away again
+        const Rx = mkBare([], { failBatch: true }), b4 = await applyNewGroupAsync(Rx, { id: 'ng-b4', type: 'NEW_GROUP', group: group() });
+        ok(b4.status === 'failed' && Rx.bk.sheetNames.length === 3 && !(Rx.bk.cell('Total achitări', 'H3') || {}).f && !(Rx.bk.cell('Total achitări', 'H4') || {}).v, 'empty model column: a failure leaves the Total tab as it was (no formulas, no name) and the new tab is gone');
+      }
       // formats that do not exist in a mode
       const r8 = await applyNewGroupAsync(mkNew(['E']), { id: 'ng-n4', type: 'NEW_GROUP', group: group({ size: 8 }) }), r10 = await applyNewGroupAsync(mkNew(['E']), { id: 'ng-n5', type: 'NEW_GROUP', group: group({ size: 10, mode: 'Offline' }) });
       ok(r8.code === 'size-mode' && r10.code === 'size-mode', 'new group (new format): 8 students online and 10 students offline are refused');
