@@ -202,6 +202,11 @@
           <span>${esc(o.textContent)}</span>${i === native.selectedIndex ? ico('check', 16) : ''}
         </button>`).join('')}</div></div>`;
       wrap.append(list);
+      /* next to other fields (two selects in a row, a select and its Save key) the list floats over what is below instead of pushing the row's other items down */
+      const rowLike = el => { if (!el || el.children.length < 2) return false; const c = getComputedStyle(el); return (/flex/.test(c.display) && !/column/.test(c.flexDirection)) || (/grid/.test(c.display) && c.gridTemplateColumns.trim().split(/\s+/).length > 1); };
+      const up1 = wrap.parentElement, up2 = up1 && up1.parentElement;
+      const beside = rowLike(up1) || rowLike(up2);
+      wrap.classList.toggle('is-float', beside);
       const pop = list.querySelector('.ax-sel__in');
       void list.offsetHeight;                      // the collapsed state is painted first, so the opening animates
       wrap.classList.add('is-open');

@@ -241,7 +241,7 @@
       <tr data-open="${st.id}" tabindex="0" data-arrive style="--i:${i}" aria-label="${esc(st.name)}">
         <td><b class="el-name">${esc(st.name)}</b><a class="el-tel" href="tel:${esc(st.phone)}">${esc(fmtPhone(st.phone))}</a></td>
         <td data-l="Prezențe">${presHTML(st.presence)}</td>
-        <td data-l="Status">${stHTML(st.status, statusName(D.STUDENT_STATUS, st.status))}<span class="el-mgr">${m ? `<span class="ax-mgr" data-i="${esc(initials(m.name))}" title="${esc(m.name)}">${esc(m.short)}</span>` : ''}</span></td>
+        <td data-l="Status">${stHTML(st.status, statusName(D.STUDENT_STATUS, st.status))}<span class="el-mgr">${m ? `<span class="ax-mgr" data-i="${esc(initials(m.name))}" title="${esc(m.name)}">${esc(m.name)}</span>` : ''}</span></td>
         <td class="ax-num" data-l="Sold"><span class="el-bal${st.balance < 0 ? ' ax-neg' : st.balance === 0 ? ' is-zero' : ''}">${U.money(st.balance)}</span></td>
         ${groupCells}
       </tr>`;

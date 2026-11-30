@@ -370,26 +370,45 @@ body.ax.ax-brand .ax-switch:active .ax-switch__t { transform: translateY(2px); b
 body.ax.ax-brand .ax-switch input:focus-visible + .ax-switch__t { outline: 2px solid var(--bx-violet); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { body.ax.ax-brand .ax-switch__t::after { transition: none; } }
 
-/* ---- Elevi: the same separate cells as Orar (the table is .or-table too) ---- */
+/* ---- Elevi: the same separate cells as Orar. Equal gaps, the name big on the left, every other column centred ---- */
 body.ax.ax-brand .or-table.el-table {
-  --or-cols: minmax(0, 19fr) minmax(0, 9fr) minmax(0, 13fr) minmax(0, 9fr) minmax(0, 17fr) minmax(0, 17fr) minmax(0, 16fr);
+  --or-cols: minmax(0, 22fr) minmax(0, 10fr) minmax(0, 17fr) minmax(0, 11fr) minmax(0, 17fr) minmax(0, 18fr) minmax(0, 15fr);
+  --or-gap: 20px;
   min-width: 0; table-layout: auto;
 }
-body.ax.ax-brand .or-table.el-table .el-name { white-space: normal; overflow-wrap: anywhere; }
-body.ax.ax-brand .or-table.el-table .el-tel { display: block; margin-top: 2px; }
-body.ax.ax-brand .or-table.el-table td { overflow-wrap: anywhere; }
-body.ax.ax-brand .or-table.el-table th.ax-num { justify-self: end; }
-body.ax.ax-brand .or-table.el-table .or-sort { white-space: nowrap; }
+body.ax.ax-brand .or-table.el-table tbody tr { align-items: center; padding-top: 20px; padding-bottom: 20px; }
+body.ax.ax-brand .or-table.el-table .el-name { font-size: 1.14rem; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+body.ax.ax-brand .or-table.el-table .el-tel { display: block; margin-top: 3px; font-size: 0.9rem; }
+body.ax.ax-brand .or-table.el-table td { overflow-wrap: anywhere; font-size: 0.95rem; }
+/* sort keys: the arrow sits outside the text, so showing it on hover moves nothing */
+body.ax.ax-brand .or-table.el-table .or-sort { white-space: nowrap; padding-left: 24px; padding-right: 24px; }
+body.ax.ax-brand .or-table.el-table .or-sort .ax-ico { position: absolute; right: 5px; top: 50%; margin-top: -7px; }
+body.ax.ax-brand .or-table.el-table th:first-child .or-sort { padding-left: 12px; }
+@media (min-width: 901px) {
+  body.ax.ax-brand .or-table.el-table th:nth-child(n+2), body.ax.ax-brand .or-table.el-table td:nth-child(n+2) { text-align: center; justify-self: stretch; }
+  body.ax.ax-brand .or-table.el-table th:nth-child(n+2) { padding: 0; }
+  body.ax.ax-brand .or-table.el-table th.ax-num .or-sort, body.ax.ax-brand .or-table.el-table .or-sort { justify-content: center; }
+  body.ax.ax-brand .or-table.el-table th:first-child .or-sort { justify-content: flex-start; }
+  body.ax.ax-brand .or-table.el-table th:nth-child(n+2) .or-sort { margin-left: auto; margin-right: auto; }
+  body.ax.ax-brand .or-table.el-table .ax-pres { justify-content: center; }
+  body.ax.ax-brand .or-table.el-table .el-mgr { display: flex; justify-content: center; margin-top: 6px; }
+  body.ax.ax-brand .or-table.el-table .el-mgr .ax-mgr { justify-content: center; text-align: center; white-space: normal; font-size: 0.9rem; }
+  body.ax.ax-brand .or-table.el-table .el-proj { display: block; margin-top: 4px; }
+  body.ax.ax-brand .or-table.el-table .el-cls { justify-content: center; }
+  body.ax.ax-brand .or-table.el-table .el-size { text-align: center; }
+  body.ax.ax-brand .or-table.el-table .ax-st { justify-content: center; }
+  body.ax.ax-brand .or-table.el-table .el-time { justify-content: center; }
+  body.ax.ax-brand .or-table.el-table .el-days { text-align: center; }
+}
 @media (min-width: 901px) and (max-width: 1280px) {
   body.ax.ax-brand .or-table.el-table tbody tr { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 0.8fr); }
-  body.ax.ax-brand .or-table.el-table tbody td:nth-child(5) { grid-column: 1 / span 1; }
 }
 @media (max-width: 900px) {
   body.ax.ax-brand table.ax-cards.or-table.el-table tbody td:nth-child(1) { grid-column: 1 / -1; }
 }
 
 /* ---- Elevi filters: four equal absence keys, two equal debt keys over the long one ---- */
-body.ax.ax-brand .ax-rail .ax-seg.el-seg--fill:not(.el-seg--sold):not(.or-seg) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+body.ax.ax-brand .ax-rail .ax-seg.el-seg:not(.el-seg--sold):not(.or-seg) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 body.ax.ax-brand .ax-rail .ax-seg.el-seg--sold:not(.or-seg) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: none; overflow: visible; }
 body.ax.ax-brand .ax-rail .ax-seg.el-seg--sold:not(.or-seg) button:last-child { grid-column: 1 / -1; }
 body.ax.ax-brand .ax-rail .el-seg--fill button { padding: 0 4px; }

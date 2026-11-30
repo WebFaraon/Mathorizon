@@ -859,6 +859,7 @@ body.ax .cn-bar { margin-left: -4px; margin-right: -4px; padding: 8px 4px; backg
 .ax-sel__list { display: grid; grid-template-rows: 0fr; margin-top: 0; opacity: 0; visibility: hidden; transition: grid-template-rows 0.22s var(--ax-ease), margin-top 0.22s var(--ax-ease), opacity 0.16s, visibility 0s 0.22s; }
 .ax-sel__clip { min-height: 0; overflow: hidden; }
 .ax-sel__in { display: flex; flex-direction: column; gap: 1px; max-height: min(62vh, 580px); padding: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--ax-rule); border-radius: var(--ax-r); background: var(--ax-panel-2); }
+.ax-sel.is-float > .ax-sel__list { position: absolute; top: 100%; left: 0; z-index: 70; width: max-content; min-width: 100%; max-width: 320px; border-radius: var(--ax-r); background: var(--ax-panel); box-shadow: var(--ax-shadow-pop); }
 .ax-sel.is-open > .ax-sel__list { grid-template-rows: 1fr; margin-top: 4px; opacity: 1; visibility: visible; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .ax-sel__list { transition: none; } }
 .ax-sel__pop.is-closing { opacity: 0; transform: translateY(-4px); transition: opacity 0.12s, transform 0.12s; pointer-events: none; }
