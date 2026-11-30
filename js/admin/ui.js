@@ -138,17 +138,16 @@
      native element stays in the DOM (hidden), so views keep reading
      .value and listening to 'change'. A MutationObserver upgrades selects
      that views render later. */
+  /* The list opens IN the page, like the multi-select filters: everything below it moves down to make room and comes back up when it closes
+     (one way of opening for every select of the console). It closes on a pick, on Escape, on Tab and on a press outside. */
   let selPop = null;
   function closeSelPop(focusBtn) {
     if (!selPop) return;
     const p = selPop; selPop = null;
     p.wrap.classList.remove('is-open');
     p.btn.setAttribute('aria-expanded', 'false');
-    p.pop.classList.add('is-closing');
-    setTimeout(() => p.pop.remove(), 120);
+    setTimeout(() => { if (!p.wrap.classList.contains('is-open')) p.list.remove(); }, 280);
     document.removeEventListener('pointerdown', p.onDown, true);
-    document.removeEventListener('scroll', p.onScroll, true);
-    window.removeEventListener('resize', p.onScroll);
     p.btn.removeEventListener('keydown', p.onKey);
     if (focusBtn) p.btn.focus({ preventScroll: true });
   }
@@ -196,25 +195,15 @@
       if (btn.disabled) return;
       if (selPop && selPop.btn === btn) { closeSelPop(true); return; }
       closeSelPop();
-      const pop = document.createElement('div');
-      pop.className = 'ax-sel__pop';
-      pop.setAttribute('role', 'listbox');
-      pop.innerHTML = opts().map((o, i) => `
+      const list = document.createElement('div');
+      list.className = 'ax-sel__list';
+      list.innerHTML = `<div class="ax-sel__clip"><div class="ax-sel__in" role="listbox">${opts().map((o, i) => `
         <button type="button" class="ax-sel__opt${i === native.selectedIndex ? ' is-on' : ''}" role="option" data-i="${i}" aria-selected="${i === native.selectedIndex}"${o.disabled ? ' disabled' : ''}>
           <span>${esc(o.textContent)}</span>${i === native.selectedIndex ? ico('check', 16) : ''}
-        </button>`).join('');
-      // inside a modal dialog (top layer) the list must live in the dialog, or it opens behind it
-      (native.closest('dialog[open]') || document.body).append(pop);
-      const r = btn.getBoundingClientRect();
-      const w = Math.max(r.width, 180);
-      pop.style.minWidth = w + 'px';
-      const h = Math.min(pop.scrollHeight, 320);
-      pop.style.maxHeight = '320px';
-      const below = innerHeight - r.bottom - 8, above = r.top - 8;
-      const up = below < h && above > below;
-      pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
-      if (up) { pop.style.bottom = (innerHeight - r.top + 4) + 'px'; pop.classList.add('is-up'); }
-      else pop.style.top = (r.bottom + 4) + 'px';
+        </button>`).join('')}</div></div>`;
+      wrap.append(list);
+      const pop = list.querySelector('.ax-sel__in');
+      void list.offsetHeight;                      // the collapsed state is painted first, so the opening animates
       wrap.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
       const items = () => Array.from(pop.querySelectorAll('.ax-sel__opt:not([disabled])'));
@@ -235,28 +224,24 @@
       pop.addEventListener('pointermove', e => { const o = e.target.closest('.ax-sel__opt'); if (o && o !== act && !o.disabled) mark(o); });
       let typed = '', typedT = 0;
       const onKey = e => {
-        const list = items(); const at = list.indexOf(act);
-        if (e.key === 'ArrowDown') { e.preventDefault(); mark(list[Math.min(list.length - 1, at + 1)]); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); mark(list[Math.max(0, at - 1)]); }
-        else if (e.key === 'Home') { e.preventDefault(); mark(list[0]); }
-        else if (e.key === 'End') { e.preventDefault(); mark(list[list.length - 1]); }
+        const list2 = items(); const at = list2.indexOf(act);
+        if (e.key === 'ArrowDown') { e.preventDefault(); mark(list2[Math.min(list2.length - 1, at + 1)]); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); mark(list2[Math.max(0, at - 1)]); }
+        else if (e.key === 'Home') { e.preventDefault(); mark(list2[0]); }
+        else if (e.key === 'End') { e.preventDefault(); mark(list2[list2.length - 1]); }
         else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (act) choose(act); }
         else if (e.key === 'Escape') { e.preventDefault(); closeSelPop(true); }
         else if (e.key === 'Tab') { closeSelPop(); }
         else if (e.key.length === 1) {
           clearTimeout(typedT); typed += e.key.toLowerCase(); typedT = setTimeout(() => { typed = ''; }, 600);
-          const hit = list.find(x => x.textContent.trim().toLowerCase().startsWith(typed));
+          const hit = list2.find(x => x.textContent.trim().toLowerCase().startsWith(typed));
           if (hit) mark(hit);
         }
       };
       btn.addEventListener('keydown', onKey);
-      const onDown = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) closeSelPop(); };
-      const openedAt = Date.now();
-      const onScroll = e => { if (e && e.target && pop.contains(e.target)) return; if (Date.now() - openedAt < 300) return; if (e && e.target && e.target !== document && !e.target.contains(btn)) return; closeSelPop(); };
+      const onDown = e => { if (!wrap.contains(e.target)) closeSelPop(); };
       document.addEventListener('pointerdown', onDown, true);
-      document.addEventListener('scroll', onScroll, true);
-      window.addEventListener('resize', onScroll);
-      selPop = { wrap, btn, pop, onDown, onScroll, onKey };
+      selPop = { wrap, btn, list, onDown, onKey };
     }
     btn.addEventListener('click', open);
     btn.addEventListener('keydown', e => {

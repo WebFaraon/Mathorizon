@@ -207,13 +207,23 @@
       : `Propunere: ${where}.`;
   }
 
+  /* The grid has exactly NCOL columns (FIRST to END). A lesson that starts outside them (21:00, 07:00) must not open an extra column, that squeezed every hour of its row
+     and pushed the row out of line with the header: it sits in the edge column and carries its real hour. */
+  const outside = g => g.start >= END || g.start < FIRST;
+  function place(g) {
+    const c = Math.min(NCOL, Math.max(1, g.start - FIRST + 1));
+    const e = Math.min(NCOL + 1, Math.max(c + 1, g.start + g.duration - FIRST + 1));
+    return `grid-column:${c} / ${e}`;
+  }
+  const edgeTag = g => (outside(g) ? `<span class="rp-card__edge" title="Ora reală a lecției, în afara tablei (08:00 până la 21:00)">${hh(g.start)}</span>` : '');
   function lanes(gs) {
     const sorted = gs.slice().sort((a, b) => a.start - b.start || b.duration - a.duration || a.id.localeCompare(b.id));
     const ends = [], lane = {};
     sorted.forEach(g => {
-      let i = ends.findIndex(e => e <= g.start);
+      const a0 = Math.min(END - 1, Math.max(FIRST, g.start));      // as drawn: inside the columns
+      let i = ends.findIndex(e => e <= a0);
       if (i < 0) { i = ends.length; ends.push(0); }
-      ends[i] = g.start + g.duration;
+      ends[i] = Math.max(a0 + 1, Math.min(END, g.start + g.duration));
       lane[g.id] = i;
     });
     return { lane, n: Math.max(1, ends.length), sorted };
@@ -374,11 +384,11 @@
     if (window.AdminRegistry && window.AdminRegistry.isSaving && window.AdminRegistry.isSaving(g.id)) cls.push('is-saving');
     const subTag = rb ? `<span class="rp-card__sub">înlocuită de ${esc(rbBy)}</span>` : '';
     const tag = rc ? '<span class="ax-tag ax-tag--warn rp-card__tag">în conflict</span>' : tc ? '<span class="ax-tag ax-tag--warn rp-card__tag">profesor dublat</span>' : '';
-    const pos = `grid-column:${g.start - FIRST + 1} / span ${Math.min(g.duration, END - g.start)};grid-row:${lane + 1}`;
+    const pos = `${place(g)};grid-row:${lane + 1}`;
     const ncIcon = nc ? `<span class="rp-card__nc" role="img" aria-label="Fără cabinet" title="Fără cabinet: deschide grupa sau trage-o pe un cabinet">${ico('door', 14)}</span>` : '';
     if (s.vis !== 'max') {
       return `<button type="button" class="${cls.join(' ')} rp-card--c" data-g="${g.id}" style="${pos}" aria-label="${esc(label)}" title="${esc(t.name + ', ' + g.subject + ' ' + g.grade + ', ' + range(g))}">
-        ${rc || tc ? '<span class="rp-card__hz ax-hazard" aria-hidden="true"></span>' : ''}${ncIcon}
+        ${rc || tc ? '<span class="rp-card__hz ax-hazard" aria-hidden="true"></span>' : ''}${ncIcon}${edgeTag(g)}
         ${s.rows === 'prof'
           ? `<span class="rp-card__t">${hh(g.start)}</span>`
           : `<span class="rp-card__t">${esc(t.last)} <span class="rp-card__i">${esc(t.first[0])}.</span></span>`}
@@ -390,7 +400,7 @@
     const full = enr >= g.size;
     const sun = g.regime === 'vara' ? `<span class="rp-card__sun" role="img" aria-label="Școala de Vară" title="Școala de Vară">${ico('sun', 16)}</span>` : '';
     return `<button type="button" class="${cls.join(' ')}" data-g="${g.id}" style="${pos}" aria-label="${esc(label)}">
-      ${rc || tc ? '<span class="rp-card__hz ax-hazard" aria-hidden="true"></span>' : ''}${ncIcon}
+      ${rc || tc ? '<span class="rp-card__hz ax-hazard" aria-hidden="true"></span>' : ''}${ncIcon}${edgeTag(g)}
       <span class="rp-card__top"><span class="rp-card__t">${esc(head)}</span>${tag || sun}</span>${who}${subTag}
       <span class="rp-card__id"><span class="ax-grade">${esc(g.grade)}</span><span class="rp-card__subj">${esc(g.subject)}</span></span>
       <span class="rp-card__f">${stHTML(g.status)}${g.profile ? `<span class="rp-card__p">${esc(g.profile)}</span>` : ''}</span>
@@ -401,7 +411,7 @@
   /* the substitute's card: his name, the group he takes and whose lesson it is; a click opens the replacement */
   function replCardHTML(g, s, lane) {
     const t = D.teacher(g.teacher), b = D.group(g.rep.base), bt = D.teacher(b.teacher);
-    const pos = `grid-column:${g.start - FIRST + 1} / span ${Math.min(g.duration, END - g.start)};grid-row:${lane + 1}`;
+    const pos = `${place(g)};grid-row:${lane + 1}`;
     const cls = ['rp-card', 'rp-card--' + g.project, 'rp-card--repl', 'rp-card--d' + g.duration];
     const label = `Înlocuire: ${t.name} în locul lui ${bt.name}, ${g.subject}, clasa ${g.grade}, ${range(g)}, ${roomName(g.room)}. Deschide înlocuirea.`;
     if (s.vis !== 'max') {

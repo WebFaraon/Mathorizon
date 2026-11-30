@@ -172,7 +172,6 @@ body.ax .el-acc__plan .ax-select, body.ax .el-acc__plan .ax-sel { width: auto; m
 /* phones: each student is a card, name and history key on top */
 @media (max-width: 900px) {
   body.ax .el-table tbody td:nth-child(1) { grid-column: 1; grid-row: 1; }
-  body.ax .el-table tbody td.el-hist { grid-column: 2; grid-row: 1; justify-self: end; width: auto; padding: 0; }
   body.ax .el-table tbody td:nth-child(n) .el-name, body.ax .el-table tbody td:nth-child(n) .el-tel { white-space: normal; }
 }
 

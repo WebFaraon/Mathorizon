@@ -214,7 +214,7 @@
     const on = s.sort === k;
     const icon = on ? ico(s.dir === 'asc' ? 'chevron-up' : 'chevron-down', 14) : ico('sort', 14);
     return `<th data-sort="${k}"${on ? ` aria-sort="${s.dir === 'asc' ? 'ascending' : 'descending'}"` : ''}${extra || ''}>
-      <button type="button" class="el-sort${on ? ' is-on' : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${esc(SORTS[k].label)}${icon}</button></th>`;
+      <button type="button" class="or-sort${on ? ' is-on' : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${esc(SORTS[k].label)}${icon}</button></th>`;
   }
   const PRES_TIP = 'Ultimele 3 lecții, cea mai recentă la dreapta. P prezent, A absent, M absent motivat. Sortarea pune întâi elevii cu mai multe absențe.';
 
@@ -244,7 +244,6 @@
         <td data-l="Status">${stHTML(st.status, statusName(D.STUDENT_STATUS, st.status))}<span class="el-mgr">${m ? `<span class="ax-mgr" data-i="${esc(initials(m.name))}" title="${esc(m.name)}">${esc(m.short)}</span>` : ''}</span></td>
         <td class="ax-num" data-l="Sold"><span class="el-bal${st.balance < 0 ? ' ax-neg' : st.balance === 0 ? ' is-zero' : ''}">${U.money(st.balance)}</span></td>
         ${groupCells}
-        <td class="el-hist"><button type="button" class="el-hbtn" data-hist="${st.id}" aria-label="Istoricul lui ${esc(st.name)}" title="Parcursul elevului">${ico('history', 16)}<span>Istoric</span></button></td>
       </tr>`;
   }
 
@@ -261,7 +260,7 @@
       </div>
       ${list.length ? `
       <div class="ax-table-wrap">
-        <table class="ax-table ax-cards el-table">
+        <table class="ax-table ax-cards or-table el-table">
           <caption class="el-vh">Elevi, ${countWord(list.length, 'elev', 'elevi')}</caption>
           <thead><tr>
             ${thHTML('name', s)}
@@ -271,7 +270,6 @@
             <th scope="col">Profesor</th>
             ${thHTML('grade', s)}
             <th scope="col">Orar</th>
-            <th scope="col" class="el-hist"><span class="or-vh">Istoric</span></th>
           </tr></thead>
           <tbody>${rows.map((st, i) => rowHTML(st, i)).join('')}</tbody>
         </table>
@@ -577,8 +575,6 @@
         return;
       }
       if (e.target.closest('[data-clearall]')) { clearAll(); return; }
-      const hb = e.target.closest('[data-hist]');
-      if (hb) { window.AdminJourney.open(hb.dataset.hist); return; }
       const tr = e.target.closest('tr[data-open]');
       if (tr && !e.target.closest('a,button')) openStudent(tr.dataset.open);
     });

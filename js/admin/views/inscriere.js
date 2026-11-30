@@ -128,8 +128,11 @@
       <span class="in-ink" id="inInk" aria-hidden="true"></span>
     </div>`;
 
+  /* the owl for an empty state: it hops softly, a small picture floats beside it and two sparkles twinkle (css/admin/side.css, "in-owl") */
+  const owlScene = (mood, pic) => `<div class="in-owl" aria-hidden="true"><span class="owl owl--md" data-owl="${mood}"></span><img class="in-owl__ic" src="assets/images/admin/${pic}.svg" alt=""><i class="in-owl__sp in-owl__sp--a"></i><i class="in-owl__sp in-owl__sp--b"></i></div>`;
+
   function prompt() {
-    return `<div class="in-empty in-empty--start"><span class="in-empty__ic" aria-hidden="true">${ico('user-plus', 28)}</span><b>Începe cu datele elevului</b><span>Alege materia, clasa, formatul (Offline sau Online) și nivelul (poți alege mai multe), iar grupele active care se potrivesc apar aici.</span></div>`;
+    return `<div class="in-empty in-empty--start">${owlScene('idle', 'inscriere')}<b>Începe cu datele elevului</b><span>Alege materia, clasa, formatul (Offline sau Online) și nivelul (poți alege mai multe), iar grupele active care se potrivesc apar aici.</span></div>`;
   }
 
   function groupCard(c, i) {
@@ -160,7 +163,7 @@
       </div>
       <p class="in-sub">Nivel ${esc(S.levels.slice().sort().join(' și '))}</p>${hint}`;
     if (!list.length) {
-      return top + `<div class="in-empty"><span class="in-empty__ic" aria-hidden="true">${ico('search-x', 28)}</span><b>Nicio grupă activă nu se potrivește${wishes() ? ' cu aceste dorințe' : ''}.</b><span>${wishes() ? 'Relaxează o dorință a părintelui sau creează o grupă nouă.' : 'Poți crea o grupă nouă, cu elevul ăsta, la un profesor care are timp.'}</span>
+      return top + `<div class="in-empty">${owlScene('verify', 'orar')}<b>Nicio grupă activă nu se potrivește${wishes() ? ' cu aceste dorințe' : ''}.</b><span>${wishes() ? 'Relaxează o dorință a părintelui sau creează o grupă nouă.' : 'Poți crea o grupă nouă, cu elevul ăsta, la un profesor care are timp.'}</span>
         <div class="in-empty__k">${wishes() ? '<button type="button" class="ax-btn" data-clear-wish>Șterge dorințele</button>' : ''}<button type="button" class="ax-btn ax-btn--primary" data-mode="new">${ico('plus', 16)} Creează o grupă nouă</button></div></div>`;
     }
     return top + `<div class="in-list">${list.map(groupCard).join('')}</div>
@@ -252,7 +255,7 @@
             <span class="in-tc__chev" aria-hidden="true">${ico('chevron-down', 18)}</span>
           </button>
           <div class="in-tc__b"><div>${o.t.id === S.ng.teacher ? `<p class="in-tc__hint">${S.ng.dur === 1 ? 'Alege aceeași oră în două zile.' : 'Alege ziua și prima oră.'} Cu punct: dorința părintelui.</p>${gridHTML(o)}${roomsHTML(plan)}` : ''}</div></div>
-        </li>`).join('')}</ul>` : `<div class="in-empty"><span class="in-empty__ic" aria-hidden="true">${ico('search-x', 28)}</span><b>Niciun profesor nu are ore libere pentru asta.</b><span>Încearcă alt format sau scoate profesorul ales din dorințele părintelui.</span></div>`}
+        </li>`).join('')}</ul>` : `<div class="in-empty">${owlScene('verify', 'disponibilitate')}<b>Niciun profesor nu are ore libere pentru asta.</b><span>Încearcă alt format sau scoate profesorul ales din dorințele părintelui.</span></div>`}
       ${bar}`;
   }
 
