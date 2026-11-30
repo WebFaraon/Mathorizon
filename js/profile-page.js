@@ -713,26 +713,22 @@
     const teacherStatsHTML = `
       <section class="pf-section">
         <h2 class="pf-h">Activitatea ta</h2>
-        <div class="pf-lcd pf-lcd--even">
-          <div class="pf-lcd__cell">
-            <span class="pf-lcd__lbl">Clase</span>
-            <span class="pf-lcd__val">${teacherClasses.length}</span>
-            <span class="pf-lcd__sub">create de tine</span>
+        <div class="pf-act">
+          <div class="pf-act__c">
+            <img src="assets/images/tabs/clase.svg" alt="" width="56" height="56" decoding="async">
+            <div><b>${teacherClasses.length}</b><span>${teacherClasses.length === 1 ? 'clasă' : 'clase'}</span><small>create de tine</small></div>
           </div>
-          <div class="pf-lcd__cell">
-            <span class="pf-lcd__lbl">Elevi</span>
-            <span class="pf-lcd__val">${totalStudents}</span>
-            <span class="pf-lcd__sub">în toate clasele</span>
+          <div class="pf-act__c">
+            <img src="assets/images/admin/elevi.svg" alt="" width="56" height="56" decoding="async">
+            <div><b>${totalStudents}</b><span>${totalStudents === 1 ? 'elev' : 'elevi'}</span><small>în toate clasele</small></div>
           </div>
-          <div class="pf-lcd__cell">
-            <span class="pf-lcd__lbl">Rating</span>
-            <span class="pf-lcd__val">${reviewsData.count ? reviewsData.avg.toFixed(1) : '0.0'}<small>/5</small></span>
-            <span class="pf-stars">${_starsHTML(reviewsData.avg, 14)}</span>
+          <div class="pf-act__c">
+            <img src="assets/images/profile/rating.svg" alt="" width="56" height="56" decoding="async">
+            <div><b>${reviewsData.count ? reviewsData.avg.toFixed(1) : '0.0'}<i>/5</i></b><span>rating</span><small class="pf-stars">${_starsHTML(reviewsData.avg, 14)}</small></div>
           </div>
-          <div class="pf-lcd__cell">
-            <span class="pf-lcd__lbl">Recenzii</span>
-            <span class="pf-lcd__val">${reviewsData.count}</span>
-            <span class="pf-lcd__sub">${lastReview ? `ultima: ${_formatDate(lastReview.created_at)}` : 'niciuna încă'}</span>
+          <div class="pf-act__c">
+            <img src="assets/images/class/mesaje.svg" alt="" width="56" height="56" decoding="async">
+            <div><b>${reviewsData.count}</b><span>${reviewsData.count === 1 ? 'recenzie' : 'recenzii'}</span><small>${lastReview ? `ultima: ${_formatDate(lastReview.created_at)}` : 'niciuna încă'}</small></div>
           </div>
         </div>
       </section>`;

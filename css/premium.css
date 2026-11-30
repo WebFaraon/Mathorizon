@@ -1525,3 +1525,24 @@ html body.pm:has(#profileContent) .pf-about .pf-h { margin: 0 0 14px; font-size:
   html body.pm:has(#profileContent) .pf-about { padding: 16px 14px 16px; }
   .pf-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
+
+/* Activitatea ta (profesor), 2026-11-30: patru carduri cu iconita ilustrata, ca statisticile din cardul de profil, nu un afisaj LCD */
+html body.pm:has(#profileContent) .pf-act { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+html body.pm:has(#profileContent) .pf-act__c {
+  display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px 16px;
+  border: 1.5px solid var(--pm-line); border-radius: 18px; background: var(--pm-face); box-shadow: 0 5px 0 0 var(--pm-edge);
+}
+html body.pm:has(#profileContent) .pf-act__c img { flex: none; display: block; width: 56px; height: 56px; }
+html body.pm:has(#profileContent) .pf-act__c > div { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+html body.pm:has(#profileContent) .pf-act__c b { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--pm-ink); }
+html body.pm:has(#profileContent) .pf-act__c b i { margin-left: 2px; font-size: 0.9rem; font-style: normal; font-weight: 700; color: var(--pm-ink-2); }
+html body.pm:has(#profileContent) .pf-act__c > div > span { margin-top: 3px; font-size: 0.92rem; font-weight: 800; color: var(--pm-ink); }
+html body.pm:has(#profileContent) .pf-act__c small { margin-top: 3px; font-size: 0.76rem; font-weight: 600; color: var(--pm-ink-2); }
+html body.pm:has(#profileContent) .pf-act__c .pf-stars { display: inline-flex; gap: 1px; color: #E9A800; }
+@media (max-width: 1100px) { html body.pm:has(#profileContent) .pf-act { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) {
+  html body.pm:has(#profileContent) .pf-act { gap: 10px; }
+  html body.pm:has(#profileContent) .pf-act__c { gap: 10px; padding: 12px 12px; }
+  html body.pm:has(#profileContent) .pf-act__c img { width: 44px; height: 44px; }
+  html body.pm:has(#profileContent) .pf-act__c b { font-size: 1.5rem; }
+}

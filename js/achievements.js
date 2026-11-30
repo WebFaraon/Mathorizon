@@ -190,7 +190,7 @@
     var open = ev.filter(function (x) { return !x.soon && !x.max; }).sort(function (a, b) { return b.pct - a.pct || a.next - b.next; })[0];
     var goal = open
       ? '<div class="am-next"><div class="am-next__m">' + badge(open, 56) + '</div><div class="am-next__t">' +
-          '<small>Următoarea țintă</small><b>' + esc(open.d.name) + '</b><span>Nivel ' + LV[open.level] + ': ' + esc(open.d.desc(open.next)) + '</span>' +
+          '<small>Următoarea țintă</small><b>' + esc(open.d.name) + '</b><span>' + esc(open.d.desc(open.next)) + '</span>' +
           '<div class="am-bar" role="progressbar" aria-valuenow="' + open.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + open.pct + '%"></i></div>' +
           '<em>' + shown(open, open.v) + ' / ' + open.next + '</em></div></div>'
       : '<div class="am-next am-next--done"><div class="am-next__t"><b>Ai toate nivelurile disponibile</b><span>Mai vin altele în curând.</span></div></div>';
@@ -215,20 +215,21 @@
     var rank = function (x) { return x.soon ? 2 : x.level > 0 || x.v > 0 ? 0 : 1; };
     var list = ev.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return rank(a.x) - rank(b.x) || a.i - b.i; }).map(function (o) { return o.x; });
     var cards = list.map(function (x) {
-      var pips = x.d.tiers.map(function (t, i) {
-        return '<span class="am-pip am-lv' + i + (i < x.level ? ' is-on' : '') + '" title="' + LV[i] + '"><b>' + t + '</b><small>' + LV[i] + '</small></span>';
-      }).join('');
+      /* cinci puncte mici: câte niveluri sunt luate (fără texte, numele și pragul sunt în titlul fiecărui punct) */
+      var dots = '<span class="am-dots" aria-label="' + x.level + ' din ' + x.d.tiers.length + ' niveluri">' + x.d.tiers.map(function (t, i) {
+        return '<i class="am-dot am-lv' + i + (i < x.level ? ' is-on' : '') + (i === x.level ? ' is-next' : '') + '" title="' + LV[i] + ': ' + shown(x, t) + '"></i>';
+      }).join('') + '</span>';
       var body = x.soon
         ? '<p>' + esc(x.d.text) + '</p><span class="am-soon">În curând</span>'
         : x.max
-          ? '<p>Nivel maxim atins. Felicitări!</p><div class="am-pips">' + pips + '</div>'
-          : '<p>' + (x.level ? 'Următorul nivel: ' : 'Primul nivel: ') + '<b>' + LV[x.level] + '</b>. ' + esc(x.d.desc(x.next)) + '</p>' +
-            '<div class="am-bar" role="progressbar" aria-valuenow="' + x.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + x.pct + '%"></i></div><em>' + shown(x, x.v) + ' / ' + x.next + '</em><div class="am-pips">' + pips + '</div>';
-      return '<li class="am-card' + (x.soon ? ' is-soon' : '') + (x.max ? ' is-max' : '') + '">' + badge(x, 96) +
+          ? '<p>Nivel maxim atins. Felicitări!</p><div class="am-prog">' + dots + '</div>'
+          : '<p>' + esc(x.d.desc(x.next)) + '</p>' +
+            '<div class="am-prog"><div class="am-bar" role="progressbar" aria-valuenow="' + x.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + x.pct + '%"></i></div><em>' + shown(x, x.v) + ' / ' + shown(x, x.next) + '</em></div>' + dots;
+      return '<li class="am-card' + (x.soon ? ' is-soon' : '') + (x.max ? ' is-max' : '') + '">' + badge(x, 84) +
         '<div class="am-card__b"><div class="am-card__h"><b>' + esc(x.d.name) + '</b>' +
         (x.soon ? '' : '<span class="am-r ' + (x.level ? 'am-lv' + (x.level - 1) : 'am-lvx') + '">' + (x.level ? LV[x.level - 1] : 'Blocată') + '</span>') + '</div>' + body + '</div></li>';
     }).join('');
-    dlg.innerHTML = '<div class="am-dlg__card"><div class="am-dlg__h"><img class="am-dlg__ico" src="assets/images/gamification/realizari.svg" alt="" width="52" height="52" decoding="async"><div><h2>Realizările tale</h2><p>' + (role === 'elev' ? 'Fiecare realizare are cinci niveluri: Bronz, Argint, Aur, Diamant și Mitic.' : 'Insigne pentru ce faci cu elevii tăi, în cinci niveluri: Bronz, Argint, Aur, Diamant și Mitic.') + '</p></div>' +
+    dlg.innerHTML = '<div class="am-dlg__card"><div class="am-dlg__h"><img class="am-dlg__ico" src="assets/images/gamification/realizari.svg" alt="" width="52" height="52" decoding="async"><div><h2>Realizările tale</h2><p>' + (role === 'elev' ? 'Fiecare realizare are cinci niveluri, de la Bronz la Mitic.' : 'Insigne pentru ce faci cu elevii tăi, în cinci niveluri, de la Bronz la Mitic.') + '</p></div>' +
       '<button type="button" class="am-dlg__x" aria-label="Închide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="am-dlg__sum"><span><b>' + tt.earned + '</b> din ' + tt.total + ' niveluri</span><div class="am-bar am-bar--lg"><i style="width:' + pct + '%"></i></div>' + (tt.soon ? '<small>+ ' + tt.soon + ' în curând</small>' : '') + '</div>' +
       '<ul class="am-list">' + cards + '</ul></div>';

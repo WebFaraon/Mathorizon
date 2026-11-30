@@ -104,10 +104,15 @@
 .rl-dlg.on { opacity: 1; }
 .rl-dlg__card { width: min(400px, 100%); border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 22px; background: var(--pm-face, #fff); box-shadow: 0 6px 0 var(--pm-edge, #CFC6E3); color: var(--pm-ink, #1E1631); overflow: hidden; transform: translateY(10px); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 .rl-dlg.on .rl-dlg__card { transform: none; }
-.rl-dlg__h { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 6px; }
+.rl-dlg__h { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px; }
 .rl-dlg__h h3 { margin: 0; font-size: 1.25rem; font-weight: 800; }
-.rl-dlg__h button { width: 38px; height: 38px; display: grid; place-items: center; border: 1.5px solid var(--pm-line, #DDD6EA); border-bottom-width: 3px; border-radius: 11px; background: var(--pm-face, #fff); color: var(--pm-ink-2, #5B4F74); cursor: pointer; }
-.rl-dlg__h svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.rl-dlg__h button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; margin: 0; padding: 0; border: 1.5px solid var(--pm-line-2, #C9BFE0); border-radius: 14px; background: var(--pm-face, #fff); color: var(--pm-ink-2, #5B4F74); box-shadow: 0 4px 0 0 var(--pm-edge, #CFC6E3); cursor: pointer; transition: background-color .15s ease, color .15s ease, transform .1s ease, box-shadow .1s ease; }
+.rl-dlg__h button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: transform .24s cubic-bezier(.3, 1.5, .5, 1); }
+.rl-dlg__h button:hover { background: color-mix(in srgb, var(--pm-tint, #EDE7F8) 80%, var(--pm-face, #fff)); color: var(--pm-violet, #3F236E); }
+.rl-dlg__h button:hover svg { transform: rotate(90deg) scale(1.1); }
+.rl-dlg__h button:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge, #CFC6E3); background: var(--pm-tint, #EDE7F8); color: var(--pm-violet, #3F236E); }
+.rl-dlg__h button:active svg { transform: rotate(90deg) scale(.92); }
+.rl-dlg__h button:focus-visible { outline: 3px solid var(--pm-violet, #3F236E); outline-offset: 3px; }
 .rl-dlg__b { padding: 18px 18px 26px; text-align: center; }
 .rl-dlg__b p { margin: 0; font-weight: 700; }
 .rl-dlg__b span { display: block; margin-top: 4px; font-size: 0.82rem; font-weight: 600; color: var(--pm-ink-2, #5B4F74); }

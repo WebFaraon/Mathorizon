@@ -144,8 +144,7 @@
           '<div class="rl-hero__top">' +
             '<div class="rl-badge" role="img" aria-label="Nivelul tău: ' + level + '">' + BADGE + '<span class="rl-badge__in"><b>' + level + '</b></span></div>' +
             '<div class="rl-hero__t"><p class="rl-hero__k">Nivelul tău</p>' +
-              '<p class="rl-hero__xp"><b>' + into + '</b><span> / ' + need + ' XP</span></p>' +
-              '<p class="rl-hero__more">Mai ai ' + (need - into) + ' XP până la nivelul ' + (level + 1) + '</p></div>' +
+              '<p class="rl-hero__xp"><b>' + into + '</b><span> / ' + need + ' XP</span></p>' + '</div>' +
             '<div class="rl-follow"><button type="button" data-follow="following">Urmărești <b>0</b></button><button type="button" data-follow="followers"><b>0</b> urmăritori</button></div>' +
           '</div>' +
           '<div class="rl-xp"><div class="rl-xp__track" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Nivel ' + level + ': ' + pct + '%"><i class="rl-xp__fill" style="--xp:' + pct + '%"></i></div><span class="rl-xp__next" title="Următorul nivel: ' + (level + 1) + '">' + (level + 1) + '</span></div>' +

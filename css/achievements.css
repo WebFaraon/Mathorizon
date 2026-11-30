@@ -34,10 +34,13 @@
 .am-dlg__h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 8px; }
 .am-dlg__h h2 { margin: 0; font-size: 1.45rem; font-weight: 800; }
 .am-dlg__h p { margin: 4px 0 0; font-size: 0.88rem; font-weight: 600; color: var(--pm-ink-2, #5B4F74); }
-.am-dlg__x { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 1.5px solid var(--pm-line, #DDD6EA); border-bottom-width: 3px; border-radius: 13px; background: var(--pm-face, #fff); color: var(--pm-ink-2, #5B4F74); cursor: pointer; transition: background 0.12s ease, transform 0.08s ease; }
-.am-dlg__x:hover { background: var(--pm-tint, #EDE7F8); }
-.am-dlg__x:active { transform: translateY(2px); border-bottom-width: 1.5px; }
-.am-dlg__x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.am-dlg__x { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; margin: 0; padding: 0; border: 1.5px solid var(--pm-line-2, #C9BFE0); border-radius: 14px; background: var(--pm-face, #fff); color: var(--pm-ink-2, #5B4F74); box-shadow: 0 4px 0 0 var(--pm-edge, #CFC6E3); cursor: pointer; transition: background-color .15s ease, color .15s ease, transform .1s ease, box-shadow .1s ease; }
+.am-dlg__x svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: transform .24s cubic-bezier(.3, 1.5, .5, 1); }
+.am-dlg__x:hover { background: color-mix(in srgb, var(--pm-tint, #EDE7F8) 80%, var(--pm-face, #fff)); color: var(--pm-violet, #3F236E); }
+.am-dlg__x:hover svg { transform: rotate(90deg) scale(1.1); }
+.am-dlg__x:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge, #CFC6E3); background: var(--pm-tint, #EDE7F8); color: var(--pm-violet, #3F236E); }
+.am-dlg__x:active svg { transform: rotate(90deg) scale(.92); }
+.am-dlg__x:focus-visible { outline: 3px solid var(--pm-violet, #3F236E); outline-offset: 3px; }
 .am-dlg__sum { display: flex; align-items: center; gap: 14px; margin: 8px 22px 12px; padding: 12px 14px; border: 1.5px solid var(--pm-line, #DDD6EA); border-bottom-width: 4px; border-radius: 14px; background: var(--pm-tint, #EDE7F8); font-size: 0.9rem; font-weight: 700; }
 .am-dlg__sum b { font-weight: 800; font-size: 1.1rem; }
 .am-dlg__sum > span, .am-dlg__sum > small { flex: none; white-space: nowrap; }
@@ -64,11 +67,6 @@
 .am-lv3 { --lv-bg: #D6F4FF; --lv-line: #5CC3EA; --lv-ink: #0B6B94; }
 .am-lv4 { --lv-bg: #FFD9F0; --lv-line: #F08AC8; --lv-ink: #A00E55; }
 .am-r.am-lv0, .am-r.am-lv1, .am-r.am-lv2, .am-r.am-lv3, .am-r.am-lv4 { background: var(--lv-bg); color: var(--lv-ink); }
-.am-pips { align-self: stretch; margin-top: 4px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-.am-pip { min-width: 0; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; border: 1.5px dashed var(--pm-line, #DDD6EA); border-radius: 10px; color: var(--pm-ink-2, #5B4F74); opacity: 0.85; }
-.am-pip b { font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.am-pip small { margin-top: 2px; font-size: 0.55rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
-.am-pip.is-on { border-style: solid; border-bottom-width: 3px; border-color: var(--lv-line); background: var(--lv-bg); color: var(--lv-ink); opacity: 1; }
 
 [data-theme="dark"] .am-lv0 { --lv-bg: #4A2E1A; --lv-line: #8A5A32; --lv-ink: #F5C79B; }
 [data-theme="dark"] .am-lv1 { --lv-bg: #2F3548; --lv-line: #66708C; --lv-ink: #D5DBEE; }
@@ -101,3 +99,19 @@
   .pf-railmount .am-box { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 0 22px; }
   .pf-railmount .am-box .am-row { margin-top: 0; padding: 0 0 0 22px; border-top: 0; border-left: 1.5px dashed var(--pm-line, #DDD6EA); align-content: center; gap: 8px; }
 }
+
+/* cardul unei realizari (2026-11-30): nume si nivel, ce ai de facut (o singura fraza), bara cu cifra si cinci puncte pentru niveluri */
+.am-list { gap: 14px; }
+.am-card { align-items: center; gap: 14px; padding: 14px 16px 14px 10px; }
+.am-card__b { gap: 6px; padding-top: 0; }
+.am-card__h { width: 100%; }
+.am-card__b p { font-size: 0.86rem; font-weight: 600; line-height: 1.3; }
+.am-prog { align-self: stretch; display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.am-prog .am-bar { flex: 1; margin-top: 0; height: 12px; }
+.am-prog em { flex: none; min-width: 3.4em; text-align: right; font-size: 0.78rem; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--pm-ink, #1E1631); }
+.am-dots { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; }
+.am-dot { width: 13px; height: 13px; box-sizing: border-box; border: 1.5px dashed var(--pm-line-2, #C9BFE0); border-radius: 5px; background: transparent; }
+.am-dot.is-next { border-style: solid; border-color: var(--lv-line); }
+.am-dot.is-on { border: 1.5px solid var(--lv-line); background: var(--lv-bg); box-shadow: 0 2px 0 0 var(--lv-line); }
+.am-card .am-bar { align-self: auto; height: 12px; margin-top: 0; }
+.am-card.is-soon .am-card__b p { margin-bottom: 2px; }
