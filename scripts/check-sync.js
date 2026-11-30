@@ -750,24 +750,24 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
       }
 
       // a new group in a register of the new format: C1, a new column in Total (copied from H), the name in row 4
-      const mkNew = (names, hooks) => reg2({ 'Total achitări': { cells: totalNew(names) }, 'Grup Model': { cells: grupModel() }, CONFIGURARI: { hidden: true, cells: cfgN } }, hooks);
+      const mkNew = (names, hooks) => { const spec = { 'Total achitări': { cells: totalNew(names) }, 'Grup Model': { cells: grupModel() }, CONFIGURARI: { hidden: true, cells: cfgN } }; names.forEach(n => { spec[n] = { cells: grupModel() }; }); return reg2(spec, hooks); };      // the register's script lists every tab that is not a system tab: the names in the Total list are real tabs
       const group = (o) => Object.assign({ size: 3, subject: 'Matematica', summer: false, grade: 'XII', profile: 'Real', level: '9 ― 10', days: [2], start: 16, duration: 1, cabinet: '14', teacherLevel: 7, state: 'Se completează', mode: 'Online' }, o || {});
       const Rn = mkNew(['Existent 1']);
       const rg = await applyNewGroupAsync(Rn, { id: 'ng-n1', type: 'NEW_GROUP', group: group() });
       const cN = (tb, k) => Rn.bk.cell(tb, k) || {};
       ok(rg.status === 'done' && rg.source === 'Grup Model' && cN(rg.tab, 'C1').v === 'Online' && cN(rg.tab, 'AA9').v === 'Nivelul Profesorului 7', 'new group (new format): made from "Grup Model", C1 = the mode, teacher level 7 is accepted: ' + JSON.stringify({ s: rg.status, c: rg.code, m: rg.msg }));
-      ok(Rn.calls.copyColumn === 1 && cN('Total achitări', 'I4').v === rg.tab && String(cN('Total achitări', 'I3').f || '').includes('I$4') && cN('Total achitări', 'H4').v === 'Existent 1', 'new group (new format): a NEW column I is copied from the model column H (formulas now point at I), the name is in I4, H is untouched');
-      // the first group goes in H itself (the model column, no copy), a placeholder "Sheet3" counts as free
+      ok(!Rn.calls.copyColumn && cN('Total achitări', 'I4').v === rg.tab && String(cN('Total achitări', 'I3').f || '').includes('I$4') && cN('Total achitări', 'H4').v === 'Existent 1', 'new group (new format): the Total list is made like the script of the register makes it: a column per tab in the order of the tabs, the new tab in I with the formulas of the model pointing at I, H untouched');
+      // the empty example tab "Sheet3" of the template is a tab like any other for the register's script: it has its column, the new group comes after it
       const Rh = mkNew(['Sheet3']), rh = await applyNewGroupAsync(Rh, { id: 'ng-n2', type: 'NEW_GROUP', group: group() });
-      ok(rh.status === 'done' && !Rh.calls.copyColumn && Rh.bk.cell('Total achitări', 'H4').v === rh.tab, 'new group (new format): the first group goes in H over the "Sheet3" example, nothing is copied');
-      // a failure after the column was made: the column is taken away again
+      ok(rh.status === 'done' && Rh.bk.cell('Total achitări', 'H4').v === 'Sheet3' && Rh.bk.cell('Total achitări', 'I4').v === rh.tab, 'new group (new format): the example tab Sheet3 keeps column H, the new group is listed in I');
+      // a failure after the tab was made: the tab is taken away and the list is made again without it
       const Rf = mkNew(['Existent 1'], { failBatch: true }), rf = await applyNewGroupAsync(Rf, { id: 'ng-n3', type: 'NEW_GROUP', group: group() });
-      ok(rf.status === 'failed' && Rf.calls.removeColumn === 1 && !Rf.bk.cell('Total achitări', 'I4') && Rf.bk.sheetNames.length === 3, 'new group (new format): when writing fails the new tab and the new column are both taken away');
+      ok(rf.status === 'failed' && !Rf.bk.cell('Total achitări', 'I4') && Rf.bk.sheetNames.length === 4, 'new group (new format): when writing fails the new tab is taken away and the Total list has no column for it');
       // the register of 2026-11-30 (the founder's template): column H is there but has NO formulas, the register's own button writes them at every new group.
       // The platform writes the same formulas (./total-model.mjs, read from a register made with the button), otherwise the group counts for nothing in E, F, G.
       {
         const totalBare = names => { const c = { D6: { v: 'Formatul grupului' }, E6: { v: 'Total' }, F6: { v: 'Online' }, G6: { v: 'Offline' } }; names.forEach((n, i) => { c[String.fromCharCode(72 + i) + '4'] = { v: n }; }); return c; };
-        const mkBare = (names, hooks) => reg2({ 'Total achitări': { cells: totalBare(names) }, 'Grup Model': { cells: grupModel() }, CONFIGURARI: { hidden: true, cells: cfgN } }, hooks);
+        const mkBare = (names, hooks) => { const spec = { 'Total achitări': { cells: totalBare(names) }, 'Grup Model': { cells: grupModel() }, CONFIGURARI: { hidden: true, cells: cfgN } }; names.forEach(n => { spec[n] = { cells: grupModel() }; }); return reg2(spec, hooks); };
         const Rb = mkBare([]), cB = (k) => Rb.bk.cell('Total achitări', k) || {};
         const b1 = await applyNewGroupAsync(Rb, { id: 'ng-b1', type: 'NEW_GROUP', group: group() });
         ok(b1.status === 'done' && cB('H4').v === b1.tab && !Rb.calls.copyColumn, 'empty model column: the first group is listed in H, nothing is copied');
@@ -800,12 +800,26 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
           ok(sg.status === 'done' && Rb.calls.colors[b1.tab] === '#34a853', 'a state written by the platform repaints the tab (Activ = green): ' + JSON.stringify([sg.status, sg.msg, Rb.calls.colors[b1.tab]]));
         }
         const b2 = await applyNewGroupAsync(Rb, { id: 'ng-b2', type: 'NEW_GROUP', group: group({ days: [3] }) });
-        ok(b2.status === 'done' && Rb.calls.copyColumn === 1 && cB('I4').v === b2.tab && String(cB('I3').f || '').includes('I$4') && String(cB('I12').f || '').includes('I$4') && !String(cB('I12').f).includes('H$4'), 'empty model column: the second group is a NEW column I copied from the filled H, its formulas point at I');
+        ok(b2.status === 'done' && !Rb.calls.copyColumn && cB('H4').v === b1.tab && cB('I4').v === b2.tab && String(cB('I3').f || '').includes('I$4') && String(cB('I12').f || '').includes('I$4') && !String(cB('I12').f).includes('H$4'), 'empty model column: the second group is the next column I (the list follows the tabs), its formulas point at I and H keeps its own');
         // a group listed before by a platform without the formulas: the next group repairs its column too
         const Rr = mkBare(['Grupa veche']), cR = (k) => Rr.bk.cell('Total achitări', k) || {};
         const b3 = await applyNewGroupAsync(Rr, { id: 'ng-b3', type: 'NEW_GROUP', group: group() });
         ok(b3.status === 'done' && cR('I4').v === b3.tab && String(cR('I3').f || '').includes('I$4') && String(cR('H3').f || '').includes('H$4') && cR('H4').v === 'Grupa veche', 'a listed group without formulas gets them too (H repaired), the new group is in I');
         ok((Rr.calls.formatted || []).slice().sort().join() === 'H,I', 'a repaired column gets its look too: ' + JSON.stringify(Rr.calls.formatted));
+        // the register's own script also lists a tab created through the API (its onChange trigger), in the order of the tabs: the platform must end in the same state whoever writes last.
+        // A list in another order than the tabs, a name of a tab that is gone and a name twice (what the two writers left in a real register) are put right by the next group.
+        {
+          const spec = { 'Total achitări': { cells: totalNew(['G2', 'G1', 'Fantoma', 'G2']) }, 'Grup Model': { cells: grupModel() }, CONFIGURARI: { hidden: true, cells: cfgN }, G1: { cells: grupModel() }, G2: { cells: grupModel() } };
+          const Rm = reg2(spec), cM = (k) => Rm.bk.cell('Total achitări', k) || {};
+          const bm = await applyNewGroupAsync(Rm, { id: 'ng-m1', type: 'NEW_GROUP', group: group() });
+          ok(bm.status === 'done' && cM('H4').v === 'G1' && cM('I4').v === 'G2' && cM('J4').v === bm.tab, 'the Total list follows the order of the tabs (G1, G2, the new one) even when it was in another order: ' + [cM('H4').v, cM('I4').v, cM('J4').v, cM('K4').v].join(' | '));
+          ok(!cM('K4').v && !cM('K3').f, 'a name twice / of a tab that is gone leaves no column behind (K is cleared)');
+          ok(String(cM('J3').f || '').includes('J$4'), 'the column of the new tab has its formulas');
+          const again = await Rm.tabs(), { reconcileTotal: rt } = await imp('total.mjs');
+          const before = JSON.stringify(['H', 'I', 'J'].map(L => [cM(L + '4').v, cM(L + '3').f]));
+          await rt(Rm, again); await rt(Rm, again);
+          ok(JSON.stringify(['H', 'I', 'J'].map(L => [cM(L + '4').v, cM(L + '3').f])) === before, 'making the list again changes nothing (two writers, same state)');
+        }
         // a failure takes the written formulas away again
         const Rx = mkBare([], { failBatch: true }), b4 = await applyNewGroupAsync(Rx, { id: 'ng-b4', type: 'NEW_GROUP', group: group() });
         ok(b4.status === 'failed' && Rx.bk.sheetNames.length === 3 && !(Rx.bk.cell('Total achitări', 'H3') || {}).f && !(Rx.bk.cell('Total achitări', 'H4') || {}).v, 'empty model column: a failure leaves the Total tab as it was (no formulas, no name) and the new tab is gone');
@@ -833,7 +847,7 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
       const Pn = { from: reg2({ 'Marți/Joi 16:00-17:00': { cells: baseCells }, CONFIGURARI: { hidden: true, cells: cfgN } }), to: mkNew(['Existent 1']) };
       const rr = await create(Pn);
       const rtab = 'Înlocuire Marți/Joi 16:00-17:00';
-      ok(rr.status === 'done' && rr.price === 258 && (Pn.to.bk.cell(rtab, 'C1') || {}).v === 'Online' && Pn.to.calls.copyColumn === 1 && Pn.to.bk.cell('Total achitări', 'I4').v === rtab, 'replacement (new format): price 258 from the base A2, C1 = Online copied, a new Total column: ' + JSON.stringify({ s: rr.status, p: rr.price, m: rr.msg }));
+      ok(rr.status === 'done' && rr.price === 258 && (Pn.to.bk.cell(rtab, 'C1') || {}).v === 'Online' && !Pn.to.calls.copyColumn && Pn.to.bk.cell('Total achitări', 'I4').v === rtab, 'replacement (new format): price 258 from the base A2, C1 = Online copied, a new Total column: ' + JSON.stringify({ s: rr.status, p: rr.price, m: rr.msg }));
       const Pb = { from: reg2({ 'Marți/Joi 16:00-17:00': { cells: Object.assign(origTab(), { A2: { v: 'Format invalid' } }) }, CONFIGURARI: { hidden: true, cells: cfgN } }), to: mkNew(['Existent 1']) };
       const rb = await create(Pb);
       ok(rb.status === 'invalid' && rb.code === 'price' && !Pb.to.calls.copyColumn, 'replacement (new format): a base group whose price does not calculate is refused before anything is written');

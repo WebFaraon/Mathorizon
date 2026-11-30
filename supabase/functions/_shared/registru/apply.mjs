@@ -9,7 +9,7 @@
 import { plan, planTransfer, tabColorFor } from './commands.mjs';
 import { planNewGroup, firstFree, renamedTitle, GENERAL_TABS } from './newgroup.mjs';
 import { readConfig } from './parse.mjs';
-import { readTotal, prepareTotal, undoTotal, locateName } from './total.mjs';
+import { readTotal, prepareTotal, undoTotal, finishTotal, locateName } from './total.mjs';
 import { parseA1 } from './memory-book.mjs';
 
 const nul = x => (x === undefined || x === null ? null : x);
@@ -159,7 +159,7 @@ export async function applyNewGroupAsync(adapter, cmd) {
   const created = await adapter.duplicate(p.sourceTitle, p.title);
   if (adapter.boldStudentCells) { try { await adapter.boldStudentCells(p.title); } catch (e) { /* only the look of the tab */ } }
   const cellsByTab = { [p.title]: p.cells };
-  if (p.total) cellsByTab[p.total.tab] = { [p.total.a1]: { v: p.total.v } };
+  if (p.total && !p.totalInfo.reconcile) cellsByTab[p.total.tab] = { [p.total.a1]: { v: p.total.v } };      // the old layout: the name goes in the first free cell; the new one lists the tab afterwards (finishTotal)
   try {
     if (p.total) await prepareTotal(adapter, p.totalInfo);                    // the new layout: the column of the group is made first
     await adapter.batchWrite({ clears: p.clears.map(range => ({ tab: p.title, range })), cells: cellsByTab });
@@ -167,7 +167,10 @@ export async function applyNewGroupAsync(adapter, cmd) {
     const after = await adapter.read(p.title, keys);
     const bad = keys.filter(k => norm(after[k]).v !== p.cells[k].v);
     if (bad.length) throw new Error(`după scriere, celula ${bad[0]} din fila nouă nu are ce am scris`);
-    if (p.total) { const t = await adapter.read(p.total.tab, [p.total.a1]); if (norm(t[p.total.a1]).v !== p.total.v) throw new Error('numele filei nu a ajuns în „Total achitări”'); }
+    if (p.total) {
+      if (p.totalInfo.reconcile) await finishTotal(adapter, p.totalInfo, p.title);
+      else { const t = await adapter.read(p.total.tab, [p.total.a1]); if (norm(t[p.total.a1]).v !== p.total.v) throw new Error('numele filei nu a ajuns în „Total achitări”'); }
+    }
   } catch (e) {
     try { await adapter.remove(p.title); } catch (e2) { /* the tab stays: said below */ }
     if (p.total) await undoTotal(adapter, p.totalInfo);

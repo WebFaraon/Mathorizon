@@ -191,6 +191,15 @@ export function createAdapter(key, spreadsheetId) {
       requests.push({ copyPaste: { source: { sheetId, startRowIndex: rowFrom - 1, endRowIndex: rowTo, startColumnIndex: a, endColumnIndex: a + 1 }, destination: { sheetId, startRowIndex: rowFrom - 1, endRowIndex: rowTo, startColumnIndex: b, endColumnIndex: b + 1 }, pasteType: 'PASTE_NORMAL', pasteOrientation: 'NORMAL' } });
       await send(token, 'POST', base + ':batchUpdate', { requests });
     },
+    /* make a tab at least n columns wide (the list of "Total achitari" grows by one column per group) */
+    async ensureWidth(tab, n) {
+      const token = await accessToken(key, true);
+      const meta = await get(token, base + '?fields=sheets.properties(title,sheetId,gridProperties)');
+      const s = meta.sheets.find(x => x.properties.title === tab);
+      if (!s) throw new Error('Fila „' + tab + '” nu există în registru.');
+      const cols = s.properties.gridProperties.columnCount;
+      if (cols < n) await send(token, 'POST', base + ':batchUpdate', { requests: [{ appendDimension: { sheetId: s.properties.sheetId, dimension: 'COLUMNS', length: n - cols } }] });
+    },
     /* the look of one group column of "Total achitari", the same the register's own script gives it (formatGroupColumn): the name as a blue underlined link-looking bold text,
        centred rows, number formats (counts, 0.00, 0%, thousands), debts red, balances green, the monthly texts wrapped. Only formats, never values. */
     async formatTotalColumn(tab, letter) {

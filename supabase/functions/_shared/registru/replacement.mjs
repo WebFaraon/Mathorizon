@@ -11,7 +11,7 @@ import { tokens } from './link.mjs';
 import { phoneOf, FIRST_COL, LAST_COL, hourValue, tabColorFor } from './commands.mjs';
 import { applyAsync } from './apply.mjs';
 import { priceFor } from './pay.mjs';
-import { readTotal, prepareTotal, undoTotal } from './total.mjs';
+import { readTotal, prepareTotal, undoTotal, finishTotal } from './total.mjs';
 import { TEMPLATE_TABS } from './newgroup.mjs';
 import { DAY_NAMES, CLEARS, GENERAL_TABS, firstFree } from './newgroup.mjs';
 
@@ -156,7 +156,7 @@ export async function applyReplacementCreateAsync(adapters, cmd) {
   const created = await adapters.to.duplicate(p.sourceTitle, p.title);
   if (adapters.to.boldStudentCells) { try { await adapters.to.boldStudentCells(p.title); } catch (e) { /* only the look of the tab */ } }
   const cellsByTab = { [p.title]: p.cells };
-  if (p.total) cellsByTab[p.total.tab] = { [p.total.a1]: { v: p.total.v } };
+  if (p.total && !p.totalInfo.reconcile) cellsByTab[p.total.tab] = { [p.total.a1]: { v: p.total.v } };
   try {
     if (p.total) await prepareTotal(adapters.to, p.totalInfo);
     await adapters.to.batchWrite({ clears: p.clears.map(range => ({ tab: p.title, range })), cells: cellsByTab });
@@ -164,7 +164,10 @@ export async function applyReplacementCreateAsync(adapters, cmd) {
     const after = await adapters.to.read(p.title, keys);
     const bad = keys.filter(k => nul(after[k] && after[k].v) !== p.cells[k].v);
     if (bad.length) throw new Error(`după scriere, celula ${bad[0]} din fila nouă nu are ce am scris`);
-    if (p.total) { const t = await adapters.to.read(p.total.tab, [p.total.a1]); if (nul(t[p.total.a1] && t[p.total.a1].v) !== p.total.v) throw new Error('numele filei nu a ajuns în „Total achitări”'); }
+    if (p.total) {
+      if (p.totalInfo.reconcile) await finishTotal(adapters.to, p.totalInfo, p.title);
+      else { const t = await adapters.to.read(p.total.tab, [p.total.a1]); if (nul(t[p.total.a1] && t[p.total.a1].v) !== p.total.v) throw new Error('numele filei nu a ajuns în „Total achitări”'); }
+    }
   } catch (e) {
     try { await adapters.to.remove(p.title); } catch (e2) { /* the tab stays: said below */ }
     if (p.total) await undoTotal(adapters.to, p.totalInfo);
