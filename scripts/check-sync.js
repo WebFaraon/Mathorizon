@@ -603,7 +603,9 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
         batchWrite: async ({ clears, cells }) => { calls.batch++; if (hooks && hooks.failBatch) throw new Error('Google 500: simulat'); clears.forEach(c2 => bk.clearRange(c2.tab, c2.range)); Object.keys(cells).forEach(tb => bk.set(tb, cells[tb])); },
         write: async (tab, cells) => { bk.set(tab, cells); },
         copyColumn: async (tab, from, to, r1, r2) => { calls.copyColumn = (calls.copyColumn || 0) + 1; bk.copyColumn(tab, from, to, r1, r2); },
-        removeColumn: async (tab, L) => { calls.removeColumn = (calls.removeColumn || 0) + 1; bk.removeColumn(tab, L); }
+        removeColumn: async (tab, L) => { calls.removeColumn = (calls.removeColumn || 0) + 1; bk.removeColumn(tab, L); },
+        setTabColor: async (tab, hex) => { (calls.colors = calls.colors || {})[tab] = hex; },
+        formatTotalColumn: async (tab, L) => { (calls.formatted = calls.formatted || []).push(L); }
       };
     };
     const lists = { B2: { v: 'Matematica' }, F2: { v: 'Activ' }, F3: { v: 'Înlocuire' }, F4: { v: 'Inactiv' }, G2: { v: 'Activ' }, G3: { v: 'Înlocuire' }, G4: { v: 'Transferat' }, G5: { v: 'Inactiv' }, G6: { v: 'Oră de probă' }, I2: { v: '13' }, I3: { v: '14' }, D2: { v: '9 ― 10' } };
@@ -767,12 +769,29 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
         const b1 = await applyNewGroupAsync(Rb, { id: 'ng-b1', type: 'NEW_GROUP', group: group() });
         ok(b1.status === 'done' && cB('H4').v === b1.tab && !Rb.calls.copyColumn, 'empty model column: the first group is listed in H, nothing is copied');
         ok(String(cB('H3').f || '').includes('H$4') && String(cB('H12').f || '').includes('COUNTIF') && String(cB('H28').f || '').includes('nume_foaie, H$4') && String(cB('H32').f || '').length > 100, 'empty model column: the formulas of the model are written in H (earned, statuses, monthly statistics), pointing at H4');
+        // the hour: the register's own button writes it as TEXT ("15:00"); the platform reads text and numbers, and writes text in the new format (a time in the old one)
+        ok((Rb.bk.cell(b1.tab, 'AB2') || {}).v === '16:00' && (Rb.bk.cell(b1.tab, 'AA2') || {}).v === 'Marți', 'new format: the hour of a new group is written as text "16:00", like the own button of the register: ' + JSON.stringify(Rb.bk.cell(b1.tab, 'AB2')));
+        {
+          const gtab = Object.assign({}, gbook.data['Marți 16:00-17:00'].cells, { AA2: { v: 'Marți' }, AB2: { v: '17:00' }, AA3: { v: 'Joi' }, AB3: { v: 15 / 24 }, AA4: { v: 'Vineri' }, AB4: { v: ' 9.30 ' } });
+          const mh = pw(new MemoryBook({ G: { cells: gtab }, CONFIGURARI: { hidden: true, cells: cfgN } }, 'h.xlsx'), {});
+          const hrs = (mh.groups[0].schedule || []).map(x => x.hour).join(',');
+          ok(hrs === '17,15,10', 'the schedule reads an hour written as text ("17:00"), as a time and as "9.30" (rounded like a time): ' + hrs);
+          ok(!validate(mh).some(i => i.code === 'schedule'), 'a group whose hours are text has no schedule error');
+        }
+        // what the register's own script also does: the tab is painted by the state of the group, and the new Total column gets its look
+        ok(Rb.calls.colors[b1.tab] === '#fbbc04' && (Rb.calls.formatted || []).join() === 'H', 'a new group: its tab is painted by its state (Se completează = yellow) and the Total column H gets the look of the script: ' + JSON.stringify([Rb.calls.colors, Rb.calls.formatted]));
+        {
+          const { applyAsync: aa } = await imp('apply.mjs');
+          const sg = await aa(Rb, { id: 'sg-1', type: 'SET_GROUP', tab: b1.tab, state: 'Activ', expect: { state: 'Se completează' } });
+          ok(sg.status === 'done' && Rb.calls.colors[b1.tab] === '#34a853', 'a state written by the platform repaints the tab (Activ = green): ' + JSON.stringify([sg.status, sg.msg, Rb.calls.colors[b1.tab]]));
+        }
         const b2 = await applyNewGroupAsync(Rb, { id: 'ng-b2', type: 'NEW_GROUP', group: group({ days: [3] }) });
         ok(b2.status === 'done' && Rb.calls.copyColumn === 1 && cB('I4').v === b2.tab && String(cB('I3').f || '').includes('I$4') && String(cB('I12').f || '').includes('I$4') && !String(cB('I12').f).includes('H$4'), 'empty model column: the second group is a NEW column I copied from the filled H, its formulas point at I');
         // a group listed before by a platform without the formulas: the next group repairs its column too
         const Rr = mkBare(['Grupa veche']), cR = (k) => Rr.bk.cell('Total achitări', k) || {};
         const b3 = await applyNewGroupAsync(Rr, { id: 'ng-b3', type: 'NEW_GROUP', group: group() });
         ok(b3.status === 'done' && cR('I4').v === b3.tab && String(cR('I3').f || '').includes('I$4') && String(cR('H3').f || '').includes('H$4') && cR('H4').v === 'Grupa veche', 'a listed group without formulas gets them too (H repaired), the new group is in I');
+        ok((Rr.calls.formatted || []).slice().sort().join() === 'H,I', 'a repaired column gets its look too: ' + JSON.stringify(Rr.calls.formatted));
         // a failure takes the written formulas away again
         const Rx = mkBare([], { failBatch: true }), b4 = await applyNewGroupAsync(Rx, { id: 'ng-b4', type: 'NEW_GROUP', group: group() });
         ok(b4.status === 'failed' && Rx.bk.sheetNames.length === 3 && !(Rx.bk.cell('Total achitări', 'H3') || {}).f && !(Rx.bk.cell('Total achitări', 'H4') || {}).v, 'empty model column: a failure leaves the Total tab as it was (no formulas, no name) and the new tab is gone');

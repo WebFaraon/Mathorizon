@@ -125,7 +125,7 @@ const PLANNERS = {
       if (!want.ok) return want;
       const cur = [];
       for (let r = 2; r <= 7; r++) {
-        const day = dayNumber(s.text(r, 27)), hn = s.num(r, 28);
+        const day = dayNumber(s.text(r, 27)), hn = s.hourNum(r, 28);
         if (day && hn !== null) cur.push({ r, day, hour: Math.round(hn * 24), cab: s.text(r, 29) });
       }
       cur.sort((x, y) => x.day - y.day || x.hour - y.hour);
@@ -139,10 +139,10 @@ const PLANNERS = {
       }
       for (let i = 0; i < 6; i++) {
         const r = i + 2, t = want.rows[i], x = cur.find(y => y.r === r);
-        const rawDay = s.text(r, 27), rawCab = s.text(r, 29), hn = s.num(r, 28);
+        const rawDay = s.text(r, 27), rawCab = s.text(r, 29), hn = s.hourNum(r, 28);
         if (t) {
           if (!(x && x.day === t.day)) writes.push(w('AA' + r, snap(s, r, 27), { v: DAY_NAMES[t.day - 1] }));
-          if (!(x && x.hour === t.hour)) writes.push(w('AB' + r, snap(s, r, 28), { v: t.hour / 24 }));
+          if (!(x && x.hour === t.hour)) writes.push(w('AB' + r, snap(s, r, 28), { v: hourValue(t.hour, cfg.newFormat) }));
           if (rawCab !== t.cab) writes.push(w('AC' + r, snap(s, r, 29), { v: t.cab === '' ? null : t.cab }));
         } else {
           if (rawDay) writes.push(w('AA' + r, snap(s, r, 27), { v: null }));
@@ -239,7 +239,7 @@ const PLANNERS = {
 
     // schedule: what is there plus the new slots, at most six rows
     const cur = [];
-    for (let r = 2; r <= 7; r++) { const day = dayNumber(s.text(r, 27)), hn = s.num(r, 28); if (day && hn !== null) cur.push({ day, hour: Math.round(hn * 24), cab: s.text(r, 29) }); }
+    for (let r = 2; r <= 7; r++) { const day = dayNumber(s.text(r, 27)), hn = s.hourNum(r, 28); if (day && hn !== null) cur.push({ day, hour: Math.round(hn * 24), cab: s.text(r, 29) }); }
     const slots = new Map(cur.map(x => [`${x.day}|${x.hour}`, x]));
     for (const x of (cmd.rows || [])) {
       if (!(x.day >= 1 && x.day <= 7) || !Number.isInteger(x.hour) || x.hour < 8 || x.hour > 21) return invalid('schedule', 'Orarul înlocuirii nu e valid.');
@@ -249,10 +249,10 @@ const PLANNERS = {
     const want = [...slots.values()].sort((a, b) => a.day - b.day || a.hour - b.hour);
     if (want.length > 6) return invalid('schedule-full', 'Fila de înlocuire are deja orar și noile date nu mai încap (cel mult 6 ore în AA2:AC7): închide înlocuirile vechi.');
     for (let i = 0; i < 6; i++) {
-      const r = i + 2, t = want[i], rawDay = s.text(r, 27), rawCab = s.text(r, 29), hn = s.num(r, 28);
+      const r = i + 2, t = want[i], rawDay = s.text(r, 27), rawCab = s.text(r, 29), hn = s.hourNum(r, 28);
       if (t) {
         if (dayNumber(rawDay) !== t.day) writes.push(w('AA' + r, snap(s, r, 27), { v: DAY_NAMES[t.day - 1] }));
-        if (hn === null || Math.round(hn * 24) !== t.hour) writes.push(w('AB' + r, snap(s, r, 28), { v: t.hour / 24 }));
+        if (hn === null || Math.round(hn * 24) !== t.hour) writes.push(w('AB' + r, snap(s, r, 28), { v: hourValue(t.hour, cfg.newFormat) }));
         if (rawCab !== t.cab) writes.push(w('AC' + r, snap(s, r, 29), { v: t.cab === '' ? null : t.cab }));
       } else {
         if (rawDay) writes.push(w('AA' + r, snap(s, r, 27), { v: null }));
@@ -291,7 +291,7 @@ const PLANNERS = {
     const writes = [w('A3', snap(s, 3, 1), { v: 'Inactiv' })];
     for (let r = 2; r <= 7; r++) {
       if (s.text(r, 27)) writes.push(w('AA' + r, snap(s, r, 27), { v: null }));
-      if (s.num(r, 28) !== null || s.text(r, 28)) writes.push(w('AB' + r, snap(s, r, 28), { v: null }));
+      if (s.hourNum(r, 28) !== null || s.text(r, 28)) writes.push(w('AB' + r, snap(s, r, 28), { v: null }));
       if (s.text(r, 29)) writes.push(w('AC' + r, snap(s, r, 29), { v: null }));
     }
     return planOk(writes);
@@ -350,6 +350,21 @@ export const LIST_COMMANDS = new Set(['ADD_STUDENT', 'SET_MANAGER', 'SET_GROUP',
 export const BROKEN_MSG = 'CONFIGURARI din registru nu se citește (#REF!): importul din fișierul-mamă nu e permis. Deschide registrul, apasă „Permite accesul” pe CONFIGURARI și încearcă din nou. Nu am scris nimic.';
 
 export const COMMANDS = Object.keys(PLANNERS);
+
+/* what goes in an hour cell (AB of a group tab): the register of the new format keeps the hour as TEXT ("15:00", as its own button writes it, and the rename of the tab
+   after an edit of the schedule reads it as shown); the old format keeps a time (a fraction of a day) */
+/* the colour of a group's tab by its state (A3), exactly as the register's own script paints it: Inactiv red, Activ green, Se completează yellow, Startează blue, anything else none.
+   The script does it on a person's edit; an edit made through the API does not run it, so the platform does it itself. null = no colour. */
+export function tabColorFor(state) {
+  const s = String(state == null ? '' : state).toLowerCase();
+  if (s.includes('inactiv')) return '#ea4335';
+  if (s.includes('activ')) return '#34a853';
+  if (s.includes('completează') || s.includes('completeaza')) return '#fbbc04';
+  if (s.includes('startează') || s.includes('starteaza')) return '#4285f4';
+  return null;
+}
+
+export const hourValue = (h, text) => (text ? String(h).padStart(2, '0') + ':00' : h / 24);
 
 /* ---- TRANSFER: a student moves from one group to another, and his money with him ----
    Two registers may be involved (the groups often have different teachers), so there is no single write: two PHASES, in the safe order.

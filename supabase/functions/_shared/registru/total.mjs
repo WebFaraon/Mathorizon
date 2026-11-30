@@ -80,6 +80,8 @@ export async function prepareTotal(adapter, total) {
     const cells = {};
     total.fill.forEach(L => Object.assign(cells, modelCells(L)));
     await adapter.batchWrite({ clears: [], cells: { [total.title]: cells } });
+    // the look of a group column (alignment, number formats, colours), as the register's own script gives it
+    if (adapter.formatTotalColumn) for (const L of total.fill) { try { await adapter.formatTotalColumn(total.title, L); } catch (e) { /* only the look */ } }
   }
 }
 /* when the new tab could not be completed: the column that was made for it goes away again (it is the last one, nothing shifts) */

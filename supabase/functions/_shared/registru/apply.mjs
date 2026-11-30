@@ -6,7 +6,7 @@
    The Sheets API has no compare-and-set, so step 2 and 3 cannot be atomic: the window is a few milliseconds, and step 3 catches
    anything that slipped in (it reports "verify-failed", with what the cell holds, instead of retrying blindly).
    Plain ES module (Node through require, the Supabase Edge Function through import). */
-import { plan, planTransfer } from './commands.mjs';
+import { plan, planTransfer, tabColorFor } from './commands.mjs';
 import { planNewGroup, firstFree, renamedTitle, GENERAL_TABS } from './newgroup.mjs';
 import { readConfig } from './parse.mjs';
 import { readTotal, prepareTotal, undoTotal, locateName } from './total.mjs';
@@ -67,6 +67,8 @@ export async function applyAsync(adapter, cmd) {
   try { after = await adapter.read(cmd.tab, keys); } catch (e) { return { status: 'failed', code: 'verify-failed', msg: 'Scrierea a răspuns, dar citirea de control a căzut: ' + String((e && e.message) || e).slice(0, 200) }; }   // written, not confirmed
   const bad = p.writes.filter(x => { const now = norm(after[x.a1]); return x.write.f ? (now.f || '') !== x.write.f : !sameVal(now.v, x.write.v) || now.f; });
   if (bad.length) return { status: 'failed', code: 'verify-failed', msg: `După scriere, celula ${bad[0].a1} are „${norm(after[bad[0].a1]).v}”, nu ce am scris.`, cells: bad.map(x => x.a1) };
+  // a state written through the API does not run the register's own script that paints the tab: the platform paints it
+  if (cmd.type === 'SET_GROUP' && cmd.state && adapter.setTabColor) { try { await adapter.setTabColor(cmd.tab, tabColorFor(cmd.state)); } catch (e) { /* only the look of the tab */ } }
   return { status: 'done', column: p.column, writes: p.writes.map(x => ({ a1: x.a1, old: x.expect, new: x.write })), info: p.info };
 }
 
@@ -171,6 +173,8 @@ export async function applyNewGroupAsync(adapter, cmd) {
     if (p.total) await undoTotal(adapter, p.totalInfo);
     return { status: 'failed', code: 'new-group-failed', msg: 'Fila nouă nu a putut fi completată și a fost ștearsă: ' + String((e && e.message) || e).slice(0, 200) };
   }
+  // the tab takes the colour of its state (the register's own script does the same when a group is made with its button)
+  if (adapter.setTabColor) { try { await adapter.setTabColor(p.title, tabColorFor(cmd.group && cmd.group.state)); } catch (e) { /* only the look of the tab */ } }
   const out = { status: 'done', tab: p.title, sheetId: created.sheetId, source: p.sourceTitle, totalListed: !!p.total, column: null };
   if (p.student) {
     const r = await applyAsync(adapter, Object.assign({ id: cmd.id + '-s' }, p.student));

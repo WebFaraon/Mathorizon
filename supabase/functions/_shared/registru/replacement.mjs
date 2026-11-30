@@ -8,7 +8,7 @@
    (engine.mjs). Nothing here moves money: a copied student starts with payments and discounts at 0. */
 import { colLetter, readConfig } from './parse.mjs';
 import { tokens } from './link.mjs';
-import { phoneOf, FIRST_COL, LAST_COL } from './commands.mjs';
+import { phoneOf, FIRST_COL, LAST_COL, hourValue, tabColorFor } from './commands.mjs';
 import { applyAsync } from './apply.mjs';
 import { priceFor } from './pay.mjs';
 import { readTotal, prepareTotal, undoTotal } from './total.mjs';
@@ -101,7 +101,7 @@ export function planReplacementTab({ tabs, template, config, configCells, total,
   put('A1', orig.size === 1 ? 'Individual 1 elev' : `Grup cu ${orig.size} elevi`);
   if (cfg.newFormat) put('C1', orig.mode || 'Offline');                 // the new format: the lesson keeps the mode (and so the prices) of the group it belongs to
   put('A3', REPL_STATE); put('A4', orig.subject); put('A5', orig.grade); put('A6', orig.level || 'Nivelul'); put('A7', orig.profile || 'Profilul');
-  rows.forEach((r, i) => { put('AA' + (2 + i), DAY_NAMES[r.day - 1]); put('AB' + (2 + i), r.hour / 24); if (r.cab) put('AC' + (2 + i), r.cab); });
+  rows.forEach((r, i) => { put('AA' + (2 + i), DAY_NAMES[r.day - 1]); put('AB' + (2 + i), hourValue(r.hour, cfg.newFormat)); if (r.cab) put('AC' + (2 + i), r.cab); });
   for (let row = 9; row <= 198; row++) put('AA' + row, 'Nivelul Profesorului ' + tl);
   for (let c = FIRST_COL; c <= LAST_COL; c++) { cells[colLetter(c) + '3'] = { f: 'sum(0)' }; cells[colLetter(c) + '4'] = { f: 'sum(0)' }; }
   students.forEach((st, i) => {
@@ -170,5 +170,7 @@ export async function applyReplacementCreateAsync(adapters, cmd) {
     if (p.total) await undoTotal(adapters.to, p.totalInfo);
     return { status: 'failed', code: 'replacement-failed', msg: 'Fila de înlocuire nu a putut fi completată și a fost ștearsă: ' + String((e && e.message) || e).slice(0, 200) };
   }
+  // the copy of the model is green (Activ): a replacement tab has the state Înlocuire, which the register paints with no colour
+  if (adapters.to.setTabColor) { try { await adapters.to.setTabColor(p.title, tabColorFor('Înlocuire')); } catch (e) { /* only the look of the tab */ } }
   return { status: 'done', tab: p.title, sheetId: created.sheetId, reused: false, size: orig.size, price, students: p.students.length, rows: rows.length, source: p.sourceTitle, totalListed: !!p.total };
 }

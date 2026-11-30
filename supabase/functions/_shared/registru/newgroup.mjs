@@ -12,7 +12,7 @@
    and everything that belongs to students and lessons is cleared (A9:B198 dates and topics, D1:Z1 headers, D7:Z8 manager and status, D9:Z198 marks),
    because the template may be a tab of a real group. The formulas of the template (price, cost, sold, teacher pay) stay as they are. */
 import { MemoryBook } from './memory-book.mjs';
-import { plan } from './commands.mjs';
+import { plan, hourValue, tabColorFor } from './commands.mjs';
 import { colLetter, readConfig } from './parse.mjs';
 import { sizesFor, SIZES_ALL } from './pay.mjs';
 
@@ -101,7 +101,7 @@ export function planNewGroup({ tabs, template, config, configCells, total, cmd }
   if (cfg.newFormat) put('C1', mode);                                     // the new format: the group's mode decides its prices and the teacher's pay
   put('A3', state); put('A4', subject); put('A5', g.grade); put('A6', level || 'Nivelul'); put('A7', liceu ? g.profile : 'Profilul');
   let r = 2;
-  days.slice().sort((a, b) => a - b).forEach(d => { for (let h = 0; h < duration; h++) { put('AA' + r, DAY_NAMES[d - 1]); put('AB' + r, (start + h) / 24); if (cabinet) put('AC' + r, cabinet); r++; } });
+  days.slice().sort((a, b) => a - b).forEach(d => { for (let h = 0; h < duration; h++) { put('AA' + r, DAY_NAMES[d - 1]); put('AB' + r, hourValue(start + h, cfg.newFormat)); if (cabinet) put('AC' + r, cabinet); r++; } });
   for (let row = 9; row <= 198; row++) put('AA' + row, 'Nivelul Profesorului ' + tl);
   for (let c = 4; c <= 26; c++) { cells[colLetter(c) + '3'] = { f: 'sum(0)' }; cells[colLetter(c) + '4'] = { f: 'sum(0)' }; }
 

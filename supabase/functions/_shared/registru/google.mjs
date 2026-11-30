@@ -191,6 +191,51 @@ export function createAdapter(key, spreadsheetId) {
       requests.push({ copyPaste: { source: { sheetId, startRowIndex: rowFrom - 1, endRowIndex: rowTo, startColumnIndex: a, endColumnIndex: a + 1 }, destination: { sheetId, startRowIndex: rowFrom - 1, endRowIndex: rowTo, startColumnIndex: b, endColumnIndex: b + 1 }, pasteType: 'PASTE_NORMAL', pasteOrientation: 'NORMAL' } });
       await send(token, 'POST', base + ':batchUpdate', { requests });
     },
+    /* the look of one group column of "Total achitari", the same the register's own script gives it (formatGroupColumn): the name as a blue underlined link-looking bold text,
+       centred rows, number formats (counts, 0.00, 0%, thousands), debts red, balances green, the monthly texts wrapped. Only formats, never values. */
+    async formatTotalColumn(tab, letter) {
+      const token = await accessToken(key, true);
+      await this.tabs();
+      if (ids[tab] === undefined) return;
+      const col = parseA1(letter + '1').c - 1, sheetId = ids[tab];
+      const rgb = h => ({ red: parseInt(h.slice(1, 3), 16) / 255, green: parseInt(h.slice(3, 5), 16) / 255, blue: parseInt(h.slice(5, 7), 16) / 255 });
+      const reqs = [];
+      const fmt = (r1, r2, o) => {
+        const f = {}, fields = [];
+        const tf = {};
+        if (o.bold) { tf.bold = true; fields.push('userEnteredFormat.textFormat.bold'); }
+        if (o.color) { tf.foregroundColor = rgb(o.color); fields.push('userEnteredFormat.textFormat.foregroundColor'); }
+        if (o.underline) { tf.underline = true; fields.push('userEnteredFormat.textFormat.underline'); }
+        if (Object.keys(tf).length) f.textFormat = tf;
+        if (o.h) { f.horizontalAlignment = o.h; fields.push('userEnteredFormat.horizontalAlignment'); }
+        if (o.v) { f.verticalAlignment = o.v; fields.push('userEnteredFormat.verticalAlignment'); }
+        if (o.nf) { f.numberFormat = { type: 'NUMBER', pattern: o.nf }; fields.push('userEnteredFormat.numberFormat'); }
+        if (o.wrap) { f.wrapStrategy = 'WRAP'; fields.push('userEnteredFormat.wrapStrategy'); }
+        reqs.push({ repeatCell: { range: { sheetId, startRowIndex: r1 - 1, endRowIndex: r2, startColumnIndex: col, endColumnIndex: col + 1 }, cell: { userEnteredFormat: f }, fields: [...new Set(fields)].join(',') } });
+      };
+      const C = 'CENTER', M = 'MIDDLE';
+      fmt(4, 4, { color: '#1155cc', bold: true, underline: true, h: C, v: M });
+      fmt(5, 5, { bold: true, h: C, v: M });
+      fmt(6, 7, { bold: true, h: C });
+      fmt(8, 11, { h: C });
+      fmt(12, 16, { nf: '0', h: C });
+      fmt(17, 17, { nf: '0.00', h: C });
+      fmt(18, 18, { nf: '0%', h: C });
+      fmt(19, 24, { nf: '#,##0', h: C });
+      fmt(25, 25, { color: '#cc0000', bold: true, nf: '#,##0', h: C });
+      fmt(26, 27, { color: '#274e13', bold: true, nf: '#,##0', h: C });
+      fmt(28, 31, { wrap: true, h: C, v: M });
+      fmt(32, 32, { color: '#595959', wrap: true, h: C, v: M });
+      await send(token, 'POST', base + ':batchUpdate', { requests: reqs });
+    },
+    /* the colour of a tab (hex), or none (null): the register's own script paints the tab by the state of the group, the platform does it when it writes the state */
+    async setTabColor(tab, hex) {
+      const token = await accessToken(key, true);
+      await this.tabs();
+      if (ids[tab] === undefined) return;
+      const rgbColor = hex ? { red: parseInt(hex.slice(1, 3), 16) / 255, green: parseInt(hex.slice(3, 5), 16) / 255, blue: parseInt(hex.slice(5, 7), 16) / 255 } : undefined;
+      await send(token, 'POST', base + ':batchUpdate', { requests: [{ updateSheetProperties: { properties: Object.assign({ sheetId: ids[tab] }, hex ? { tabColorStyle: { rgbColor } } : {}), fields: 'tabColorStyle' } }] });
+    },
     async removeColumn(tab, letter) {
       const token = await accessToken(key, true);
       await this.tabs();

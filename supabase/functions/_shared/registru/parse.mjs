@@ -138,7 +138,7 @@ function parseGroup(book, name, year) {
   for (let r = 2; r <= 7; r++) {
     const dayRaw = s.text(r, 27);
     if (!dayRaw && !s.get(r, 28) && !s.text(r, 29)) continue;
-    const hv = s.num(r, 28);
+    const hv = s.hourNum(r, 28);
     g.schedule.push({ row: r, dayRaw, day: dayNumber(dayRaw), hour: hv == null ? null : Math.round(hv * 24), cabinet: s.text(r, 29) || null, stub: !dayRaw && hv == null });
   }
   /* students */
