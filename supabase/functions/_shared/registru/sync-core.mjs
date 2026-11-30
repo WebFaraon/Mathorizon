@@ -7,6 +7,7 @@ import { parseWorkbook } from './parse.mjs';
 import { linkPeople } from './link.mjs';
 import { validate, TITLES } from './validate.mjs';
 import { startCheck } from './start-rule.mjs';
+import { hourFraction } from './hour.mjs';
 
 const KNOWN_SIZES = [1, 2, 3, 4, 5, 6, 8, 10];
 const MARK_CODE = c => c.code || c.raw;
@@ -26,7 +27,8 @@ export function valuesBook(data, source) {
         name, rows: Math.max(1, v.length), cols: Math.max(1, ...v.map(r => r.length)),
         get: (r, c) => { const x = cell(r, c); return x === undefined ? undefined : { v: x, f: null, t: typeof x === 'number' ? 'n' : typeof x === 'boolean' ? 'b' : 's' }; },
         text(r, c) { const x = cell(r, c); return x === undefined ? '' : String(x).trim(); },
-        num(r, c) { const x = cell(r, c); return typeof x === 'number' ? x : null; }
+        num(r, c) { const x = cell(r, c); return typeof x === 'number' ? x : null; },
+        hourNum(r, c) { return hourFraction(cell(r, c)); }
       };
     }
   };

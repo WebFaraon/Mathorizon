@@ -5,6 +5,7 @@
    The Edge Function also fills one from the Google values of a tab, to plan a command on it.
    Plain ES module (Node through require, the Supabase Edge Function through import). */
 import { colLetter } from './parse.mjs';
+import { hourFraction } from './hour.mjs';
 
 export const a1 = (r, c) => colLetter(c) + r;
 export function parseA1(s) {
@@ -44,14 +45,8 @@ export class MemoryBook {
       get: (r, c) => { const x = d.cells[a1(r, c)]; return x === undefined || x.v === undefined || x.v === null || x.v === '' ? (x && x.f ? { v: x.v, f: x.f, t: 'n' } : undefined) : { v: x.v, f: x.f || null, t: typeof x.v === 'number' ? 'n' : 's' }; },
       text(r, c) { const x = this.get(r, c); return x === undefined || x.v === undefined ? '' : String(x.v).trim(); },
       num(r, c) { const x = this.get(r, c); return x !== undefined && typeof x.v === 'number' ? x.v : null; },
-      /* an hour cell (AB of a group tab) as a fraction of a day: a time is a number, but the register's own button writes the hour as TEXT ("15:00"), so text counts too */
-      hourNum(r, c) {
-        const x = this.get(r, c);
-        if (x === undefined || x.v === undefined || x.v === null) return null;
-        if (typeof x.v === 'number') return x.v;
-        const m = /^\s*(\d{1,2})\s*[:.]\s*(\d{2})\s*$/.exec(String(x.v));
-        return m && +m[1] < 24 && +m[2] < 60 ? (+m[1] + +m[2] / 60) / 24 : null;
-      }
+      /* an hour cell (AB of a group tab) as a fraction of a day: a number, or text such as "15:00" (hour.mjs) */
+      hourNum(r, c) { const x = this.get(r, c); return x === undefined ? null : hourFraction(x.v); }
     };
   }
   /* what the API call would do: write cells ({ a1: { v } | { f } | null }) */

@@ -780,6 +780,17 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
           const hrs = (mh.groups[0].schedule || []).map(x => x.hour).join(',');
           ok(hrs === '17,15,10', 'the schedule reads an hour written as text ("17:00"), as a time and as "9.30" (rounded like a time): ' + hrs);
           ok(!validate(mh).some(i => i.code === 'schedule'), 'a group whose hours are text has no schedule error');
+          // the same group read the way registru-sync reads a register (plain arrays of values, valuesBook): an interface the parser calls on one implementation must exist on the other
+          const { valuesBook: vb } = await import(core);
+          const grid = []; for (let r = 0; r < 12; r++) grid.push(new Array(29).fill(''));
+          grid[0][0] = 'Grup cu 6 elevi'; grid[0][2] = 'Online'; grid[2][0] = 'Activ'; grid[3][0] = 'Matematica'; grid[4][0] = 'VII'; grid[5][0] = '4 ― 5';
+          grid[1][26] = 'Marți'; grid[1][27] = '17:00'; grid[2][26] = 'Joi'; grid[2][27] = 15 / 24;
+          const vbook = vb({ title: 'x', tabs: [{ title: 'Total achitări', values: [] }, { title: 'Disponibilitate', values: [] }, { title: 'G', sheetId: 5, values: grid }] }, 'x.xlsx');
+          const vg = pw(vbook, {}).groups[0];
+          ok(vg && (vg.schedule || []).map(x => x.hour).join(',') === '17,15', 'registru-sync path (valuesBook): the schedule reads text and number hours: ' + JSON.stringify(vg && vg.schedule));
+          const mbSheet = new MemoryBook({ G: { cells: { A1: { v: 'x' } } } }, 'm.xlsx').sheet('G'), vbSheet = vbook.sheet('G');
+          const miss = Object.keys(mbSheet).filter(k => !(k in vbSheet));
+          ok(miss.length === 0, 'the two sheet implementations (MemoryBook, valuesBook) have the same methods, missing in valuesBook: ' + miss.join(','));
         }
         // what the register's own script also does: the tab is painted by the state of the group, and the new Total column gets its look
         ok(Rb.calls.colors[b1.tab] === '#fbbc04' && (Rb.calls.formatted || []).join() === 'H', 'a new group: its tab is painted by its state (Se completează = yellow) and the Total column H gets the look of the script: ' + JSON.stringify([Rb.calls.colors, Rb.calls.formatted]));
