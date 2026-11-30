@@ -321,6 +321,8 @@ body.ax.ax-brand .ax-sel.is-open .ax-sel__btn,
 body.ax.ax-brand .ax-ms.is-open .ax-ms__btn { border-color: var(--bx-violet); }
 body.ax.ax-brand .ax-sel__pop,
 body.ax.ax-brand .ax-ms__list { border: 1.5px solid var(--bx-line); border-radius: 14px; background: var(--ax-panel); box-shadow: var(--ax-shadow-pop); overflow: hidden; }
+/* the list of a select scrolls (a plain overflow: hidden above cut it at 320px: Clasa stopped at VIII, the hours at 15:00) */
+body.ax.ax-brand .ax-sel__pop { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 body.ax.ax-brand .ax-sel__opt.is-on,
 body.ax.ax-brand .ax-sel__opt.is-act { background: var(--bx-tint); color: var(--bx-key-ink); }
 body.ax.ax-brand .ax-ms__opt.is-on .ax-ms__box { border-color: var(--bx-violet); background: var(--bx-violet); }
