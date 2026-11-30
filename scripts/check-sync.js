@@ -305,7 +305,7 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
 
     {
       const R = reg(), r = await applyNewGroupAsync(R, cmdG('n1'));
-      const tab = 'Marți/Joi 16:00-17:00', c = k => R.bk.cell(tab, k) || {};
+      const tab = 'Marți 16:00 / Joi 16:00', c = k => R.bk.cell(tab, k) || {};
       ok(r.status === 'done' && r.tab === tab && r.source === 'Orar 1' && r.totalListed && r.column === 'D', 'new group: tab created from Orar 1, listed in Total, student written: ' + JSON.stringify({ s: r.status, t: r.tab, m: r.msg }));
       ok(c('A1').v === 'Grup cu 3 elevi' && c('A3').v === 'Se completează' && c('A4').v === 'Matematica' && c('A5').v === 'XI' && c('A6').v === '9 ― 10' && c('A7').v === 'Real', 'new group: format, state, subject, class, level, profile');
       ok(c('AA2').v === 'Marți' && Math.abs(c('AB2').v - 16 / 24) < 1e-9 && c('AC2').v === '13' && c('AA3').v === 'Joi' && !c('AA4').v, 'new group: the schedule, one row per day and hour, with the cabinet');
@@ -407,7 +407,7 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
   // ── SET_GROUP renames the tab: a tab named after its schedule follows it, and so does its name in the Total list ──
   {
     const { applySetGroupAsync } = await import('file:///' + path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'apply.mjs').replace(/\\/g, '/'));
-    const { renamedTitle } = await import('file:///' + path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'newgroup.mjs').replace(/\\/g, '/'));
+    const { renamedTitle, tabTitleFor } = await import('file:///' + path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'registru', 'newgroup.mjs').replace(/\\/g, '/'));
     const cfgS = Object.assign({}, cfgCells, { F3: { v: 'Se completează' }, I3: { v: '13' }, I4: { v: '15' } });
     const mk = (title, o) => {
       o = o || {};
@@ -427,22 +427,25 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
     };
     const sc = (o) => Object.assign({ days: [4], start: 10, duration: 1, cabinet: '14' }, o || {});
     const cmdR = (tab, s, extra) => Object.assign({ id: 'rn' + Math.random(), type: 'SET_GROUP', tab, schedule: s, expect: { schedule: sc({ start: 11 }) } }, extra || {});
-    ok(renamedTitle('Joi 11:00-12:00 (Vară)', sc(), []) === 'Joi 10:00-11:00 (Vară)', 'the name follows the schedule and keeps its "(Vară)"');
-    ok(renamedTitle('Miercuri/Vineri 09:00-11:00', { days: [5, 3], start: 14, duration: 2 }, []) === 'Miercuri/Vineri 14:00-16:00', 'two days, two hours, days in week order');
+    ok(renamedTitle('Joi 11:00-12:00 (Vară)', sc(), []) === 'Joi 10:00 (Vară)', 'the name follows the schedule and keeps its "(Vară)"');
+    ok(renamedTitle('Miercuri/Vineri 09:00-11:00', { days: [5, 3], start: 14, duration: 2 }, []) === 'Miercuri 14:00, 15:00 / Vineri 14:00, 15:00', 'two days, two hours, days in week order');
     ok(renamedTitle('Orar 1', sc(), []) === null && renamedTitle('Grupa 1', sc(), []) === null && renamedTitle('Alina Ionescu', sc(), []) === null, 'a name that is not a schedule is left alone');
-    ok(renamedTitle('Joi 10:00-11:00', sc(), []) === null, 'a name that already matches: nothing to rename');
-    ok(renamedTitle('Joi 11:00-12:00', sc(), ['Joi 10:00-11:00']) === 'Joi 10:00-11:00 (2)', 'a taken name gets a number');
+    ok(renamedTitle('Joi 10:00', sc(), []) === null, 'a name that already matches: nothing to rename');
+    ok(tabTitleFor({ days: [4, 2], start: 17, duration: 1, summer: false }, []) === 'Marți 17:00 / Joi 17:00' && tabTitleFor({ days: [1], start: 17, duration: 2, summer: true }, []) === 'Luni 17:00, 18:00 (Vara)', 'the name of a new tab has the form the register gives it: every day with its hours, joined by " / "');
+    ok(tabTitleFor({ days: [2, 4], start: 17, duration: 1 }, ['Marți 17:00 / Joi 17:00']) === 'Marți 17:00 / Joi 17:00 (2)', 'a taken name gets a number');
+    ok(renamedTitle('Marți 17:00 / Joi 17:00', { days: [2, 4], start: 18, duration: 1 }, []) === 'Marți 18:00 / Joi 18:00' && renamedTitle('Marți 17:00 / Joi 17:00', { days: [2, 4], start: 17, duration: 1 }, []) === null && renamedTitle('Test Meniu', sc(), []) === null, 'a tab named in the register form follows the schedule too; a name given by hand (Test Meniu) is left alone');
+    ok(renamedTitle('Joi 11:00-12:00', sc(), ['Joi 10:00']) === 'Joi 10:00 (2)', 'a taken name gets a number');
     {
       const R = mk('Joi 11:00-12:00 (Vară)'), r = await applySetGroupAsync(R, cmdR('Joi 11:00-12:00 (Vară)', sc()));
-      ok(r.status === 'done' && r.renamed && r.renamed.to === 'Joi 10:00-11:00 (Vară)' && r.renamed.total === true && R.bk.sheetNames.includes('Joi 10:00-11:00 (Vară)') && !R.bk.sheetNames.includes('Joi 11:00-12:00 (Vară)'), 'moved: written and the tab renamed: ' + JSON.stringify(r.renamed));
-      ok(R.bk.cell('Total achitări', 'G4').v === 'Joi 10:00-11:00 (Vară)' && R.bk.cell('Total achitări', 'F4').v === 'Alta grupa', 'its cell in the Total list has the new name, the others are untouched');
-      ok(Math.abs(R.bk.cell('Joi 10:00-11:00 (Vară)', 'AB2').v - 10 / 24) < 1e-9, 'the schedule is written in the renamed tab');
+      ok(r.status === 'done' && r.renamed && r.renamed.to === 'Joi 10:00 (Vară)' && r.renamed.total === true && R.bk.sheetNames.includes('Joi 10:00 (Vară)') && !R.bk.sheetNames.includes('Joi 11:00-12:00 (Vară)'), 'moved: written and the tab renamed: ' + JSON.stringify(r.renamed));
+      ok(R.bk.cell('Total achitări', 'G4').v === 'Joi 10:00 (Vară)' && R.bk.cell('Total achitări', 'F4').v === 'Alta grupa', 'its cell in the Total list has the new name, the others are untouched');
+      ok(Math.abs(R.bk.cell('Joi 10:00 (Vară)', 'AB2').v - 10 / 24) < 1e-9, 'the schedule is written in the renamed tab');
     }
     {
       // the sheet already has the new hour but the name is old (an earlier move before renaming existed): the same command only renames
       const R = mk('Joi 11:00-12:00 (Vară)'); R.bk.data['Joi 11:00-12:00 (Vară)'].cells.AB2.v = 10 / 24;
       const r = await applySetGroupAsync(R, cmdR('Joi 11:00-12:00 (Vară)', sc()));
-      ok(r.status === 'noop' && r.renamed && R.bk.sheetNames.includes('Joi 10:00-11:00 (Vară)'), 'nothing to write but the name is out of date: only the rename is done');
+      ok(r.status === 'noop' && r.renamed && R.bk.sheetNames.includes('Joi 10:00 (Vară)'), 'nothing to write but the name is out of date: only the rename is done');
     }
     {
       const R = mk('Orar 1'), r = await applySetGroupAsync(R, cmdR('Orar 1', sc()));

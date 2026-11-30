@@ -27,27 +27,36 @@ const invalid = (code, msg) => ({ ok: false, code, msg });
 /* "4-5" -> "4 ― 5" (the way the register's list writes it); "Repetat" stays */
 export const levelLabel = l => { const m = /^(\d+)\s*[-―–—]\s*(\d+)$/.exec(String(l || '').trim()); return m ? `${m[1]} ― ${m[2]}` : String(l || '').trim(); };
 
-/* the tab name, as the schedule: "Luni/Miercuri 12:00-13:00 (Vara)"; never one that exists already */
-export function tabTitleFor(g, taken) {
+/* The name of a group's tab from its schedule, in the form the register's own script gives it when the schedule is edited (actualizeazaNumeFoaieDupaOrar): every day with the
+   hours of its lessons, the days joined by " / ", "(Vara)" at the end for a summer group: "Marți 17:00 / Joi 17:00", "Luni 17:00, 18:00". */
+export function scheduleName(days, start, duration, summer) {
   const hh = h => String(h).padStart(2, '0') + ':00';
-  const days = g.days.slice().sort((a, b) => a - b).map(d => DAY_NAMES[d - 1]).join('/');
-  const base = `${days} ${hh(g.start)}-${hh(g.start + (g.duration || 1))}${g.summer ? ' (Vara)' : ''}`.slice(0, 95);
+  const hours = Array.from({ length: Math.max(1, duration || 1) }, (_, i) => hh(start + i)).join(', ');
+  return days.slice().sort((a, b) => a - b).map(d => DAY_NAMES[d - 1] + ' ' + hours).join(' / ') + (summer ? ' (Vara)' : '');
+}
+
+/* the tab name, as the schedule; never one that exists already */
+export function tabTitleFor(g, taken) {
+  const base = scheduleName(g.days, g.start, g.duration || 1, g.summer).slice(0, 95);
   const used = new Set(taken.map(plain));
   let title = base, k = 1;
   while (used.has(plain(title))) title = `${base} (${++k})`;
   return title;
 }
 
-/* A tab named after its schedule ("Luni/Miercuri 12:00-13:00 (Vară) (2)") follows the schedule when it moves; any other name ("Orar 1", "Grupa 1") is left alone.
+/* A tab named after its schedule ("Marți 17:00 / Joi 17:00 (Vară) (2)", or the older "Luni/Miercuri 12:00-13:00") follows the schedule when it moves; any other name ("Orar 1", "Grupa 1") is left alone.
    Returns the new name, or null when there is nothing to rename. The "(Vară)" the tab already has is kept as it is written. */
-const AUTO_NAME = new RegExp('^(?:' + DAY_NAMES.map(plain).join('|') + ')(?:/(?:' + DAY_NAMES.map(plain).join('|') + '))* \\d{2}:\\d{2}-\\d{2}:\\d{2}(?: \\(vara\\))?(?: \\(\\d+\\))?$');
+const DAYS_RE = DAY_NAMES.map(plain).join('|');
+const OLD_AUTO = new RegExp('^(?:' + DAYS_RE + ')(?:/(?:' + DAYS_RE + '))* \\d{2}:\\d{2}-\\d{2}:\\d{2}(?: \\(vara\\))?(?: \\(\\d+\\))?$');   // the first form the platform used: "Luni/Miercuri 12:00-13:00"
+const PART_RE = '(?:' + DAYS_RE + ') \\d{2}:\\d{2}(?:, \\d{2}:\\d{2})*';
+const AUTO_NAME_NEW = new RegExp('^' + PART_RE + '(?: / ' + PART_RE + ')*(?: \\(vara\\))?(?: \\(\\d+\\))?$');                           // the register's form: "Marți 17:00 / Joi 17:00"
+const AUTO_NAME = { test: x => OLD_AUTO.test(x) || AUTO_NAME_NEW.test(x) };
 export function renamedTitle(oldTitle, sc, others) {
   if (!AUTO_NAME.test(plain(oldTitle))) return null;
   const days = ((sc && sc.days) || []).map(Number), start = Number(sc && sc.start), duration = Number(sc && sc.duration) || 1;
   if (!days.length || days.some(d => !(d >= 1 && d <= 7)) || !Number.isInteger(start)) return null;
-  const hh = h => String(h).padStart(2, '0') + ':00';
   const summer = (/\(Var[aă]\)/i.exec(oldTitle) || [''])[0];
-  const base = `${days.slice().sort((a, b) => a - b).map(d => DAY_NAMES[d - 1]).join('/')} ${hh(start)}-${hh(start + duration)}${summer ? ' ' + summer : ''}`.slice(0, 95);
+  const base = (scheduleName(days, start, duration, false) + (summer ? ' ' + summer : '')).slice(0, 95);
   const used = new Set((others || []).map(plain));
   let title = base, k = 1;
   while (used.has(plain(title))) title = `${base} (${++k})`;
