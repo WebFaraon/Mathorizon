@@ -434,3 +434,10 @@ body.ax.ax-brand .in-empty { gap: 6px; padding-top: 30px; }
 body.ax.ax-brand .in-empty--start { padding: 40px 24px 52px; }
 body.ax.ax-brand .in-empty b { font-size: 1.16rem; }
 
+
+/* ---- the student's own phone in his sheet (Elevi): the number and a small key, or the field with Save / Cancel ---- */
+body.ax .el-sph { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+body.ax .el-sph .in-ph { flex: 1 1 150px; max-width: 200px; }
+body.ax .el-sph__msg { display: block; margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: var(--ax-bad); }
+body.ax .in-fld .in-opt { margin-left: 6px; }
+body.ax.ax-brand .in-fld .in-req { border-color: var(--bx-violet); background: var(--bx-violet); color: #FFFFFF; }

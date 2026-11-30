@@ -345,7 +345,7 @@
     Object.keys(dynS).forEach(id => { if (!(edits.newStudents || {})[id]) { delete idxS[id]; delete dynS[id]; } });
     ordered(edits.newStudents).forEach(([id, d]) => {
       const s = dynS[id] = dynS[id] || {};
-      Object.assign(s, { id, first: d.first, last: d.last, name: `${d.last} ${d.first}`, phone: d.phone, status: d.status || 'proba', manager: d.manager, balance: 0, presence: [], level: d.level, group: d.group, origin: d.group, joinedAt: d.joinedAt, isNew: true, by: d.by || null }, { _p0: [] });
+      Object.assign(s, { id, first: d.first, last: d.last, name: `${d.last} ${d.first}`, phone: d.phone, studentPhone: d.studentPhone || '', status: d.status || 'proba', manager: d.manager, balance: 0, presence: [], level: d.level, group: d.group, origin: d.group, joinedAt: d.joinedAt, isNew: true, by: d.by || null }, { _p0: [] });
       idxS[id] = s; students.push(s);
     });
     teachers.forEach(t => { t.subjects = subjectsOf(t); });
@@ -568,7 +568,7 @@
       created = gid;
     }
     const sid = 'sn' + stamp;
-    edits.newStudents[sid] = { first: d.first, last: d.last, phone: d.phone, manager: d.manager, level: d.level, group: gid, joinedAt: iso(today), status: 'proba', by: d.by || null, at };
+    edits.newStudents[sid] = { first: d.first, last: d.last, phone: d.phone, studentPhone: d.studentPhone || '', manager: d.manager, level: d.level, group: gid, joinedAt: iso(today), status: 'proba', by: d.by || null, at };
     applyEdits();
     save();
     return { student: sid, group: gid, newGroup: created };

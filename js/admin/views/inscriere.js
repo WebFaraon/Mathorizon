@@ -314,7 +314,7 @@
     dlg.className = 'in-dlg';
     dlg.setAttribute('aria-labelledby', 'inDT');
     document.body.appendChild(dlg);
-    const st = { last: '', first: '', phone: '', mgr, touched: {}, done: null };
+    const st = { last: '', first: '', phone: '', own: '', mgr, touched: {}, done: null };
     const free = mine ? D.freeSeats(mine) : g.size;
     const seatsHTML = (extra) => Array.from({ length: g.size }, (_, k) => `<i class="${k < g.size - free ? 'on' : (extra && k === g.size - free) ? 'new' : ''}"></i>`).join('');
     const days = (g.days || []).slice().sort().map(d => D.DAYS[d - 1].name).join(' / ');
@@ -331,7 +331,9 @@
       const e = {};
       if (st.last.trim().length < 2) e.last = 'Scrie numele de familie.';
       if (st.first.trim().length < 2) e.first = 'Scrie prenumele.';
-      if (!/^[67]\d{7}$/.test(st.phone)) e.phone = 'Numărul are 8 cifre și începe cu 6 sau 7.';
+      if (!/^[67]\d{7}$/.test(st.phone)) e.phone = 'Telefonul părintelui e obligatoriu: 8 cifre, începe cu 6 sau 7.';
+      if (st.own && !/^[67]\d{7}$/.test(st.own)) e.own = 'Numărul are 8 cifre și începe cu 6 sau 7 (sau lasă gol).';
+      else if (st.own && st.own === st.phone) e.own = 'E același număr cu al părintelui: lasă gol dacă elevul nu are altul.';
       return e;
     };
     const fmtPhone = d => d.replace(/(\d{2})(\d{0,3})(\d{0,3})/, (m, a, b, c) => [a, b, c].filter(Boolean).join(' '));
@@ -343,7 +345,8 @@
           ${groupBlock(false)}
           <form class="in-form" id="inEF" novalidate>
             <div class="in-two">${field('last', 'Nume', 'ex. Popescu', 'autocapitalize="words"')}${field('first', 'Prenume', 'ex. Maria', 'autocapitalize="words"')}</div>
-            <label class="in-fld"><span>Telefonul părintelui</span><span class="in-ph"><i>+373</i><input type="tel" inputmode="numeric" data-f="phone" value="${esc(fmtPhone(st.phone))}" placeholder="69 123 456" autocomplete="off" maxlength="10"></span><small class="in-err" data-err="phone" role="alert"></small><small class="in-dup" id="inDup" hidden></small></label>
+            <label class="in-fld"><span>Telefonul părintelui <em class="in-opt in-req">obligatoriu</em></span><span class="in-ph"><i>+373</i><input type="tel" inputmode="numeric" data-f="phone" value="${esc(fmtPhone(st.phone))}" placeholder="69 123 456" autocomplete="off" maxlength="10"></span><small class="in-err" data-err="phone" role="alert"></small><small class="in-dup" id="inDup" hidden></small></label>
+            <label class="in-fld"><span>Telefonul elevului <em class="in-opt">opțional</em></span><span class="in-ph"><i>+373</i><input type="tel" inputmode="numeric" data-f="own" value="${esc(fmtPhone(st.own))}" placeholder="69 123 456" autocomplete="off" maxlength="10"></span><small class="in-err" data-err="own" role="alert"></small></label>
             <label class="in-fld in-fld--sel"><span>Managerul</span><select class="ax-select" data-f="mgr">${D.managers.map(m => `<option value="${m.id}"${m.id === st.mgr ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
             <div class="in-info">
               <p>${ico('info', 16)}${solo ? '<span><b>Lecția individuală nu are oră de probă.</b> Elevul apare în registrul profesorului cu statutul <em>Activ</em>, iar decontarea începe de la prima lecție.</span>' : '<span><b>Prima lecție e gratuită.</b> Elevul apare acum în registrul profesorului cu statutul <em>Oră de probă</em>. Când părintele plătește, statutul devine <em>Activ</em>.</span>'}</p>
@@ -377,12 +380,13 @@
         inp.addEventListener('input', () => {
           const k = inp.dataset.f;
           if (k === 'phone') { st.phone = inp.value.replace(/\D/g, '').slice(0, 8); inp.value = fmtPhone(st.phone); dupHint(); }
+          else if (k === 'own') { st.own = inp.value.replace(/\D/g, '').slice(0, 8); inp.value = fmtPhone(st.own); }
           else st[k] = inp.value;
           showErrors(false);
         });
         inp.addEventListener('blur', () => {
           const k = inp.dataset.f; st.touched[k] = true;
-          if (k !== 'phone') { st[k] = cap(st[k].trim()); inp.value = st[k]; }
+          if (k !== 'phone' && k !== 'own') { st[k] = cap(st[k].trim()); inp.value = st[k]; }
           showErrors(false);
         });
       });
@@ -392,12 +396,12 @@
     }
     function submit() {
       if (D.readOnly()) { submitRegistry(); return; }
-      st.touched = { last: 1, first: 1, phone: 1 };
+      st.touched = { last: 1, first: 1, phone: 1, own: 1 };
       if (Object.keys(errs()).length) { showErrors(true); const bad = dlg.querySelector('.has-err input'); if (bad) bad.focus(); return; }
       st.last = cap(st.last.trim()); st.first = cap(st.first.trim());
       try { localStorage.setItem(MGR_KEY, st.mgr); } catch (e) { /* private mode */ }
       const who = (window.BMAuth && window.BMAuth.displayName && window.BMAuth.displayName()) || null;
-      const base = { first: st.first, last: st.last, phone: '+373' + st.phone, manager: st.mgr, level: g.level || '', by: who };
+      const base = { first: st.first, last: st.last, phone: '+373' + st.phone, studentPhone: st.own ? '+373' + st.own : '', manager: st.mgr, level: g.level || '', by: who };
       const res = D.enrolStudent(mine ? Object.assign(base, { group: mine.id }) : Object.assign(base, { newGroup: fieldsG }));
       st.done = res;
       dlg.classList.add('is-ok');
@@ -407,7 +411,7 @@
     }
     /* Registre: the student is written in the register itself (a command, applied by registru-apply), and the answer is shown */
     async function submitRegistry() {
-      st.touched = { last: 1, first: 1, phone: 1 };
+      st.touched = { last: 1, first: 1, phone: 1, own: 1 };
       if (Object.keys(errs()).length) { showErrors(true); const bad = dlg.querySelector('.has-err input'); if (bad) bad.focus(); return; }
       st.last = cap(st.last.trim()); st.first = cap(st.first.trim());
       try { localStorage.setItem(MGR_KEY, st.mgr); } catch (e) { /* private mode */ }
@@ -415,8 +419,8 @@
       if (msg) msg.textContent = '';
       if (go) { go.disabled = true; go.dataset.label = go.innerHTML; go.textContent = mine ? 'Se scrie în registru…' : 'Se creează fila în registru…'; }
       const r = mine
-        ? await window.AdminRegistry.enrol({ group: mine.id, first: st.first, last: st.last, phone: '+373' + st.phone, manager: st.mgr, status: solo ? 'Activ' : 'Oră de probă' })
-        : await window.AdminRegistry.newGroup({ fresh: fieldsG, first: st.first, last: st.last, phone: '+373' + st.phone, manager: st.mgr });
+        ? await window.AdminRegistry.enrol({ group: mine.id, first: st.first, last: st.last, phone: '+373' + st.phone, studentPhone: st.own ? '+373' + st.own : '', manager: st.mgr, status: solo ? 'Activ' : 'Oră de probă' })
+        : await window.AdminRegistry.newGroup({ fresh: fieldsG, first: st.first, last: st.last, phone: '+373' + st.phone, studentPhone: st.own ? '+373' + st.own : '', manager: st.mgr });
       if (!r.ok) {
         if (go) { go.disabled = false; go.innerHTML = go.dataset.label; }
         const text = r.status === 'conflict' ? `${r.msg} Nu am scris nimic: încearcă din nou.` : (r.msg || 'Nu s-a putut scrie în registru.');
@@ -430,6 +434,9 @@
       paintAll(false);
       dlg.querySelector('[data-another]').focus();
     }
+    /* who gets the message with the link to the site: the parent (the register holds only his number); the student's own number stays in the platform */
+    const phonesHTML = () => `<li><span>${ico('phone', 16)}</span><span>Linkul către site se trimite părintelui: <b>+373 ${esc(fmtPhone(st.phone))}</b></span></li>`
+      + (st.own ? `<li><span>${ico('phone', 16)}</span><span>Telefonul elevului: <b>+373 ${esc(fmtPhone(st.own))}</b>, se vede în fișa lui din Elevi</span></li>` : '');
     function doneRegistryHTML(r) {
       const G = mine ? (D.group(mine.id) || mine) : fieldsG, tt = D.teacher(G.teacher) || t, m = D.manager(st.mgr);
       return `
@@ -444,7 +451,9 @@
             <li><span>${ico('user-plus', 16)}</span><span>${mine ? 'Scris în registru, coloana' : 'Elevul e în coloana'} <b>${esc(r.column || '')}</b></span></li>
             ${solo ? `<li><span class="ax-st ax-st--activ"><i class="ax-st__i" aria-hidden="true"></i>Activ</span><span>Fără oră de probă: decontarea începe de la prima lecție</span></li>` : `<li><span class="ax-st ax-st--proba"><i class="ax-st__i" aria-hidden="true"></i>Oră de probă</span><span class="in-ok__arr" aria-hidden="true">${ico('arrow-right', 16)}</span><span class="ax-st ax-st--activ"><i class="ax-st__i" aria-hidden="true"></i>Activ, după prima plată</span></li>`}
             <li><span>${ico('users', 16)}</span><span>Managerul elevului: <b>${esc(m ? m.name : '')}</b></span></li>
+            ${phonesHTML()}
           </ul>
+          ${r.studentPhoneMsg ? `<p class="in-werr" role="alert">Telefonul elevului nu s-a salvat: ${esc(r.studentPhoneMsg)}</p>` : ''}
           ${mine ? U.inviteHTML(G) : '<p class="ax-invite__soon">Codul apare în câteva secunde.</p>'}
           <p class="in-ok__note">${solo ? 'Se plătește de la prima lecție.' : 'Prima lecție e gratuită.'}</p>
           <div class="in-ok__f">
@@ -465,6 +474,7 @@
             <li><span class="ax-seats" aria-hidden="true">${seatsHTML(true)}</span><span>${esc(sizeLabel(G.size))}: <b>${D.enrolled(G).length}</b> din ${G.size} locuri ocupate</span></li>
             <li><span class="ax-st ax-st--proba"><i class="ax-st__i" aria-hidden="true"></i>Oră de probă</span><span class="in-ok__arr" aria-hidden="true">${ico('arrow-right', 16)}</span><span class="ax-st ax-st--activ"><i class="ax-st__i" aria-hidden="true"></i>Activ, după plată</span></li>
             <li><span>${ico('users', 16)}</span><span>Managerul elevului: <b>${esc(m.name)}</b></span></li>
+            ${phonesHTML()}
           </ul>
           <p class="in-ok__note">Elevul e deja în registrul lui ${esc(tt.name)}, cu o coloană nouă. Prima lecție e gratuită.</p>
           <div class="in-ok__f">

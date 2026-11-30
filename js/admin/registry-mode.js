@@ -87,12 +87,14 @@
     // read AFTER the groups: a substitute's tab that the cron has just read is always already in this list (the command saves it right after making the tab)
     const [replacements, replacement_items] = await replacementTables(access);
     const console_rooms = await fetchAll('console_rooms', 'num,seats,floor', 'num.asc', access).catch(() => []);        // optional: a platform without the migration has none
+    // the students' own phones (the register only holds the parent's): optional, a platform without the migration has none
+    const student_phones = await fetchAll('student_phones', 'parent_phone,name_key,student_phone', 'parent_phone.asc,name_key.asc', access).catch(() => []);
     // the invite code of each group's class (the database makes the class when the teacher's account is tied to the register): the manager forwards it to the students
     const classes = await fetchAll('classes', 'reg_group_id,invite_code', 'reg_group_id.asc', access, 'reg_group_id=not.is.null').catch(() => []);
     // the approved managers of the platform, by their official name: they appear in every list of the console (optional: a platform without the migration has none)
     const platform_managers = await rpc('staff_manager_names', access, {}).catch(() => []);
     stamp = latestRead(workbooks);
-    lastT = { workbooks, groups, students, lessons, replacements, replacement_items, console_rooms, classes, platform_managers };
+    lastT = { workbooks, groups, students, lessons, replacements, replacement_items, console_rooms, student_phones, classes, platform_managers };
     return lastT;
   }
   /* the replacements and the money lines of each; a platform without the migration simply has none */
@@ -120,7 +122,7 @@
   }
   /* what the registers hold, without the stamps that change at every read: when a new read brings the same content (a change in a tab the console does not show, a read that
      found nothing new) there is nothing to draw again */
-  const signature = T => JSON.stringify([(T.workbooks || []).map(w => { const r = Object.assign({}, w); delete r.last_full_sync_at; delete r.last_change_at; return r; }), T.groups, T.students, T.lessons, T.replacements, T.replacement_items, T.console_rooms, T.platform_managers]);
+  const signature = T => JSON.stringify([(T.workbooks || []).map(w => { const r = Object.assign({}, w); delete r.last_full_sync_at; delete r.last_change_at; return r; }), T.groups, T.students, T.lessons, T.replacements, T.replacement_items, T.console_rooms, T.student_phones, T.platform_managers]);
   let lastSig = null;
   function show(T, opts) {
     const sig = signature(T), same = sig === lastSig;
@@ -416,7 +418,7 @@
 
   /* A new group: a new tab in the teacher's register, filled in (format, subject, class, level, profile, schedule, cabinet, the teacher's level),
      listed in Total achitari, with the first student. One command on the register (it has no sheet yet). Returns { ok, status, tab, column, msg, url }. */
-  async function newGroup({ fresh, first, last, phone, manager }) {
+  async function newGroup({ fresh, first, last, phone, manager, studentPhone }) {
     try {
       if (!D.readOnly()) throw new Error('Grupele noi se scriu în registre doar în modul Registre.');
       const t = D.teacher(fresh.teacher);
@@ -436,7 +438,9 @@
         try { await syncAfterWrite(t._wb, r.sheetId, r.tab); await refreshGroups([], { sheets: [{ wb: t._wb, sheet: r.sheetId }], rows: true }); } catch (e) { /* written; the cron reads it a few minutes later */ }
       }
       const url = t._ssid && r.sheetId ? `https://docs.google.com/spreadsheets/d/${t._ssid}/edit#gid=${r.sheetId}` + (r.column ? `&range=${r.column}1` : '') : null;
-      return { ok: r.status === 'done', status: r.status, tab: r.tab || null, column: r.column || null, msg: r.msg || '', code: r.code || '', url };
+      const out2 = { ok: r.status === 'done', status: r.status, tab: r.tab || null, column: r.column || null, msg: r.msg || '', code: r.code || '', url };
+      if (out2.ok && studentPhone) { const p = await saveStudentPhone({ name: payload.student.name, parentPhone: phone, phone: studentPhone }); out2.studentPhoneMsg = p.ok ? '' : p.msg; }
+      return out2;
     } catch (e) {
       return { ok: false, status: 'failed', tab: null, column: null, msg: String((e && e.message) || e), code: 'client', url: null };
     }
@@ -514,10 +518,37 @@
     }
   }
 
-  /* the enrolment desk: a new student in an existing group, first lesson free (status "Oră de probă") */
+  /* the student's own phone (optional, the register holds only the parent's): saved here, in the platform, by the parent's phone and the student's name.
+     phone = '' removes it. Returns { ok, msg }. */
+  const nameKey = name => String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
+  async function saveStudentPhone({ name, parentPhone, phone }) {
+    try {
+      if (!D.readOnly()) throw new Error('Telefonul elevului se salvează doar în modul Registre.');
+      const access = await token(), key = nameKey(name), where = `parent_phone=eq.${encodeURIComponent(parentPhone)}&name_key=eq.${encodeURIComponent(key)}`;
+      const base = { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + access, 'Content-Type': 'application/json' };
+      const res = phone
+        ? await fetch(`${SUPABASE_URL}/rest/v1/student_phones?on_conflict=parent_phone,name_key`, { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, base), body: JSON.stringify({ parent_phone: parentPhone, name_key: key, student_phone: phone, updated_at: new Date().toISOString() }) })
+        : await fetch(`${SUPABASE_URL}/rest/v1/student_phones?${where}`, { method: 'DELETE', headers: base });
+      if (!res.ok) {
+        const t = await res.text(); let msg = t; try { msg = JSON.parse(t).message || t; } catch (e) { /* plain */ }
+        if (/relation .* does not exist|schema cache/i.test(msg)) msg = 'Telefonul elevului nu e pus în funcțiune (migrația 20261130100000_telefon_elev.sql nu a fost rulată).';
+        throw new Error(msg);
+      }
+      try { await refresh(); } catch (e) { /* the next poll reads it */ }
+      return { ok: true, msg: '' };
+    } catch (e) {
+      return { ok: false, msg: String((e && e.message) || e) };
+    }
+  }
+
+  /* the enrolment desk: a new student in an existing group, first lesson free (status "Oră de probă").
+     d.studentPhone (optional) is kept by the platform, not written in the register. */
   async function enrol(d) {
     const m = D.manager(d.manager);
-    return command(d.group, 'ADD_STUDENT', { name: `${d.last} ${d.first}`.replace(/\s+/g, ' ').trim(), phone: d.phone, manager: m ? (m._reg || m.name) : '', status: d.status || 'Oră de probă' });
+    const name = `${d.last} ${d.first}`.replace(/\s+/g, ' ').trim();
+    const r = await command(d.group, 'ADD_STUDENT', { name, phone: d.phone, manager: m ? (m._reg || m.name) : '', status: d.status || 'Oră de probă' });
+    if (r.ok && d.studentPhone) { const p = await saveStudentPhone({ name, parentPhone: d.phone, phone: d.studentPhone }); r.studentPhoneMsg = p.ok ? '' : p.msg; }
+    return r;
   }
 
   function paint() {
@@ -630,7 +661,7 @@
     U.toast('Această modificare se face în registrul Google Sheets.', 'warn');
   });
 
-  window.AdminRegistry = { setSource, refresh, refreshGroups, refreshWorkbooks, refreshReplacements, setRooms, replace, cancelReplacement, settleReplacements, poll, command, setGroup, studentChange, setAvailability, isSaving, enrol, transfer, newGroup, source: () => (D.readOnly() ? 'registre' : 'demo'), preferred: read };
+  window.AdminRegistry = { saveStudentPhone, setSource, refresh, refreshGroups, refreshWorkbooks, refreshReplacements, setRooms, replace, cancelReplacement, settleReplacements, poll, command, setGroup, studentChange, setAvailability, isSaving, enrol, transfer, newGroup, source: () => (D.readOnly() ? 'registre' : 'demo'), preferred: read };
 
   // the shell paints after the sign-in: wait for it, then draw the switch and restore the saved choice
   let tries = 0;

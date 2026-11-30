@@ -119,6 +119,8 @@
     (T.groups || []).forEach(g => (g.schedule || []).forEach(s => { if (s.cabinet && /^\d+$/.test(String(s.cabinet))) cabs.add(+s.cabinet); }));
     // the registers do not say how many seats a cabinet has: the admin sets it in the console (table console_rooms); until then 8, marked as not set
     const cfgRooms = new Map((T.console_rooms || []).map(r => [Number(r.num), r]));
+    // the student's own phone (optional): the register holds only the parent's, so the platform keeps this one, by the parent's phone and the name
+    const ownPhone = new Map((T.student_phones || []).map(r => [r.parent_phone + '|' + r.name_key, r.student_phone]));
     const rooms = [...new Set([...cabs, ...cfgRooms.keys()])].sort((a, b) => a - b).map(n => { const c = cfgRooms.get(n); return { id: 'c' + n, num: n, name: 'Cabinet ' + n, floor: c && c.floor != null ? c.floor : n < 15 ? 1 : n < 25 ? 2 : 3, seats: c ? c.seats : 8, seatsSet: !!c, inRegisters: cabs.has(n) }; });      // a cabinet the admin added here that no register lists yet comes too (inRegisters false)
 
     /* ---- groups ---- */
@@ -183,7 +185,7 @@
       const { first, last } = splitPerson(p.name);
       const s = {
         // the id of his first column: stable, and never the same for two people
-        id: 's' + String(p.enrollments[0].row.id), first, last, name: p.name, phone: p.phone || '',
+        id: 's' + String(p.enrollments[0].row.id), first, last, name: p.name, phone: p.phone || '', studentPhone: ownPhone.get((p.phone || '') + '|' + tokens(p.name).join(' ')) || '',
         status: studentStatus(primary.row.status), manager: mgrByReg.get(primary.row.manager) || null, balance: 0, presence: [],
         level: primary.g.level || '', group: firstE.g.id, joinedAt: firstE.first || primary.first || opts.today || null, _base: firstE.g.id, _cur: primary.g.id
       };

@@ -87,7 +87,7 @@
     const has = name => { const n = norm(name); return tk.every(t => n.includes(t)); };
     if (s.in === 'tel') {
       const ds = digits(q);
-      return ds ? digits(st.phone).includes(ds) : st.phone.includes(q);
+      return ds ? (digits(st.phone).includes(ds) || digits(st.studentPhone || '').includes(ds)) : (st.phone.includes(q) || (st.studentPhone || '').includes(q));
     }
     if (s.in === 'prof') { const g = st.group && D.group(st.group); return !!g && has(D.teacher(g.teacher).name); }
     if (s.in === 'mgr') { const m = D.manager(st.manager); return !!m && has(m.name); }
@@ -356,7 +356,8 @@
             <p>${esc(note)}</p>
           </section>
           <dl class="ax-dl">
-            <dt>Telefon</dt><dd><a class="el-dw__tel" href="tel:${esc(st.phone)}">${ico('phone', 14)} ${esc(fmtPhone(st.phone))}</a></dd>
+            <dt>Telefon părinte</dt><dd>${st.phone ? `<a class="el-dw__tel" href="tel:${esc(st.phone)}">${ico('phone', 14)} ${esc(fmtPhone(st.phone))}</a>` : '<span class="ax-sub">Nespecificat</span>'}</dd>
+            <dt>Telefon elev</dt><dd data-sphone>${sphoneHTML(st)}</dd>
             ${D.readOnly() ? '<dt>Cont Mathorizon</dt><dd data-acc><span class="ax-sub">Se verifică…</span></dd>' : ''}
             <dt>Manager</dt><dd>${mgrHTML(m)}</dd>
             <dt>Statut</dt><dd>${stHTML(st.status, statusName(D.STUDENT_STATUS, st.status))}</dd>
@@ -448,6 +449,47 @@
     }
     const jb = el.querySelector('[data-journey]');
     if (jb) jb.addEventListener('click', () => { el.close(); window.AdminJourney.open(st.id); });
+    wireSphone(el, st);
+  }
+
+  /* the student's own phone (optional): shown in the sheet; in Registre mode it can be added or changed here (the register itself only holds the parent's) */
+  function sphoneHTML(st) {
+    const val = st.studentPhone
+      ? `<a class="el-dw__tel" href="tel:${esc(st.studentPhone)}">${ico('phone', 14)} ${esc(fmtPhone(st.studentPhone))}</a>`
+      : '<span class="ax-sub">Nespecificat</span>';
+    const can = D.readOnly() && st.phone;
+    return `<span class="el-sph">${val}${can ? `<button type="button" class="ax-btn ax-btn--sm" data-sphone-edit>${st.studentPhone ? 'Modifică' : 'Adaugă'}</button>` : ''}</span>`;
+  }
+  function wireSphone(el, st) {
+    const dd = el.querySelector('[data-sphone]');
+    if (!dd) return;
+    const digitsOf = v => String(v || '').replace(/\D/g, '');
+    const show = () => { dd.innerHTML = sphoneHTML(st); bind(); };
+    const bind = () => {
+      const b = dd.querySelector('[data-sphone-edit]');
+      if (!b) return;
+      b.addEventListener('click', () => {
+        const cur = st.studentPhone ? digitsOf(st.studentPhone).slice(-8) : '';
+        dd.innerHTML = `<span class="el-sph el-sph--edit"><span class="in-ph"><i>+373</i><input type="tel" inputmode="numeric" maxlength="10" placeholder="69 123 456" value="${esc(fmtPhone(cur))}" data-sphone-in autocomplete="off" aria-label="Telefonul elevului"></span>
+          <button type="button" class="ax-btn ax-btn--sm ax-btn--primary" data-sphone-save>Salvează</button><button type="button" class="ax-btn ax-btn--sm" data-sphone-cancel>Renunță</button></span>
+          <small class="el-sph__msg" data-sphone-msg role="alert"></small>`;
+        const inp = dd.querySelector('[data-sphone-in]'), msg = dd.querySelector('[data-sphone-msg]');
+        inp.addEventListener('input', () => { inp.value = fmtPhone(digitsOf(inp.value).slice(0, 8)); msg.textContent = ''; });
+        dd.querySelector('[data-sphone-cancel]').addEventListener('click', show);
+        dd.querySelector('[data-sphone-save]').addEventListener('click', async ev => {
+          const d = digitsOf(inp.value);
+          if (d && !/^[67]\d{7}$/.test(d)) { msg.textContent = 'Numărul are 8 cifre și începe cu 6 sau 7 (sau lasă gol, ca să-l ștergi).'; inp.focus(); return; }
+          ev.target.disabled = true;
+          const r = await window.AdminRegistry.saveStudentPhone({ name: st.name, parentPhone: st.phone, phone: d ? '+373' + d : '' });
+          if (!r.ok) { ev.target.disabled = false; msg.textContent = r.msg || 'Nu s-a putut salva.'; return; }
+          st.studentPhone = d ? '+373' + d : '';
+          show();
+          U.toast(d ? 'Telefonul elevului e salvat.' : 'Telefonul elevului a fost șters.');
+        });
+        inp.focus();
+      });
+    };
+    bind();
   }
 
   /* ---- view ---- */
@@ -586,12 +628,12 @@
 
     /* export */
     root.querySelector('[data-csv]').addEventListener('click', () => {
-      const rows = [['Nume', 'Telefon', 'Statut', 'Manager', 'Sold (lei)', 'Prezențe (ultimele 3)', 'Nivel', 'Profesor', 'Proiect', 'Disciplină', 'Clasa', 'Grupa', 'Statut grup', 'Zile', 'Ora', 'Cabinet', 'Înscris din']];
+      const rows = [['Nume', 'Telefon părinte', 'Telefon elev', 'Statut', 'Manager', 'Sold (lei)', 'Prezențe (ultimele 3)', 'Nivel', 'Profesor', 'Proiect', 'Disciplină', 'Clasa', 'Grupa', 'Statut grup', 'Zile', 'Ora', 'Cabinet', 'Înscris din']];
       list.forEach(st => {
         const g = st.group && D.group(st.group);
         const t = g && D.teacher(g.teacher);
         const room = g && g.room ? D.room(g.room) : null;
-        rows.push([st.name, st.phone, statusName(D.STUDENT_STATUS, st.status), (D.manager(st.manager) || {}).name || '', st.balance,
+        rows.push([st.name, st.phone, st.studentPhone || '', statusName(D.STUDENT_STATUS, st.status), (D.manager(st.manager) || {}).name || '', st.balance,
           st.presence.map(x => PRES[x][0]).join(''), st.level,
           t ? t.name : '', g ? D.project(g.project).name : '', g ? g.subject : '', g ? g.grade : '', g ? sizeLabel(g.size) : 'Fără grupă',
           g ? statusName(D.GROUP_STATUS, g.status) : '', g ? dayNames(g) : '', g ? timeRange(g) : '', room ? room.num : (g ? U.noRoom(g).label : ''), st.joinedAt]);
