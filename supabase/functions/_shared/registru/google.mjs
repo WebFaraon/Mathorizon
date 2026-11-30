@@ -258,8 +258,11 @@ export function createAdapter(key, spreadsheetId) {
       const all = await this.tabs();
       const src = all.find(x => x.title === sourceTitle);
       if (!src) throw new Error('Fila-șablon „' + sourceTitle + '” nu mai există.');
+      // where the new tab goes: right before CONFIGURARI, as the register's own menu puts it (moveActiveSheet to the index of CONFIGURARI); a register without it: after the last visible tab
+      const plainT = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+      const cfgAt = all.findIndex(x => plainT(x.title) === 'configurari');
       const lastVisible = all.reduce((m, x, i) => (!x.hidden ? i : m), all.length - 1);
-      const r = await send(token, 'POST', base + ':batchUpdate', { requests: [{ duplicateSheet: { sourceSheetId: src.sheetId, newSheetName: title, insertSheetIndex: lastVisible + 1 } }] });
+      const r = await send(token, 'POST', base + ':batchUpdate', { requests: [{ duplicateSheet: { sourceSheetId: src.sheetId, newSheetName: title, insertSheetIndex: cfgAt >= 0 ? cfgAt : lastVisible + 1 } }] });
       const sheetId = r.replies[0].duplicateSheet.properties.sheetId;
       ids[title] = sheetId;
       // the template ("Grup Model") is a hidden tab and a copy keeps that: a group nobody can open from the tab bar (the link in Total achitari does nothing either)
