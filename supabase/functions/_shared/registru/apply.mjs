@@ -6,7 +6,9 @@
    The Sheets API has no compare-and-set, so step 2 and 3 cannot be atomic: the window is a few milliseconds, and step 3 catches
    anything that slipped in (it reports "verify-failed", with what the cell holds, instead of retrying blindly).
    Plain ES module (Node through require, the Supabase Edge Function through import). */
-import { plan, planTransfer, tabColorFor } from './commands.mjs';
+import { plan, planTransfer, tabColorFor, slotsOf } from './commands.mjs';
+import { dayNumber } from './parse.mjs';
+import { hourFraction } from './hour.mjs';
 import { planNewGroup, firstFree, renamedTitle, GENERAL_TABS } from './newgroup.mjs';
 import { readConfig } from './parse.mjs';
 import { readTotal, prepareTotal, undoTotal, finishTotal, locateName } from './total.mjs';
@@ -72,12 +74,55 @@ export async function applyAsync(adapter, cmd) {
   return { status: 'done', column: p.column, writes: p.writes.map(x => ({ a1: x.a1, old: x.expect, new: x.write })), info: p.info };
 }
 
+/* The hours a lesson takes in the teacher's availability tab: "Disponibil" becomes "Ocupat" where a group has a lesson, "Ocupat" becomes "Disponibil" where it left (SET_BUSY).
+   The tab is "Disponibilitate Vara" for a summer group, else "Disponibilitate". Never fails the command it follows: the answer says what happened. */
+const plainT = x => String(x == null ? '' : x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const sameSlot = (a, b) => a.day === b.day && a.hour === b.hour;
+export async function markBusy(adapter, { summer, occupy, free }) {
+  const occ = occupy || [], fr = (free || []).filter(f => !occ.some(o => sameSlot(o, f)));      // an hour that stays taken stays as it is
+  if (!occ.length && !fr.length) return { status: 'noop' };
+  const tabs = await adapter.tabs();
+  const tab = tabs.find(x => plainT(x.title) === (summer ? 'disponibilitate vara' : 'disponibilitate'));
+  if (!tab) return { status: 'noop', note: 'no-tab' };
+  return applyAsync(adapter, { id: 'busy-' + Math.random().toString(36).slice(2), type: 'SET_BUSY', tab: tab.title, occupy: occ, free: fr });
+}
+
+/* what a group tab holds now: its state, whether it is a summer group and the hours of its schedule (AA2:AB7) */
+async function tabSchedule(adapter, tab) {
+  const keys = ['A3', 'A4']; for (let r = 2; r <= 7; r++) keys.push('AA' + r, 'AB' + r);
+  const c = await adapter.read(tab, keys), v = k => (c[k] && c[k].v != null ? c[k].v : '');
+  const days = {};
+  for (let r = 2; r <= 7; r++) {
+    const d = dayNumber(String(v('AA' + r))), f = hourFraction(v('AB' + r));
+    if (d && f !== null) { const h = Math.round(f * 24); (days[d] = days[d] || []).push(h); }
+  }
+  const slots = []; Object.keys(days).forEach(d => days[d].forEach(h => slots.push({ day: Number(d), hour: h })));
+  return { state: String(v('A3')), summer: /\(vara\)/.test(plainT(v('A4'))), slots };
+}
+const INACTIVE = s => /^(inactiv|inlocuire)/.test(plainT(s));
+
+/* after SET_GROUP: free the hours the group held, take the hours it holds now (an inactive group, or a replacement, holds none) */
+async function busyAfterSetGroup(adapter, cmd) {
+  if (cmd.schedule === undefined && cmd.state === undefined) return null;
+  const cur = await tabSchedule(adapter, cmd.tab);
+  const ex = cmd.expect || {};
+  const prevState = cmd.state !== undefined && ex.state !== undefined ? ex.state : cur.state;
+  const was = !INACTIVE(prevState), now = !INACTIVE(cur.state);
+  const oldSlots = cmd.schedule !== undefined && ex.schedule ? slotsOf(ex.schedule.days, ex.schedule.start, ex.schedule.duration) : cur.slots;
+  return markBusy(adapter, { summer: cur.summer, occupy: now ? cur.slots : [], free: was ? oldSlots : [] });
+}
+
 /* SET_GROUP against a live register: the state and the schedule are written like any command (applyAsync); then, when the schedule is asked for and the tab
    is named after its schedule, the tab is renamed to follow it, and its name in the list of "Total achitari" (F4:AI4, which the Total formulas use to find
    the tab) is changed in the same request. A rename that cannot be done never undoes the write: the answer carries `renameNote` instead.
    adapter also has: tabs(), renameTab(old, new, totalCell). */
 export async function applySetGroupAsync(adapter, cmd) {
-  const r = await applyAsync(adapter, cmd);
+  const r0 = await applyAsync(adapter, cmd);
+  let r = r0;
+  if (r0.status === 'done' || r0.status === 'noop') {
+    try { const b = await busyAfterSetGroup(adapter, cmd); if (b && b.status && b.status !== 'noop') r = Object.assign({}, r0, { busy: b.status, busyNote: b.status === 'done' ? undefined : b.msg || undefined }); }
+    catch (e) { r = Object.assign({}, r0, { busyNote: 'Orele nu au putut fi marcate în Disponibilitate: ' + String((e && e.message) || e).slice(0, 160) }); }
+  }
   if ((r.status !== 'done' && r.status !== 'noop') || cmd.schedule === undefined || !adapter.renameTab) return r;
   try {
     const tabs = await adapter.tabs();
@@ -179,6 +224,13 @@ export async function applyNewGroupAsync(adapter, cmd) {
   // the tab takes the colour of its state (the register's own script does the same when a group is made with its button)
   if (adapter.setTabColor) { try { await adapter.setTabColor(p.title, tabColorFor(cmd.group && cmd.group.state)); } catch (e) { /* only the look of the tab */ } }
   const out = { status: 'done', tab: p.title, sheetId: created.sheetId, source: p.sourceTitle, totalListed: !!p.total, column: null };
+  // the hours of the new group are taken in the teacher's availability ("Disponibil" becomes "Ocupat"); a failure here is only said, the group is made
+  try {
+    const g = cmd.group || {};
+    const b = await markBusy(adapter, { summer: !!g.summer, occupy: INACTIVE(g.state) ? [] : slotsOf(g.days, g.start, g.duration) });
+    if (b.status && b.status !== 'noop') out.busy = b.status;
+    if (b.status === 'conflict' || b.status === 'failed' || b.status === 'invalid') out.busyNote = 'Orele nu au putut fi marcate „Ocupat” în Disponibilitate: ' + (b.msg || b.code || '').slice(0, 160);
+  } catch (e) { out.busyNote = 'Orele nu au putut fi marcate „Ocupat” în Disponibilitate: ' + String((e && e.message) || e).slice(0, 160); }
   if (p.student) {
     const r = await applyAsync(adapter, Object.assign({ id: cmd.id + '-s' }, p.student));
     if (r.status !== 'done') return Object.assign(out, { status: 'failed', code: 'group-done-student-failed', msg: `Grupa a fost creată (fila „${p.title}”), dar elevul nu a putut fi scris: ${r.msg || r.code}. Îl poți înscrie din consolă după sincronizare.` });

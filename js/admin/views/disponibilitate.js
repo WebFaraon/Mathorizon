@@ -366,13 +366,18 @@
     const on = {};                                                                   // 'day|hour' -> true
     D.DAYS.forEach(d => hrs.forEach(h => { if ((t.availability[d.id] || []).some(([a, b]) => h >= a && h < b)) on[d.id + '|' + h] = true; }));
     const start = Object.assign({}, on);
+    // an hour where the teacher already has a lesson is taken: hatched, not to be painted (the register says "Ocupat" there)
+    const mine = groupsOf(t.id);
+    const lessonAt = (d, h) => mine.find(g => g.days.includes(d) && h >= g.start && h < g.start + g.duration) || null;
+    const busyTitle = g => `Lecție: ${[g.subject, g.grade ? 'clasa ' + g.grade : '', range(g.start, g.start + g.duration)].filter(Boolean).join(', ')}`;
     const head = D.DAYS.map(d => `<button type="button" class="dp-ed__d" data-col="${d.id}" title="Bifează sau șterge toată ziua">${esc(d.name.slice(0, 3))}</button>`).join('');
-    const rows = hrs.map(h => `<div class="dp-ed__r"><button type="button" class="dp-ed__h" data-row="${h}" title="Bifează sau șterge toată ora">${String(h).padStart(2, '0')}:00</button>${D.DAYS.map(d => `<button type="button" class="dp-ed__c" data-d="${d.id}" data-h="${h}" aria-pressed="${!!on[d.id + '|' + h]}" aria-label="${esc(d.name)} ${h}:00"></button>`).join('')}</div>`).join('');
+    const rows = hrs.map(h => `<div class="dp-ed__r"><button type="button" class="dp-ed__h" data-row="${h}" title="Bifează sau șterge toată ora">${String(h).padStart(2, '0')}:00</button>${D.DAYS.map(d => { const g = lessonAt(d.id, h); return g ? `<button type="button" class="dp-ed__c is-busy${on[d.id + '|' + h] ? '' : ' is-off'}" data-d="${d.id}" data-h="${h}" data-busy="1" aria-pressed="${!!on[d.id + '|' + h]}" aria-disabled="true" title="${esc(busyTitle(g))}" aria-label="${esc(d.name)} ${h}:00, ${esc(busyTitle(g))}"></button>` : `<button type="button" class="dp-ed__c" data-d="${d.id}" data-h="${h}" aria-pressed="${!!on[d.id + '|' + h]}" aria-label="${esc(d.name)} ${h}:00"></button>`; }).join('')}</div>`).join('');
     const el = U.drawer({
       title: 'Disponibilitatea',
       sub: esc(t.name),
       body: `
         <p class="dp-ed__note">Bifează orele disponibile. Poți trage peste mai multe.</p>
+        <p class="dp-ed__legend"><i class="dp-ed__lg"></i>Hașurat: ai deja o lecție în acea oră (în registru scrie „Ocupat”). Nu se poate schimba de aici.</p>
         <div class="dp-ed" role="group" aria-label="Disponibilitatea lui ${esc(t.name)}">
           <div class="dp-ed__r dp-ed__r--hd"><span></span>${head}</div>
           ${rows}
@@ -390,20 +395,21 @@
       const c = e.target.closest('.dp-ed__c');
       if (!c) return;
       e.preventDefault();
+      if (c.dataset.busy) return;                                                    // a lesson is there
       paint = !on[c.dataset.d + '|' + c.dataset.h];
       set(+c.dataset.d, +c.dataset.h, paint); sync();
     });
     grid.addEventListener('pointerover', e => {
       const c = paint !== null && e.target.closest('.dp-ed__c');
-      if (c) { set(+c.dataset.d, +c.dataset.h, paint); sync(); }
+      if (c && !c.dataset.busy) { set(+c.dataset.d, +c.dataset.h, paint); sync(); }
     });
     const stop = () => { paint = null; };
     window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop);
-    grid.addEventListener('keydown', e => { const c = e.target.closest('.dp-ed__c'); if (c && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); set(+c.dataset.d, +c.dataset.h, !on[c.dataset.d + '|' + c.dataset.h]); sync(); } });
+    grid.addEventListener('keydown', e => { const c = e.target.closest('.dp-ed__c'); if (c && !c.dataset.busy && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); set(+c.dataset.d, +c.dataset.h, !on[c.dataset.d + '|' + c.dataset.h]); sync(); } });
     grid.addEventListener('click', e => {
       const col = e.target.closest('[data-col]'), row = e.target.closest('[data-row]');
-      if (col) { const d = +col.dataset.col, all = hrs.every(h => on[d + '|' + h]); hrs.forEach(h => set(d, h, !all)); sync(); }
-      if (row) { const h = +row.dataset.row, all = D.DAYS.every(d => on[d.id + '|' + h]); D.DAYS.forEach(d => set(d.id, h, !all)); sync(); }
+      if (col) { const d = +col.dataset.col, free = hrs.filter(h => !lessonAt(d, h)), all = free.every(h => on[d + '|' + h]); free.forEach(h => set(d, h, !all)); sync(); }
+      if (row) { const h = +row.dataset.row, free = D.DAYS.filter(d => !lessonAt(d.id, h)), all = free.every(d => on[d.id + '|' + h]); free.forEach(d => set(d.id, h, !all)); sync(); }
     });
     el.querySelector('[data-ed-cancel]').addEventListener('click', () => el.close());
     el.querySelector('[data-ed-save]').addEventListener('click', async () => {

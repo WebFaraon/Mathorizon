@@ -214,7 +214,7 @@ function parseGroup(book, name, year) {
 /* Disponibilitate: when the teacher can teach, and what */
 function parseAvailability(book, name) {
   const s = book.sheet(name);
-  const slots = {};
+  const slots = {}, occupied = {};                       // "Disponibil" = offered, "Ocupat" = offered and taken by a lesson (the platform writes it when a group is made)
   const hoursSeen = [];
   for (let r = 2; r <= Math.min(s.rows, 40); r++) {
     const hv = s.num(r, 1);
@@ -224,6 +224,7 @@ function parseAvailability(book, name) {
     for (let c = 2; c <= 8; c++) {
       const day = dayNumber(s.text(1, c));
       if (day && plain(s.text(r, c)) === 'disponibil') (slots[day] = slots[day] || []).push(h);
+      else if (day && plain(s.text(r, c)) === 'ocupat') (occupied[day] = occupied[day] || []).push(h);
     }
   }
   const teaches = {};
@@ -242,7 +243,7 @@ function parseAvailability(book, name) {
     }
     break;
   }
-  return { sheet: name, slots, teaches, hours: hoursSeen, meet: readMeet(s) };
+  return { sheet: name, slots, occupied, teaches, hours: hoursSeen, meet: readMeet(s) };
 }
 
 /* The Google Meet link: the row whose first cell says "Link Google Meet" (A16:C16), and the first filled cell of the box next to it (D16:H16). The row is looked up

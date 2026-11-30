@@ -48,7 +48,8 @@ export function validate(model, linked) {
 
   /* ---- what the teacher can do ---- */
   const teaches = model.availability && model.availability.teaches;
-  const slotsOf = model.availability && model.availability.slots;
+  // the hours the teacher can teach in: those marked "Disponibil" and those the platform marked "Ocupat" (a lesson is there)
+  const slotsOf = model.availability && (() => { const o = {}, a = model.availability; for (let d = 1; d <= 7; d++) o[d] = [].concat((a.slots || {})[d] || [], (a.occupied || {})[d] || []); return o; })();
 
   /* ---- every group ---- */
   const busy = {}, rooms = {};

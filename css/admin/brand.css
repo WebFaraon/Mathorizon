@@ -386,6 +386,10 @@ body.ax.ax-brand .rc-tools .ax-btn[aria-pressed="true"] {
   color: #FFFFFF;
 }
 body.ax.ax-brand .or-dw__st button[aria-pressed="true"] .ax-st { color: #FFFFFF; }
+/* an hour with a lesson in the teacher's availability (the register says "Ocupat"): hatched in the brand violet and not to be painted; light hatch with a rose line when the lesson is outside the offered hours */
+body.ax.ax-brand .dp-ed__c.is-busy[aria-disabled="true"] { cursor: not-allowed; border-color: var(--bx-violet); background: repeating-linear-gradient(135deg, var(--bx-violet) 0 3px, var(--ax-panel) 3px 7px); }
+body.ax.ax-brand .dp-ed__c.is-busy.is-off[aria-disabled="true"] { border-color: #C0394D; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bx-violet) 45%, var(--ax-panel)) 0 3px, var(--ax-panel) 3px 7px); }
+body.ax.ax-brand .dp-ed__lg { border-color: var(--bx-violet); background: repeating-linear-gradient(135deg, var(--bx-violet) 0 3px, var(--ax-panel) 3px 7px); }
 body.ax.ax-brand .rl-date.is-on,
 body.ax.ax-brand .rl-t.is-on { border-color: var(--bx-violet); box-shadow: inset 0 0 0 1px var(--bx-violet); }
 body.ax.ax-brand .rl-date.is-on .rl-box { border-color: var(--bx-violet); background: var(--bx-violet); }

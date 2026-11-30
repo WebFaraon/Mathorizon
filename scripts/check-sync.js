@@ -824,6 +824,32 @@ const add = (id, extra) => Object.assign({ id, type: 'ADD_STUDENT', tab: 'Grupa 
         const Rx = mkBare([], { failBatch: true }), b4 = await applyNewGroupAsync(Rx, { id: 'ng-b4', type: 'NEW_GROUP', group: group() });
         ok(b4.status === 'failed' && Rx.bk.sheetNames.length === 3 && !(Rx.bk.cell('Total achitări', 'H3') || {}).f && !(Rx.bk.cell('Total achitări', 'H4') || {}).v, 'empty model column: a failure leaves the Total tab as it was (no formulas, no name) and the new tab is gone');
       }
+      // the hours of a lesson in the teacher's availability: "Disponibil" becomes "Ocupat" when the group is made, is "Disponibil" again when it moves or becomes inactive
+      {
+        const avail = () => { const c = {}; ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'].forEach((d, i) => { c[String.fromCharCode(66 + i) + '1'] = { v: d }; }); for (let h = 9; h <= 21; h++) c['A' + (h - 7)] = { v: h / 24 }; c.C9 = { v: 'Disponibil' }; c.C10 = { v: 'Disponibil' }; c.C11 = { v: 'Disponibil' }; c.D9 = { v: 'Disponibil' }; return c; };      // C = Marți, row = hour - 7
+        const Ra = reg2({ 'Total achitări': { cells: totalNew([]) }, 'Grup Model': { cells: grupModel() }, CONFIGURARI: { hidden: true, cells: Object.assign({}, cfgN, { B3: { v: 'Matematica (Vara)' } }) }, Disponibilitate: { cells: avail() }, 'Disponibilitate Vara': { hidden: true, cells: avail() } });
+        const cA = (tab, k) => (Ra.bk.cell(tab, k) || {}).v;
+        const ba = await applyNewGroupAsync(Ra, { id: 'ng-a1', type: 'NEW_GROUP', group: group({ days: [2], start: 16, duration: 1 }) });
+        ok(ba.status === 'done' && ba.busy === 'done' && cA('Disponibilitate', 'C9') === 'Ocupat' && cA('Disponibilitate', 'C10') === 'Disponibil' && cA('Disponibilitate', 'D9') === 'Disponibil' && cA('Disponibilitate Vara', 'C9') === 'Disponibil', 'a new group takes its hour in Disponibilitate ("Ocupat"), the other hours and the summer tab are untouched: ' + JSON.stringify([ba.status, ba.busy, ba.busyNote, cA('Disponibilitate', 'C9'), cA('Disponibilitate', 'C10')]));
+        const { applySetGroupAsync: asg } = await imp('apply.mjs');
+        const mv = await asg(Ra, { id: 'mv-a1', type: 'SET_GROUP', tab: ba.tab, schedule: { days: [2], start: 17, duration: 1, cabinet: '14' }, expect: { schedule: { days: [2], start: 16, duration: 1, cabinet: '14' } } });
+        ok(mv.status === 'done' && cA('Disponibilitate', 'C9') === 'Disponibil' && cA('Disponibilitate', 'C10') === 'Ocupat', 'moving the group frees the old hour and takes the new one: ' + JSON.stringify([mv.status, mv.msg, cA('Disponibilitate', 'C9'), cA('Disponibilitate', 'C10')]));
+        const ia = await asg(Ra, { id: 'in-a1', type: 'SET_GROUP', tab: ba.tab, state: 'Inactiv', expect: { state: 'Se completează' } });
+        ok(ia.status === 'done' && cA('Disponibilitate', 'C10') === 'Disponibil', 'an inactive group holds no hour: it is "Disponibil" again');
+        const ra = await asg(Ra, { id: 're-a1', type: 'SET_GROUP', tab: ba.tab, state: 'Activ', expect: { state: 'Inactiv' } });
+        ok(ra.status === 'done' && cA('Disponibilitate', 'C10') === 'Ocupat', 'an inactive group made active takes its hour again');
+        // an hour the teacher did not offer (empty) is not written, a summer group uses the summer tab
+        const bz = await applyNewGroupAsync(Ra, { id: 'ng-a2', type: 'NEW_GROUP', group: group({ days: [3], start: 16, duration: 1, summer: true }) });
+        ok(bz.status === 'done' && cA('Disponibilitate', 'D9') === 'Disponibil' && cA('Disponibilitate Vara', 'D9') === 'Ocupat', 'a summer group takes its hour in "Disponibilitate Vara" only: ' + JSON.stringify([bz.status, bz.code, bz.msg, bz.busy, bz.busyNote, cA('Disponibilitate', 'D9'), cA('Disponibilitate Vara', 'D9')]));
+        const { markBusy: mb } = await imp('apply.mjs');
+        ok((await mb(mkNew([]), { summer: false, occupy: [{ day: 2, hour: 16 }] })).status === 'noop', 'a register without the availability tab: nothing to mark, no error');
+        // the register reads "Ocupat" as an hour the teacher can teach in: a lesson there is not "outside the availability"
+        const gcells = Object.assign({}, gbook.data['Marți 16:00-17:00'].cells, { AA2: { v: 'Marți' }, AB2: { v: '17:00' } });
+        const readAv = cell => { const ac = avail(); ac.C10 = { v: cell }; const m2 = pw(new MemoryBook({ 'Total achitări': { cells: totalNew([]) }, Disponibilitate: { cells: ac }, G: { cells: gcells }, CONFIGURARI: { hidden: true, cells: cfgN } }, 'a.xlsx'), {}); return { m2, issues: validate(m2) }; };
+        const oc = readAv('Ocupat'), em = readAv('');
+        ok(JSON.stringify(oc.m2.availability.occupied[2]) === '[17]' && JSON.stringify(oc.m2.availability.slots[2]) === '[16,18]', 'the parser keeps the "Ocupat" hours apart from the "Disponibil" ones: ' + JSON.stringify([oc.m2.availability.occupied, oc.m2.availability.slots]));
+        ok(!oc.issues.some(i => i.code === 'outside-availability') && em.issues.some(i => i.code === 'outside-availability'), 'a lesson in an "Ocupat" hour is inside the availability, one in an empty hour is outside');
+      }
       // formats that do not exist in a mode
       const r8 = await applyNewGroupAsync(mkNew(['E']), { id: 'ng-n4', type: 'NEW_GROUP', group: group({ size: 8 }) }), r10 = await applyNewGroupAsync(mkNew(['E']), { id: 'ng-n5', type: 'NEW_GROUP', group: group({ size: 10, mode: 'Offline' }) });
       ok(r8.code === 'size-mode' && r10.code === 'size-mode', 'new group (new format): 8 students online and 10 students offline are refused');

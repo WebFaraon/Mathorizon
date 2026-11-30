@@ -97,9 +97,9 @@
     wbs.forEach(w => {
       const { first, last } = splitPerson(w.teacher_name || w.title || 'Profesor');
       const td = w.teacher_data || {};
-      const av = (td.availability && td.availability.slots) || {};
+      const av = (td.availability && td.availability.slots) || {}, occ = (td.availability && td.availability.occupied) || {};     // "Ocupat" = offered and taken by a lesson: still an hour the teacher can teach in
       const availability = {};
-      for (let d = 1; d <= 7; d++) availability[d] = merge(av[d] || []);
+      for (let d = 1; d <= 7; d++) availability[d] = merge([].concat(av[d] || [], occ[d] || []));
       const teachMap = {};
       [td.availability, td.availabilitySummer].forEach(a => {
         Object.entries((a && a.teaches) || {}).forEach(([subj, grades]) => {

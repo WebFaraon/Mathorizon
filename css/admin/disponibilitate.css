@@ -266,6 +266,12 @@ body.ax .dp-ed__c:hover { border-color: var(--ax-ink); }
 body.ax .dp-ed__c[aria-pressed="true"] { background: var(--ax-ink); border-color: var(--ax-ink); }
 body.ax .dp-ed__c:focus-visible { outline: 2px solid var(--ax-ink); outline-offset: 2px; }
 body.ax .dp-ed__sum { margin: 14px 0 0; font-size: 0.86rem; font-weight: 700; }
+/* an hour with a lesson in it: hatched (the register says "Ocupat"), fixed. Dark hatch = it was offered too; light hatch with a rose line = the lesson is outside the offered hours */
+body.ax .dp-ed__legend { margin: -6px 0 14px; display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; color: var(--ax-ink-3); }
+body.ax .dp-ed__lg { flex: none; width: 22px; height: 14px; border: 1px solid var(--ax-ink); border-radius: 2px; background: repeating-linear-gradient(135deg, var(--ax-ink) 0 3px, var(--ax-panel) 3px 6px); }
+body.ax .dp-ed__c.is-busy { cursor: not-allowed; background: repeating-linear-gradient(135deg, var(--ax-ink) 0 3px, var(--ax-panel) 3px 6px); border-color: var(--ax-ink); }
+body.ax .dp-ed__c.is-busy:hover { border-color: var(--ax-ink); }
+body.ax .dp-ed__c.is-busy.is-off { background: repeating-linear-gradient(135deg, var(--ax-ink-3) 0 3px, var(--ax-panel) 3px 6px); border-color: #C0394D; }
 
 @media (min-width: 601px) and (max-width: 1500px) {
   body.ax .dp-tot { grid-template-columns: repeat(2, minmax(0, 1fr)); }

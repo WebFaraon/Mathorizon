@@ -184,6 +184,31 @@ const PLANNERS = {
     return writes.length ? planOk(writes) : planOk([], { noop: true });
   },
 
+  /* The hours taken by a lesson in the teacher's availability (tab "Disponibilitate" or "Disponibilitate Vara"): an hour marked "Disponibil" where a group has a lesson becomes
+     "Ocupat"; when the lesson goes away the hour that says "Ocupat" is "Disponibil" again. An hour that is empty or says something else is never touched (the teacher did not
+     offer it, or wrote it himself). The register reads "Ocupat" like "Disponibil" as an hour the teacher can teach in (the lesson is there).
+       cmd: { type: 'SET_BUSY', tab, occupy: [{ day: 1..7, hour }], free: [{ day, hour }] } */
+  SET_BUSY(book, cmd) {
+    const s = book.sheet(cmd.tab);
+    if (!/^disponibilitate/.test(norm(cmd.tab))) return invalid('not-availability', 'Fila nu e una de disponibilitate.');
+    const dayCol = {}, hourRow = {};
+    for (let c = 2; c <= 8; c++) { const d = dayNumber(s.text(1, c)); if (d) dayCol[d] = c; }
+    for (let r = 2; r <= 40; r++) { const hv = s.num(r, 1); if (hv !== null) hourRow[Math.round(hv * 24)] = r; }
+    const writes = [], seen = new Set();
+    const go = (list, from, to) => (Array.isArray(list) ? list : []).forEach(x => {
+      const c = dayCol[x.day], r = hourRow[x.hour];
+      if (!c || !r) return;                                                    // an hour the table does not have: nothing to mark
+      const a1 = colLetter(c) + r;
+      if (seen.has(a1)) return;
+      if (norm(s.text(r, c)) !== from) return;
+      seen.add(a1);
+      writes.push(w(a1, snap(s, r, c), { v: to }));
+    });
+    go(cmd.occupy, 'disponibil', 'Ocupat');
+    go(cmd.free, 'ocupat', 'Disponibil');
+    return writes.length ? planOk(writes) : planOk([], { noop: true });
+  },
+
   /* ---- Replacements (docs/inlocuiri.md): the money of one lesson taught by a substitute teacher ----
      REPL_TAKE (the OLD register, the student's own group): works out what moves from HIS cells (never from the caller): the Calculator's Inlocuire split of
        hours x price over his payments and discounts, and takes it out as one more minus term in each SUM. The amounts go back in `info` (and are what the
@@ -363,6 +388,13 @@ export function tabColorFor(state) {
   if (s.includes('startează') || s.includes('starteaza')) return '#4285f4';
   return null;
 }
+
+/* the (day, hour) slots a schedule takes: every day with every hour of the lesson (duration hours from the start) */
+export const slotsOf = (days, start, duration) => {
+  const out = [];
+  (days || []).forEach(d => { for (let h = 0; h < Math.max(1, duration || 1); h++) out.push({ day: Number(d), hour: Number(start) + h }); });
+  return out;
+};
 
 export const hourValue = (h, text) => (text ? String(h).padStart(2, '0') + ':00' : h / 24);
 
