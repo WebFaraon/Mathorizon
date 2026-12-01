@@ -232,3 +232,13 @@ html body.pm .sl-main .tn-dlg p { color: var(--pm-ink-2); font-size: 0.98rem; li
   .tn-screen.is-in, .tn-q.is-swap, .tn-timer.is-low, .tn-bar i { animation: none; }
   .tn-dlg, .tn-dlg__box { transition: none; }
 }
+
+/* ---------- a link that does not work, and the "result sent" line ---------- */
+.tn-linkwarn { margin: 0; padding: 14px 18px; border: 1.5px solid #E8A6A1; border-radius: 16px; background: #FDECEA; box-shadow: 0 4px 0 0 #E8A6A1; color: #7A1F19; font-size: 0.98rem; font-weight: 700; line-height: 1.45; }
+[data-theme="dark"] .tn-linkwarn { background: #3A1816; border-color: #7A2F2A; box-shadow: 0 4px 0 0 #200D0C; color: #FFC9C4; }
+.tn-linkwarn[hidden], .tn-sent[hidden] { display: none; }
+.tn-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; padding: 16px 20px; border: 1.5px solid var(--pm-line); border-radius: 16px; background: var(--pm-face); box-shadow: 0 4px 0 0 var(--pm-edge); color: var(--pm-ink-2); font-size: 0.98rem; line-height: 1.45; }
+.tn-sent b { color: var(--pm-ink); font-weight: 800; }
+.tn-sent.is-ok { border-color: var(--pm-lime-edge); box-shadow: 0 4px 0 0 var(--pm-lime-edge); }
+.tn-sent.is-bad { border-color: #E8A6A1; box-shadow: 0 4px 0 0 #E8A6A1; }
+[data-theme="dark"] .tn-sent.is-bad { border-color: #7A2F2A; box-shadow: 0 4px 0 0 #200D0C; }

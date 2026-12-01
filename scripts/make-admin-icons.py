@@ -135,6 +135,13 @@ I['maine'] = svg(
     sh('<circle cx="50" cy="46" r="11"/>', GOLD, GOLDE, 2) +
     '<path d="M50 39.5v7l4.5 3" fill="none" stroke="%s" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' % V1 + spark(56, 8, VL))
 
+I['teste'] = svg(
+    sh('<rect x="9" y="6" width="40" height="50" rx="8"/>', WH, WHE) +
+    fill('<path d="M9 14a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v4H9Z"/>', V2) + fill('<rect x="22" y="3" width="14" height="8" rx="4"/>', V1) +
+    fill('<rect x="16" y="26" width="26" height="4" rx="2"/>', LAV) + fill('<rect x="16" y="35" width="20" height="4" rx="2"/>', LAV) + fill('<rect x="16" y="44" width="14" height="4" rx="2"/>', LAV) +
+    sh('<circle cx="47" cy="45" r="13"/>', LIME, LIMEE) +
+    '<path d="M41 45l4.5 4.5L53 40.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' + spark(8, 10, VL))
+
 os.makedirs(OUT, exist_ok=True)
 for k, v in I.items():
     open(os.path.join(OUT, k + '.svg'), 'w', encoding='utf-8').write(v)

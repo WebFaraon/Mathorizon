@@ -89,7 +89,8 @@
 
   /* ---------- state ---------- */
   var S = { screen: 'intro', cls: null, name: '', contact: '', q: [], i: 0, ans: [], endAt: 0, startedAt: 0, tick: 0, running: false };
-  var token = params.get('t') || '';
+  /* a link from the manager: ?l=<short code>. The name and class come from the database (no personal data in the address). */
+  var linkCode = (params.get('l') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 
   /* ---------- screens ---------- */
   var screens = {};
@@ -128,8 +129,38 @@
   }
   var pc = parseInt(params.get('clasa'), 10);
   if (pc >= 5 && pc <= 12) pick(pc);
-  var pn = params.get('nume');
-  if (pn) $('tnName').value = pn.replace(/[^\p{L}\s'-]/gu, '').slice(0, 40);
+
+  /* the client of the platform (js/auth.js builds it a moment after the page loads) */
+  function getClient(ms) {
+    return new Promise(function (res) {
+      var t0 = Date.now();
+      (function look() {
+        var c = window.BMAuth && window.BMAuth.supabase;
+        if (c) return res(c);
+        if (Date.now() - t0 > ms) return res(null);
+        setTimeout(look, 150);
+      })();
+    });
+  }
+
+  /* open the link: fill the name and class, or say the link does not work */
+  if (linkCode) {
+    getClient(6000).then(function (c) {
+      if (!c) return;
+      return c.rpc('level_test_link_info', { p_code: linkCode }).then(function (r) {
+        var d = r && r.data;
+        if (r && r.error) return;                      // the database is not reachable: the test still opens, the result is sent when it can be
+        if (!d || !d.ok || d.used) {
+          var w = $('tnLinkWarn'); w.textContent = !d || !d.ok ? 'Linkul nu e valid. Cere unul nou de la managerul care ți l-a trimis.' : 'Linkul a fost deja folosit. Cere unul nou de la managerul care ți l-a trimis.';
+          w.hidden = false;
+          var st = document.querySelector('[data-go=who]'); if (st) st.disabled = true;
+          return;
+        }
+        if (d.name && !$('tnName').value) $('tnName').value = d.name;
+        if (d.cls >= 5 && d.cls <= 12 && !S.cls) pick(d.cls);
+      });
+    }).catch(function () { /* the test works without it */ });
+  }
 
   $('tnStart').addEventListener('click', function () {
     if (!S.cls) return;
@@ -271,7 +302,8 @@
     try { r = Bank.score(S.q, S.ans); } catch (e) { r = null; }
     S.running = false;
     show(r, seconds, timeUp);
-    try { document.dispatchEvent(new CustomEvent('tn:finish', { detail: { token: token, cls: S.cls, name: S.name, contact: S.contact, answers: S.ans.slice(), seconds: seconds, result: r } })); } catch (e) { /* ignore */ }
+    send(r, seconds);
+    try { document.dispatchEvent(new CustomEvent('tn:finish', { detail: { link: linkCode, cls: S.cls, name: S.name, contact: S.contact, answers: S.ans.slice(), seconds: seconds, result: r } })); } catch (e) { /* ignore */ }
   }
 
   function show(r, seconds, timeUp) {
@@ -303,6 +335,33 @@
       var ow = $('tnResOwl'); if (ow && ow.__owl) ow.__owl.setMood(r.grade >= 5 ? 'happy' : 'idle');
     }
     go('result');
+  }
+
+  /* ---------- sending the result to the team (level_test_submit) ----------
+     Only a scored result is sent. Without a bank (placeholders) nothing is sent, and the sample test of ?macheta sends only with ?trimite too. */
+  function send(r, seconds) {
+    var box = $('tnSent'); if (!box) return;
+    if (!r || (DEMO && !params.has('trimite'))) { box.hidden = true; return; }
+    var payload = { cls: S.cls, name: S.name, contact: S.contact, grade: r.grade, points: r.points, max: r.max, level: r.level, levelSub: r.levelSub || '',
+      seconds: seconds, topics: r.topics || [], recs: r.recs || [], answers: S.ans.map(function (a) { return String(a == null ? '' : a).slice(0, 80); }) };
+    function say(cls, html) { box.hidden = false; box.className = 'tn-sent ' + cls; box.innerHTML = html; }
+    function attempt() {
+      say('', '<span>Se trimite rezultatul...</span>');
+      getClient(8000).then(function (c) {
+        if (!c) throw new Error('offline');
+        return c.rpc('level_test_submit', { p_code: linkCode || null, p: payload });
+      }).then(function (res) {
+        if (res && res.error) throw res.error;
+        say('is-ok', '<b>Rezultatul a fost trimis.</b> <span>Echipa Teorema îl are acum.</span>');
+      }).catch(function (e) {
+        var m = String((e && e.message) || '');
+        var why = /link-used/.test(m) ? 'Linkul a fost deja folosit de prea multe ori.' : /bad-link/.test(m) ? 'Linkul nu mai e valid.' : /busy/.test(m) ? 'Sunt prea multe teste acum.' : 'Nu am putut trimite rezultatul.';
+        var retry = /link-used|bad-link/.test(m) ? '' : ' <button type="button" class="sl-key" id="tnSendAgain">Încearcă din nou</button>';
+        say('is-bad', '<b>' + why + '</b> <span>Salvează rezultatul cu butonul de mai jos și trimite-l managerului.</span>' + retry);
+        var b = $('tnSendAgain'); if (b) b.addEventListener('click', attempt);
+      });
+    }
+    attempt();
   }
 
   $('tnPrint').addEventListener('click', function () { window.print(); });

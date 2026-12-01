@@ -46,6 +46,7 @@
       { id: 'orar', href: '#orar', icon: 'grid', t: 'Orar', d: 'Grupele, programul și locurile libere' },
       { id: 'elevi', href: '#elevi', icon: 'users', t: 'Elevi', d: 'Prezențe, sold, manager și statut' },
       { id: 'inscriere', href: '#inscriere', icon: 'user-plus', t: 'Înscriere', d: 'Un elev nou într-o grupă potrivită' },
+      { id: 'teste', href: '#teste', icon: 'clipboard-list', t: 'Teste de nivel', d: 'Rezultatele elevilor care nu sunt încă în grupă' },
       { id: 'starturi', href: '#starturi', icon: 'rocket', t: 'Starturi', d: 'Grupe gata de start și răspunsul profesorului' },
       { id: 'schimbari', href: '#schimbari', icon: 'calendar', t: 'Schimbări', d: 'Lecții anulate, mutate sau în plus' },
       { id: 'repartizare', href: '#repartizare?day=' + day, icon: 'door', t: 'Repartizare', d: 'Cabinetele pe ore, cu mutare' },

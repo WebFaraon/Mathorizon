@@ -31,6 +31,7 @@
       { id: 'orar', label: 'Orar', icon: 'grid' },
       { id: 'elevi', label: 'Elevi', icon: 'users' },
       { id: 'inscriere', label: 'Înscriere', icon: 'user-plus' },
+      { id: 'teste', label: 'Teste de nivel', icon: 'clipboard-list' },
       { id: 'starturi', label: 'Starturi', icon: 'rocket' },
       { id: 'schimbari', label: 'Schimbări', icon: 'calendar' },
       { id: 'repartizare', label: 'Repartizare', icon: 'door' },
@@ -53,7 +54,7 @@
   const ALL = NAV.flatMap(g => g.items);
 
   /* What a manager may open (the admin opens everything). The database rights follow the same list (migration 20261101100000_rol_manager.sql). */
-  const MANAGER_VIEWS = ['acasa', 'orar', 'elevi', 'inscriere', 'starturi', 'schimbari', 'inlocuiri', 'disponibilitate', 'profil'];
+  const MANAGER_VIEWS = ['acasa', 'orar', 'elevi', 'inscriere', 'teste', 'starturi', 'schimbari', 'inlocuiri', 'disponibilitate', 'profil'];
   window.AdminAccess = { role: null, status: null, ok: false, can: () => false };
   function setAccess(a) {
     const isAdmin = a.role === 'admin', isMgr = a.role === 'manager';
