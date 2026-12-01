@@ -118,17 +118,24 @@
     for (var c = 5; c <= 12; c++) h += '<button type="button" class="tn-clsk" data-c="' + c + '" aria-pressed="false"><small>clasa</small><b>a ' + c + '-a</b></button>';
     clsBox.innerHTML = h;
     clsBox.addEventListener('click', function (e) {
-      var b = e.target.closest('.tn-clsk'); if (!b) return;
+      var b = e.target.closest('.tn-clsk'); if (!b || b.disabled) return;
       pick(parseInt(b.getAttribute('data-c'), 10));
     });
   })();
   function pick(c) {
     S.cls = c;
     Array.prototype.forEach.call(clsBox.children, function (b) { b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-c'), 10) === c)); });
-    $('tnStart').disabled = false;
+    if (!S.linkWait) $('tnStart').disabled = false;
+  }
+  /* a link from the manager carries the name and the class: they are shown and cannot be changed (the database takes them from the link anyway) */
+  function lock(on) {
+    var n = $('tnName');
+    n.readOnly = on; n.classList.toggle('is-locked', on);
+    Array.prototype.forEach.call(clsBox.children, function (b) { b.disabled = on; });
+    clsBox.classList.toggle('is-locked', on);
   }
   var pc = parseInt(params.get('clasa'), 10);
-  if (pc >= 5 && pc <= 12) pick(pc);
+  if (!linkCode && pc >= 5 && pc <= 12) pick(pc);
 
   /* the client of the platform (js/auth.js builds it a moment after the page loads) */
   function getClient(ms) {
@@ -143,23 +150,52 @@
     });
   }
 
-  /* open the link: fill the name and class, or say the link does not work */
+  /* open the link: the page goes straight to the start screen with the name and class filled and locked,
+     or says the link does not work. A visitor who comes without a link chooses everything. */
   if (linkCode) {
+    S.linkWait = true;
+    $('tnStart').disabled = true;
+    lock(true);
+    $('tnWhoT').textContent = 'Totul e pregătit';
+    $('tnWhoP').textContent = 'Se verifică linkul...';
+    $('tnWhoBack').hidden = true;
+    var unlockOpen = function () {                     // the link could not be checked: the test still opens, the database keeps what the link says
+      S.linkWait = false; lock(false);
+      $('tnWhoT').textContent = 'Două lucruri înainte să începem';
+      $('tnWhoP').textContent = 'Ca să alegem exercițiile potrivite și să scriem rezultatul pe numele tău.';
+      $('tnWhoBack').hidden = false;
+      if (S.cls) $('tnStart').disabled = false;
+    };
+    var badLink = function (used) {
+      S.linkWait = false; de.classList.remove('tn-linked');
+      var w = $('tnLinkWarn'); w.textContent = used ? 'Linkul a fost deja folosit. Cere unul nou de la managerul care ți l-a trimis.' : 'Linkul nu e valid. Cere unul nou de la managerul care ți l-a trimis.';
+      w.hidden = false;
+      var st = document.querySelector('[data-screen=intro] [data-go=who]'); if (st) st.disabled = true;
+      go('intro');
+    };
     getClient(6000).then(function (c) {
-      if (!c) return;
+      if (!c) { unlockOpen(); return; }
       return c.rpc('level_test_link_info', { p_code: linkCode }).then(function (r) {
         var d = r && r.data;
-        if (r && r.error) return;                      // the database is not reachable: the test still opens, the result is sent when it can be
-        if (!d || !d.ok || d.used) {
-          var w = $('tnLinkWarn'); w.textContent = !d || !d.ok ? 'Linkul nu e valid. Cere unul nou de la managerul care ți l-a trimis.' : 'Linkul a fost deja folosit. Cere unul nou de la managerul care ți l-a trimis.';
-          w.hidden = false;
-          var st = document.querySelector('[data-go=who]'); if (st) st.disabled = true;
-          return;
-        }
-        if (d.name && !$('tnName').value) $('tnName').value = d.name;
-        if (d.cls >= 5 && d.cls <= 12 && !S.cls) pick(d.cls);
+        if (!r || r.error) { unlockOpen(); return; }
+        if (!d || !d.ok) { badLink(false); return; }
+        if (d.used) { badLink(true); return; }
+        S.linkWait = false;
+        $('tnName').value = d.name || '';
+        $('tnNameOpt').hidden = true; $('tnNameL').textContent = 'Numele elevului';
+        $('tnClsL').textContent = 'Clasa elevului';
+        if (d.cls >= 5 && d.cls <= 12) pick(d.cls);
+        var named = !!d.name, classed = d.cls >= 5 && d.cls <= 12;
+        lock(named || classed);                            // an old link without a class lets the pupil pick it
+        if (!named) { $('tnName').readOnly = false; $('tnNameOpt').hidden = false; $('tnNameL').textContent = 'Cum te cheamă?'; }
+        if (!classed) clsBox.classList.remove('is-locked');
+        if (d.has_phone) $('tnContactField').hidden = true;
+        $('tnLockNote').hidden = !(named && classed);
+        $('tnWhoT').textContent = d.name ? 'Gata, ' + d.name.split(' ')[0] + '?' : 'Totul e pregătit';
+        $('tnWhoP').textContent = 'Verifică datele și pornește testul când ești pregătit.';
+        $('tnStart').disabled = !S.cls;
       });
-    }).catch(function () { /* the test works without it */ });
+    }).catch(function () { unlockOpen(); });
   }
 
   $('tnStart').addEventListener('click', function () {
@@ -365,7 +401,7 @@
   }
 
   $('tnPrint').addEventListener('click', function () { window.print(); });
-  $('tnAgain').addEventListener('click', function () { location.href = 'test-nivel.html' + (S.cls ? '?clasa=' + S.cls : ''); });
+  $('tnAgain').addEventListener('click', function () { location.href = 'test-nivel.html' + (linkCode ? '?l=' + linkCode : (S.cls ? '?clasa=' + S.cls : '')); });
 
-  go('intro');
+  go(linkCode ? 'who' : 'intro');
 })();

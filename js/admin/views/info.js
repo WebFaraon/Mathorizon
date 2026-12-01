@@ -65,7 +65,7 @@
     {
       id: 'test-nivel', title: 'Un elev nou face testul de nivel',
       steps: [
-        ['Faci un link la Teste de nivel.', 'Apeși „Link nou pentru un elev” și scrii, dacă le știi, prenumele, clasa și telefonul părintelui. Ele sunt opționale.'],
+        ['Faci un link la Teste de nivel.', 'La „Link nou pentru un elev” scrii numele elevului și alegi clasa: sunt obligatorii, ca să știi după test cine e. Telefonul părintelui e opțional.'],
         ['Trimiți mesajul părintelui.', 'Apeși „Copiază mesajul” și îl lipești în conversația cu părintele. Elevul face testul fără cont, în 50 de minute.'],
         ['Rezultatul apare la „De sunat”.', 'Vezi nota, nivelul, cum i-a mers pe teme și telefonul părintelui. După ce îl suni, apeși „Am contactat” și poți scrie o notă.'],
         ['Linkurile nefolosite stau la „Linkuri fără rezultat”.', 'De acolo poți copia din nou mesajul pentru părinții care încă nu l-au deschis.']

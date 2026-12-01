@@ -242,3 +242,20 @@ html body.pm .sl-main .tn-dlg p { color: var(--pm-ink-2); font-size: 0.98rem; li
 .tn-sent.is-ok { border-color: var(--pm-lime-edge); box-shadow: 0 4px 0 0 var(--pm-lime-edge); }
 .tn-sent.is-bad { border-color: #E8A6A1; box-shadow: 0 4px 0 0 #E8A6A1; }
 [data-theme="dark"] .tn-sent.is-bad { border-color: #7A2F2A; box-shadow: 0 4px 0 0 #200D0C; }
+
+/* ---- a link from the manager: the name and the class are fixed ---- */
+html.tn-linked .tn-screen[data-screen="intro"] { display: none; }
+html body.pm .sl-main .tn-input.is-locked,
+html body.pm .sl-main .tn-input.is-locked:focus { background: var(--pm-tint); border-color: var(--pm-line); color: var(--pm-ink); box-shadow: none; cursor: default; }
+html body.pm .sl-main .tn-clsk:disabled { cursor: default; }
+html body.pm .sl-main .tn-clsk:disabled:hover { filter: none; }
+html body.pm .sl-main .tn-clsk:disabled:active { transform: none; box-shadow: 0 4px 0 0 var(--pm-edge); }
+html body.pm .sl-main .tn-clsk[aria-pressed="true"]:disabled:active { box-shadow: 0 4px 0 0 var(--pm-violet-edge); }
+html body.pm .sl-main .tn-cls.is-locked .tn-clsk[aria-pressed="false"] { opacity: 0.45; box-shadow: none; background: var(--pm-tint); }
+.tn-lock { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1.5px solid var(--pm-line); border-radius: 16px; background: var(--pm-tint); }
+.tn-lock[hidden] { display: none; }
+.tn-lock img { flex: none; }
+.tn-lock div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tn-lock b { font-size: 0.95rem; font-weight: 800; color: var(--pm-ink); }
+.tn-lock span { font-size: 0.88rem; font-weight: 600; line-height: 1.4; color: var(--pm-ink-2); }
+#tnContactField[hidden], #tnWhoBack[hidden] { display: none; }
