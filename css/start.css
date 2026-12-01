@@ -35,14 +35,16 @@ html body.pm .sl-main * { box-sizing: border-box; }
 html body.pm .sl-main :is(h1, h2, h3, p, ul, ol) { margin: 0; padding: 0; }
 
 /* ---------- keys ---------- */
-html body.pm .sl-main .sl-key,
-html body.pm .sl-main .sl-key:hover {
+/* Size and shape live ONLY in the resting rule: a hover rule that repeated them
+   would out-rank the modifiers (--lg, the small ones) and make the key resize. */
+html body.pm .sl-main .sl-key {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 48px; padding: 0 22px;
   border: 1.5px solid var(--pm-line-2); border-radius: 14px;
   background: var(--pm-face); color: var(--pm-key-ink);
   font-family: inherit; font-size: 1rem; font-weight: 800; line-height: 1.1; text-decoration: none; text-align: center; cursor: pointer;
 }
+html body.pm .sl-main .sl-key:hover { border-color: var(--pm-line-2); background: var(--pm-face); color: var(--pm-key-ink); }
 html body.pm .sl-main .sl-key { box-shadow: 0 4px 0 0 var(--pm-edge); transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease; }
 html body.pm .sl-main .sl-key:hover { filter: brightness(0.95); }
 html body.pm .sl-main .sl-key:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge); }
