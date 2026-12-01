@@ -27,7 +27,7 @@
     // never controls it), since the old duplication is exactly what made
     // it disappear the moment renderForm() replaced this element's content.
     dynamic.innerHTML =
-      '<button type="button" class="ld-key ld-key--primary ld-key--block" id="waitlistLinkBtn">Anunță-mă când e gata</button>';
+      '<button type="button" class="sl-key sl-key--block" id="waitlistLinkBtn">Anunță-mă când e gata</button>';
     document.getElementById('waitlistLinkBtn').addEventListener('click', function (e) {
       e.preventDefault();
       renderForm();
@@ -36,16 +36,16 @@
 
   function renderForm() {
     dynamic.innerHTML =
-      '<form class="ld-waitlist__form" id="waitlistForm" novalidate>' +
-        '<label class="ld-waitlist__label" for="waitlistEmail">Emailul tău</label>' +
-        '<div class="ld-waitlist__row">' +
-          '<input type="email" class="ld-input" id="waitlistEmail" placeholder="email@exemplu.com" autocomplete="email" required>' +
-          '<button type="submit" class="ld-key ld-key--primary">Trimite</button>' +
+      '<form class="sl-waitlist__form" id="waitlistForm" novalidate>' +
+        '<label class="sl-waitlist__label" for="waitlistEmail">E-mailul tău</label>' +
+        '<div class="sl-waitlist__row">' +
+          '<input type="email" class="sl-input" id="waitlistEmail" placeholder="email@exemplu.com" autocomplete="email" required>' +
+          '<button type="submit" class="sl-key sl-key--go">Trimite</button>' +
         '</div>' +
         // Honeypot — real visitors never see or fill this; a non-empty
         // value on submit means it was an automated fill, not a person.
         '<input type="text" name="website" id="waitlistHoneypot" class="route-card__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-        '<p class="ld-waitlist__error" id="waitlistError" role="alert" style="display:none"></p>' +
+        '<p class="sl-waitlist__error" id="waitlistError" role="alert" style="display:none"></p>' +
       '</form>';
     const form = document.getElementById('waitlistForm');
     document.getElementById('waitlistEmail').focus();
@@ -53,10 +53,11 @@
   }
 
   function renderSuccess(email) {
-    // Step 1 of the list beside it is done.
-    document.querySelectorAll('#ldPanel-gim .ld-steps li').forEach(function (li) { li.classList.add('is-done'); });
+    // The card above shows the list as done.
+    var card = document.getElementById('gimnaziu');
+    if (card) card.classList.add('is-done');
     dynamic.innerHTML =
-      '<p class="ld-waitlist__done" role="status">Gata. Te anunțăm pe <strong>' + BM.esc(email) + '</strong> când exercițiile pentru clasa a 9-a sunt disponibile.</p>';
+      '<p class="sl-waitlist__done" role="status">Gata. Te anunțăm pe <strong>' + BM.esc(email) + '</strong> când exercițiile pentru clasa a 9-a sunt disponibile.</p>';
   }
 
   async function onSubmit(e) {
@@ -70,7 +71,7 @@
     errorEl.style.display = 'none';
 
     if (!EMAIL_RE.test(email)) {
-      errorEl.textContent = 'Introdu o adresă de email validă.';
+      errorEl.textContent = 'Introdu o adresă de e-mail validă.';
       errorEl.style.display = '';
       return;
     }

@@ -45,7 +45,7 @@
   /* pagina de start, pentru cine nu are cont: aceeasi navigare ca la un cont conectat (panoul, bara de jos, placa de sus), dar taburile nu duc nicaieri:
      arata un mesaj ca trebuie conectare. Clasa html.bm-gnav tine minte asta (doar cat timp vizitatorul e oaspete) */
   var de1 = document.documentElement;
-  var gShell = file === 'index';
+  var gShell = file === 'index' || file === 'test-nivel';
   function syncG() { if (gShell) de1.classList.toggle('bm-gnav', de1.classList.contains('bm-guest')); }
   syncG();
   if (gShell) new MutationObserver(syncG).observe(de1, { attributes: true, attributeFilter: ['class'] });

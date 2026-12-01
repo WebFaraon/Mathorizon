@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ro" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testul de nivel | Teorema</title>
+  <meta name="description" content="8 exerciții, 50 de minute, fără cont. Afli unde ești și ce ai de recuperat.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/images/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/bnav.css">
+  <link rel="stylesheet" href="css/calculator.css">
+  <link rel="stylesheet" href="css/premium.css">
+  <link rel="stylesheet" href="css/owl.css">
+  <link rel="stylesheet" href="css/start.css?v=20261201d">
+  <link rel="stylesheet" href="css/test-nivel.css?v=20261201c">
+  <script src="js/owl.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/transitions.js"></script>
+  <script src="js/sfx.js" defer></script>
+  <script src="js/auth-hint.js"></script>
+  <script src="js/bnav.js"></script>
+  <script src="js/classpick.js"></script>
+</head>
+<body class="pm tn">
+
+  <!-- NAVBAR -->
+  <nav class="nav" id="nav-root"></nav>
+  <script src="js/icons.js"></script>
+  <script src="js/nav-loader.js"></script>
+
+  <main class="sl-main tn-main" id="tnRoot">
+
+    <!-- 1. INTRO: what the test is, in four facts and three steps. -->
+    <section class="tn-screen" data-screen="intro" aria-labelledby="tnIntroT">
+      <div class="tn-hero">
+        <div class="tn-hero__text">
+          <h1 class="sl-title" id="tnIntroT">
+            <span class="sl-title__line"><span>Testul de nivel</span></span>
+            <span class="sl-title__line sl-title__line--accent"><span>afli unde ești</span></span>
+          </h1>
+          <p class="sl-lede">Opt exerciții adaptate clasei tale. La final primești nota și ce ai de recuperat. Nu ai nevoie de cont.</p>
+          <div class="sl-actions">
+            <button class="sl-key sl-key--go sl-key--lg" type="button" data-go="who">Începe testul</button>
+            <a class="sl-key sl-key--lg" href="index.html">Înapoi la pagina de start</a>
+          </div>
+        </div>
+        <div class="sl-plate tn-plate" aria-hidden="true">
+          <span class="sl-sym sl-sym--a">π</span>
+          <span class="sl-sym sl-sym--c">√x</span>
+          <span class="sl-sym sl-sym--e">∑</span>
+          <div class="sl-plate__bubble"><b>Fără emoții!</b><span>Nu e un examen, e o hartă.</span></div>
+          <span class="owl sl-plate__owl" data-owl="think" data-owl-look="glasses" data-owl-theme="dark"></span>
+        </div>
+      </div>
+
+      <ul class="tn-facts">
+        <li><img src="assets/images/admin/culegeri.svg" alt="" width="56" height="56"><b>8 exerciții</b><span>adaptate clasei tale</span></li>
+        <li><img src="assets/images/tabs/simulare.svg" alt="" width="56" height="56"><b>50 de minute</b><span>cronometrul pornește la primul exercițiu</span></li>
+        <li><img src="assets/images/roles/elev.svg" alt="" width="56" height="56"><b>Fără cont</b><span>nu trebuie să te înregistrezi</span></li>
+        <li><img src="assets/images/gamification/bifa.svg" alt="" width="56" height="56"><b>Rezultat imediat</b><span>nota și recomandările, la final</span></li>
+      </ul>
+
+      <ol class="tn-how">
+        <li><span class="tn-how__n">1</span><div><b>Alegi clasa</b><span>Testul se potrivește clasei tale, de la a 5-a la a 12-a.</span></div></li>
+        <li><span class="tn-how__n">2</span><div><b>Rezolvi cele 8 exerciții</b><span>Te poți întoarce la oricare, cât timp nu ai terminat.</span></div></li>
+        <li><span class="tn-how__n">3</span><div><b>Primești rezultatul</b><span>Nota, ce stai bine și ce ai de recuperat.</span></div></li>
+      </ol>
+    </section>
+
+    <!-- 2. WHO: first name, class, optional contact. A link from the manager can carry ?clasa=&nume= (js/test-nivel.js). -->
+    <section class="tn-screen" data-screen="who" hidden aria-labelledby="tnWhoT">
+      <div class="tn-card tn-who">
+        <div class="tn-who__head">
+          <span class="owl tn-who__owl" data-owl="idle" aria-hidden="true"></span>
+          <div>
+            <h2 id="tnWhoT">Două lucruri înainte să începem</h2>
+            <p>Ca să alegem exercițiile potrivite și să scriem rezultatul pe numele tău.</p>
+          </div>
+        </div>
+
+        <div class="tn-field">
+          <label for="tnName">Cum te cheamă? <i>opțional</i></label>
+          <input class="tn-input" id="tnName" type="text" maxlength="40" autocomplete="given-name" placeholder="Prenumele">
+        </div>
+
+        <div class="tn-field">
+          <span class="tn-label" id="tnClsL">În ce clasă ești?</span>
+          <div class="tn-cls" role="group" aria-labelledby="tnClsL" id="tnCls"></div>
+        </div>
+
+        <div class="tn-field">
+          <label for="tnContact">Telefonul sau e-mailul părintelui <i>opțional</i></label>
+          <input class="tn-input" id="tnContact" type="text" maxlength="80" autocomplete="off" placeholder="Telefon sau e-mail">
+        </div>
+
+        <p class="tn-warn"><img src="assets/images/class/orar.svg" alt="" width="34" height="34"><span><b>Cronometrul pornește imediat.</b> Ai 50 de minute pentru cele 8 exerciții. Stai într-un loc liniștit și ai la îndemână caiet și pix.</span></p>
+
+        <div class="tn-nav">
+          <button class="sl-key" type="button" data-go="intro">Înapoi</button>
+          <button class="sl-key sl-key--go sl-key--lg" type="button" id="tnStart" disabled>Pornește testul</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RUN: one exercise per screen, a progress bar of eight pills, the timer. The exercises are filled in by js/test-nivel.js. -->
+    <section class="tn-screen" data-screen="run" hidden aria-label="Testul">
+      <header class="tn-top">
+        <button class="sl-key tn-exit" type="button" id="tnExit" aria-label="Ieși din test"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <ol class="tn-pills" id="tnPills" aria-label="Exercițiile testului"></ol>
+        <span class="tn-timer" id="tnTimer" role="timer" aria-live="off"><img src="assets/images/tabs/simulare.svg" alt="" width="26" height="26"><b>50:00</b></span>
+      </header>
+
+      <article class="tn-card tn-q">
+        <div class="tn-q__head">
+          <span class="tn-q__n" id="tnQN">1</span>
+          <div class="tn-q__meta"><b id="tnQTopic">Exercițiul 1</b><span id="tnQOf">din 8</span></div>
+          <span class="owl tn-q__owl" data-owl="idle" data-owl-look="pencil" aria-hidden="true"></span>
+        </div>
+        <div class="tn-q__body" id="tnQBody"><!-- the statement --></div>
+        <div class="tn-q__ans" id="tnQAns"><!-- the answer: choices or a field --></div>
+      </article>
+
+      <div class="tn-nav tn-nav--run">
+        <button class="sl-key" type="button" id="tnPrev">Înapoi</button>
+        <button class="sl-key sl-key--go sl-key--lg" type="button" id="tnNext">Următorul</button>
+      </div>
+    </section>
+
+    <!-- 4. RESULT: the grade, the level, how it went per topic, what to do next. -->
+    <section class="tn-screen" data-screen="result" hidden aria-labelledby="tnResT">
+      <div class="tn-res">
+        <div class="tn-res__top">
+          <span class="owl tn-res__owl" data-owl="happy" id="tnResOwl" aria-hidden="true"></span>
+          <div class="tn-res__hello">
+            <small id="tnResName">Rezultatul tău</small>
+            <h1 id="tnResT">Testul e gata!</h1>
+            <p id="tnResSum">Mai jos vezi cum ți-a mers și ce poți face mai departe.</p>
+          </div>
+        </div>
+
+        <div class="tn-res__cards">
+          <div class="tn-big tn-big--grade"><small>Nota</small><b id="tnGrade">-</b><span id="tnPoints"></span></div>
+          <div class="tn-big"><small>Nivelul tău</small><b class="tn-big__lvl" id="tnLevel">-</b><span id="tnLevelSub"></span></div>
+          <div class="tn-big"><small>Timp</small><b class="tn-big__lvl" id="tnTime">-</b><span>din 50 de minute</span></div>
+        </div>
+
+        <div class="tn-card">
+          <h2 class="tn-h">Cum ți-a mers, pe teme</h2>
+          <ul class="tn-topics" id="tnTopics"></ul>
+        </div>
+
+        <div class="tn-card">
+          <h2 class="tn-h">Ce faci mai departe</h2>
+          <ul class="tn-recs" id="tnRecs"></ul>
+        </div>
+
+        <div class="tn-nav tn-nav--res">
+          <a class="sl-key sl-key--go sl-key--lg" href="auth.html?tab=signup&amp;role=elev" id="tnSignup">Creează cont și începe</a>
+          <button class="sl-key" type="button" id="tnPrint">Salvează rezultatul</button>
+          <button class="sl-key" type="button" id="tnAgain">Refă testul</button>
+        </div>
+      </div>
+    </section>
+
+  <!-- Leave the test? -->
+  <div class="tn-dlg" id="tnDlg" hidden role="dialog" aria-modal="true" aria-labelledby="tnDlgT">
+    <div class="tn-dlg__box">
+      <span class="owl tn-dlg__owl" data-owl="wrong" aria-hidden="true"></span>
+      <h2 id="tnDlgT">Ieși din test?</h2>
+      <p>Răspunsurile de până acum se pierd și cronometrul se oprește.</p>
+      <div class="tn-nav">
+        <button class="sl-key" type="button" id="tnDlgStay">Rămân</button>
+        <button class="sl-key sl-key--rose" type="button" id="tnDlgLeave">Ies din test</button>
+      </div>
+    </div>
+  </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/custom-exercises.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/test-nivel.js?v=20261201"></script>
+</body>
+</html>

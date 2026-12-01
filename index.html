@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teorema — Pregătire serioasă la matematică</title>
+  <title>Teorema | Pregătire serioasă la matematică</title>
   <meta name="description" content="Exerciții cu barem oficial, antrenament rapid și simulări cronometrate pentru examenele din Moldova.">
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <link rel="manifest" href="/manifest.json">
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/calculator.css">
   <link rel="stylesheet" href="css/premium.css">
   <link rel="stylesheet" href="css/owl.css">
+  <link rel="stylesheet" href="css/start.css?v=20261201d">
   <script src="js/owl.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/transitions.js"></script>
@@ -27,7 +28,7 @@
   <script src="js/bnav.js"></script>
   <script src="js/classpick.js"></script>
   <script>
-    /* Already-authenticated visitors go straight to their dashboard —
+    /* Already-authenticated visitors go straight to their dashboard,
        synchronously here when the hint is confident (no flash of the
        landing page), and again once the real session is confirmed in
        case the hint's localStorage guess was wrong. */
@@ -46,157 +47,199 @@
   <script src="js/icons.js"></script>
   <script src="js/nav-loader.js"></script>
 
-  <main class="main container landing-main">
+  <main class="sl-main">
 
-    <!-- HERO: the promise, the real figures, and the start key. -->
-    <section class="ld-hero">
-      <div class="hero-syms" aria-hidden="true">
-        <span class="hero-sym" style="left:2%;top:12%;font-size:3.2rem;opacity:0.10">∑</span>
-        <span class="hero-sym" style="left:6%;top:70%;font-size:3rem;opacity:0.11">∫</span>
-        <span class="hero-sym hero-sym--stack" style="left:16%;top:40%;font-size:1.3rem;opacity:0.10">lim<small>x→∞</small></span>
-        <span class="hero-sym" style="left:94%;top:16%;font-size:2.8rem;opacity:0.14">π</span>
-        <span class="hero-sym hero-sym--formula" style="left:8%;top:88%;opacity:0.08;font-size:0.95rem">f(x) = ax² + bx + c</span>
-        <span class="hero-sym" style="left:88%;top:70%;font-size:2.6rem;opacity:0.11">Δ</span>
-        <span class="hero-sym hero-sym--formula" style="left:80%;top:38%;opacity:0.10;font-size:0.9rem">aₙ = a₁ + (n−1)d</span>
-        <span class="hero-sym" style="left:3%;top:45%;font-size:2.4rem;opacity:0.09">∞</span>
-        <span class="hero-sym" style="left:96%;top:50%;font-size:3.6rem;opacity:0.075">∑</span>
-        <span class="hero-sym" style="left:20%;top:8%;font-size:1.8rem;opacity:0.10">∫</span>
-        <span class="hero-sym" style="left:12%;top:82%;font-size:2rem;opacity:0.11">π</span>
-        <span class="hero-sym" style="left:75%;top:8%;font-size:1.6rem;opacity:0.10">Δ</span>
-        <span class="hero-sym" style="left:60%;top:85%;font-size:2rem;opacity:0.075">∞</span>
-        <span class="hero-sym hero-sym--stack" style="left:85%;top:88%;font-size:1.1rem;opacity:0.11">lim<small>x→∞</small></span>
-      </div>
-      <div class="ld-hero__text">
-        <h1 class="ld-title">
-          <span class="ld-title__line"><span>Pregătire serioasă la matematică</span></span>
-          <span class="ld-title__line ld-title__line--accent"><span>pentru examenele din Moldova</span></span>
+    <!-- HERO: the promise, the start keys, and the owl on its plate. -->
+    <section class="sl-hero">
+      <div class="sl-hero__text">
+        <h1 class="sl-title">
+          <span class="sl-title__line"><span>Pregătire serioasă la matematică</span></span>
+          <span class="sl-title__line sl-title__line--accent"><span>pentru examenele din Moldova</span></span>
         </h1>
-        <p class="ld-lede">Exerciții pe capitole, simulări de BAC notate automat și clase pentru profesori, cu barem oficial pe fiecare pas.</p>
-        <div class="ld-actions">
-          <a class="ld-key ld-key--primary" href="auth.html?tab=signup&role=elev">Începe pregătirea</a>
-          <a class="ld-key" href="auth.html">Am deja cont</a>
+        <p class="sl-lede">Exerciții pe capitole, simulări de BAC notate automat și clase pentru profesori, cu barem oficial pe fiecare pas.</p>
+        <div class="sl-actions">
+          <a class="sl-key sl-key--go sl-key--lg" href="auth.html?tab=signup&amp;role=elev">Începe pregătirea</a>
+          <a class="sl-key sl-key--lg" href="auth.html">Am deja cont</a>
+          <a class="sl-key sl-key--lg sl-key--ico" href="test-nivel.html"><img src="assets/images/tabs/simulare.svg" alt="" width="28" height="28">Testul de nivel</a>
         </div>
       </div>
 
-      <!-- Real figures on a small display. The count comes from
-           BM.EXERCISES (script at the bottom), never a typed number. -->
-      <div class="ld-figures ld-lcd ld-boot" role="group" aria-label="Teorema în cifre">
-        <span class="owl owl--perch" data-owl="idle" aria-hidden="true"></span>
-        <div class="ld-figures__row">
-          <span class="ld-figures__val" id="landingExerciseCount">648</span>
-          <span class="ld-figures__lbl">exerciții rezolvate pas cu pas</span>
+      <!-- The owl on a violet plate with a drawing behind it, like the header of a class. -->
+      <div class="sl-plate" aria-hidden="true">
+        <svg class="sl-plate__art" viewBox="0 0 400 300" fill="none">
+          <circle cx="252" cy="150" r="108" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="144" y1="150" x2="360" y2="150" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="252" y1="42" x2="252" y2="258" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M252 150 L329 74" stroke="currentColor" stroke-width="2"/>
+          <path d="M252 150 L329 150 L329 74" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 5"/>
+          <path d="M290 150 A38 38 0 0 0 279 123" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="329" cy="74" r="4" fill="currentColor"/>
+          <path d="M20 250 Q80 190 140 230 T260 210" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span class="sl-sym sl-sym--a">π</span>
+        <span class="sl-sym sl-sym--b">∑</span>
+        <span class="sl-sym sl-sym--c">√x</span>
+        <span class="sl-sym sl-sym--d">x²</span>
+        <span class="sl-sym sl-sym--e">∫</span>
+        <div class="sl-plate__bubble"><b>Salut, sunt Teorema!</b><span>Hai să vedem ce știi.</span></div>
+        <span class="owl sl-plate__owl" data-owl="idle" data-owl-theme="dark"></span>
+      </div>
+    </section>
+
+    <!-- THE FIGURES: real numbers, three cards. The count comes from BM.EXERCISES (script at the bottom). -->
+    <section class="sl-figs" aria-label="Teorema în cifre">
+      <div class="sl-fig">
+        <img src="assets/images/admin/culegeri.svg" alt="" width="64" height="64">
+        <div><b id="landingExerciseCount">648</b><span>exerciții rezolvate pas cu pas</span></div>
+      </div>
+      <div class="sl-fig">
+        <img src="assets/images/tabs/simulare.svg" alt="" width="64" height="64">
+        <div><b>12</b><span>tipuri de itemi de BAC</span></div>
+      </div>
+      <div class="sl-fig">
+        <img src="assets/images/gamification/bifa.svg" alt="" width="64" height="64">
+        <div><b class="sl-fig__txt">Barem oficial</b><span>pe fiecare pas</span></div>
+      </div>
+    </section>
+
+    <!-- THE PATHS: who are you? Four cards, each with its own key. #bac #gimnaziu #profesor #test open from the address. -->
+    <section class="sl-sect sl-reveal" aria-labelledby="slPathsT">
+      <header class="sl-head">
+        <h2 id="slPathsT">Alege-ți drumul</h2>
+        <p>Spune-ne cine ești și te ducem direct unde trebuie.</p>
+      </header>
+      <div class="sl-paths">
+        <article class="sl-path" id="bac">
+          <img class="sl-path__ico" src="assets/images/roles/elev.svg" alt="" width="84" height="84">
+          <span class="sl-path__tag">Clasa a 12-a</span>
+          <h3>BAC</h3>
+          <p>Toate capitolele din programa de examen, cu barem oficial pe fiecare pas.</p>
+          <ul class="sl-ticks">
+            <li>Exerciții pe capitole și dificultate</li>
+            <li>Antrenament rapid personalizat</li>
+            <li>Simulare de 3 ore, notată automat</li>
+          </ul>
+          <a class="sl-key sl-key--go sl-key--block" href="auth.html?tab=signup&amp;role=elev">Începe pregătirea</a>
+        </article>
+
+        <article class="sl-path" id="gimnaziu">
+          <img class="sl-path__ico" src="assets/images/tabs/exercitii.svg" alt="" width="84" height="84">
+          <span class="sl-path__tag">Clasa a 9-a <i class="sl-soon">în pregătire</i></span>
+          <h3>Gimnaziu</h3>
+          <p>Lucrăm la exerciții și teste pentru treapta gimnazială. Lasă-ți e-mailul și te anunțăm primul.</p>
+          <ul class="sl-ticks">
+            <li>Îți lași adresa de e-mail aici</li>
+            <li>Îți scriem o singură dată, când e gata</li>
+          </ul>
+          <!-- Key, then inline form, then confirmation: js/landing-page.js. -->
+          <div class="sl-waitlist" id="waitlistDynamic"></div>
+        </article>
+
+        <article class="sl-path" id="profesor">
+          <img class="sl-path__ico" src="assets/images/roles/profesor.svg" alt="" width="84" height="84">
+          <span class="sl-path__tag">Pentru profesori</span>
+          <h3>Profesor</h3>
+          <p>Gestionează-ți elevii într-un singur loc, fără foi și fără mesaje pierdute.</p>
+          <ul class="sl-ticks">
+            <li>Clasele tale, din registru</li>
+            <li>Teme din baza de exerciții</li>
+            <li>Vezi cine a rezolvat și cine a rămas în urmă</li>
+          </ul>
+          <a class="sl-key sl-key--block" href="auth.html?tab=signup&amp;role=profesor">Creează cont de profesor</a>
+        </article>
+
+        <article class="sl-path sl-path--test" id="test">
+          <span class="owl sl-path__owl" data-owl="think" data-owl-look="glasses" data-owl-theme="dark" aria-hidden="true"></span>
+          <img class="sl-path__ico" src="assets/images/tabs/simulare.svg" alt="" width="84" height="84">
+          <span class="sl-path__tag">Fără cont</span>
+          <h3>Test de nivel</h3>
+          <p>8 exerciții, 50 de minute. Afli unde ești și ce ai de recuperat, fără să te înregistrezi.</p>
+          <ul class="sl-ticks">
+            <li>Adaptat pe clasa ta (5 până la 12)</li>
+            <li>Rezultat imediat, cu recomandări</li>
+          </ul>
+          <a class="sl-key sl-key--go sl-key--block" href="test-nivel.html">Fă testul</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- HOW YOU LEARN: four steps. -->
+    <section class="sl-sect sl-reveal" aria-labelledby="slStepsT">
+      <header class="sl-head sl-head--owl">
+        <div>
+          <h2 id="slStepsT">Cum înveți pe Teorema</h2>
+          <p>Patru lucruri care se completează: faci unul, apoi treci la următorul.</p>
         </div>
-        <div class="ld-figures__row">
-          <span class="ld-figures__val">12</span>
-          <span class="ld-figures__lbl">tipuri de itemi de BAC</span>
-        </div>
-        <div class="ld-figures__row ld-figures__row--text">
-          <span class="ld-figures__mark"><svg class="icon icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
-          <span class="ld-figures__lbl">Barem oficial pe fiecare pas</span>
+        <span class="owl sl-head__owl" data-owl="idle" data-owl-look="book" aria-hidden="true"></span>
+      </header>
+      <ol class="sl-steps">
+        <li>
+          <span class="sl-steps__n">1</span>
+          <img src="assets/images/tabs/invata.svg" alt="" width="76" height="76">
+          <h3>Învață</h3>
+          <p>Lecții scurte, cu exerciții în care tragi, pui în ordine și tai în părți. Fiecare lecție e altfel.</p>
+        </li>
+        <li>
+          <span class="sl-steps__n">2</span>
+          <img src="assets/images/tabs/exercitii.svg" alt="" width="76" height="76">
+          <h3>Exersează</h3>
+          <p>Exerciții pe capitole, cu barem oficial pe fiecare pas, ca să vezi unde ai pierdut puncte.</p>
+        </li>
+        <li>
+          <span class="sl-steps__n">3</span>
+          <img src="assets/images/tabs/antrenament.svg" alt="" width="76" height="76">
+          <h3>Antrenează-te</h3>
+          <p>Alegi tu felul exercițiilor, dificultatea și timpul. Greșelile tale se pot relua.</p>
+        </li>
+        <li>
+          <span class="sl-steps__n">4</span>
+          <img src="assets/images/class/simulari.svg" alt="" width="76" height="76">
+          <h3>Simulează examenul</h3>
+          <p>O simulare completă, corectată de AI după baremul oficial. La final primești nota.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- THE LEVEL TEST: a violet band with the owl. #test above is the card; this is the call to it. -->
+    <section class="sl-band sl-reveal" aria-labelledby="slTestT">
+      <svg class="sl-band__art" viewBox="0 0 400 300" fill="none" aria-hidden="true">
+        <circle cx="300" cy="150" r="130" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="150" y1="150" x2="450" y2="150" stroke="currentColor" stroke-width="1.2"/>
+        <line x1="300" y1="20" x2="300" y2="280" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M300 150 L392 58" stroke="currentColor" stroke-width="2"/>
+        <circle cx="392" cy="58" r="4" fill="currentColor"/>
+      </svg>
+      <span class="owl sl-band__owl" data-owl="think" data-owl-look="glasses" data-owl-theme="dark" aria-hidden="true"></span>
+      <div class="sl-band__txt">
+        <h2 id="slTestT">Nu știi de unde să începi?</h2>
+        <p>Fă testul de nivel. Durează 50 de minute, nu ai nevoie de cont și la final vezi ce ai de recuperat.</p>
+        <ul class="sl-chips">
+          <li>Fără cont</li>
+          <li>8 exerciții</li>
+          <li>50 de minute</li>
+          <li>Rezultat imediat</li>
+        </ul>
+        <a class="sl-key sl-key--go sl-key--lg" href="test-nivel.html">Fă testul de nivel</a>
+      </div>
+    </section>
+
+    <!-- THE END: happy owl and the start keys. -->
+    <section class="sl-end sl-reveal" aria-labelledby="slEndT">
+      <span class="owl sl-end__owl" data-owl="happy" aria-hidden="true"></span>
+      <div class="sl-end__txt">
+        <h2 id="slEndT">Gata să începi?</h2>
+        <p>Contul de elev se face în câteva secunde.</p>
+        <div class="sl-actions">
+          <a class="sl-key sl-key--go sl-key--lg" href="auth.html?tab=signup&amp;role=elev">Începe pregătirea</a>
+          <a class="sl-key sl-key--lg" href="auth.html">Am deja cont</a>
         </div>
       </div>
     </section>
 
-    <!-- THE CALCULATOR: four MODE keys switch the display (js/landing-modes.js). -->
-    <section class="ld-calc is-pre" aria-labelledby="ldCalcTitle">
-      <h2 class="ld-calc__title" id="ldCalcTitle">Alege-ți modul</h2>
-      <div class="ld-modes" role="tablist" aria-labelledby="ldCalcTitle">
-        <button class="ld-mode" role="tab" id="ldTab-bac" aria-controls="ldPanel-bac" data-mode="bac" type="button">
-          <span class="ld-mode__legend">Clasa a 12-a</span><span class="ld-mode__label">BAC</span>
-        </button>
-        <button class="ld-mode" role="tab" id="ldTab-gim" aria-controls="ldPanel-gim" data-mode="gimnaziu" type="button">
-          <span class="ld-mode__legend">Clasa a 9-a</span><span class="ld-mode__label">Gimnaziu</span>
-        </button>
-        <button class="ld-mode" role="tab" id="ldTab-prof" aria-controls="ldPanel-prof" data-mode="profesor" type="button">
-          <span class="ld-mode__legend">Pentru profesori</span><span class="ld-mode__label">Profesor</span>
-        </button>
-        <button class="ld-mode" role="tab" id="ldTab-test" aria-controls="ldPanel-test" data-mode="test" type="button">
-          <span class="ld-mode__legend">Fără cont</span><span class="ld-mode__label">Test nivel</span>
-        </button>
-      </div>
-
-      <!-- All four panels share one grid cell (.ld-stage), so the calculator
-           is always as tall as the tallest one and switching modes never
-           moves the page; the inactive ones are inert and invisible. -->
-      <div class="ld-stage">
-        <div class="ld-panel is-active" role="tabpanel" id="ldPanel-bac" aria-labelledby="ldTab-bac">
-          <div class="ld-screen ld-lcd">
-            <div class="ld-ann" aria-hidden="true"><span class="on">BAC</span><span class="on">XII</span><span>IX</span><span>PROF</span></div>
-            <p class="ld-screen__title ld-print">Clasa a 12-a</p>
-            <p class="ld-screen__desc ld-print">Toate capitolele din programa de examen, cu barem oficial pe fiecare pas.</p>
-            <ul class="ld-screen__list">
-              <li class="ld-print">Exerciții pe capitole și dificultate</li>
-              <li class="ld-print">Antrenament rapid personalizat</li>
-              <li class="ld-print">Simulare completă de 3 ore, notată automat</li>
-            </ul>
-          </div>
-          <div class="ld-action">
-            <ol class="ld-steps">
-              <li><span class="ld-steps__n">1</span><span>Creezi un cont de elev</span></li>
-              <li><span class="ld-steps__n">2</span><span>Alegi un capitol și un exercițiu</span></li>
-              <li><span class="ld-steps__n">3</span><span>Rezolvi, apoi verifici cu baremul oficial</span></li>
-            </ol>
-            <a class="ld-key ld-key--primary ld-key--block" href="auth.html?tab=signup&role=elev">Începe pregătirea</a>
-          </div>
-        </div>
-
-        <div class="ld-panel" role="tabpanel" id="ldPanel-gim" aria-labelledby="ldTab-gim" inert>
-          <div class="ld-screen ld-lcd">
-            <div class="ld-ann" aria-hidden="true"><span>BAC</span><span>XII</span><span class="on">IX</span><span>PROF</span></div>
-            <p class="ld-screen__title ld-print">Clasa a 9-a <span class="ld-soon">în pregătire</span></p>
-            <p class="ld-screen__desc ld-print">Lucrăm la exerciții și teste pentru treapta gimnazială. Lasă-ți emailul și te anunțăm primul.</p>
-          </div>
-          <div class="ld-action">
-            <ol class="ld-steps">
-              <li><span class="ld-steps__n">1</span><span>Îți lași adresa de email aici</span></li>
-              <li><span class="ld-steps__n">2</span><span>Îți scriem o singură dată, când e gata</span></li>
-            </ol>
-            <!-- Link, then inline form, then confirmation: js/landing-page.js. -->
-            <div class="ld-waitlist" id="waitlistDynamic"></div>
-          </div>
-        </div>
-
-        <div class="ld-panel" role="tabpanel" id="ldPanel-prof" aria-labelledby="ldTab-prof" inert>
-          <div class="ld-screen ld-lcd">
-            <div class="ld-ann" aria-hidden="true"><span>BAC</span><span>XII</span><span>IX</span><span class="on">PROF</span></div>
-            <p class="ld-screen__title ld-print">Sunt profesor</p>
-            <p class="ld-screen__desc ld-print">Gestionează-ți elevii într-un singur loc, fără foi și fără mesaje pierdute.</p>
-            <ul class="ld-screen__list">
-              <li class="ld-print">Creează clase și adaugă elevi</li>
-              <li class="ld-print">Atribuie teme din baza de exerciții</li>
-              <li class="ld-print">Vezi cine a rezolvat și cine a rămas în urmă</li>
-              <li class="ld-print">Testează nivelul elevilor noi la prima lecție</li>
-            </ul>
-          </div>
-          <div class="ld-action">
-            <ol class="ld-steps">
-              <li><span class="ld-steps__n">1</span><span>Creezi contul de profesor</span></li>
-              <li><span class="ld-steps__n">2</span><span>Adminul îți aprobă contul</span></li>
-              <li><span class="ld-steps__n">3</span><span>Creezi clase și adaugi elevi</span></li>
-            </ol>
-            <a class="ld-key ld-key--primary ld-key--block" href="auth.html?tab=signup&role=profesor">Creează cont de profesor</a>
-          </div>
-        </div>
-
-        <div class="ld-panel" role="tabpanel" id="ldPanel-test" aria-labelledby="ldTab-test" inert>
-          <div class="ld-screen ld-lcd">
-            <div class="ld-ann" aria-hidden="true"><span>BAC</span><span>XII</span><span>IX</span><span>PROF</span></div>
-            <p class="ld-screen__title ld-print">Testează-ți nivelul <span class="ld-soon">în curând</span></p>
-            <p class="ld-screen__desc ld-print">8 exerciții, 50 de minute. Afli unde ești și ce ai de recuperat, fără să te înregistrezi.</p>
-            <ul class="ld-screen__list">
-              <li class="ld-print">Adaptat pe clasa ta (5-12)</li>
-              <li class="ld-print">Rezultat imediat, cu recomandări</li>
-            </ul>
-          </div>
-          <div class="ld-action">
-            <p class="ld-action__text">Testul fără cont e în lucru. Până atunci poți începe direct cu un cont de elev.</p>
-            <span class="ld-key ld-key--block ld-key--off" aria-disabled="true">Testul: în curând</span>
-            <a class="ld-key ld-key--block" href="auth.html?tab=signup&role=elev">Începe cu un cont de elev</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
+    <footer class="sl-foot">
+      <span>Teorema</span>
+      <nav aria-label="Informații"><a href="termeni.html">Termeni</a><a href="confidentialitate.html">Confidențialitate</a></nav>
+    </footer>
   </main>
 
   <!-- TOAST -->
@@ -209,15 +252,8 @@
   <script src="js/utils.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/landing-page.js"></script>
-  <script src="js/landing-modes.js"></script>
-  <!-- Motion (motion.dev) for the display's print-in; the page works fully without it. -->
-  <script type="module">
-    import { animate, stagger } from "https://cdn.jsdelivr.net/npm/motion@13.4.6/+esm";
-    window.BMMotion = { animate, stagger };
-    document.dispatchEvent(new Event('bm:motion'));
-  </script>
   <script>
-    /* Exercise count — same BM.EXERCISES source every other page uses (see
+    /* Exercise count: same BM.EXERCISES source every other page uses (see
        js/app.js renderStats, js/auth-page.js), never a hardcoded figure. */
     (function () {
       if (!window.BM || !BM.EXERCISES) return;
@@ -229,8 +265,8 @@
     })();
 
     /* Preserves ?from= (set when a protected route bounced the visitor
-       here) so logging in from the BAC card — not just the nav's own
-       "Conectare" link — still returns them to where they meant to go
+       here) so logging in from the BAC card, not just the nav's own
+       "Conectare" link, still returns them to where they meant to go
        (see js/auth-page.js's _getFrom). */
     (function () {
       var from = new URLSearchParams(location.search).get('from');
@@ -239,6 +275,19 @@
         var sep = a.getAttribute('href').indexOf('?') === -1 ? '?' : '&';
         a.setAttribute('href', a.getAttribute('href') + sep + 'from=' + encodeURIComponent(from));
       });
+    })();
+
+    /* The sections slide in as they come on screen (fill-mode backwards, so a key still sinks when pressed). */
+    (function () {
+      var els = document.querySelectorAll('.sl-reveal');
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        els.forEach(function (e) { e.classList.add('is-in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (list) {
+        list.forEach(function (r) { if (r.isIntersecting) { r.target.classList.add('is-in'); io.unobserve(r.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      els.forEach(function (e) { io.observe(e); });
     })();
   </script>
 </body>
