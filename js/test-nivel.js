@@ -125,8 +125,38 @@
   function pick(c) {
     S.cls = c;
     Array.prototype.forEach.call(clsBox.children, function (b) { b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-c'), 10) === c)); });
-    if (!S.linkWait) $('tnStart').disabled = false;
+    validate();
   }
+  /* the start key lights up when the name, the class and (when it is asked) the parent's phone are filled in */
+  function nameOk() { return $('tnName').value.replace(/[^\p{L}]/gu, '').length >= 2; }
+  function phoneVal() {
+    var m = /^(?:\+?373|0)?([67]\d{7})$/.exec($('tnContact').value.replace(/[^\d+]/g, ''));
+    return m ? '+373' + m[1] : null;
+  }
+  function contactAsked() { return !$('tnContactField').hidden; }
+  function validate() {
+    var miss = [];
+    if (!nameOk()) miss.push('numele');
+    if (!S.cls) miss.push('clasa');
+    if (contactAsked() && phoneVal() === null) miss.push('telefonul părintelui');
+    var off = !!S.linkWait || miss.length > 0;
+    $('tnStart').disabled = off;
+    var h = $('tnWhoHint');
+    if (S.linkWait || !miss.length) h.hidden = true;
+    else { h.hidden = false; h.textContent = 'Mai lipsește: ' + miss.join(', ').replace(/, ([^,]*)$/, ' și $1') + '.'; }
+    return miss.length === 0;
+  }
+  $('tnName').addEventListener('input', function () {
+    if ($('tnName').readOnly) return;
+    var v = $('tnName').value.replace(/[^\p{L}\s'-]/gu, '').replace(/\s{2,}/g, ' ');
+    if (v !== $('tnName').value) $('tnName').value = v;
+    validate();
+  });
+  $('tnContact').addEventListener('input', function () {
+    var v = $('tnContact').value.replace(/[^\d+\s()-]/g, '');
+    if (v !== $('tnContact').value) $('tnContact').value = v;
+    validate();
+  });
   /* a link from the manager carries the name and the class: they are shown and cannot be changed (the database takes them from the link anyway) */
   function lock(on) {
     var n = $('tnName');
@@ -161,10 +191,10 @@
     $('tnWhoBack').hidden = true;
     var unlockOpen = function () {                     // the link could not be checked: the test still opens, the database keeps what the link says
       S.linkWait = false; lock(false);
-      $('tnWhoT').textContent = 'Două lucruri înainte să începem';
-      $('tnWhoP').textContent = 'Ca să alegem exercițiile potrivite și să scriem rezultatul pe numele tău.';
+      $('tnWhoT').textContent = 'Trei lucruri înainte să începem';
+      $('tnWhoP').textContent = 'Ca să alegem exercițiile potrivite, să scriem rezultatul pe numele tău și să putem suna părintele după test.';
       $('tnWhoBack').hidden = false;
-      if (S.cls) $('tnStart').disabled = false;
+      validate();
     };
     var badLink = function (used) {
       S.linkWait = false; de.classList.remove('tn-linked');
@@ -193,15 +223,15 @@
         $('tnLockNote').hidden = !(named && classed);
         $('tnWhoT').textContent = d.name ? 'Gata, ' + d.name.split(' ')[0] + '?' : 'Totul e pregătit';
         $('tnWhoP').textContent = 'Verifică datele și pornește testul când ești pregătit.';
-        $('tnStart').disabled = !S.cls;
+        validate();
       });
     }).catch(function () { unlockOpen(); });
   }
 
   $('tnStart').addEventListener('click', function () {
-    if (!S.cls) return;
-    S.name = $('tnName').value.trim();
-    S.contact = $('tnContact').value.trim();
+    if (!validate()) return;
+    S.name = $('tnName').value.replace(/\s+/g, ' ').trim();
+    S.contact = contactAsked() ? phoneVal() : '';
     S.q = Bank.questions(S.cls) || [];
     if (!S.q.length) return;
     S.ans = S.q.map(function () { return ''; });
@@ -391,7 +421,7 @@
         say('is-ok', '<b>Rezultatul a fost trimis.</b> <span>Echipa Teorema îl are acum.</span>');
       }).catch(function (e) {
         var m = String((e && e.message) || '');
-        var why = /link-used/.test(m) ? 'Linkul a fost deja folosit de prea multe ori.' : /bad-link/.test(m) ? 'Linkul nu mai e valid.' : /busy/.test(m) ? 'Sunt prea multe teste acum.' : 'Nu am putut trimite rezultatul.';
+        var why = /bad-phone/.test(m) ? 'Telefonul părintelui nu e valid.' : /bad-name/.test(m) ? 'Numele nu e valid.' : /link-used/.test(m) ? 'Linkul a fost deja folosit de prea multe ori.' : /bad-link/.test(m) ? 'Linkul nu mai e valid.' : /busy/.test(m) ? 'Sunt prea multe teste acum.' : 'Nu am putut trimite rezultatul.';
         var retry = /link-used|bad-link/.test(m) ? '' : ' <button type="button" class="sl-key" id="tnSendAgain">Încearcă din nou</button>';
         say('is-bad', '<b>' + why + '</b> <span>Salvează rezultatul cu butonul de mai jos și trimite-l managerului.</span>' + retry);
         var b = $('tnSendAgain'); if (b) b.addEventListener('click', attempt);
@@ -403,5 +433,6 @@
   $('tnPrint').addEventListener('click', function () { window.print(); });
   $('tnAgain').addEventListener('click', function () { location.href = 'test-nivel.html' + (linkCode ? '?l=' + linkCode : (S.cls ? '?clasa=' + S.cls : '')); });
 
+  if (!linkCode) validate();
   go(linkCode ? 'who' : 'intro');
 })();

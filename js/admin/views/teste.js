@@ -1,7 +1,7 @@
 /* ============================================================
    Admin console: Teste de nivel (the pre-enrolment test)
    ============================================================
-   The manager makes a link for a student (name and class are required so the result can be found, the parent's phone is optional; the link carries only a short code),
+   The manager makes a link for a student (name, class and the parent's phone are all required so the result can be found and the parent called; the link carries only a short code),
    sends it to the parent, the student takes the test WITHOUT an account (test-nivel.html) and the result lands here:
      De sunat               a result nobody has handled: the grade, the level, how it went per topic, the parent's contact;
                             the manager calls and marks "Am contactat" (with an optional note);
@@ -136,7 +136,7 @@
         ${gradeTile(t)}
         <div class="tt-card__t">
           <div class="tt-card__name"><b>${esc(who)}</b>${done ? '' : '<span class="tt-nou">NOU</span>'}</div>
-          <div class="tt-card__chips"><span class="tt-chip">${esc(clsText(t.class_no))}</span><span class="tt-chip tt-chip--${t.source === 'link' ? 'link' : 'free'}">${t.source === 'link' ? 'din link' : 'fără link'}</span><span class="ax-sub">${esc(ago(t.created_at))}</span></div>
+          <div class="tt-card__chips"><span class="tt-chip">${esc(clsText(t.class_no))}</span><span class="tt-chip tt-chip--${t.source === 'link' ? 'link' : 'free'}">${t.source === 'link' ? 'Din link trimis de manager' : 'A intrat singur, fără link'}</span><span class="ax-sub">${esc(ago(t.created_at))}</span></div>
           ${meta ? `<p class="tt-card__meta">${meta}</p>` : ''}
         </div>
         <div class="tt-card__c">${contactHTML(t)}</div>
@@ -174,7 +174,7 @@
       <form class="tt-form" id="ttForm" autocomplete="off" novalidate>
         <div class="tt-f"><label for="ttName">Numele elevului <i class="tt-req">obligatoriu</i></label><input class="ax-input" id="ttName" maxlength="40" placeholder="Prenume și nume"></div>
         <div class="tt-f"><span class="tt-lab" id="ttClsL">Alege clasa <i class="tt-req">obligatoriu</i></span><div class="tt-cls" id="ttCls" role="group" aria-labelledby="ttClsL">${keys}</div></div>
-        <div class="tt-f"><label for="ttPhone">Telefonul părintelui <i>opțional</i></label><input class="ax-input" id="ttPhone" inputmode="tel" maxlength="20" placeholder="+373 69 123 456"></div>
+        <div class="tt-f"><label for="ttPhone">Telefonul părintelui <i class="tt-req">obligatoriu</i></label><input class="ax-input" id="ttPhone" inputmode="tel" maxlength="20" placeholder="+373 69 123 456"></div>
         <div class="tt-new__f">
           <button type="submit" class="ax-btn tt-go tt-go--lg" id="ttMake" disabled>${ico('plus', 16)} Creează linkul</button>
           <span class="tt-hint" id="ttHint" role="status" aria-live="polite"></span>
@@ -190,11 +190,12 @@
     const problems = [];
     if (!nameOk(F.name)) problems.push('numele elevului');
     if (!F.cls) problems.push('clasa');
-    const phoneBad = phone === null;
+    if (phone === '') problems.push('telefonul părintelui');
+    const phoneBad = phone === null;   // typed, but not a phone
     btn.disabled = problems.length > 0 || phoneBad;
     hint.className = 'tt-hint' + (btn.disabled ? '' : ' is-ok');
     hint.textContent = phoneBad ? 'Telefonul nu pare corect: 8 cifre care încep cu 6 sau 7, sau +373 și cele 8 cifre.'
-      : problems.length ? 'Mai lipsește: ' + problems.join(' și ') + '. Fără ele nu găsești elevul după test.' : 'Totul e completat. Un link primește cel mult 3 rezultate.';
+      : problems.length ? 'Mai lipsește: ' + problems.join(', ').replace(/, ([^,]*)$/, ' și $1') + '. Fără ele nu găsești elevul și nu poți suna părintele după test.' : 'Totul e completat. Elevul poate face testul de cel mult 3 ori cu acest link.';
     root.querySelectorAll('#ttCls .tt-clsk').forEach(k => k.setAttribute('aria-pressed', String(Number(k.dataset.c) === F.cls)));
   }
   function bindForm() {
@@ -209,7 +210,7 @@
       const phone = normPhone(F.phone), name = cleanName(F.name), cls = F.cls;
       btn.disabled = true;
       try {
-        const { data, error } = await sb().rpc('level_test_create_link', { p_name: name, p_class: cls, p_phone: phone || null });
+        const { data, error } = await sb().rpc('level_test_create_link', { p_name: name, p_class: cls, p_phone: phone });
         if (error) throw error;
         lastLink = { code: data, name, cls, phone: phone || '' };
         F.name = ''; F.cls = 0; F.phone = '';
@@ -219,7 +220,7 @@
         await load(true);
       } catch (e) {
         const m = String((e && e.message) || e || '');
-        U.toast('Nu am putut crea linkul: ' + (/bad-name/.test(m) ? 'numele nu e valid.' : /bad-class/.test(m) ? 'alege clasa.' : /bad-phone/.test(m) ? 'telefonul nu e valid.' : esc(m)), 'warn');
+        U.toast('Nu am putut crea linkul: ' + (/bad-name/.test(m) ? 'numele nu e valid.' : /bad-class/.test(m) ? 'alege clasa.' : /bad-phone/.test(m) ? 'telefonul părintelui lipsește sau nu e valid.' : esc(m)), 'warn');
         syncForm();
       }
     });
@@ -233,7 +234,7 @@
       <span class="tt-made__owl">${owlHTML('happy', '', true)}</span>
       <div class="tt-made__b">
         <p class="tt-made__t"><b>Linkul pentru ${esc(first(lastLink.name))}, ${esc(clsText(lastLink.cls))}, e gata!</b></p>
-        <p class="tt-made__s">Trimite-l părintelui${lastLink.phone ? ' la ' + esc(lastLink.phone) : ''}. Când elevul termină testul, rezultatul apare mai jos, la „De sunat”.</p>
+        <p class="tt-made__s">Trimite-l părintelui, la ${esc(lastLink.phone)}. Când elevul termină testul, rezultatul apare mai jos, la „De sunat”.</p>
         <input class="ax-input tt-url" type="text" readonly value="${esc(url)}" aria-label="Link" onfocus="this.select()">
         <div class="tt-made__k">
           <button type="button" class="ax-btn tt-go" data-copy="${esc(url)}" data-name="${esc(lastLink.name)}" data-what="msg">${ico('copy', 16)} Copiază mesajul</button>

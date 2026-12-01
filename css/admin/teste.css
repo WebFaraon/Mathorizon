@@ -130,7 +130,9 @@ body.ax .tt-card__name b { font-size: 1.12rem; font-weight: 800; letter-spacing:
 body.ax .tt-nou { padding: 3px 10px; border: 0; border-radius: 999px; background: var(--bx-lime, #7BB403); box-shadow: none; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; color: var(--bx-lime-ink, #1E1631); animation: tt-ring 1.9s ease-out infinite; }
 body.ax .tt-card__chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 body.ax .tt-chip { padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--bx-line, #C9BFE0); background: var(--bx-tint, #EDE7F8); font-size: 0.78rem; font-weight: 700; color: var(--bx-key-ink, #3F236E); }
-body.ax .tt-chip--free { background: transparent; border-style: dashed; color: var(--ax-ink-3); }
+body.ax .tt-chip--link { background: var(--bx-violet, #3F236E); border-color: var(--bx-violet-edge, #1F1035); color: #fff; }
+body.ax .tt-chip--free { background: #FFF3C4; border-color: #E8C95B; border-style: dashed; color: #6B5200; }
+[data-theme="dark"] body.ax .tt-chip--free { background: #3F3410; border-color: #7A6420; color: #FFE08A; }
 body.ax .tt-card__meta { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--ax-ink-2); }
 body.ax .tt-sub { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--bx-tint, #EDE7F8); font-size: 0.92rem; line-height: 1.45; color: var(--ax-ink-2); }
 body.ax .tt-sub--done { display: flex; align-items: center; gap: 8px; background: transparent; padding: 0; color: var(--ax-ink-3); }

@@ -259,3 +259,9 @@ html body.pm .sl-main .tn-cls.is-locked .tn-clsk[aria-pressed="false"] { opacity
 .tn-lock b { font-size: 0.95rem; font-weight: 800; color: var(--pm-ink); }
 .tn-lock span { font-size: 0.88rem; font-weight: 600; line-height: 1.4; color: var(--pm-ink-2); }
 #tnContactField[hidden], #tnWhoBack[hidden] { display: none; }
+
+/* required marks and the line that says what is missing */
+.tn-field label i.tn-req { background: #FFF3C4; border-color: #E8C95B; color: #6B5200; }
+[data-theme="dark"] .tn-field label i.tn-req { background: #3F3410; border-color: #7A6420; color: #FFE08A; }
+.tn-hint { margin: 0; font-size: 0.92rem; font-weight: 700; line-height: 1.45; color: var(--pm-ink-2); }
+.tn-hint[hidden] { display: none; }
