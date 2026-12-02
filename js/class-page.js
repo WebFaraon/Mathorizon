@@ -867,7 +867,7 @@
   /* The figures on the class displays (Pulsul grupei, the Catalog totals,
      the student's cabinet) count up to their value in a few stepped frames,
      like a display refreshing, but only while a tab is freshly opened. */
-  const CD_TICK_SEL = '.sumar-kpi-card__val, .catalog-stat-card__val, .cs-stat__val';
+  const CD_TICK_SEL = '.sumar-kpi-card__val, .catalog-stat-card__val, .cs-stat__val, .cv-fig__val';
 
   function _cdTickValue(el) {
     if (el._cdTicked) return;
@@ -3053,8 +3053,13 @@
     try { await BMAuth.supabase.rpc('run_simulation_expiry_sweep'); } catch (e) {}
 
     try {
-      const { members, nameMap, assignments, subMatrix, sims, simMatrix, stats: catalogStats } =
-        await BM.CatalogStats.fetchCatalogData(classData.id, isTeacher);
+      /* the register is the source of the attendance, the lessons and the lessons left: a teacher reads the whole group, a student only his own row (rpc student_my_register) */
+      const regPromise = isTeacher
+        ? (classData.reg_group_id && window.ClassRegistryView ? window.ClassRegistryView.load(BMAuth.supabase, classData) : Promise.resolve(null))
+        : Promise.resolve(BMAuth.supabase.rpc('student_my_register', { p_class: classData.id })).then(r => (r && !r.error && r.data) ? r.data : { status: 'unavailable' }, () => ({ status: 'unavailable' }));
+      const [{ members, nameMap, assignments, subMatrix, sims, simMatrix, stats: catalogStats }, regData] = await Promise.all([
+        BM.CatalogStats.fetchCatalogData(classData.id, isTeacher), regPromise.catch(() => null)
+      ]);
 
       // #cdContent is shared by every tab that doesn't have its own
       // sub-container (membri/simulari/tabla) — if the user already
@@ -3062,8 +3067,35 @@
       // whatever tab is actually showing now.
       if (activeTab !== 'membri') return;
 
-      if (!members || members.length === 0) {
+      const hasRegStudents = isTeacher && regData && regData.students && regData.students.length;
+      if ((!members || members.length === 0) && !hasRegStudents) {
         content.innerHTML = _owlEmpty('elevi', 'Niciun elev înscris încă', 'Partajează codul de invitație pentru a adăuga elevi în clasă.', 'book');
+        return;
+      }
+
+      if (window.CatalogView) {
+        const me = BMAuth.user.id, mySubs = subMatrix[me] || {};
+        const myNotes = _buildStudentNotes(assignments, mySubs, sims, simMatrix[me] || {}).filter(n => n.grade != null);
+        const ctx = {
+          isTeacher, classData, userId: me, members, nameMap, assignments, subMatrix, sims, simMatrix, stats: catalogStats,
+          reg: isTeacher ? regData : null, myReg: isTeacher ? null : regData,
+          h: { icon, crIco, owlEmpty: _owlEmpty },
+          reload: () => { if (activeTab === 'membri') loadMembriTab(); },
+          legacy: {
+            studentFigs: {
+              avg: myNotes.length ? (myNotes.reduce((t, n) => t + n.grade, 0) / myNotes.length).toFixed(1) : null,
+              graded: myNotes.length, submitted: Object.keys(mySubs).length, total: assignments.length
+            },
+            studentNotesHTML: () => renderCatalogStudent(assignments, mySubs, nameMap[me], sims, simMatrix[me] || {}, true),
+            wireStudentNotes: box => { _wireCsSimViewToggle(box); _wireNotesChartTooltip(box); _finalizeNotesChart(box); },
+            matrixHTML: () => renderCatalogTeacher(members, nameMap, assignments, subMatrix, catalogStats, sims, simMatrix, catalogSortState),
+            wireMatrix: box => {
+              box.querySelectorAll('[data-quick-view-attempt]').forEach(cell => cell.addEventListener('click', () => openSimQuickView(cell.dataset.quickViewAttempt)));
+              _wireCatalogExport(members, nameMap, assignments, subMatrix, sims, simMatrix, catalogStats, catalogSortState);
+            }
+          }
+        };
+        window.CatalogView.mount(content, ctx);
         return;
       }
 
@@ -3416,7 +3448,7 @@
     return notes;
   }
 
-  function renderCatalogStudent(assignments, mySubs, myName, sims = [], mySimAttempts = {}) {
+  function renderCatalogStudent(assignments, mySubs, myName, sims = [], mySimAttempts = {}, bare = false) {
     const notes = _buildStudentNotes(assignments, mySubs, sims, mySimAttempts);
     const gradedNotes = notes.filter(n => n.grade != null);
     const avg = gradedNotes.length
@@ -3456,7 +3488,7 @@
 
     return `
       <div class="catalog-wrap">
-        <div class="cs-stats">
+        ${bare ? '' : `<div class="cs-stats">
           <div class="cs-stat${avg ? ' cs-stat--avg' : ''}">
             <div class="cs-stat__val${avg ? ' cs-stat__val--grade' : ''}">${avg || '-'}</div>
             <div class="cs-stat__lbl">Medie generală</div>
@@ -3469,7 +3501,7 @@
             <div class="cs-stat__val">${graded}</div>
             <div class="cs-stat__lbl">Note primite</div>
           </div>
-        </div>
+        </div>`}
         <div class="cs-sim-section">
           <div class="cs-sim-section__head">
             <h4 class="cs-sim-section__title">Note curente</h4>

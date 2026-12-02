@@ -1,0 +1,372 @@
+/* ==========================================================================
+   Catalogul clasei (2026-12-03): tab-ul "Catalog" al profesorului si "Cabinet personal" al elevului.
+   Markup in js/catalog-view.js. Totul e alb cu chenar de 1.5px, colturi de 16-22px si muchia solida, ca in rest.
+   Se incarca ULTIMUL in class.html; regulile pornesc cu `html body.pm:has(#classRoot)` ca sa bata class-detail / class-refresh.
+   ========================================================================== */
+
+body.pm {
+  --cv-ok-bg: #E6F4C4; --cv-ok-ink: #3C6200; --cv-ok: #7BB403; --cv-ok-edge: #9DCB3A;
+  --cv-no-bg: #FDE3EA; --cv-no-ink: #B4254A; --cv-no: #F0466E; --cv-no-edge: #F4A3B6;
+  --cv-mid-bg: #FFF0CC; --cv-mid-ink: #8A5600; --cv-mid: #F2A91A; --cv-mid-edge: #F6CC76;
+  --cv-free-bg: #E9E0FA; --cv-free-ink: #5B2FB3; --cv-free: #8B66DC;
+  --cv-none-bg: #EEEBF4; --cv-none-ink: #7B7090; --cv-none: #D8D1E6;
+}
+[data-theme="dark"] body.pm {
+  --cv-ok-bg: #2B3C10; --cv-ok-ink: #B9E45F; --cv-ok: #8FCB1A; --cv-ok-edge: #4F7A00;
+  --cv-no-bg: #4A1E2B; --cv-no-ink: #FF9DB3; --cv-no: #F0577B; --cv-no-edge: #7C2A41;
+  --cv-mid-bg: #4A3510; --cv-mid-ink: #FFD27A; --cv-mid: #F2B33A; --cv-mid-edge: #7A5A18;
+  --cv-free-bg: #3A2B66; --cv-free-ink: #CDB9FF; --cv-free: #9B7BE6;
+  --cv-none-bg: #2E2540; --cv-none-ink: #A99DC2; --cv-none: #43375D;
+}
+
+html body.pm:has(#classRoot) .cv { display: grid; gap: 18px; padding-bottom: 28px; min-width: 0; }
+html body.pm:has(#classRoot) .cv * { box-sizing: border-box; }
+html body.pm:has(#classRoot) .cv :is(h3, h4, p) { margin: 0; }
+
+/* ----------------------------------------------------------- hero / bar --- */
+html body.pm:has(#classRoot) .cv-hero {
+  display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 22px; align-items: center;
+  padding: 22px 28px 22px 22px;
+  background-color: var(--pm-face);
+  background-image: linear-gradient(var(--pm-grid) 1px, transparent 1px), linear-gradient(90deg, var(--pm-grid) 1px, transparent 1px);
+  background-size: 21px 21px; background-position: -1px -1px;
+  border: 1.5px solid var(--pm-line); border-radius: 22px; box-shadow: 0 5px 0 0 var(--pm-edge);
+  animation: cv-rise .5s cubic-bezier(.2, .8, .3, 1) backwards;
+}
+html body.pm:has(#classRoot) .cv-hero__owl { width: 132px; height: 132px; display: grid; place-items: center; }
+html body.pm:has(#classRoot) .cv-hero__owl > * { max-width: 100%; max-height: 100%; }
+html body.pm:has(#classRoot) .cv-kick { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--pm-violet); }
+html body.pm:has(#classRoot) .cv-hero__h { font-size: clamp(1.55rem, 3.2vw, 2.15rem); line-height: 1.12; font-weight: 800; color: var(--pm-ink); margin: 4px 0 6px; }
+html body.pm:has(#classRoot) .cv-hero__p { font-size: 1.02rem; line-height: 1.5; color: var(--pm-ink-2); max-width: 62ch; }
+html body.pm:has(#classRoot) .cv-hero__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+html body.pm:has(#classRoot) .cv-sync { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; color: var(--pm-ink-2); }
+html body.pm:has(#classRoot) .cv-sync svg { color: var(--cv-ok); }
+
+html body.pm:has(#classRoot) .cv-note {
+  display: flex; gap: 14px; align-items: center; padding: 14px 18px;
+  background: var(--pm-tint); border: 1.5px solid var(--pm-line); border-radius: 16px; box-shadow: 0 3px 0 0 var(--pm-edge);
+  animation: cv-rise .5s .05s cubic-bezier(.2, .8, .3, 1) backwards;
+}
+html body.pm:has(#classRoot) .cv-note p { font-size: .92rem; line-height: 1.5; color: var(--pm-ink); font-weight: 600; }
+html body.pm:has(#classRoot) .cv-note__ico { flex: 0 0 auto; display: grid; }
+
+html body.pm:has(#classRoot) .cv-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  padding: 18px 22px; background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 22px; box-shadow: 0 5px 0 0 var(--pm-edge);
+  animation: cv-rise .45s cubic-bezier(.2, .8, .3, 1) backwards;
+}
+html body.pm:has(#classRoot) .cv-bar__t { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 360px; }
+html body.pm:has(#classRoot) .cv-bar__ico { flex: 0 0 auto; display: grid; animation: cv-hop 3.6s ease-in-out infinite; }
+html body.pm:has(#classRoot) .cv-bar__h { font-size: 1.3rem; font-weight: 800; color: var(--pm-ink); }
+html body.pm:has(#classRoot) .cv-bar__p { font-size: .88rem; line-height: 1.45; color: var(--pm-ink-2); margin-top: 2px; }
+html body.pm:has(#classRoot) .cv-bar__keys { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ----------------------------------------------------------------- keys --- */
+html body.pm:has(#classRoot) .cv-key {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 18px;
+  font: inherit; font-size: .92rem; font-weight: 800; text-decoration: none; cursor: pointer;
+  color: var(--pm-key-ink); background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 14px; box-shadow: 0 4px 0 0 var(--pm-edge);
+  transition: transform .12s, box-shadow .12s, background-color .15s, filter .15s;
+}
+html body.pm:has(#classRoot) .cv-key:hover { color: var(--pm-key-ink); background: var(--pm-tint); border-color: var(--pm-line); }
+html body.pm:has(#classRoot) .cv-key:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .cv-key img { flex: 0 0 auto; }
+html body.pm:has(#classRoot) .cv-key--go { color: #1E1631; background: var(--pm-lime); border-color: var(--pm-lime-edge); box-shadow: 0 4px 0 0 var(--pm-lime-edge); }
+html body.pm:has(#classRoot) .cv-key--go:hover { color: #1E1631; background: var(--pm-lime); border-color: var(--pm-lime-edge); filter: brightness(.94); }
+html body.pm:has(#classRoot) .cv-key--go:active { box-shadow: 0 0 0 0 var(--pm-lime-edge); }
+
+/* ----------------------------------------------------------------- figs --- */
+html body.pm:has(#classRoot) .cv-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+html body.pm:has(#classRoot) .cv-fig {
+  --t: var(--pm-edge); --ti: var(--pm-ink);
+  display: flex; align-items: center; gap: 14px; padding: 16px 16px 16px 14px; min-width: 0;
+  background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 18px; box-shadow: 0 4px 0 0 var(--t);
+  animation: cv-rise .5s cubic-bezier(.2, .8, .3, 1) backwards;
+}
+html body.pm:has(#classRoot) .cv-figs > :nth-child(2) { animation-delay: .06s; }
+html body.pm:has(#classRoot) .cv-figs > :nth-child(3) { animation-delay: .12s; }
+html body.pm:has(#classRoot) .cv-figs > :nth-child(4) { animation-delay: .18s; }
+html body.pm:has(#classRoot) .cv-fig--hi { --t: var(--cv-ok-edge); --ti: var(--cv-ok-ink); --tc: var(--cv-ok); }
+html body.pm:has(#classRoot) .cv-fig--mid { --t: var(--cv-mid-edge); --ti: var(--cv-mid-ink); --tc: var(--cv-mid); }
+html body.pm:has(#classRoot) .cv-fig--lo { --t: var(--cv-no-edge); --ti: var(--cv-no-ink); --tc: var(--cv-no); }
+html body.pm:has(#classRoot) .cv-fig--free { --t: var(--pm-line-2); --ti: var(--cv-free-ink); --tc: var(--cv-free); }
+html body.pm:has(#classRoot) .cv-fig.is-muted { opacity: .72; }
+html body.pm:has(#classRoot) .cv-fig__ico { flex: 0 0 auto; display: grid; place-items: center; }
+html body.pm:has(#classRoot) .cv-fig:hover .cv-fig__ico img { animation: cv-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+html body.pm:has(#classRoot) .cv-fig__body { min-width: 0; }
+html body.pm:has(#classRoot) .cv-fig__val { font-size: 1.95rem; line-height: 1; font-weight: 800; color: var(--ti); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+html body.pm:has(#classRoot) .cv-fig__of { font-size: 1rem; font-weight: 700; color: var(--pm-ink-2); }
+html body.pm:has(#classRoot) .cv-fig__lbl { font-size: .8rem; font-weight: 800; color: var(--pm-ink); margin-top: 6px; }
+html body.pm:has(#classRoot) .cv-fig__sub { font-size: .76rem; line-height: 1.4; color: var(--pm-ink-2); margin-top: 3px; }
+html body.pm:has(#classRoot) .cv-ring {
+  --p: 0; position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%;
+  background: conic-gradient(var(--tc, var(--pm-lav)) calc(var(--p) * 1%), var(--pm-track) 0);
+  animation: cv-ring .9s cubic-bezier(.2, .8, .3, 1) backwards;
+}
+html body.pm:has(#classRoot) .cv-ring > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--pm-face); }
+
+/* -------------------------------------------------------------- sections --- */
+html body.pm:has(#classRoot) .cv-sec { display: grid; gap: 12px; }
+html body.pm:has(#classRoot) .cv-sec__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+html body.pm:has(#classRoot) .cv-h { display: flex; align-items: center; gap: 10px; font-size: 1.18rem; font-weight: 800; color: var(--pm-ink); }
+html body.pm:has(#classRoot) .cv-seg { display: inline-flex; gap: 8px; }
+html body.pm:has(#classRoot) .cv-segk {
+  min-height: 38px; padding: 0 16px; font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer;
+  color: var(--pm-key-ink); background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 12px; box-shadow: 0 3px 0 0 var(--pm-edge);
+  transition: transform .12s, box-shadow .12s, background-color .15s;
+}
+html body.pm:has(#classRoot) .cv-segk:hover { color: var(--pm-key-ink); background: var(--pm-tint); }
+html body.pm:has(#classRoot) .cv-segk:active { transform: translateY(3px); box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .cv-segk.is-on, html body.pm:has(#classRoot) .cv-segk.is-on:hover { color: #fff; background: var(--pm-violet); border-color: var(--pm-violet-edge); box-shadow: 0 3px 0 0 var(--pm-violet-edge); }
+html body.pm:has(#classRoot) .cv-segk.is-on:active { transform: translateY(3px); box-shadow: 0 0 0 0 var(--pm-violet-edge); }
+
+html body.pm:has(#classRoot) .cv-strip { display: flex; align-items: center; gap: 5px; padding: 12px 16px; background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 16px; box-shadow: 0 3px 0 0 var(--pm-edge); flex-wrap: wrap; }
+html body.pm:has(#classRoot) .cv-strip__lbl { margin-left: auto; padding-left: 12px; font-size: .74rem; font-weight: 700; color: var(--pm-ink-2); }
+html body.pm:has(#classRoot) .cv-dot { display: inline-block; width: 16px; height: 16px; border-radius: 5px; background: var(--cv-none); box-shadow: 0 2px 0 0 rgba(0, 0, 0, .12); transition: transform .15s; }
+html body.pm:has(#classRoot) .cv-dot:hover { transform: translateY(-2px) scale(1.12); }
+html body.pm:has(#classRoot) .cv-dot--ok { background: var(--cv-ok); }
+html body.pm:has(#classRoot) .cv-dot--no { background: var(--cv-no); }
+html body.pm:has(#classRoot) .cv-dot--mot { background: var(--cv-mid); }
+html body.pm:has(#classRoot) .cv-dot--free { background: var(--cv-free); }
+html body.pm:has(#classRoot) .cv-dots { display: inline-flex; gap: 4px; }
+html body.pm:has(#classRoot) .cv-dots .cv-dot { width: 13px; height: 13px; border-radius: 4px; }
+
+html body.pm:has(#classRoot) .cv-leslist { display: grid; gap: 10px; }
+html body.pm:has(#classRoot) .cv-les {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px 12px 12px;
+  background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 16px; box-shadow: 0 3px 0 0 var(--pm-edge);
+  animation: cv-rise .42s calc(var(--i, 0) * 45ms) cubic-bezier(.2, .8, .3, 1) backwards;
+}
+html body.pm:has(#classRoot) .cv-les--sm { padding: 9px 12px 9px 10px; gap: 12px; animation: none; box-shadow: 0 2px 0 0 var(--pm-edge); border-radius: 14px; }
+html body.pm:has(#classRoot) .cv-date { display: grid; place-items: center; align-content: center; width: 54px; height: 56px; border-radius: 14px; background: var(--pm-tint); border: 1.5px solid var(--pm-line); box-shadow: 0 3px 0 0 var(--pm-edge); line-height: 1; }
+html body.pm:has(#classRoot) .cv-date b { font-size: 1.35rem; font-weight: 800; color: var(--pm-violet); }
+html body.pm:has(#classRoot) .cv-date span { font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pm-ink-2); margin-top: 3px; }
+html body.pm:has(#classRoot) .cv-les--sm .cv-date { width: 46px; height: 48px; }
+html body.pm:has(#classRoot) .cv-les--sm .cv-date b { font-size: 1.15rem; }
+html body.pm:has(#classRoot) .cv-les__t { min-width: 0; }
+html body.pm:has(#classRoot) .cv-les__topic { font-size: .95rem; font-weight: 800; color: var(--pm-ink); line-height: 1.3; overflow-wrap: anywhere; }
+html body.pm:has(#classRoot) .cv-les__topic.is-empty { font-weight: 600; color: var(--pm-ink-2); font-style: normal; opacity: .85; }
+html body.pm:has(#classRoot) .cv-les__d { font-size: .78rem; color: var(--pm-ink-2); margin-top: 3px; }
+html body.pm:has(#classRoot) .cv-les__ico { display: grid; width: 46px; place-items: center; }
+html body.pm:has(#classRoot) .cv-none { padding: 18px; text-align: center; font-weight: 700; color: var(--pm-ink-2); background: var(--pm-tint); border-radius: 14px; }
+html body.pm:has(#classRoot) .cv-more {
+  justify-self: center; min-height: 42px; padding: 0 22px; font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer;
+  color: var(--pm-key-ink); background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 13px; box-shadow: 0 3px 0 0 var(--pm-edge); transition: transform .12s, box-shadow .12s, background-color .15s;
+}
+html body.pm:has(#classRoot) .cv-more:hover { background: var(--pm-tint); color: var(--pm-key-ink); }
+html body.pm:has(#classRoot) .cv-more:active { transform: translateY(3px); box-shadow: 0 0 0 0 var(--pm-edge); }
+
+html body.pm:has(#classRoot) .cv-emptyline { display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 16px; box-shadow: 0 3px 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .cv-emptyline--big { flex-direction: column; text-align: center; padding: 34px 20px; gap: 6px; }
+html body.pm:has(#classRoot) .cv-emptyline p { font-weight: 700; color: var(--pm-ink-2); max-width: 46ch; line-height: 1.5; }
+html body.pm:has(#classRoot) .cv-emptyline__owl { width: 74px; height: 74px; display: grid; place-items: center; flex: 0 0 auto; }
+html body.pm:has(#classRoot) .cv-emptyline--big .cv-emptyline__owl { width: 96px; height: 96px; }
+
+/* ----------------------------------------------------------------- chips --- */
+html body.pm:has(#classRoot) .cv-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 14px; border-radius: 999px; font-size: .78rem; font-weight: 800; white-space: nowrap; background: var(--cv-none-bg); color: var(--cv-none-ink); box-shadow: 0 2px 0 0 rgba(0, 0, 0, .08); }
+html body.pm:has(#classRoot) .cv-chip--ok { background: var(--cv-ok-bg); color: var(--cv-ok-ink); }
+html body.pm:has(#classRoot) .cv-chip--no { background: var(--cv-no-bg); color: var(--cv-no-ink); }
+html body.pm:has(#classRoot) .cv-chip--mot { background: var(--cv-mid-bg); color: var(--cv-mid-ink); }
+html body.pm:has(#classRoot) .cv-chip--free { background: var(--cv-free-bg); color: var(--cv-free-ink); }
+html body.pm:has(#classRoot) .cv-chip--sm { min-height: 24px; padding: 0 9px; font-size: .7rem; box-shadow: none; }
+html body.pm:has(#classRoot) .cv-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 11px; border-radius: 999px; font-size: .72rem; font-weight: 800; background: var(--cv-ok-bg); color: var(--cv-ok-ink); }
+html body.pm:has(#classRoot) .cv-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .8; }
+html body.pm:has(#classRoot) .cv-pill--none { background: var(--cv-none-bg); color: var(--cv-none-ink); }
+html body.pm:has(#classRoot) .cv-pill--free { background: var(--cv-free-bg); color: var(--cv-free-ink); }
+html body.pm:has(#classRoot) .cv-pill--tint { background: var(--pm-tint); color: var(--pm-violet); }
+html body.pm:has(#classRoot) .cv-pill--tint::before { display: none; }
+html body.pm:has(#classRoot) .cv-flag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; border-radius: 8px; font-size: .7rem; font-weight: 800; background: var(--cv-none-bg); color: var(--cv-none-ink); }
+html body.pm:has(#classRoot) .cv-flag--lo { background: var(--cv-no-bg); color: var(--cv-no-ink); }
+html body.pm:has(#classRoot) .cv-flag--mid { background: var(--cv-mid-bg); color: var(--cv-mid-ink); }
+html body.pm:has(#classRoot) .cv-flag--tint { background: var(--cv-free-bg); color: var(--cv-free-ink); }
+
+/* ------------------------------------------------------------- teacher UI --- */
+html body.pm:has(#classRoot) .cv-tabs { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 5px; }
+html body.pm:has(#classRoot) .cv-tab {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 20px 0 14px; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer;
+  color: var(--pm-key-ink); background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 14px; box-shadow: 0 4px 0 0 var(--pm-edge);
+  transition: transform .12s, box-shadow .12s, background-color .15s;
+}
+html body.pm:has(#classRoot) .cv-tab:hover { color: var(--pm-key-ink); background: var(--pm-tint); }
+html body.pm:has(#classRoot) .cv-tab:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .cv-tab.is-on, html body.pm:has(#classRoot) .cv-tab.is-on:hover { color: #fff; background: var(--pm-violet); border-color: var(--pm-violet-edge); box-shadow: 0 4px 0 0 var(--pm-violet-edge); }
+html body.pm:has(#classRoot) .cv-tab.is-on:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-violet-edge); }
+html body.pm:has(#classRoot) .cv-pane { min-width: 0; }
+html body.pm:has(#classRoot) .cv-pane.is-in { animation: cv-fade .3s ease-out backwards; }
+
+html body.pm:has(#classRoot) .cv-roster { --cols: minmax(230px, 1.8fr) minmax(150px, 1.1fr) 78px 78px 104px minmax(120px, .8fr) 22px; display: grid; gap: 12px; }
+html body.pm:has(#classRoot) .cv-head, html body.pm:has(#classRoot) .cv-row { display: grid; grid-template-columns: var(--cols); gap: 14px; align-items: center; }
+html body.pm:has(#classRoot) .cv-head { padding: 8px 18px 8px 14px; background: var(--pm-tint); border: 1.5px solid var(--pm-line); border-radius: 14px; box-shadow: 0 4px 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .cv-head > span:not(:first-child) { text-align: center; }
+html body.pm:has(#classRoot) .cv-sk { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; font: inherit; font-size: .74rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--pm-ink-2); background: transparent; border: 0; border-radius: 10px; cursor: pointer; transition: background-color .15s, color .15s; white-space: nowrap; }
+html body.pm:has(#classRoot) .cv-sk i { font-style: normal; display: inline-block; min-width: 10px; color: var(--pm-violet); }
+html body.pm:has(#classRoot) .cv-sk:not(.cv-sk--plain):hover { background: var(--pm-face); color: var(--pm-key-ink); }
+html body.pm:has(#classRoot) .cv-sk.is-on { color: var(--pm-violet); background: var(--pm-face); box-shadow: 0 2px 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .cv-sk--plain { cursor: default; }
+html body.pm:has(#classRoot) .cv-rows { display: grid; gap: 12px; }
+html body.pm:has(#classRoot) .cv-row {
+  position: relative; padding: 14px 18px 14px 14px; cursor: pointer;
+  background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 16px; box-shadow: 0 4px 0 0 var(--pm-edge);
+  transition: transform .12s, box-shadow .12s, background-color .15s, border-color .15s;
+  animation: cv-rise .42s calc(var(--i, 0) * 40ms) cubic-bezier(.2, .8, .3, 1) backwards;
+}
+html body.pm:has(#classRoot) .cv-row:hover { background: color-mix(in srgb, var(--pm-tint) 55%, var(--pm-face)); border-color: var(--pm-line-2); }
+html body.pm:has(#classRoot) .cv-row:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#classRoot) .cv-row:focus-visible { outline: 3px solid var(--pm-violet); outline-offset: 2px; }
+html body.pm:has(#classRoot) .cv-row.is-left > * { opacity: .6; }
+html body.pm:has(#classRoot) .cv-row:hover .cv-go { transform: translateX(4px); color: var(--pm-violet); }
+html body.pm:has(#classRoot) .cv-go { color: var(--pm-ink-2); display: grid; place-items: center; transition: transform .18s, color .18s; }
+html body.pm:has(#classRoot) .cv-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+html body.pm:has(#classRoot) .cv-who__t { min-width: 0; display: grid; gap: 5px; }
+html body.pm:has(#classRoot) .cv-who__t > b { font-size: 1rem; font-weight: 800; color: var(--pm-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body.pm:has(#classRoot) .cv-who__m { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+html body.pm:has(#classRoot) .cv-av { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; font-size: .86rem; font-weight: 800; color: #fff; letter-spacing: .02em; background: #5B2FB3; box-shadow: 0 3px 0 0 #2C1952; }
+html body.pm:has(#classRoot) .cv-av--l { background: #7BB403; box-shadow: 0 3px 0 0 #4F7A00; color: #1E1631; }
+html body.pm:has(#classRoot) .cv-av--g { background: #FFD23F; box-shadow: 0 3px 0 0 #C98600; color: #3B2A00; }
+html body.pm:has(#classRoot) .cv-av--o { background: #FF8A12; box-shadow: 0 3px 0 0 #C9520A; color: #2B1300; }
+html body.pm:has(#classRoot) .cv-av--sm { width: 30px; height: 30px; border-radius: 10px; font-size: .68rem; box-shadow: 0 2px 0 0 #2C1952; }
+html body.pm:has(#classRoot) .cv-av--lg { width: 58px; height: 58px; border-radius: 18px; font-size: 1.1rem; }
+html body.pm:has(#classRoot) .cv-cell { display: grid; justify-items: center; gap: 4px; text-align: center; min-width: 0; }
+html body.pm:has(#classRoot) .cv-cell small { font-size: .7rem; color: var(--pm-ink-2); font-weight: 600; }
+html body.pm:has(#classRoot) .cv-cell__v { font-size: 1.02rem; font-weight: 800; color: var(--pm-ink); font-variant-numeric: tabular-nums; }
+html body.pm:has(#classRoot) .cv-cell__v .is-none, html body.pm:has(#classRoot) .cv-cell__v.is-none { color: var(--pm-ink-2); opacity: .6; }
+html body.pm:has(#classRoot) .cv-of { color: var(--pm-ink-2); font-weight: 700; font-size: .78rem; }
+html body.pm:has(#classRoot) .cv-cell--att { grid-template-columns: 1fr; width: 100%; }
+html body.pm:has(#classRoot) .cv-meter { width: 100%; height: 10px; border-radius: 99px; background: var(--pm-track); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .1); overflow: hidden; }
+html body.pm:has(#classRoot) .cv-meter i { display: block; height: 100%; border-radius: 99px; background: var(--cv-none); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(0, 0, 0, .14); transform-origin: left; animation: cv-grow .8s cubic-bezier(.2, .8, .3, 1) backwards; }
+html body.pm:has(#classRoot) .cv-meter--hi i { background: var(--cv-ok); }
+html body.pm:has(#classRoot) .cv-meter--mid i { background: var(--cv-mid); }
+html body.pm:has(#classRoot) .cv-meter--lo i { background: var(--cv-no); }
+html body.pm:has(#classRoot) .cv-grade, html body.pm:has(#classRoot) .cv-left { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 32px; padding: 0 11px; border-radius: 11px; font-size: .95rem; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--cv-none-bg); color: var(--cv-none-ink); box-shadow: 0 2px 0 0 rgba(0, 0, 0, .08); }
+html body.pm:has(#classRoot) .cv-grade--hi, html body.pm:has(#classRoot) .cv-left--hi { background: var(--cv-ok-bg); color: var(--cv-ok-ink); }
+html body.pm:has(#classRoot) .cv-grade--mid, html body.pm:has(#classRoot) .cv-left--mid { background: var(--cv-mid-bg); color: var(--cv-mid-ink); }
+html body.pm:has(#classRoot) .cv-grade--lo, html body.pm:has(#classRoot) .cv-left--lo { background: var(--cv-no-bg); color: var(--cv-no-ink); }
+
+/* presence matrix */
+html body.pm:has(#classRoot) .cv-pm { display: grid; gap: 12px; }
+html body.pm:has(#classRoot) .cv-pm__scroll { overflow-x: auto; padding: 0 2px 8px; margin: 0 -2px; }
+html body.pm:has(#classRoot) .cv-pm__table { min-width: calc(214px + var(--n) * 82px + 84px); background: var(--pm-face); border: 1.5px solid var(--pm-line); border-radius: 18px; box-shadow: 0 4px 0 0 var(--pm-edge); overflow: hidden; }
+html body.pm:has(#classRoot) .cv-pm__h, html body.pm:has(#classRoot) .cv-pm__r { display: grid; grid-template-columns: 214px repeat(var(--n), minmax(82px, 1fr)) 84px; align-items: center; }
+html body.pm:has(#classRoot) .cv-pm__h { background: var(--pm-tint); border-bottom: 1.5px solid var(--pm-line); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--pm-ink-2); }
+html body.pm:has(#classRoot) .cv-pm__r { border-top: 1px solid var(--pm-line); transition: background-color .15s; }
+html body.pm:has(#classRoot) .cv-pm__h + .cv-pm__r { border-top: 0; }
+html body.pm:has(#classRoot) .cv-pm__r:not(.cv-pm__r--foot):hover { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+html body.pm:has(#classRoot) .cv-pm__r--foot { background: var(--pm-tint); border-top: 1.5px solid var(--pm-line); }
+html body.pm:has(#classRoot) .cv-pm__d, html body.pm:has(#classRoot) .cv-pm__s, html body.pm:has(#classRoot) .cv-pm__c, html body.pm:has(#classRoot) .cv-pm__n { padding: 10px 8px; display: grid; justify-items: center; align-content: center; gap: 2px; text-align: center; min-width: 0; }
+html body.pm:has(#classRoot) .cv-pm__d { justify-items: start; text-align: left; padding-left: 16px; position: sticky; left: 0; background: inherit; z-index: 1; }
+html body.pm:has(#classRoot) .cv-pm__h .cv-pm__d { background: var(--pm-tint); }
+html body.pm:has(#classRoot) .cv-pm__r .cv-pm__d { background: var(--pm-face); }
+html body.pm:has(#classRoot) .cv-pm__r--foot .cv-pm__d { background: var(--pm-tint); }
+html body.pm:has(#classRoot) .cv-pm__r:not(.cv-pm__r--foot):hover .cv-pm__d { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+html body.pm:has(#classRoot) .cv-pm__d b { font-size: .92rem; color: var(--pm-ink); font-weight: 800; letter-spacing: 0; text-transform: none; }
+html body.pm:has(#classRoot) .cv-pm__d small { font-size: .72rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--pm-ink-2); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body.pm:has(#classRoot) .cv-pm__s em { font-style: normal; font-size: .7rem; letter-spacing: 0; text-transform: none; font-weight: 700; color: var(--pm-ink); max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body.pm:has(#classRoot) .cv-pm__n { font-weight: 700; color: var(--pm-ink-2); font-size: .8rem; letter-spacing: 0; text-transform: none; }
+html body.pm:has(#classRoot) .cv-pm__n b { color: var(--pm-ink); font-size: 1rem; }
+html body.pm:has(#classRoot) .cv-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: .78rem; font-weight: 700; color: var(--pm-ink-2); }
+html body.pm:has(#classRoot) .cv-legend > span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* the old grade matrix and the old student notes live inside these frames */
+html body.pm:has(#classRoot) .cv-legacy .catalog-statsbar { display: none; }
+html body.pm:has(#classRoot) .cv-legacy .cs-sim-section__title { display: none; }
+html body.pm:has(#classRoot) .cv-legacy .cs-sim-section__head { justify-content: flex-end; }
+html body.pm:has(#classRoot) .cv-legacy .cs-sim-section { margin: 0; }
+html body.pm:has(#classRoot) .cv-legacy .catalog-wrap { margin: 0; }
+
+/* ------------------------------------------------------------ dialogs --- */
+.cv-ov { position: fixed; inset: 0; z-index: 9400; display: grid; place-items: center; padding: 16px; background: rgba(23, 12, 44, .5); backdrop-filter: blur(4px); opacity: 0; transition: opacity .18s; }
+.cv-ov.is-on { opacity: 1; }
+.cv-ov.is-out { opacity: 0; }
+.cv-dlg {
+  display: flex; flex-direction: column; width: min(680px, 100%); max-height: min(92vh, 860px); overflow: hidden;
+  background: var(--pm-face, #fff); color: var(--pm-ink, #1E1631); border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 24px; box-shadow: 0 6px 0 0 var(--pm-edge, #CFC6E3);
+  transform: translateY(14px) scale(.97); transition: transform .26s cubic-bezier(.2, 1.2, .3, 1);
+}
+.cv-ov.is-on .cv-dlg { transform: none; }
+.cv-dlg--report { width: min(620px, 100%); }
+.cv-dlg__head { display: flex; align-items: center; gap: 14px; padding: 18px 18px 16px 20px; border-bottom: 1.5px solid var(--pm-line, #DDD6EA); }
+.cv-dlg__t { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.cv-dlg__t h3 { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.cv-dlg__p { margin: 0; font-size: .86rem; line-height: 1.45; color: var(--pm-ink-2, #5B4F74); }
+.cv-dlg__ico { display: grid; flex: 0 0 auto; }
+.cv-dlg__body { padding: 18px 20px; overflow-y: auto; display: grid; gap: 12px; align-content: start; overscroll-behavior: contain; }
+.cv-dlg__foot { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 14px 20px 18px; border-top: 1.5px solid var(--pm-line, #DDD6EA); background: var(--pm-paper, #F5F3FA); }
+.cv-dlg__h { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 1.02rem; font-weight: 800; }
+.cv-dlg__list { display: grid; gap: 8px; }
+.cv-minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.cv-mini { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 12px 6px 10px; background: var(--pm-face, #fff); border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 14px; box-shadow: 0 3px 0 0 var(--pm-edge, #CFC6E3); }
+.cv-mini b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cv-mini span { font-size: .72rem; font-weight: 800; color: var(--pm-ink, #1E1631); }
+.cv-mini small { font-size: .66rem; font-weight: 600; color: var(--pm-ink-2, #5B4F74); min-height: 1em; }
+.cv-mini--hi b { color: var(--cv-ok-ink); } .cv-mini--hi { box-shadow: 0 3px 0 0 var(--cv-ok-edge); }
+.cv-mini--mid b { color: var(--cv-mid-ink); } .cv-mini--mid { box-shadow: 0 3px 0 0 var(--cv-mid-edge); }
+.cv-mini--lo b { color: var(--cv-no-ink); } .cv-mini--lo { box-shadow: 0 3px 0 0 var(--cv-no-edge); }
+.cv-lab { font-size: .8rem; font-weight: 800; color: var(--pm-ink, #1E1631); margin-top: 4px; }
+.cv-sel { position: relative; }
+.cv-sel select, .cv-in, .cv-ta { width: 100%; font: inherit; font-size: .95rem; font-weight: 600; color: var(--pm-ink, #1E1631); background: var(--pm-face, #fff); border: 1.5px solid var(--pm-line-2, #C9BFE0); border-radius: 12px; outline: 0; transition: border-color .15s, box-shadow .15s; }
+.cv-sel select { appearance: none; min-height: 48px; padding: 0 44px 0 14px; cursor: pointer; }
+.cv-sel::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2.5px solid var(--pm-violet, #3F236E); border-bottom: 2.5px solid var(--pm-violet, #3F236E); transform: rotate(45deg); pointer-events: none; }
+.cv-in { min-height: 48px; padding: 0 14px; }
+.cv-ta { padding: 12px 14px; line-height: 1.55; resize: vertical; min-height: 220px; font-weight: 500; }
+.cv-sel select:focus, .cv-in:focus, .cv-ta:focus { border-color: var(--pm-violet, #3F236E); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pm-violet, #3F236E) 22%, transparent); }
+.cv-aud { display: flex; gap: 10px; }
+.cv-audk { flex: 1; min-height: 46px; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; color: var(--pm-key-ink, #3F236E); background: var(--pm-face, #fff); border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 14px; box-shadow: 0 4px 0 0 var(--pm-edge, #CFC6E3); transition: transform .12s, box-shadow .12s, background-color .15s; }
+.cv-audk:hover { background: var(--pm-tint, #EDE7F8); }
+.cv-audk:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge, #CFC6E3); }
+.cv-audk.is-on, .cv-audk.is-on:hover { color: #fff; background: var(--pm-violet, #3F236E); border-color: var(--pm-violet-edge, #1F1035); box-shadow: 0 4px 0 0 var(--pm-violet-edge, #1F1035); }
+.cv-audk.is-on:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-violet-edge, #1F1035); }
+
+/* ------------------------------------------------------------- motion --- */
+@keyframes cv-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes cv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cv-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cv-ring { from { opacity: 0; transform: rotate(-60deg) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes cv-pop { 0% { transform: scale(1); } 45% { transform: scale(1.14) rotate(-4deg); } 100% { transform: scale(1); } }
+@keyframes cv-hop { 0%, 86%, 100% { transform: translateY(0); } 92% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  html body.pm:has(#classRoot) .cv *, .cv-ov, .cv-dlg { animation: none !important; transition: none !important; }
+}
+
+/* ------------------------------------------------------------ responsive --- */
+@media (max-width: 1180px) {
+  html body.pm:has(#classRoot) .cv-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body.pm:has(#classRoot) .cv-head { display: none; }
+  html body.pm:has(#classRoot) .cv-row { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; padding-right: 40px; }
+  html body.pm:has(#classRoot) .cv-who { grid-column: 1 / -1; }
+  html body.pm:has(#classRoot) .cv-cell { justify-items: start; text-align: left; }
+  html body.pm:has(#classRoot) .cv-cell::before { content: attr(data-l); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pm-ink-2); }
+  html body.pm:has(#classRoot) .cv-cell--att { grid-column: span 2; }
+  html body.pm:has(#classRoot) .cv-cell--dots { grid-column: span 2; }
+  html body.pm:has(#classRoot) .cv-go { position: absolute; right: 12px; top: 22px; }
+}
+@media (max-width: 640px) {
+  html body.pm:has(#classRoot) .cv { gap: 14px; }
+  html body.pm:has(#classRoot) .cv-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 18px 16px 20px; gap: 6px; }
+  html body.pm:has(#classRoot) .cv-hero__owl { width: 104px; height: 104px; }
+  html body.pm:has(#classRoot) .cv-hero__chips { justify-content: center; }
+  html body.pm:has(#classRoot) .cv-bar { padding: 14px; }
+  html body.pm:has(#classRoot) .cv-bar__keys { width: 100%; }
+  html body.pm:has(#classRoot) .cv-bar__keys .cv-key { flex: 1 1 0; padding: 0 12px; }
+  html body.pm:has(#classRoot) .cv-figs { gap: 10px; }
+  html body.pm:has(#classRoot) .cv-fig { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+  html body.pm:has(#classRoot) .cv-fig__val { font-size: 1.7rem; }
+  html body.pm:has(#classRoot) .cv-ring { width: 56px; height: 56px; }
+  html body.pm:has(#classRoot) .cv-ring > span { width: 43px; height: 43px; }
+  html body.pm:has(#classRoot) .cv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 14px; }
+  html body.pm:has(#classRoot) .cv-cell--att, html body.pm:has(#classRoot) .cv-cell--dots { grid-column: 1 / -1; }
+  html body.pm:has(#classRoot) .cv-strip__lbl { margin-left: 0; width: 100%; padding: 4px 0 0; }
+  html body.pm:has(#classRoot) .cv-les { gap: 10px; padding: 10px 12px 10px 10px; }
+  html body.pm:has(#classRoot) .cv-tab { flex: 1 1 0; justify-content: center; padding: 0 10px; }
+  html body.pm:has(#classRoot) .cv-tab img { display: none; }
+  .cv-ov { padding: 0; align-items: end; }
+  .cv-dlg { width: 100%; max-height: 94vh; border-radius: 24px 24px 0 0; }
+  .cv-minis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cv-dlg__foot .cv-key { flex: 1 1 0; }
+}
+
+/* Note tab: the older grades table, brought to the colours of the cards (it showed near-black cells in the dark theme) */
+html body.pm:has(#classRoot) .cv-legacy .catalog-row { background: transparent; }
+html body.pm:has(#classRoot) .cv-legacy .catalog-td--grade { background: var(--pm-face); }
+html body.pm:has(#classRoot) .cv-legacy .catalog-td--hi { background: var(--cv-ok-bg); color: var(--cv-ok-ink); }
+html body.pm:has(#classRoot) .cv-legacy .catalog-td--lo { background: var(--cv-no-bg); color: var(--cv-no-ink); }
+html body.pm:has(#classRoot) .cv-legacy .catalog-td--mid { background: var(--cv-mid-bg); color: var(--cv-mid-ink); }

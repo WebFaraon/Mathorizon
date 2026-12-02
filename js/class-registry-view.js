@@ -47,9 +47,9 @@
     try {
       const gid = cls.reg_group_id;
       const [g, st, ls, mem, lnk] = await Promise.all([
-        sb.from('reg_groups').select('id, workbook_id, sheet_id, tab, state, format_size, synced_at, content_hash').eq('id', gid).maybeSingle(),
-        fetchAll(() => sb.from('reg_students').select('col, name, status, manager').eq('group_id', gid).order('col', { ascending: true })),
-        fetchAll(() => sb.from('reg_lessons').select('row_no, iso, marks').eq('group_id', gid).order('row_no', { ascending: true })),
+        sb.from('reg_groups').select('id, workbook_id, sheet_id, tab, state, format_size, synced_at, content_hash, price, mode').eq('id', gid).maybeSingle(),
+        fetchAll(() => sb.from('reg_students').select('col, name, status, manager, sold').eq('group_id', gid).order('col', { ascending: true })),
+        fetchAll(() => sb.from('reg_lessons').select('row_no, iso, marks, topic').eq('group_id', gid).order('row_no', { ascending: true })),
         sb.from('class_members').select('student_id, student_name, joined_at').eq('class_id', cls.id),
         sb.from('class_member_links').select('student_id, reg_student_name').eq('class_id', cls.id)
       ]);
@@ -68,6 +68,7 @@
       const memberByName = new Map();
       members.forEach(m => { if (m.reg_student_name) memberByName.set(plain(m.reg_student_name), m); });
 
+      const price = g.data.price == null ? 0 : Number(g.data.price);
       let presentAll = 0, markedAll = 0;
       const students = st.map(s => {
         const status = STATUS[plain(s.status)] || STATUS.activ;
@@ -82,6 +83,12 @@
           col: s.col, name: s.name, status, manager: s.manager || '',
           first: marked.length ? marked[0].iso : null, last: marked.length ? marked[marked.length - 1].iso : null,
           present: p, marked: tot, rate: tot ? Math.round(p / tot * 100) : null, absentLastTwo,
+          absent: tot - p, sold: s.sold == null ? null : Number(s.sold),
+          /* paid lessons still to take (sold / price per lesson) or, when the balance is negative, lessons not yet paid for; null when the price is unknown */
+          left: price > 0 && s.sold != null && Number(s.sold) >= 0 ? Math.floor(Number(s.sold) / price + 1e-9) : (price > 0 && s.sold != null ? 0 : null),
+          owed: price > 0 && s.sold != null && Number(s.sold) < 0 ? Math.ceil(-Number(s.sold) / price - 1e-9) : 0,
+          trial: /^ora de proba/.test(plain(s.status)),
+          marks: held.map(l => (l.marks || {})[s.col] || null),
           member: m
         };
       });
@@ -98,6 +105,8 @@
         stamp: (g.data.synced_at || '') + '|' + (g.data.content_hash || ''),
         url, students, loose, enrolled,
         lessons: { count: held.length, lastDate: held.length ? held[held.length - 1].iso : null },
+        lessonList: held.map(l => ({ iso: l.iso, topic: (l.topic || '').trim() || null, marks: l.marks || {} })),
+        mode: g.data.mode || null,
         rate: markedAll ? Math.round(presentAll / markedAll * 100) : null,
         presentPerLesson,
         freeNames: students.filter(s => s.status.enrolled && !s.member).map(s => s.name)

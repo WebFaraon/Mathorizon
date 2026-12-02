@@ -189,6 +189,46 @@ orar = svg(
     line('M45 45V38.5', V1, 3.4) + line('M45 45L50 48', ORG, 3.4) + fill('<circle cx="45" cy="45" r="2"/>', V1) +
     spark(57, 14, VL, 0.9))
 
-for name, body in (('lectie', lectie), ('orar', orar), ('nivel', nivel), ('teme', teme), ('simulari', simulari), ('matematica', mat), ('plus', plus), ('sablon', sablon), ('prezenta', prezenta), ('elevi-ora', elevi_ora), ('medie', medie), ('marime', marime), ('format', format_), ('mesaje', mesaje), ('tip-text', tip_text), ('tip-pdf', tip_pdf), ('tip-imagini', tip_imagini), ('tip-ai', tip_ai)):
+ROSE, ROSEE = '#F0466E', '#B4254A'
+
+# Catalog: a gradebook (violet cover, spine rings, a white label with lines), a gold bookmark and a lime check badge
+catalog = svg(
+    sh('<rect x="10" y="6" width="42" height="52" rx="9"/>', V2, VE) +
+    fill('<rect x="10" y="6" width="9" height="52" rx="4.5"/>', V1) +
+    ''.join(fill('<circle cx="14.5" cy="%g" r="2.1"/>' % y, VL) for y in (17, 29, 41, 52)) +
+    fill('<rect x="25" y="15" width="21" height="20" rx="4"/>', WH) +
+    line('M29.5 22h12', LAV, 3.2) + line('M29.5 29h8', LAV, 3.2) +
+    '<path d="M38 6h9v14l-4.5-3.4L38 20Z" fill="%s" transform="translate(0 2)"/>' % GOLDE +
+    '<path d="M38 6h9v14l-4.5-3.4L38 20Z" fill="%s"/>' % GOLD +
+    sh('<circle cx="46" cy="46" r="12.5"/>', LIME, LIMEE, 3) + line('M40 46l4.6 4.6L52.5 41', '#fff', 4.2) + spark(8, 8, VL, 0.9))
+
+# Absente: a calendar sheet with two ticked days and a rose cross badge
+absente = svg(
+    sh('<rect x="7" y="11" width="46" height="46" rx="9"/>', WH, WHE) +
+    fill('<path d="M7 24V20a9 9 0 0 1 9-9h28a9 9 0 0 1 9 9v4Z"/>', V2) +
+    fill('<rect x="17" y="5" width="5" height="12" rx="2.5"/>', V1) + fill('<rect x="38" y="5" width="5" height="12" rx="2.5"/>', V1) +
+    ''.join(fill('<rect x="%g" y="%g" width="7" height="6.5" rx="2"/>' % (x, y), c) for x, y, c in [(13, 30, LAV), (25, 30, LAV), (13, 41, LAV), (25, 41, LAV), (37, 30, LAV)]) +
+    sh('<circle cx="47" cy="46" r="13"/>', ROSE, ROSEE, 3) + line('M41.5 40.5l11 11M52.5 40.5l-11 11', '#fff', 4.2) + spark(57, 8, VL, 0.9))
+
+# Lectii ramase: three fanned lesson tickets (violet, gold, lime) with a notch on each side and a clock on the top one
+def ticket(color, edge, rot, dx=0, dy=0):
+    d = 'M12 18H52A5 5 0 0 1 57 23V29A5 5 0 0 0 57 39V45A5 5 0 0 1 52 50H12A5 5 0 0 1 7 45V39A5 5 0 0 0 7 29V23A5 5 0 0 1 12 18Z'
+    return '<g transform="translate(%g %g) rotate(%g 32 34)">%s%s</g>' % (dx, dy, rot, sh('<path d="%s"/>' % d, color, edge, 3), '')
+lectii_ramase = svg(
+    ticket(LIME, LIMEE, -14, -2, -2) + ticket(GOLD, GOLDE, 9, 2, -3) + ticket(V2, VE, -2, 0, 4) +
+    fill('<circle cx="32" cy="38" r="9.5"/>', WH) + line('M32 38V32', V1, 3) + line('M32 38l4.4 2.6', ORG, 3) + fill('<circle cx="32" cy="38" r="1.7"/>', V1) +
+    line('M13 31h8', VL, 2.6) + line('M43 45h8', VL, 2.6) + spark(56, 10, VL, 0.9))
+
+# Raport: a sheet with a rising bar chart and a lime paper plane badge (send)
+raport = svg(
+    sh('<rect x="7" y="8" width="44" height="50" rx="9"/>', WH, WHE) +
+    line('M15 19h20', LAV, 3.4) + line('M15 26h12', LAV, 3.4) +
+    sh('<rect x="14" y="42" width="7" height="9" rx="2.6"/>', V3, VE, 2) +
+    sh('<rect x="25" y="36" width="7" height="15" rx="2.6"/>', GOLD, GOLDE, 2) +
+    sh('<rect x="36" y="30" width="7" height="21" rx="2.6"/>', LIME, LIMEE, 2) +
+    sh('<circle cx="48" cy="17" r="13"/>', V2, VE, 3) +
+    '<path d="M41 17L55 11L51 24L47 19.5Z" fill="#fff"/><path d="M47 19.5L55 11L49.5 20.5Z" fill="%s"/>' % LAV + spark(8, 4, VL, 0.8))
+
+for name, body in (('catalog', catalog), ('absente', absente), ('lectii-ramase', lectii_ramase), ('raport', raport), ('lectie', lectie), ('orar', orar), ('nivel', nivel), ('teme', teme), ('simulari', simulari), ('matematica', mat), ('plus', plus), ('sablon', sablon), ('prezenta', prezenta), ('elevi-ora', elevi_ora), ('medie', medie), ('marime', marime), ('format', format_), ('mesaje', mesaje), ('tip-text', tip_text), ('tip-pdf', tip_pdf), ('tip-imagini', tip_imagini), ('tip-ai', tip_ai)):
     open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8').write(body)
     print(name + '.svg')
