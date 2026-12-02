@@ -376,6 +376,9 @@
     try { document.dispatchEvent(new CustomEvent('tn:finish', { detail: { link: linkCode, cls: S.cls, name: S.name, contact: S.contact, answers: S.ans.slice(), seconds: seconds, result: r } })); } catch (e) { /* ignore */ }
   }
 
+  /* points can be fractional (0.75): shown with a comma and at most two decimals */
+  function pt(n) { return String(Math.round(n * 100) / 100).replace('.', ','); }
+
   function show(r, seconds, timeUp) {
     $('tnResName').textContent = S.name ? 'Rezultatul lui ' + S.name : 'Rezultatul tău';
     $('tnResT').textContent = timeUp ? 'Timpul a expirat' : 'Testul e gata!';
@@ -391,13 +394,13 @@
       recs.innerHTML = '<li class="tn-empty">Aici apar recomandările, pe baza răspunsurilor.</li>';
     } else {
       countUp($('tnGrade'), r.grade, 800);
-      $('tnPoints').textContent = r.points + ' din ' + r.max + ' puncte';
+      $('tnPoints').textContent = pt(r.points) + ' din ' + pt(r.max) + ' puncte';
       $('tnLevel').textContent = r.level;
       $('tnLevelSub').textContent = r.levelSub || '';
       $('tnResSum').textContent = r.grade >= 8 ? 'Foarte bine! Ai o bază solidă.' : r.grade >= 5 ? 'Ai o bază bună și lucruri de fixat.' : 'Am aflat de unde începem. E un început bun.';
       topics.innerHTML = r.topics.map(function (t) {
         var pc = t.max ? Math.round(100 * t.got / t.max) : 0;
-        return '<li><div class="tn-topic__t"><b>' + esc(t.name) + '</b><span>' + t.got + ' din ' + t.max + '</span></div><div class="tn-bar"><i style="width:' + pc + '%"></i></div></li>';
+        return '<li><div class="tn-topic__t"><b>' + esc(t.name) + '</b><span>' + pt(t.got) + ' din ' + pt(t.max) + '</span></div><div class="tn-bar"><i style="width:' + pc + '%"></i></div></li>';
       }).join('');
       recs.innerHTML = r.recs.map(function (x, n) {
         return '<li><span class="tn-rec__n">' + (n + 1) + '</span><div><b>' + esc(x.title) + '</b><span>' + esc(x.text) + '</span></div></li>';
@@ -412,7 +415,7 @@
   function send(r, seconds) {
     var box = $('tnSent'); if (!box) return;
     if (!r || (DEMO && !params.has('trimite'))) { box.hidden = true; return; }
-    var payload = { cls: S.cls, name: S.name, contact: S.contact, grade: r.grade, points: r.points, max: r.max, level: r.level, levelSub: r.levelSub || '',
+    var payload = { cls: S.cls, name: S.name, contact: S.contact, grade: r.grade, points: Math.round(r.points * 100) / 100, max: r.max, level: r.level, levelSub: r.levelSub || '',
       seconds: seconds, topics: r.topics || [], recs: r.recs || [], answers: S.ans.map(function (a) { return String(a == null ? '' : a).slice(0, 80); }) };
     function say(cls, html) { box.hidden = false; box.className = 'tn-sent ' + cls; box.innerHTML = html; }
     function attempt() {

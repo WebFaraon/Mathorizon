@@ -1,57 +1,67 @@
 /* ============================================================
-   Teorema: banca testului de nivel (test-nivel.html), pornită 2026-12-02
+   Teorema: banca testului de nivel (test-nivel.html), pornită 2026-12-02, refăcută pe manualele clasei a 5-a și a 6-a
    ============================================================
-   Se citește înainte de js/test-nivel.js și pune în `window.TeoremaTestBank` cele trei cârlige pe care le cere pagina:
+   Se citește înainte de js/test-nivel.js și pune în `window.TeoremaTestBank` cele patru cârlige pe care le cere pagina:
      ready(cls)               -> true dacă există test pentru clasa respectivă
      questions(cls)           -> cele 8 exerciții ale clasei
      score(questions, answers)-> { grade, points, max, level, levelSub, topics, recs }
 
-   Acum există doar clasa a 7-a (clasa pilot). Textele exercițiilor și ale recomandărilor sunt scrise de AI și NU sunt validate
-   de profesori: trebuie citite înainte să se dea testul elevilor. Cum se adaugă o clasă: o intrare nouă în `BANK` (8 exerciții,
-   greutăți care dau 10 puncte, de la ușor la greu) și numărul clasei în `ready`.
+   Acum există doar testul pentru clasa a 7-a (clasa pilot). Un elev care intră în clasa a 7-a e testat pe ce a învățat în clasa a 5-a
+   și a 6-a (cuprinsul manualelor oficiale din Republica Moldova, dat de fondator). Textele exercițiilor și ale recomandărilor sunt scrise
+   de AI și NU sunt validate de profesori: trebuie citite înainte să se dea testul elevilor.
 
-   Greutățile: șase exerciții de câte 1 punct și două de câte 2 (cele mai grele, la sfârșit) = 10 puncte. Nota e punctele, rotunjite,
-   între 1 și 10. NIVELUL GRUPEI se alege din notă (tabelul `BANDS`): e o PROPUNERE, o confirmă afacerea.
+   Cum e construit testul (decis cu fondatorul):
+     exercițiile 1 și 2: ușoare, 2,5 puncte fiecare. Cine le face pe amândouă are 5 garantat;
+     exercițiile 3 până la 6: medii, 0,75 puncte fiecare, nota ajunge între 6 și 8;
+     exercițiile 7 și 8: cele mai grele, 1 punct fiecare. Cine le face are 9 sau 10 și e bun pentru grupe de nivel 8-9 sau 9-10.
+   Total 10 puncte. Nota = punctele rotunjite, între 1 și 10. Exercițiile din a doua jumătate cer mai mulți pași de calcul pe caiet
+   (testul are 50 de minute). Răspunsul e un singur număr, fără punctaj parțial.
+   Nivelul grupei se alege din notă (tabelul `BANDS`): e o PROPUNERE, o confirmă afacerea.
+   Cum se adaugă o clasă: o intrare nouă în `BANK` (8 exerciții, aceleași greutăți) și completarea `check-test-nivel.mjs`.
    ============================================================ */
 (function (root) {
   'use strict';
 
   var sup = function (b, e) { return b + '<sup>' + e + '</sup>'; };
+  var W = [2.5, 2.5, 0.75, 0.75, 0.75, 0.75, 1, 1];
 
-  /* type: 'number' (se scrie un număr) sau 'choice' (varianta corectă are id-ul din `answer`) */
+  /* type: 'number' (se scrie un număr) sau 'choice' (varianta corectă are id-ul din `answer`).
+     ref = unde se găsește materia în manuale (clasa, capitolul și paragraful din cuprins) */
   var BANK = {
     7: [
-      { topic: 'Ordinea operațiilor', w: 1, type: 'number', answer: '3',
-        html: 'Calculează: <b>20 − 4 · (3 + 2) + 18 : 6</b>.' },
-      { topic: 'Fracții', w: 1, type: 'choice', answer: 'b',
-        html: 'Cât este <b>2/3 + 3/4</b>?',
-        options: [['a', '5/7'], ['b', '17/12'], ['c', '5/12'], ['d', '1 și 1/2']] },
-      { topic: 'Procente', w: 1, type: 'number', answer: '204',
-        html: 'Un tricou costă <b>240 de lei</b>. Prețul lui scade cu <b>15%</b>. Câți lei costă tricoul după reducere?' },
-      { topic: 'Numere întregi', w: 1, type: 'number', answer: '15',
-        html: 'Calculează: <b>(−3) · (−4) − 18 : (−6)</b>.' },
-      { topic: 'Ecuații', w: 1, type: 'number', answer: '17',
-        html: 'Rezolvă ecuația <b>3(x − 4) = 2x + 5</b>. Cât este <b>x</b>?' },
-      { topic: 'Puteri', w: 1, type: 'number', answer: '8',
-        html: 'Calculează: <b>' + sup('2', '6') + ' · ' + sup('4', '3') + ' : ' + sup('8', '3') + '</b>.' },
-      { topic: 'Probleme cu fracții', w: 2, type: 'number', answer: '300',
-        html: 'Ana a citit în prima zi <b>2/5</b> dintr-o carte, iar a doua zi <b>1/3</b> din ce rămăsese. Acum mai are de citit <b>120 de pagini</b>. Câte pagini are cartea?' },
-      { topic: 'Geometrie', w: 2, type: 'choice', answer: 'c',
-        html: 'În triunghiul <b>ABC</b>, măsura unghiului <b>A</b> este <b>60°</b>, iar unghiul <b>B</b> este de două ori mai mare decât unghiul <b>C</b>. Cât este măsura unghiului <b>B</b>?',
-        options: [['a', '60°'], ['b', '120°'], ['c', '80°'], ['d', '40°']] }
+      { topic: 'Calcul cu numere naturale', type: 'number', answer: '36',
+        ref: 'manualul clasei a 5-a, Capitolul 1, §5 și §7 (puterile și ordinea efectuării operațiilor)',
+        tip: 'Întâi parantezele, apoi puterile, apoi înmulțirea și împărțirea (de la stânga la dreapta), la urmă adunarea și scăderea. Scrie fiecare pas pe rând.',
+        html: 'Calculează: <b>(' + sup('2', '5') + ' + 3 · 14) : 2 − ' + sup('5', '2') + ' + 4 · (36 : 9 + 2)</b>.' },
+      { topic: 'Fracții și numere zecimale', type: 'number', answer: '8.5',
+        ref: 'manualul clasei a 5-a, Capitolul 4 (Fracții) și Capitolul 5 (Numere zecimale)',
+        tip: 'Calculează 3/4 din 12, apoi împarte zecimalele (1,2 : 0,4 = 12 : 4) și abia la urmă adună și scade. Răspunsul poate avea virgulă.',
+        html: 'Calculează: <b>3/4 · 12 + 2,5 − 1,2 : 0,4</b>.' },
+      { topic: 'Divisibilitate', type: 'number', answer: '6',
+        ref: 'manualul clasei a 6-a, Capitolul 1, §2 (divizibilitate, cel mai mare divizor comun)',
+        tip: 'Latura celei mai mari parcele pătrate este cel mai mare divizor comun al lui 84 și 126. Apoi vezi câte laturi încap pe fiecare dimensiune.',
+        html: 'Un teren dreptunghiular are lungimea <b>126 m</b> și lățimea <b>84 m</b>. El trebuie împărțit în parcele pătrate egale, cât mai mari, fără să rămână teren. Câte parcele se obțin?' },
+      { topic: 'Rapoarte', type: 'number', answer: '28',
+        ref: 'manualul clasei a 6-a, Capitolul 4, §1 și §2 (rapoarte și proporții)',
+        tip: 'Dacă raportul e 3 la 5, împarte suma în 3 + 5 = 8 părți egale. Află cât e o parte, apoi diferența dintre cele două numere este de 2 părți.',
+        html: 'Lungimile a două segmente sunt în raportul <b>3/5</b>, iar suma lor este <b>112 cm</b>. Cu câți centimetri este mai lung segmentul mai mare?' },
+      { topic: 'Numere întregi și ecuații', type: 'number', answer: '31',
+        ref: 'manualul clasei a 6-a, Capitolul 2, §5 până la §8 (înmulțirea numerelor întregi și ecuațiile în mulțimea ℤ)',
+        tip: 'Desfaci parantezele cu atenție la semne, aduni termenii cu x într-o parte și numerele în cealaltă, apoi împarți la numărul din fața lui x.',
+        html: 'Rezolvă în mulțimea numerelor întregi ecuația <b>3 · (x − 4) − 2 · (x + 1) = (−5) · (−2) + 7</b>. Cât este <b>x</b>?' },
+      { topic: 'Unghiuri', type: 'number', answer: '132',
+        ref: 'manualul clasei a 6-a, Capitolul 5, §2 (unghiuri, unghiuri adiacente și suplementare)',
+        tip: 'Două unghiuri adiacente suplementare au suma 180°. Notează unghiul mic cu y, scrie pe celălalt cu y și rezolvă ecuația.',
+        html: 'Unghiurile <b>AOB</b> și <b>BOC</b> sunt adiacente și suplementare. Măsura unghiului <b>AOB</b> este cu <b>36°</b> mai mare decât dublul măsurii unghiului <b>BOC</b>. Cât este măsura unghiului <b>AOB</b>, în grade?' },
+      { topic: 'Fracții și procente', type: 'number', answer: '3000',
+        ref: 'manualul clasei a 5-a, Capitolul 4, §5 (aflarea unei fracții dintr-un număr) și manualul clasei a 6-a, Capitolul 4, §5 și §6 (procente)',
+        tip: 'Notează suma totală cu un număr necunoscut (sau cu 100%). Scade pe rând ce s-a cheltuit: întâi 2/5, apoi 30% din ce a rămas. Restul de 1260 de lei e partea rămasă.',
+        html: 'Un grup de elevi a cheltuit în excursie <b>2/5</b> din banii strânși pe transport, <b>30%</b> din restul banilor pe masă, iar ultimii <b>1260 de lei</b> pe bilete. Câți lei au strâns în total?' },
+      { topic: 'Volum și unități de măsură', type: 'number', answer: '24',
+        ref: 'manualul clasei a 5-a, Capitolul 7, §3 (unități de măsură pentru volum) și manualul clasei a 6-a, Capitolul 5, §5 (corpuri geometrice)',
+        tip: 'Află înălțimea apei acum și înălțimea dorită, apoi diferența. Volumul adăugat este lungime · lățime · diferența de înălțime, în cm³. Un litru este 1 dm³ = 1000 cm³.',
+        html: 'Un acvariu în formă de paralelipiped dreptunghic are baza cu dimensiunile <b>80 cm</b> și <b>40 cm</b> și înălțimea <b>50 cm</b>. Apa din el ajunge la <b>3/4</b> din înălțime. Câți litri de apă trebuie turnați ca nivelul apei să ajungă la <b>90%</b> din înălțime?' }
     ]
-  };
-
-  /* ce spune testul când un subiect a fost greșit */
-  var HINTS = {
-    'Ordinea operațiilor': 'Întâi parantezele, apoi puterile, apoi înmulțirea și împărțirea (de la stânga la dreapta), la urmă adunarea și scăderea.',
-    'Fracții': 'Ca să aduni fracții, le aduci la același numitor: 2/3 + 3/4 = 8/12 + 9/12.',
-    'Procente': 'Un procent înseamnă o sutime. Ca să afli 15% din 240, calculezi 240 · 15 : 100, apoi scazi rezultatul din preț.',
-    'Numere întregi': 'La înmulțire și împărțire, minus cu minus dă plus, iar plus cu minus dă minus. Ține minte semnul fiecărui rezultat.',
-    'Ecuații': 'Desfaci parantezele, strângi termenii cu x într-o parte și numerele în cealaltă, apoi împarți la numărul din fața lui x.',
-    'Puteri': 'Aduci toate puterile la aceeași bază. La înmulțire exponenții se adună, la împărțire se scad.',
-    'Probleme cu fracții': 'Desenează cartea ca o bară. Află ce parte a rămas, apoi cât valorează o parte, din cele 120 de pagini.',
-    'Geometrie': 'Suma unghiurilor unui triunghi este 180°. Scrie ce știi ca ecuație și rezolv-o.'
   };
 
   /* nota -> nivelul grupei (registrul are: Repetat, 4-5, 5-6, 6-7, 7-8, 8-9, 9-10). PROPUNERE, de confirmat. */
@@ -64,10 +74,10 @@
     { min: 0, level: '4-5', sub: 'începem de la bază, pas cu pas' }
   ];
 
-  /* un număr scris de elev: "204", "204 lei", "17,0", "x = 17", "−3" */
+  /* un număr scris de elev: "204", "204 lei", "17,0", "x = 17", "−3", "24 litri" */
   function num(v) {
     var s = String(v == null ? '' : v).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(',', '.').replace(/^[a-z]=/, '');
-    var m = /^(-?\d+(?:\.\d+)?)(?:lei|cm|pagini|grade|°)?$/.exec(s);
+    var m = /^(-?\d+(?:\.\d+)?)(?:lei|cm|m|pagini|grade|°|l|litri|parcele|zile)?$/.exec(s);
     return m ? parseFloat(m[1]) : NaN;
   }
   function right(q, a) {
@@ -81,7 +91,7 @@
     questions: function (cls) {
       return (BANK[cls] || []).map(function (d, i) {
         return {
-          id: 'c' + cls + 'q' + (i + 1), topic: d.topic, html: d.html, type: d.type, points: d.w, answer: d.answer,
+          id: 'c' + cls + 'q' + (i + 1), topic: d.topic, html: d.html, type: d.type, points: W[i], answer: d.answer, ref: d.ref, tip: d.tip,
           options: (d.options || []).map(function (o) { return { id: o[0], html: o[1] }; })
         };
       });
@@ -91,19 +101,20 @@
       qs.forEach(function (q, i) {
         var ok = right(q, ans[i]);
         max += q.points; if (ok) pts += q.points;
-        if (!by[q.topic]) { by[q.topic] = { name: q.topic, got: 0, max: 0 }; order.push(q.topic); }
+        if (!by[q.topic]) { by[q.topic] = { name: q.topic, got: 0, max: 0, ref: q.ref, tip: q.tip }; order.push(q.topic); }
         by[q.topic].max += q.points; if (ok) by[q.topic].got += q.points;
       });
       var grade = Math.max(1, Math.min(10, Math.round(max ? pts / max * 10 : 0)));
       var band = BANDS.filter(function (b) { return grade >= b.min; })[0];
-      var topics = order.map(function (t) { return by[t]; });
-      var weak = topics.filter(function (t) { return t.got < t.max; }).sort(function (a, b) { return (a.got / a.max) - (b.got / b.max); });
-      var recs = weak.slice(0, 3).map(function (t) { return { title: 'Recapitulează: ' + t.name, text: HINTS[t.name] || 'Aici ai pierdut puncte. Începe cu lecțiile scurte din Învață.' }; });
+      var topics = order.map(function (t) { return { name: by[t].name, got: by[t].got, max: by[t].max }; });
+      var weak = order.map(function (t) { return by[t]; }).filter(function (t) { return t.got < t.max; })
+        .sort(function (a, b) { return (a.got / a.max) - (b.got / b.max) || b.max - a.max; });
+      var recs = weak.slice(0, 3).map(function (t) { return { title: 'Recapitulează: ' + t.name, text: (t.tip || 'Aici ai pierdut puncte.') + (t.ref ? ' Găsești materia în ' + t.ref + '.' : '') }; });
       if (!recs.length) recs.push({ title: 'Ești pe drum bun', text: 'Poți trece direct la exerciții mai grele și la simulări.' });
       recs.push({ title: 'Ia o grupă, ca să nu înveți singur', text: 'Un profesor te ajută unde te blochezi. Scrie-ne și îți găsim grupa potrivită.' });
       return { grade: grade, points: pts, max: max, level: 'Nivel ' + band.level, levelSub: band.sub, topics: topics, recs: recs };
     },
-    _bank: BANK, _bands: BANDS, _right: right, _num: num
+    _bank: BANK, _bands: BANDS, _weights: W, _right: right, _num: num
   };
 
   root.TeoremaTestBank = Bank;

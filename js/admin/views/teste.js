@@ -115,7 +115,7 @@
     return `<ul class="tt-topics">${rows.map((x, i) => {
       const mx = Number(x.max) || 0, pc = mx ? Math.round(100 * (Number(x.got) || 0) / mx) : 0;
       const k = pc >= 75 ? 'hi' : pc >= 40 ? 'mid' : 'lo';
-      return `<li><span>${esc(x.name)}</span><span class="tt-bar tt-bar--${k}" aria-hidden="true"><i style="--w:${pc}%;--d:${i * 90}ms"></i></span><span class="tt-bar__n">${esc(x.got)} din ${esc(x.max)}</span></li>`;
+      return `<li><span>${esc(x.name)}</span><span class="tt-bar tt-bar--${k}" aria-hidden="true"><i style="--w:${pc}%;--d:${i * 90}ms"></i></span><span class="tt-bar__n">${esc(pt(x.got))} din ${esc(pt(x.max))}</span></li>`;
     }).join('')}</ul>`;
   }
   function recsHTML(t) {
@@ -126,7 +126,7 @@
   function cardHTML(t, i) {
     const done = t.status === 'contactat';
     const who = t.student_name || 'Elev fără nume';
-    const meta = [t.level ? esc(t.level) : '', t.points != null && t.max_points != null ? esc(t.points) + ' din ' + esc(t.max_points) + ' puncte' : '', t.seconds != null ? 'timp ' + mmss(t.seconds) : ''].filter(Boolean).join(' · ');
+    const meta = [t.level ? esc(t.level) : '', t.points != null && t.max_points != null ? esc(pt(t.points)) + ' din ' + esc(pt(t.max_points)) + ' puncte' : '', t.seconds != null ? 'timp ' + mmss(t.seconds) : ''].filter(Boolean).join(' · ');
     const foot = done
       ? `<button type="button" class="ax-btn ax-btn--sm" data-mark="reopen" data-id="${t.id}">Redeschide</button>`
       : `<input class="ax-input tt-note" type="text" maxlength="400" placeholder="Notă după apel (opțional)" aria-label="Notă" data-note="${t.id}">
@@ -165,6 +165,7 @@
 
   /* ---- the new-link form: it is drawn once (it keeps what is typed), the rest of the page is redrawn around it ---- */
   const F = { name: '', cls: 0, phone: '' };
+  const pt = n => String(Math.round(Number(n) * 100) / 100).replace('.', ',');
   const cleanName = v => String(v || '').replace(/[^\p{L}\s'-]/gu, '').replace(/\s+/g, ' ').trim();
   const nameOk = v => cleanName(v).replace(/[^\p{L}]/gu, '').length >= 2;
   function formHTML() {
