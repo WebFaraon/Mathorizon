@@ -18,7 +18,7 @@
      exercițiile 7 și 8: cele mai grele, 1 punct fiecare. Cine le face are 9 sau 10 și e bun pentru grupe de nivel 8-9 sau 9-10.
    Total 10 puncte. Nota = punctele rotunjite, între 1 și 10. Exercițiile din a doua jumătate cer mai mulți pași de calcul pe caiet
    (testul are 50 de minute). Răspunsul e un singur număr, fără punctaj parțial.
-   Nivelul grupei se alege din notă (tabelul `BANDS`): e o PROPUNERE, o confirmă afacerea.
+   Nivelul grupei se alege din notă (tabelul `BANDS`), confirmat de fondator la 2026-12-02.
    Răspunsul e un număr; se acceptă și unitatea (lei, cm, km, ore, %, m², litri, grade). Exercițiile cu mai multe linii (ecuații, sisteme)
    le scriu cu `eq(...)`, fracțiile cu `fr(a, b)`, radicalii cu `rt(x)`.
    Cum se adaugă o clasă: o intrare nouă în `BANK` (8 exerciții, aceleași greutăți) și completarea `check-test-nivel.mjs`.
@@ -181,7 +181,7 @@
     ]
   };
 
-  /* nota -> nivelul grupei (registrul are: Repetat, 4-5, 5-6, 6-7, 7-8, 8-9, 9-10). PROPUNERE, de confirmat. */
+  /* nota -> nivelul grupei (registrul are: Repetat, 4-5, 5-6, 6-7, 7-8, 8-9, 9-10). confirmat de fondator la 2026-12-02. */
   var BANDS = [
     { min: 9, level: '9-10', sub: 'știi foarte bine materia, mergi pe subiecte grele' },
     { min: 8, level: '8-9', sub: 'ai o bază solidă' },
