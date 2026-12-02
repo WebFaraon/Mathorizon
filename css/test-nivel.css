@@ -277,3 +277,8 @@ html body.pm .sl-main .tn-cls.is-locked .tn-clsk[aria-pressed="false"] { opacity
 .tn-rt { white-space: nowrap; }
 .tn-rt__v { padding: 0 0.1em 0 0.06em; border-top: 0.075em solid currentColor; }
 .tn-q__body sup, .tn-q__body sub { line-height: 0; font-size: 0.7em; }
+
+/* matrice (paranteze) si determinant (bare verticale), pentru testul de nivel */
+.tn-mx { display: inline-grid; grid-template-columns: repeat(var(--c, 2), auto); gap: 4px 18px; padding: 4px 12px; margin: 0 4px; vertical-align: middle; border-left: 2px solid currentColor; border-right: 2px solid currentColor; border-radius: 10px; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.25; }
+.tn-mx--d { border-radius: 0; }
+.tn-mx > span { min-width: 1.2em; }

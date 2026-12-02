@@ -1,4 +1,4 @@
-// Verifică banca testului de nivel (js/test-nivel-banca.js), pentru fiecare clasă care are test (7, 8, 9, 10):
+// Verifică banca testului de nivel (js/test-nivel-banca.js), pentru fiecare clasă care are test (5 până la 12):
 // răspunsurile se recalculează independent, greutățile cer ce a hotărât fondatorul (2 ușoare = 5 garantat,
 // 4 medii între 6 și 8, 2 grele = 9 sau 10), formele de scriere ale unui răspuns, nota și nivelul de grupă pe tot intervalul,
 // fracțiile nu se scriu cu bară oblică, exercițiile și recomandările sunt complete.
@@ -18,6 +18,26 @@ const count = (lo, hi, f) => { let c = 0; for (let x = lo; x <= hi; x++) if (f(x
 
 // răspunsurile corecte, calculate aici cu alt cod decât textul din bancă
 const calc = {
+  5: [
+    () => 48000 - 2 * 6500 + 9000,
+    () => 2 * (125 + 80),
+    () => 200 - (6 * 14 + 4 * 9),
+    () => 480 - 480 / 8 * 3,
+    () => (560 + 120) / 2,
+    () => (14 * 60 + 20) - (8 * 60 + 45),
+    () => { const kg = 24 * 25, part = kg / 8 * 3; return part * 12 + (kg - part) * 9; },
+    () => { for (let a = 1; a < 500; a++) if (a + (a + 30) + 2 * a === 270) return 2 * a; return NaN; }
+  ],
+  6: [
+    () => (Math.pow(3, 4) - 5 * 12) * 2 + 100 / 25,
+    () => 45 / 3 * 2 + 40 / 5 * 3,
+    () => 4.25 * 8 - 12.6 / 4 + 0.35 * 20,
+    () => count(100, 999, x => x % 2 === 0 && x % 3 === 0 && x % 5 === 0),
+    () => { for (let a = 1; a < 90; a++) if (a + (a - 24) === 90) return a; return NaN; },
+    () => 150 * 80 / 100,
+    () => { for (let x = 1; x <= 1000; x++) if (Math.abs((x - x * 2 / 5) * (1 - 3 / 4) - 12) < 1e-9) return x; return NaN; },
+    () => { for (let a = 1; a < 100; a++) for (let p = 1; p < 100; p++) if (3 * a + 2 * p === 68 && 3 * a + 5 * p === 125) return p; return NaN; }
+  ],
   7: [
     () => (Math.pow(2, 5) + 3 * 14) / 2 - Math.pow(5, 2) + 4 * (36 / 9 + 2),
     () => 3 / 4 * 12 + 2.5 - 1.2 / 0.4,
@@ -57,21 +77,45 @@ const calc = {
     () => count(-100, 100, x => x * x - 4 * x - 12 <= 0),
     () => { const ap = Math.hypot(8, 12 / 2); return 4 * (12 * ap / 2); },
     () => 1 / (1 / 12 - 1 / 20)
+  ],
+  11: [
+    () => Math.log2(32) + Math.log(25) / Math.log(5) - Math.log10(10),
+    () => { const f = x => x * x + 3 * x; return f(3); },
+    () => Math.pow(Math.sin(Math.PI / 3), 2) + 4 * Math.cos(Math.PI / 3),
+    () => { for (let x = 1; x <= 100; x++) if (Math.abs(Math.sqrt(x + 11) - (x - 1)) < 1e-12) return x; return NaN; },
+    () => { for (let n = 2; n <= 50; n++) if (n * (n - 1) / 2 === 6) return n; return NaN; },
+    () => { for (let x = 7; x <= 200; x++) if (Math.abs(Math.log2(x - 2) + Math.log2(x - 6) - 5) < 1e-9) return x; return NaN; },
+    () => { let m = Infinity; for (let x = -50; x <= 50; x += 0.25) m = Math.min(m, 2 * x * x + 8 * x + 6); return m; },
+    () => { const q = Math.cbrt(108 / 4); return 4 * q; }
+  ],
+  12: [
+    () => 20 * 10 - 5 * 5,
+    () => { const f = x => x ** 3 - 2 * x * x + 1, h = 1e-4; return Math.round((f(2 + h) - f(2 - h)) / (2 * h) * 1e4) / 1e4; },
+    () => { const x = 1e9; return Math.round((16 * x * x + 3 * x - 1) / (x * x + 5) * 1e4) / 1e4; },
+    () => { const A = [[1, 2], [3, 1]], B_ = [[3, 1], [2, 4]]; return A[1][0] * B_[0][0] + A[1][1] * B_[1][0]; },
+    () => { let best = 0, bv = Infinity; for (let x = -20; x <= 20; x += 0.5) { const v = x * x - 5 * x + 3; if (v < bv) { bv = v; best = x; } } return best; },
+    () => { for (let x = -20; x <= 20; x += 0.5) { const y = 2 * x - 1; if (Math.abs(4 * x + 3 * y - 12) < 1e-9) return x; } return NaN; },
+    () => { const m = [[3, 1, 1], [1, 0, 2], [0, 2, 1]]; const d2 = (a, b, c, d) => a * d - b * c; return m[0][0] * d2(m[1][1], m[1][2], m[2][1], m[2][2]) - m[0][1] * d2(m[1][0], m[1][2], m[2][0], m[2][2]) + m[0][2] * d2(m[1][0], m[1][1], m[2][0], m[2][1]); },
+    () => { const bc = Math.hypot(6, 8), ad = 6 * 8 / bc; return Math.hypot(3.6, ad); }
   ]
 };
 // forme de scriere acceptate sau respinse, pe clasă: [exercițiul, răspunsul, acceptat?]
 const forms = {
+  5: [[0, '44000', true], [0, '44 000', true], [0, '4400', false], [1, '410 m', true], [1, '410', true], [2, '80 lei', true], [3, '300', true], [4, '340', true], [5, '335 minute', true], [5, '335 min', true], [5, '5 ore', false], [6, '6075 lei', true], [7, '120 lei', true], [7, '120', true]],
+  6: [[0, '46', true], [1, '54', true], [2, '37,85', true], [2, '37.85', true], [2, '3785', false], [3, '30', true], [4, '57°', true], [4, '57 grade', true], [5, '120 ari', true], [5, '120', true], [6, '80 lei', true], [7, '19 lei', true]],
   7: [[0, '36', true], [0, ' 36 ', true], [0, '35', false], [0, '', false], [1, '8,5', true], [1, '8.5', true], [1, '8,50', true], [1, '17/2', false], [1, '8', false],
       [2, '6', true], [2, '6 parcele', true], [3, '28 cm', true], [4, 'x = 31', true], [4, 'x=31', true], [4, '-31', false], [5, '132°', true], [5, '132 grade', true], [5, '48', false],
       [6, '3000 lei', true], [6, '3 000', true], [7, '24 litri', true], [7, '24 l', true], [7, '24000', false]],
   8: [[0, '-4', true], [0, '−4', true], [0, '4', false], [1, '84', true], [2, '14', true], [3, '80°', true], [4, '13', true], [5, '18 cm', true], [6, '9', true], [7, '180 km', true], [7, '180', true], [7, '18', false]],
   9: [[0, '-1', true], [0, '−1', true], [0, '1', false], [1, '7', true], [2, '13', true], [3, '-7', true], [4, '28', true], [5, '7,2', true], [5, '7.2 cm', true], [5, '72', false], [6, '12 cm', true], [7, '300 m²', true], [7, '300 m2', true]],
-  10: [[0, '5', true], [1, '7', true], [2, '1,5', true], [2, '1.5', true], [2, '3/2', false], [3, '65', true], [3, '65%', true], [3, '0,65', false], [4, '-4', true], [4, '−4', true], [5, '9', true], [6, '240 cm²', true], [6, '240 cm2', true], [7, '30 ore', true], [7, '30', true]]
+  10: [[0, '5', true], [1, '7', true], [2, '1,5', true], [2, '1.5', true], [2, '3/2', false], [3, '65', true], [3, '65%', true], [3, '0,65', false], [4, '-4', true], [4, '−4', true], [5, '9', true], [6, '240 cm²', true], [6, '240 cm2', true], [7, '30 ore', true], [7, '30', true]],
+  11: [[0, '6', true], [1, '18', true], [2, '2,75', true], [2, '2.75', true], [2, '11/4', false], [3, '5', true], [3, 'x=5', true], [3, '-2', false], [4, '4', true], [5, '10', true], [5, '-2', false], [6, '-2', true], [6, '−2', true], [6, '2', false], [7, '12', true]],
+  12: [[0, '175', true], [1, '4', true], [2, '16', true], [3, '11', true], [4, '2,5', true], [4, '2.5', true], [4, '5/2', false], [5, '1,5', true], [5, 'x = 1,5', true], [6, '-11', true], [6, '−11', true], [6, '11', false], [7, '6', true], [7, '6 cm', true]]
 };
 
 const classes = B.classes();
-ok(JSON.stringify(classes) === '[7,8,9,10]', 'clasele cu test: 7, 8, 9, 10 (găsit ' + JSON.stringify(classes) + ')');
-for (const c of [5, 6, 11, 12]) ok(B.ready(c) === false && B.questions(c).length === 0, `clasa ${c} nu are test`);
+ok(JSON.stringify(classes) === '[5,6,7,8,9,10,11,12]', 'clasele cu test: 5 până la 12 (găsit ' + JSON.stringify(classes) + ')');
+for (const c of [1, 4, 13]) ok(B.ready(c) === false && B.questions(c).length === 0, `clasa ${c} nu are test`);
 
 for (const cls of classes) {
   const qs = B.questions(cls), tag = `clasa ${cls}`;

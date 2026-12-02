@@ -6,10 +6,10 @@
      questions(cls)           -> cele 8 exerciții ale clasei
      score(questions, answers)-> { grade, points, max, level, levelSub, topics, recs }
 
-   Teste existente: clasa a 7-a, a 8-a, a 9-a și a 10-a. Un elev care intră într-o clasă e testat pe ce a învățat în clasa de dinainte
+   Teste existente: clasele a 5-a până la a 12-a. Un elev care intră într-o clasă e testat pe ce a învățat în clasa de dinainte
    (cuprinsul manualelor oficiale din Republica Moldova, dat de fondator): testul pentru clasa a 7-a se bazează pe manualele clasei a 5-a
    și a 6-a, cel pentru clasa a 8-a pe manualul clasei a 7-a, cel pentru a 9-a pe manualul clasei a 8-a, cel pentru a 10-a pe manualul clasei
-   a 9-a. Testele pentru clasele a 5-a, a 6-a, a 11-a și a 12-a nu există încă. Textele exercițiilor și ale recomandărilor sunt scrise
+   a 9-a; cel pentru a 5-a pe manualul clasei a 4-a, a 6-a pe a 5-a, a 11-a pe a 10-a, a 12-a pe a 11-a. Textele exercițiilor și ale recomandărilor sunt scrise
    de AI și NU sunt validate de profesori: trebuie citite înainte să se dea testul elevilor.
 
    Cum e construit testul (decis cu fondatorul):
@@ -32,6 +32,11 @@
   var rt = function (x) { return '<span class="tn-rt">√<span class="tn-rt__v">' + x + '</span></span>'; };
   var fr = function (a, b) { return '<span class="tn-fr"><span class="tn-fr__n">' + a + '</span><span class="tn-fr__d">' + b + '</span></span>'; };
   var eq = function (h) { return '<span class="tn-eq"><b>' + h + '</b></span>'; };
+  var sub = function (b, i) { return b + '<sub>' + i + '</sub>'; };
+  /* a matrix (round brackets) or, with kind 'd', a determinant (vertical bars); rows = array of arrays */
+  var mx = function (rows, kind) {
+    return '<span class="tn-mx' + (kind === 'd' ? ' tn-mx--d' : '') + '" style="--c:' + rows[0].length + '">' + rows.map(function (r) { return r.map(function (c) { return '<span>' + c + '</span>'; }).join(''); }).join('') + '</span>';
+  };
   var W = [2.5, 2.5, 0.75, 0.75, 0.75, 0.75, 1, 1];
 
   /* type: 'number' (se scrie un număr) sau 'choice' (varianta corectă are id-ul din `answer`).
@@ -178,6 +183,150 @@
         ref: 'manualul clasei a 9-a, Algebră, Capitolul 4, §3 și §5 (ecuații raționale, probleme cu ecuații)',
         tip: 'Într-o oră primul robinet umple o douăzecime din bazin, iar cele două împreună o douăsprezecime. Notează cu x orele celui de-al doilea, scrie ecuația cu numitori și rezolv-o.',
         html: 'Două robinete umplu împreună un bazin în <b>12 ore</b>. Primul robinet, singur, îl umple în <b>20 de ore</b>. În câte ore îl umple al doilea robinet, singur?' }
+    ],
+
+    /* clasa a 5-a: se testează materia clasei a 4-a (manualul clasei a 4-a, cuprinsul are lecții, nu paragrafe numerotate) */
+    5: [
+      { topic: 'Calcul cu numere naturale', type: 'number', answer: '44000',
+        ref: 'manualul clasei a 4-a, Capitolul 4 (înmulțirea cu un număr de o cifră) și Capitolul 3 (adunarea și scăderea numerelor mai mari decât 10 000)',
+        tip: 'Înmulțirea se face înaintea adunării și scăderii. Calculează întâi 2 · 6 500, apoi efectuează scăderea și adunarea de la stânga la dreapta.',
+        html: 'Calculează:' + eq('48 000 − 2 · 6 500 + 9 000') },
+      { topic: 'Perimetrul dreptunghiului', type: 'number', answer: '410',
+        ref: 'manualul clasei a 4-a, Capitolul 6 („Perimetrul dreptunghiului")',
+        tip: 'Perimetrul este suma lungimilor tuturor laturilor: două lungimi și două lățimi. Poți aduna lungimea cu lățimea și să înmulțești rezultatul cu 2.',
+        html: 'Un teren dreptunghiular are lungimea de <b>125 m</b> și lățimea de <b>80 m</b>. Cât este perimetrul terenului, în metri?' },
+      { topic: 'Probleme despre cumpărături', type: 'number', answer: '80',
+        ref: 'manualul clasei a 4-a, Capitolul 4 („Probleme despre cumpărături")',
+        tip: 'Află mai întâi cât costă caietele (6 ori prețul unui caiet) și cât costă pixurile, apoi adună cele două sume. Restul este diferența dintre suma dată și cât s-a plătit.',
+        html: 'Maria cumpără <b>6 caiete</b> a câte <b>14 lei</b> bucata și <b>4 pixuri</b> a câte <b>9 lei</b> bucata. Ea plătește cu o bancnotă de <b>200 de lei</b>. Câți lei primește rest?' },
+      { topic: 'Fracții dintr-un număr', type: 'number', answer: '300',
+        ref: 'manualul clasei a 4-a, Capitolul 5 („Aflarea unei fracții dintr-un număr")',
+        tip: 'Împarte 480 la 8 ca să afli cât este o optime, apoi înmulțește cu 3. Scade din 480 ce s-a cheltuit.',
+        html: 'Ion avea <b>480 de lei</b> și a cheltuit <b>' + fr(3, 8) + '</b> din această sumă. Câți lei i-au rămas?' },
+      { topic: 'Probleme cu suma și diferența', type: 'number', answer: '340',
+        ref: 'manualul clasei a 4-a, Capitolul 3 („Probleme cu două sume sau două diferențe")',
+        tip: 'Dacă scazi diferența din sumă, obții dublul numărului mai mic. Împarte la 2 și află numărul mic, apoi adaugă diferența ca să obții numărul mare.',
+        html: 'Suma a două numere naturale este <b>560</b>, iar diferența lor este <b>120</b>. Care este numărul mai mare?' },
+      { topic: 'Timpul', type: 'number', answer: '335',
+        ref: 'manualul clasei a 4-a, Capitolul 6 („Unități de măsură pentru timp")',
+        tip: 'Calculează întâi cât timp trece de la 8:45 până la 14:45, apoi scade cele 25 de minute în plus. O oră are 60 de minute.',
+        html: 'Un tren pleacă la ora <b>8:45</b> și ajunge la ora <b>14:20</b>, în aceeași zi. Câte minute a durat călătoria?' },
+      { topic: 'Probleme în mai mulți pași', type: 'number', answer: '6075',
+        ref: 'manualul clasei a 4-a, Capitolul 5 („Aflarea unei fracții dintr-un număr") și Capitolul 4 („Rezolvare și creare de exerciții și probleme")',
+        tip: 'Află mai întâi câte kilograme de mere sunt în total (24 de lăzi a câte 25 kg). Apoi află cât este o optime, 3 optimi și restul. Calculează banii pentru fiecare parte și adună-i.',
+        html: 'Un magazin a primit <b>24 de lăzi</b> cu câte <b>25 kg</b> de mere în fiecare. Din toată cantitatea, <b>' + fr(3, 8) + '</b> s-a vândut cu <b>12 lei</b> kilogramul, iar restul cu <b>9 lei</b> kilogramul. Câți lei s-au încasat în total?' },
+      { topic: 'Probleme cu mai multe numere', type: 'number', answer: '120',
+        ref: 'manualul clasei a 4-a, Capitolul 3 („Probleme cu două sume sau două diferențe") și Capitolul 4 („Rezolvare și creare de exerciții și probleme")',
+        tip: 'Notează suma Anei cu o bară. Bogdan are o bară și încă 30 de lei, iar Corina are două bare. Desenează cele patru bare și scade cei 30 de lei din total, apoi împarte la 4.',
+        html: 'Ana, Bogdan și Corina au împreună <b>270 de lei</b>. Bogdan are cu <b>30 de lei</b> mai mult decât Ana, iar Corina are de <b>2 ori</b> cât are Ana. Câți lei are Corina?' }
+    ],
+
+    /* clasa a 6-a: se testează materia clasei a 5-a (manualul clasei a 5-a, Capitolele 1 până la 7) */
+    6: [
+      { topic: 'Ordinea operațiilor și puteri', type: 'number', answer: '46',
+        ref: 'manualul clasei a 5-a, Capitolul 1, §5 și §7 (ridicarea la putere, ordinea efectuării operațiilor)',
+        tip: 'Întâi puterea și parantezele, apoi înmulțirile și împărțirile, la urmă adunările și scăderile. Atenție: 3 la a patra este 3 · 3 · 3 · 3.',
+        html: 'Calculează:' + eq('(' + sup('3', '4') + ' − 5 · 12) · 2 + 100 : 25') },
+      { topic: 'Fracții dintr-un număr', type: 'number', answer: '54',
+        ref: 'manualul clasei a 5-a, Capitolul 4, §5 (aflarea unei fracții dintr-un număr)',
+        tip: 'Ca să afli o fracție dintr-un număr, împarți numărul la numitor și înmulțești cu numărătorul. Calculează separat cele două părți, apoi adună-le.',
+        html: 'Calculează:' + eq(fr(2, 3) + ' din 45 + ' + fr(3, 5) + ' din 40') },
+      { topic: 'Numere zecimale', type: 'number', answer: '37.85',
+        ref: 'manualul clasei a 5-a, Capitolul 5, §4 și §5 (adunarea, scăderea, înmulțirea și împărțirea numerelor zecimale)',
+        tip: 'Efectuează întâi înmulțirile și împărțirea, fiecare separat, ținând cont de virgulă. Apoi adună și scade de la stânga la dreapta. Răspunsul are virgulă.',
+        html: 'Calculează:' + eq('4,25 · 8 − 12,6 : 4 + 0,35 · 20') },
+      { topic: 'Divizibilitate', type: 'number', answer: '30',
+        ref: 'manualul clasei a 5-a, Capitolul 3, §1 și §2 (divizor, multiplu, criterii de divizibilitate)',
+        tip: 'Un număr divizibil cu 2, cu 3 și cu 5 este multiplu de 30. Află cel mai mic și cel mai mare multiplu de 30 cu trei cifre, apoi numără-i.',
+        html: 'Câte numere naturale de trei cifre sunt divizibile cu <b>2</b>, cu <b>3</b> și cu <b>5</b> în același timp?' },
+      { topic: 'Unghiuri', type: 'number', answer: '57',
+        ref: 'manualul clasei a 5-a, Capitolul 6, §2 (unghiuri)',
+        tip: 'Două unghiuri complementare au suma 90°. Dacă unul este cu 24° mai mare, scoate cei 24° din 90° și împarte rămasul în două părți egale.',
+        html: 'Două unghiuri sunt complementare. Unul dintre ele măsoară cu <b>24°</b> mai mult decât celălalt. Cât măsoară unghiul mai mare, în grade?' },
+      { topic: 'Unități de măsură pentru arie', type: 'number', answer: '120',
+        ref: 'manualul clasei a 5-a, Capitolul 7, §2 (unități de măsură pentru arie)',
+        tip: 'Aria dreptunghiului este lungimea înmulțită cu lățimea, în metri pătrați. Un ar este 100 de metri pătrați.',
+        html: 'Un teren dreptunghiular are lungimea de <b>150 m</b> și lățimea de <b>80 m</b>. Câți ari are terenul?' },
+      { topic: 'Fracții în probleme', type: 'number', answer: '80',
+        ref: 'manualul clasei a 5-a, Capitolul 4, §5 (aflarea unei fracții dintr-un număr) și Capitolul 1, §8 (metoda mersului invers)',
+        tip: 'Începe de la sfârșit. După cartea de 2 cincimi i-au rămas 3 cincimi din sumă. Din acest rest a cheltuit 3 pătrimi, deci i-a rămas 1 pătrime din rest, adică 12 lei. Întoarce-te pas cu pas.',
+        html: 'Ana a cheltuit <b>' + fr(2, 5) + '</b> din banii ei pe o carte, apoi <b>' + fr(3, 4) + '</b> din restul banilor pe dulciuri. Acum îi mai rămân <b>12 lei</b>. Câți lei a avut la început?' },
+      { topic: 'Probleme cu reducere la unitate', type: 'number', answer: '19',
+        ref: 'manualul clasei a 5-a, Capitolul 1, §8 (rezolvarea problemelor: metoda reducerii la unitate)',
+        tip: 'Compară cele două cumpărături: mere sunt aceleași, deci diferența de preț vine doar din pere. Află câte kilograme de pere sunt în plus și cât costă în plus, apoi împarte.',
+        html: '<b>3 kg</b> de mere și <b>2 kg</b> de pere costă <b>68 de lei</b>, iar <b>3 kg</b> de mere și <b>5 kg</b> de pere costă <b>125 de lei</b>. Câți lei costă un kilogram de pere?' }
+    ],
+
+    /* clasa a 11-a: se testează materia clasei a 10-a (manualul clasei a 10-a) */
+    11: [
+      { topic: 'Logaritmi', type: 'number', answer: '6',
+        ref: 'manualul clasei a 10-a, capitolul despre logaritmi (definiția logaritmului și valoarea lui)',
+        tip: 'Logaritmul în baza a din numărul a ridicat la puterea n este n. Calculează fiecare logaritm separat: la ce putere ridici 2 ca să obții 32, 5 ca să obții 25 și 10 ca să obții 10.',
+        html: 'Calculează:' + eq(sub('log', '2') + ' 32 + ' + sub('log', '5') + ' 25 − lg 10') },
+      { topic: 'Valoarea unei funcții', type: 'number', answer: '18',
+        ref: 'manualul clasei a 10-a, capitolul despre funcții (valoarea unei funcții într-un punct)',
+        tip: 'Înlocuiește x cu 3 în formula funcției și efectuează calculele: întâi puterea, apoi adunarea.',
+        html: 'Se dă funcția' + eq('f(x) = ' + sup('x', '2') + ' + 3x') + 'Calculează <b>f(3)</b>.' },
+      { topic: 'Trigonometrie', type: 'number', answer: '2.75',
+        ref: 'manualul clasei a 10-a, capitolul despre trigonometrie (valorile funcțiilor trigonometrice ale unghiurilor de 30°, 45°, 60°)',
+        tip: 'Folosește valorile cunoscute: sinus de 60° este radical din 3 supra 2, iar cosinus de 60° este o doime. Pătratul sinusului de 60° este trei pătrimi. Scrie rezultatul ca număr zecimal.',
+        html: 'Calculează:' + eq(sup('sin', '2') + ' 60° + 4 · cos 60°') },
+      { topic: 'Ecuații iraționale', type: 'number', answer: '5',
+        ref: 'manualul clasei a 10-a, capitolul despre ecuații iraționale (rezolvare prin ridicare la pătrat și verificare)',
+        tip: 'Ridică ambii membri la pătrat și rezolvă ecuația de gradul II obținută. Apoi verifică fiecare rădăcină în ecuația inițială: o rădăcină nu convine dacă partea dreaptă a ecuației ar ieși negativă.',
+        html: 'Rezolvă ecuația' + eq(rt('x + 11') + ' = x − 1') + 'Care este soluția ei?' },
+      { topic: 'Combinatorică', type: 'number', answer: '4',
+        ref: 'manualul clasei a 10-a, capitolul despre elemente de combinatorică (combinări)',
+        tip: 'Numărul de moduri de a alege 2 elevi dintr-un grup de n elevi este n ori n minus 1, împărțit la 2. Egalează cu 6 și rezolvă ecuația, sau încearcă pe rând n = 3, 4, 5.',
+        html: 'Dintr-un grup de <b>n</b> elevi se aleg <b>2</b> elevi pentru un concurs, fără să conteze ordinea. Se pot alege în <b>6</b> moduri. Câți elevi are grupul?' },
+      { topic: 'Ecuații logaritmice', type: 'number', answer: '10',
+        ref: 'manualul clasei a 10-a, capitolul despre logaritmi (proprietăți) și ecuații logaritmice',
+        tip: 'Mai întâi condițiile: x − 6 trebuie să fie pozitiv, deci x este mai mare ca 6. Suma logaritmilor este logaritmul produsului, iar 2 la puterea a cincea este 32. Rezolvă ecuația de gradul II și păstrează doar soluția care respectă condiția.',
+        html: 'Rezolvă ecuația' + eq(sub('log', '2') + '(x − 2) + ' + sub('log', '2') + '(x − 6) = 5') + 'Care este soluția ei?' },
+      { topic: 'Funcția de gradul II', type: 'number', answer: '-2',
+        ref: 'manualul clasei a 10-a, capitolul despre funcția de gradul II (vârful parabolei, valoarea minimă)',
+        tip: 'Parabola are ramurile în sus, deci cea mai mică valoare se află în vârf. Abscisa vârfului este minus b supra 2a. Calculează apoi valoarea funcției în acel punct.',
+        html: 'Care este cea mai mică valoare pe care o ia funcția' + eq('f(x) = 2' + sup('x', '2') + ' + 8x + 6') + '?' },
+      { topic: 'Progresia geometrică', type: 'number', answer: '12',
+        ref: 'manualul clasei a 10-a, capitolul despre progresii (progresia geometrică, termenul general)',
+        tip: 'Raportul dintre b5 și b2 este q la puterea a treia: 108 împărțit la 4 este 27, deci q este 3. Apoi b3 se obține înmulțind b2 cu q.',
+        html: 'Într-o progresie geometrică, al doilea termen este ' + sub('b', '2') + ' = 4, iar al cincilea termen este ' + sub('b', '5') + ' = 108. Află al treilea termen, ' + sub('b', '3') + '.' }
+    ],
+
+    /* clasa a 12-a: se testează materia clasei a 11-a (manualul clasei a 11-a) */
+    12: [
+      { topic: 'Determinanți de ordinul doi', type: 'number', answer: '175',
+        ref: 'manualul clasei a 11-a, capitolul despre matrice și determinanți (determinantul de ordinul doi)',
+        tip: 'La un determinant de ordinul doi înmulțești elementele de pe diagonala principală și scazi produsul elementelor de pe cealaltă diagonală.',
+        html: 'Calculează determinantul' + eq(mx([[20, 5], [5, 10]], 'd')) },
+      { topic: 'Derivata unei funcții', type: 'number', answer: '4',
+        ref: 'manualul clasei a 11-a, capitolul despre derivate (reguli de derivare, valoarea derivatei într-un punct)',
+        tip: 'Derivata lui x la puterea n este n ori x la puterea n minus 1. Derivează fiecare termen al funcției, apoi înlocuiește x cu 2.',
+        html: 'Se dă funcția' + eq('f(x) = ' + sup('x', '3') + ' − 2' + sup('x', '2') + ' + 1') + 'Calculează <b>f ′(2)</b>, adică valoarea derivatei în punctul 2.' },
+      { topic: 'Limite de funcții', type: 'number', answer: '16',
+        ref: 'manualul clasei a 11-a, capitolul despre limite de funcții (limita la infinit a unui raport de polinoame)',
+        tip: 'La limita unui raport de două polinoame de același grad, când x tinde la infinit, rezultatul este raportul coeficienților termenilor de grad maxim. Poți și împărți numărătorul și numitorul la x pătrat.',
+        html: 'Calculează limita' + eq(sub('lim', 'x→∞') + ' ' + fr('16' + sup('x', '2') + ' + 3x − 1', sup('x', '2') + ' + 5')) },
+      { topic: 'Produsul a două matrice', type: 'number', answer: '11',
+        ref: 'manualul clasei a 11-a, capitolul despre matrice și determinanți (înmulțirea matricelor)',
+        tip: 'Elementul de pe linia a doua și coloana întâi a produsului se obține înmulțind, termen cu termen, linia a doua din prima matrice cu coloana întâi din a doua matrice și adunând produsele.',
+        html: 'Se dau matricele' + eq('A = ' + mx([[1, 2], [3, 1]])) + eq('B = ' + mx([[3, 1], [2, 4]])) + 'Care este elementul de pe linia a doua și coloana întâi a matricei <b>A&nbsp;·&nbsp;B</b>?' },
+      { topic: 'Punct de extrem', type: 'number', answer: '2.5',
+        ref: 'manualul clasei a 11-a, capitolul despre aplicațiile derivatei (puncte de extrem)',
+        tip: 'Într-un punct de extrem derivata funcției este zero. Derivează funcția, egalează derivata cu zero și rezolvă ecuația obținută.',
+        html: 'Funcția' + eq('f(x) = ' + sup('x', '2') + ' − 5x + 3') + 'are un punct de minim. Folosește derivata și află abscisa acestui punct. Scrie răspunsul ca număr zecimal.' },
+      { topic: 'Sisteme de ecuații liniare', type: 'number', answer: '1.5',
+        ref: 'manualul clasei a 11-a, capitolul despre sisteme de ecuații liniare (rezolvare prin substituție sau prin regula lui Cramer)',
+        tip: 'Din a doua ecuație exprimă y în funcție de x și înlocuiește în prima ecuație. Sau înmulțește a doua ecuație cu 3 și adun-o la prima: se anulează y. Răspunsul este un număr zecimal.',
+        html: 'Rezolvă sistemul de ecuații' + eq('4x + 3y = 12') + eq('2x − y = 1') + 'Care este valoarea lui <b>x</b>?' },
+      { topic: 'Determinanți de ordinul trei', type: 'number', answer: '-11',
+        ref: 'manualul clasei a 11-a, capitolul despre determinanți (determinantul de ordinul trei, regula triunghiului)',
+        tip: 'Folosește regula triunghiului (Sarrus): adună produsele de pe diagonala principală și de pe cele două triunghiuri paralele cu ea, apoi scade produsele corespunzătoare diagonalei secundare. Atenție la semne.',
+        html: 'Calculează determinantul' + eq(mx([[3, 1, 1], [1, 0, 2], [0, 2, 1]], 'd')) },
+      { topic: 'Geometrie în spațiu', type: 'number', answer: '6',
+        ref: 'manualul clasei a 11-a, capitolul de geometrie în spațiu (teorema celor trei perpendiculare, distanța de la un punct la o dreaptă)',
+        tip: 'Duci AD perpendicular pe BC. Atunci VD este perpendicular pe BC, conform teoremei celor trei perpendiculare. Află BC cu teorema lui Pitagora, apoi AD din aria triunghiului (AB ori AC, împărțit la BC), apoi VD cu teorema lui Pitagora în triunghiul VAD.',
+        html: 'Triunghiul <b>ABC</b> este dreptunghic în <b>A</b>, cu <b>AB = 6 cm</b> și <b>AC = 8 cm</b>. Din <b>A</b> se ridică perpendiculara <b>VA</b> pe planul triunghiului, cu <b>VA = 3,6 cm</b>. Calculează distanța de la punctul <b>V</b> la dreapta <b>BC</b>, în cm.' }
     ]
   };
 
@@ -194,7 +343,7 @@
   /* un număr scris de elev: "204", "204 lei", "17,0", "x = 17", "−3", "24 litri" */
   function num(v) {
     var s = String(v == null ? '' : v).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(',', '.').replace(/^[a-z]=/, '');
-    var m = /^(-?\d+(?:\.\d+)?)(?:lei|cm|m|km|pagini|grade|°|l|litri|parcele|zile|ore|%|m²|m2|mp|cm²|cm2)?$/.exec(s);
+    var m = /^(-?\d+(?:\.\d+)?)(?:lei|cm|m|km|pagini|grade|°|l|litri|parcele|zile|ore|%|m²|m2|mp|cm²|cm2|ari|ar|ha|kg|min|minute|metri)?$/.exec(s);
     return m ? parseFloat(m[1]) : NaN;
   }
   function right(q, a) {
