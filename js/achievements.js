@@ -103,7 +103,37 @@
     st.homework = 0; st.hw = 0; st.boards = 0; st.students = 0; st.msgs = 0; st.ex = 0;
     var c = lsJSON('bm_ach3_db_' + uid(), null);     /* ultimele cifre din baza de date, ca prima desenare să nu pornească de la zero */
     if (c && c.v) Object.keys(c.v).forEach(function (k) { st[k] = Math.max(st[k] || 0, c.v[k] || 0); });
+    mergeBest(st, null);
     return st;
+  }
+
+  /* ---- recordul fiecărei cifre: un nivel, odată luat, nu se mai pierde ----
+     Cifra de azi poate scădea (seria se întrerupe, o temă se șterge, cache-ul browserului se golește), dar nivelul se calculează
+     din cea mai mare cifră avută vreodată. Recordul stă în browser (imediat) și în baza de date (user_achievement_best, ca să
+     treacă pe alt dispozitiv și să supraviețuiască golirii browserului). */
+  var STATS = ['streak', 'solved', 'lessons', 'perfect', 'night', 'early', 'sims', 'grade', 'homework', 'hw', 'boards', 'students', 'msgs', 'ex'];
+  var floorKey = function () { return 'bm_ach_best_' + uid(); };
+  function mergeBest(st, dbRows) {
+    if (!uid()) return;
+    var f = lsJSON(floorKey(), {}), up = {}, any = false;
+    STATS.forEach(function (k) {
+      var cur = Number(st[k]) || 0, m = Math.max(cur, Number(f[k]) || 0, dbRows ? Number(dbRows[k]) || 0 : 0);
+      st[k] = m; f[k] = m;
+      if (dbRows && m > (Number(dbRows[k]) || 0)) { up[k] = m; any = true; }
+    });
+    try { localStorage.setItem(floorKey(), JSON.stringify(f)); } catch (e) { /* ignore */ }
+    var sb = A() && A().supabase;
+    if (any && sb && sb.rpc) Promise.resolve().then(function () { return sb.rpc('report_achievement_best', { p: up }); }).then(function () {}, function () {});
+  }
+  /* recordurile din baza de date; null dacă tabelul lipsește sau nu se poate citi (atunci nu raportăm nimic) */
+  function dbBest() {
+    var sb = A() && A().supabase;
+    if (!sb || !uid()) return Promise.resolve(null);
+    return Promise.resolve().then(function () { return sb.from('user_achievement_best').select('stat,best'); })
+      .then(function (r) {
+        if (!r || r.error || !Array.isArray(r.data)) return null;
+        var o = {}; r.data.forEach(function (x) { o[x.stat] = Number(x.best) || 0; }); return o;
+      }, function () { return null; });
   }
 
   /* ---- cifre din baza de date (în tăcere dacă un tabel sau o regulă lipsește) ---- */
@@ -144,7 +174,8 @@
     var key = 'bm_ach3_stats_' + uid(), cached = null;
     try { cached = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { /* ignore */ }
     if (cached && cached.role === role && Date.now() - cached.t < 120000) { last[role] = cached.v; return Promise.resolve(cached.v); }
-    return fromDb(role).then(function (db) {
+    return Promise.all([fromDb(role), dbBest()]).then(function (a) {
+      var db = a[0], rows = a[1];
       var st = local(role);
       if (role === 'elev') {
         st.homework = db.homework || 0;
@@ -154,6 +185,7 @@
       } else {
         ['students', 'hw', 'sims', 'boards', 'msgs', 'ex'].forEach(function (k) { st[k] = db[k] || 0; });
       }
+      mergeBest(st, rows);   /* rows = null când tabelul lipsește: recordul rămâne doar în browser */
       var persist = {}; ['homework', 'students', 'hw', 'boards', 'msgs', 'ex'].forEach(function (k) { persist[k] = st[k]; });
       try { localStorage.setItem('bm_ach3_db_' + uid(), JSON.stringify({ v: persist })); sessionStorage.setItem(key, JSON.stringify({ role: role, t: Date.now(), v: st })); } catch (e) { /* ignore */ }
       last[role] = st;
