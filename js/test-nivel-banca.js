@@ -23,6 +23,9 @@
   'use strict';
 
   var sup = function (b, e) { return b + '<sup>' + e + '</sup>'; };
+  /* a fraction drawn the way it is written on paper (numerator over denominator); an expression or equation goes on ONE line (.tn-eq) */
+  var fr = function (a, b) { return '<span class="tn-fr"><span class="tn-fr__n">' + a + '</span><span class="tn-fr__d">' + b + '</span></span>'; };
+  var eq = function (h) { return '<span class="tn-eq"><b>' + h + '</b></span>'; };
   var W = [2.5, 2.5, 0.75, 0.75, 0.75, 0.75, 1, 1];
 
   /* type: 'number' (se scrie un număr) sau 'choice' (varianta corectă are id-ul din `answer`).
@@ -32,35 +35,35 @@
       { topic: 'Calcul cu numere naturale', type: 'number', answer: '36',
         ref: 'manualul clasei a 5-a, Capitolul 1, §5 și §7 (puterile și ordinea efectuării operațiilor)',
         tip: 'Întâi parantezele, apoi puterile, apoi înmulțirea și împărțirea (de la stânga la dreapta), la urmă adunarea și scăderea. Scrie fiecare pas pe rând.',
-        html: 'Calculează: <b>(' + sup('2', '5') + ' + 3 · 14) : 2 − ' + sup('5', '2') + ' + 4 · (36 : 9 + 2)</b>.' },
+        html: 'Calculează:' + eq('(' + sup('2', '5') + ' + 3 · 14) : 2 − ' + sup('5', '2') + ' + 4 · (36 : 9 + 2)') },
       { topic: 'Fracții și numere zecimale', type: 'number', answer: '8.5',
         ref: 'manualul clasei a 5-a, Capitolul 4 (Fracții) și Capitolul 5 (Numere zecimale)',
-        tip: 'Calculează 3/4 din 12, apoi împarte zecimalele (1,2 : 0,4 = 12 : 4) și abia la urmă adună și scade. Răspunsul poate avea virgulă.',
-        html: 'Calculează: <b>3/4 · 12 + 2,5 − 1,2 : 0,4</b>.' },
+        tip: 'Calculează trei pătrimi din 12, apoi împarte zecimalele (împărțirea lui 1,2 la 0,4 e ca împărțirea lui 12 la 4) și abia la urmă adună și scade. Răspunsul poate avea virgulă.',
+        html: 'Calculează:' + eq(fr(3, 4) + ' · 12 + 2,5 − 1,2 : 0,4') },
       { topic: 'Divisibilitate', type: 'number', answer: '6',
         ref: 'manualul clasei a 6-a, Capitolul 1, §2 (divizibilitate, cel mai mare divizor comun)',
         tip: 'Latura celei mai mari parcele pătrate este cel mai mare divizor comun al lui 84 și 126. Apoi vezi câte laturi încap pe fiecare dimensiune.',
         html: 'Un teren dreptunghiular are lungimea <b>126 m</b> și lățimea <b>84 m</b>. El trebuie împărțit în parcele pătrate egale, cât mai mari, fără să rămână teren. Câte parcele se obțin?' },
       { topic: 'Rapoarte', type: 'number', answer: '28',
         ref: 'manualul clasei a 6-a, Capitolul 4, §1 și §2 (rapoarte și proporții)',
-        tip: 'Dacă raportul e 3 la 5, împarte suma în 3 + 5 = 8 părți egale. Află cât e o parte, apoi diferența dintre cele două numere este de 2 părți.',
-        html: 'Lungimile a două segmente sunt în raportul <b>3/5</b>, iar suma lor este <b>112 cm</b>. Cu câți centimetri este mai lung segmentul mai mare?' },
+        tip: 'Dacă raportul e de 3 la 5, împarte suma în 3 + 5 = 8 părți egale. Află cât e o parte, apoi diferența dintre cele două numere este de 2 părți.',
+        html: 'Lungimile a două segmente sunt în raportul <b>' + fr(3, 5) + '</b>, iar suma lor este <b>112 cm</b>. Cu câți centimetri este mai lung segmentul mai mare?' },
       { topic: 'Numere întregi și ecuații', type: 'number', answer: '31',
         ref: 'manualul clasei a 6-a, Capitolul 2, §5 până la §8 (înmulțirea numerelor întregi și ecuațiile în mulțimea ℤ)',
         tip: 'Desfaci parantezele cu atenție la semne, aduni termenii cu x într-o parte și numerele în cealaltă, apoi împarți la numărul din fața lui x.',
-        html: 'Rezolvă în mulțimea numerelor întregi ecuația <b>3 · (x − 4) − 2 · (x + 1) = (−5) · (−2) + 7</b>. Cât este <b>x</b>?' },
+        html: 'Rezolvă în mulțimea numerelor întregi ecuația:' + eq('3 · (x − 4) − 2 · (x + 1) = (−5) · (−2) + 7') + 'Cât este <b>x</b>?' },
       { topic: 'Unghiuri', type: 'number', answer: '132',
         ref: 'manualul clasei a 6-a, Capitolul 5, §2 (unghiuri, unghiuri adiacente și suplementare)',
         tip: 'Două unghiuri adiacente suplementare au suma 180°. Notează unghiul mic cu y, scrie pe celălalt cu y și rezolvă ecuația.',
         html: 'Unghiurile <b>AOB</b> și <b>BOC</b> sunt adiacente și suplementare. Măsura unghiului <b>AOB</b> este cu <b>36°</b> mai mare decât dublul măsurii unghiului <b>BOC</b>. Cât este măsura unghiului <b>AOB</b>, în grade?' },
       { topic: 'Fracții și procente', type: 'number', answer: '3000',
         ref: 'manualul clasei a 5-a, Capitolul 4, §5 (aflarea unei fracții dintr-un număr) și manualul clasei a 6-a, Capitolul 4, §5 și §6 (procente)',
-        tip: 'Notează suma totală cu un număr necunoscut (sau cu 100%). Scade pe rând ce s-a cheltuit: întâi 2/5, apoi 30% din ce a rămas. Restul de 1260 de lei e partea rămasă.',
-        html: 'Un grup de elevi a cheltuit în excursie <b>2/5</b> din banii strânși pe transport, <b>30%</b> din restul banilor pe masă, iar ultimii <b>1260 de lei</b> pe bilete. Câți lei au strâns în total?' },
+        tip: 'Notează suma totală cu un număr necunoscut (sau cu 100%). Scade pe rând ce s-a cheltuit: întâi două cincimi, apoi 30% din ce a rămas. Restul de 1260 de lei e partea rămasă.',
+        html: 'Un grup de elevi a cheltuit în excursie <b>' + fr(2, 5) + '</b> din banii strânși pe transport, <b>30%</b> din restul banilor pe masă, iar ultimii <b>1260 de lei</b> pe bilete. Câți lei au strâns în total?' },
       { topic: 'Volum și unități de măsură', type: 'number', answer: '24',
         ref: 'manualul clasei a 5-a, Capitolul 7, §3 (unități de măsură pentru volum) și manualul clasei a 6-a, Capitolul 5, §5 (corpuri geometrice)',
         tip: 'Află înălțimea apei acum și înălțimea dorită, apoi diferența. Volumul adăugat este lungime · lățime · diferența de înălțime, în cm³. Un litru este 1 dm³ = 1000 cm³.',
-        html: 'Un acvariu în formă de paralelipiped dreptunghic are baza cu dimensiunile <b>80 cm</b> și <b>40 cm</b> și înălțimea <b>50 cm</b>. Apa din el ajunge la <b>3/4</b> din înălțime. Câți litri de apă trebuie turnați ca nivelul apei să ajungă la <b>90%</b> din înălțime?' }
+        html: 'Un acvariu în formă de paralelipiped dreptunghic are baza cu dimensiunile <b>80 cm</b> și <b>40 cm</b> și înălțimea <b>50 cm</b>. Apa din el ajunge la <b>' + fr(3, 4) + '</b> din înălțime. Câți litri de apă trebuie turnați ca nivelul apei să ajungă la <b>90%</b> din înălțime?' }
     ]
   };
 

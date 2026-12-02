@@ -245,6 +245,7 @@
     buildPills();
     renderQ();
     go('run');
+    fitEq();                                   // the first exercise was drawn while the screen was still hidden
     clearInterval(S.tick); S.tick = setInterval(timer, 500); timer();
   });
 
@@ -282,6 +283,18 @@
     if (f) S.ans[S.i] = f.value.trim();
   }
 
+  /* an expression or equation stays on one line: on a narrow screen its letters shrink (down to 68%) before it would scroll sideways */
+  function fitEq() {
+    Array.prototype.forEach.call($('tnQBody').querySelectorAll('.tn-eq'), function (el) {
+      el.style.fontSize = '';
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      var base = parseFloat(getComputedStyle(el).fontSize) || 20;
+      el.style.fontSize = (base * Math.max(0.68, el.clientWidth / el.scrollWidth)) + 'px';
+    });
+  }
+  window.addEventListener('resize', function () { if (S.running) fitEq(); });
+  if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(function () { if (S.running) fitEq(); }); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (S.running) fitEq(); }); }
+
   function renderQ() {
     var q = S.q[S.i], last = S.i === S.q.length - 1;
     $('tnQN').textContent = S.i + 1;
@@ -290,6 +303,7 @@
     var body = q.html;
     if (q.placeholder) body = '<p class="tn-slot"><img src="assets/images/class/teme.svg" alt="" width="44" height="44"><span><b>Machetă</b>Aici apare enunțul exercițiului ' + (S.i + 1) + ', cu figură dacă are.</span></p>';
     $('tnQBody').innerHTML = body;
+    fitEq();
     var a = $('tnQAns'), h = '';
     if (q.type === 'choice') {
       h = '<div class="tn-opts" role="group" aria-label="Variante de răspuns">';

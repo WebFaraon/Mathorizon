@@ -265,3 +265,10 @@ html body.pm .sl-main .tn-cls.is-locked .tn-clsk[aria-pressed="false"] { opacity
 [data-theme="dark"] .tn-field label i.tn-req { background: #3F3410; border-color: #7A6420; color: #FFE08A; }
 .tn-hint { margin: 0; font-size: 0.92rem; font-weight: 700; line-height: 1.45; color: var(--pm-ink-2); }
 .tn-hint[hidden] { display: none; }
+
+/* a fraction written the way it is on paper, and an expression or equation always on ONE line */
+.tn-fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 0.1em; font-weight: inherit; }
+.tn-fr__n { display: block; padding: 0 0.22em 0.08em; border-bottom: 0.075em solid currentColor; }
+.tn-fr__d { display: block; padding: 0.08em 0.22em 0; }
+.tn-eq { display: block; margin: 0.45em 0; padding: 0.15em 0; text-align: center; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.tn-eq b { font-weight: 700; }
