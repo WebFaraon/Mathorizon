@@ -173,7 +173,7 @@
       <div class="tt-new__h">${pic('class/cod', 56)}<div><h2 id="ttNewT">Link nou pentru un elev</h2><p>Trimiți linkul părintelui, elevul face testul fără cont, iar rezultatul apare aici, pe numele lui.</p></div></div>
       <form class="tt-form" id="ttForm" autocomplete="off" novalidate>
         <div class="tt-f"><label for="ttName">Numele elevului <i class="tt-req">obligatoriu</i></label><input class="ax-input" id="ttName" maxlength="40" placeholder="Prenume și nume"></div>
-        <div class="tt-f"><span class="tt-lab" id="ttClsL">Alege clasa <i class="tt-req">obligatoriu</i></span><div class="tt-cls" id="ttCls" role="group" aria-labelledby="ttClsL">${keys}</div><small class="tt-note">Testul e gata doar pentru clasa a 7-a. Pentru celelalte clase elevul vede că testul se pregătește și nu poate începe.</small></div>
+        <div class="tt-f"><span class="tt-lab" id="ttClsL">Alege clasa <i class="tt-req">obligatoriu</i></span><div class="tt-cls" id="ttCls" role="group" aria-labelledby="ttClsL">${keys}</div><small class="tt-clsnote">Testul e gata doar pentru clasa a 7-a. Pentru celelalte clase elevul vede că testul se pregătește și nu poate începe.</small></div>
         <div class="tt-f"><label for="ttPhone">Telefonul părintelui <i class="tt-req">obligatoriu</i></label><input class="ax-input" id="ttPhone" inputmode="tel" maxlength="20" placeholder="+373 69 123 456"></div>
         <div class="tt-new__f">
           <button type="submit" class="ax-btn tt-go tt-go--lg" id="ttMake" disabled>${ico('plus', 16)} Creează linkul</button>
