@@ -134,6 +134,12 @@
     return m ? '+373' + m[1] : null;
   }
   function contactAsked() { return !$('tnContactField').hidden; }
+  /* "Acum sunt gata testele pentru clasele a 7-a, a 8-a și a 9-a." from the bank */
+  function readyText() {
+    var l = typeof Bank.classes === 'function' ? Bank.classes().map(function (c) { return 'a ' + c + '-a'; }) : [];
+    if (!l.length) return '';
+    return ' Acum ' + (l.length === 1 ? 'e gata testul pentru clasa ' + l[0] : 'sunt gata testele pentru clasele ' + l.slice(0, -1).join(', ') + ' și ' + l[l.length - 1]) + '.';
+  }
   function validate() {
     var miss = [];
     if (!nameOk()) miss.push('numele');
@@ -146,7 +152,7 @@
     var h = $('tnWhoHint');
     if (S.linkWait) h.hidden = true;
     else if (miss.length) { h.hidden = false; h.textContent = 'Mai lipsește: ' + miss.join(', ').replace(/, ([^,]*)$/, ' și $1') + '.'; }
-    else if (soon) { h.hidden = false; h.textContent = 'Testul pentru clasa a ' + S.cls + '-a se pregătește. Acum poți face testul pentru clasa a 7-a.'; }
+    else if (soon) { h.hidden = false; h.textContent = 'Testul pentru clasa a ' + S.cls + '-a se pregătește.' + readyText(); }
     else h.hidden = true;
     return miss.length === 0 && !soon;
   }

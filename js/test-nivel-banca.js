@@ -6,8 +6,10 @@
      questions(cls)           -> cele 8 exerciții ale clasei
      score(questions, answers)-> { grade, points, max, level, levelSub, topics, recs }
 
-   Acum există doar testul pentru clasa a 7-a (clasa pilot). Un elev care intră în clasa a 7-a e testat pe ce a învățat în clasa a 5-a
-   și a 6-a (cuprinsul manualelor oficiale din Republica Moldova, dat de fondator). Textele exercițiilor și ale recomandărilor sunt scrise
+   Teste existente: clasa a 7-a, a 8-a, a 9-a și a 10-a. Un elev care intră într-o clasă e testat pe ce a învățat în clasa de dinainte
+   (cuprinsul manualelor oficiale din Republica Moldova, dat de fondator): testul pentru clasa a 7-a se bazează pe manualele clasei a 5-a
+   și a 6-a, cel pentru clasa a 8-a pe manualul clasei a 7-a, cel pentru a 9-a pe manualul clasei a 8-a, cel pentru a 10-a pe manualul clasei
+   a 9-a. Testele pentru clasele a 5-a, a 6-a, a 11-a și a 12-a nu există încă. Textele exercițiilor și ale recomandărilor sunt scrise
    de AI și NU sunt validate de profesori: trebuie citite înainte să se dea testul elevilor.
 
    Cum e construit testul (decis cu fondatorul):
@@ -17,6 +19,8 @@
    Total 10 puncte. Nota = punctele rotunjite, între 1 și 10. Exercițiile din a doua jumătate cer mai mulți pași de calcul pe caiet
    (testul are 50 de minute). Răspunsul e un singur număr, fără punctaj parțial.
    Nivelul grupei se alege din notă (tabelul `BANDS`): e o PROPUNERE, o confirmă afacerea.
+   Răspunsul e un număr; se acceptă și unitatea (lei, cm, km, ore, %, m², litri, grade). Exercițiile cu mai multe linii (ecuații, sisteme)
+   le scriu cu `eq(...)`, fracțiile cu `fr(a, b)`, radicalii cu `rt(x)`.
    Cum se adaugă o clasă: o intrare nouă în `BANK` (8 exerciții, aceleași greutăți) și completarea `check-test-nivel.mjs`.
    ============================================================ */
 (function (root) {
@@ -24,6 +28,8 @@
 
   var sup = function (b, e) { return b + '<sup>' + e + '</sup>'; };
   /* a fraction drawn the way it is written on paper (numerator over denominator); an expression or equation goes on ONE line (.tn-eq) */
+  /* a square root drawn with its bar over the number */
+  var rt = function (x) { return '<span class="tn-rt">√<span class="tn-rt__v">' + x + '</span></span>'; };
   var fr = function (a, b) { return '<span class="tn-fr"><span class="tn-fr__n">' + a + '</span><span class="tn-fr__d">' + b + '</span></span>'; };
   var eq = function (h) { return '<span class="tn-eq"><b>' + h + '</b></span>'; };
   var W = [2.5, 2.5, 0.75, 0.75, 0.75, 0.75, 1, 1];
@@ -64,6 +70,114 @@
         ref: 'manualul clasei a 5-a, Capitolul 7, §3 (unități de măsură pentru volum) și manualul clasei a 6-a, Capitolul 5, §5 (corpuri geometrice)',
         tip: 'Află înălțimea apei acum și înălțimea dorită, apoi diferența. Volumul adăugat este lungime · lățime · diferența de înălțime, în cm³. Un litru este 1 dm³ = 1000 cm³.',
         html: 'Un acvariu în formă de paralelipiped dreptunghic are baza cu dimensiunile <b>80 cm</b> și <b>40 cm</b> și înălțimea <b>50 cm</b>. Apa din el ajunge la <b>' + fr(3, 4) + '</b> din înălțime. Câți litri de apă trebuie turnați ca nivelul apei să ajungă la <b>90%</b> din înălțime?' }
+    ],
+
+    /* clasa a 8-a: se testează materia clasei a 7-a (manualul clasei a 7-a, Algebră și Geometrie) */
+    8: [
+      { topic: 'Calcul cu numere reale', type: 'number', answer: '-4',
+        ref: 'manualul clasei a 7-a, Algebră, Capitolul 1, §3 și §4 (numere reale, operații cu numere reale)',
+        tip: 'Întâi rădăcinile și puterile (atenție: la (−2)² minus la pătrat dă plus), apoi înmulțirile și împărțirile, la urmă adunările și scăderile.',
+        html: 'Calculează:' + eq(rt(144) + ' : 4 − 3 · ' + sup('(−2)', '2') + ' + ' + sup('5', '2') + ' : 5') },
+      { topic: 'Calcul algebric', type: 'number', answer: '84',
+        ref: 'manualul clasei a 7-a, Algebră, Capitolul 2, §3 (formulele de calcul prescurtat)',
+        tip: 'Poți înlocui x direct în expresie, sau mai întâi folosești formulele pentru pătratul sumei și pătratul diferenței: expresia se reduce la 12x.',
+        html: 'Calculează valoarea expresiei' + eq(sup('(x + 3)', '2') + ' − ' + sup('(x − 3)', '2')) + 'pentru <b>x = 7</b>.' },
+      { topic: 'Funcții', type: 'number', answer: '14',
+        ref: 'manualul clasei a 7-a, Algebră, Capitolul 3, §3 și §4 (graficul funcției, funcția de gradul I)',
+        tip: 'Scrie f(1) = 5 și f(−2) = −4. Scade cele două egalități ca să afli a, apoi află b și calculează f(4).',
+        html: 'Graficul funcției <b>f(x) = ax + b</b> trece prin punctele <b>A(1, 5)</b> și <b>B(−2, −4)</b>. Cât este <b>f(4)</b>?' },
+      { topic: 'Unghiuri în triunghi', type: 'number', answer: '80',
+        ref: 'manualul clasei a 7-a, Geometrie, Capitolul 4, §1 și §3 (unghiul exterior, triunghiul isoscel)',
+        tip: 'Unghiul exterior și unghiul B al triunghiului sunt suplementare (suma 180°). Într-un triunghi isoscel unghiurile de la bază sunt egale, iar suma unghiurilor este 180°.',
+        html: 'În triunghiul isoscel <b>ABC</b>, cu <b>AB = AC</b>, unghiul exterior de la vârful <b>B</b> măsoară <b>130°</b>. Cât măsoară unghiul <b>A</b>, în grade?' },
+      { topic: 'Inecuații', type: 'number', answer: '13',
+        ref: 'manualul clasei a 7-a, Algebră, Capitolul 4, §4 și §5 (inecuații cu o necunoscută, inecuații de gradul I)',
+        tip: 'Rezolvă fiecare inecuație separat, ca pe o ecuație (atenție la sensul semnului când împarți sau înmulțești cu un număr negativ), apoi caută numerele întregi comune celor două intervale.',
+        html: 'Câte numere întregi <b>x</b> verifică <b>simultan</b> cele două inecuații?' + eq('3x − 7 ≤ 11') + eq('2x + 5 > −9') },
+      { topic: 'Linia mijlocie', type: 'number', answer: '18',
+        ref: 'manualul clasei a 7-a, Geometrie, Capitolul 3, §2 (linia mijlocie a triunghiului)',
+        tip: 'Fiecare latură a triunghiului MNP este linie mijlocie în ABC, deci este jumătate din latura cu care e paralelă. Perimetrul lui ABC este dublul perimetrului lui MNP.',
+        html: 'În triunghiul <b>ABC</b>, laturile <b>AB</b> și <b>AC</b> au lungimile <b>20 cm</b> și <b>16 cm</b>. Punctele <b>M</b>, <b>N</b>, <b>P</b> sunt mijloacele laturilor <b>AB</b>, <b>BC</b>, <b>AC</b>, iar perimetrul triunghiului <b>MNP</b> este <b>27 cm</b>. Cât este lungimea laturii <b>BC</b>, în cm?' },
+      { topic: 'Funcții și arii', type: 'number', answer: '9',
+        ref: 'manualul clasei a 7-a, Algebră, Capitolul 3, §1, §3 și §4 (sistemul de coordonate, graficul funcției de gradul I)',
+        tip: 'Pe axa Ox ordonata este 0 (rezolvă f(x) = 0), iar pe axa Oy abscisa este 0 (calculează f(0)). Triunghiul AOB este dreptunghic în O, deci aria este jumătate din produsul catetelor.',
+        html: 'Graficul funcției <b>f(x) = 2x − 6</b> intersectează axa <b>Ox</b> în punctul <b>A</b> și axa <b>Oy</b> în punctul <b>B</b>. Calculează aria triunghiului <b>AOB</b>, unde <b>O</b> este originea sistemului de coordonate (în unități pătrate).' },
+      { topic: 'Probleme cu ecuații', type: 'number', answer: '180',
+        ref: 'manualul clasei a 7-a, Algebră, Capitolul 4, §3 (rezolvarea problemelor cu ajutorul ecuațiilor)',
+        tip: 'Notează lungimea drumului cu x. Scrie cât s-a parcurs în fiecare zi, în funcție de x, adună cele trei părți și egalează suma cu x. Rezolvă apoi ecuația cu numitori.',
+        html: 'Un drum a fost parcurs în trei zile. În prima zi s-au parcurs <b>' + fr(2, 5) + '</b> din drum, în a doua zi cu <b>18 km</b> mai puțin decât în prima zi, iar în a treia zi ultimii <b>54 km</b>. Câți kilometri are drumul?' }
+    ],
+
+    /* clasa a 9-a: se testează materia clasei a 8-a (manualul clasei a 8-a, Algebră și Geometrie) */
+    9: [
+      { topic: 'Puteri și radicali', type: 'number', answer: '-1',
+        ref: 'manualul clasei a 8-a, Algebră, Capitolul 1, §3 și §4 (puteri și radicali)',
+        tip: 'Puterea cu exponent negativ înseamnă inversul: 2 la minus 3 este 1 împărțit la 2 la puterea a treia. Rădăcinile se împart sub un singur radical, iar orice număr nenul la puterea 0 este 1.',
+        html: 'Calculează:' + eq(sup('2', '−3') + ' · 16 + ' + rt(45) + ' : ' + rt(5) + ' − ' + sup('(' + rt(7) + ')', '2') + ' + ' + sup('3', '0')) },
+      { topic: 'Ecuații de gradul I', type: 'number', answer: '7',
+        ref: 'manualul clasei a 8-a, Algebră, Capitolul 3, §1 (ecuații de gradul I cu o necunoscută)',
+        tip: 'Înmulțește ecuația cu 6 (cel mai mic multiplu comun al numitorilor) ca să scapi de fracții, apoi desfă parantezele cu atenție la semne.',
+        html: 'Rezolvă ecuația:' + eq(fr('x + 3', 2) + ' − ' + fr('x − 1', 3) + ' = 3') + 'Cât este <b>x</b>?' },
+      { topic: 'Sisteme de ecuații', type: 'number', answer: '13',
+        ref: 'manualul clasei a 8-a, Algebră, Capitolul 3, §2 (sisteme de ecuații de gradul I)',
+        tip: 'Din a doua ecuație scoate y în funcție de x și înlocuiește în prima (metoda substituției), sau înmulțește a doua ecuație cu 3 și adun-o la prima. Apoi calculează suma pătratelor.',
+        html: 'Rezolvă sistemul de ecuații:' + eq('2x + 3y = 12') + eq('5x − y = 13') + 'Cât este <b>' + sup('x', '2') + ' + ' + sup('y', '2') + '</b>?' },
+      { topic: 'Funcția de gradul I', type: 'number', answer: '-7',
+        ref: 'manualul clasei a 8-a, Algebră, Capitolul 4, §2 (funcția de gradul I)',
+        tip: 'Înlocuiește x = 2 și f(x) = 8 în formula funcției și află m. Apoi scrie funcția completă și calculează f(−3).',
+        html: 'Graficul funcției <b>f(x) = (m + 1)x + m</b> trece prin punctul <b>A(2, 8)</b>. Cât este <b>f(−3)</b>?' },
+      { topic: 'Ecuații de gradul II', type: 'number', answer: '28',
+        ref: 'manualul clasei a 8-a, Algebră, Capitolul 5, §6 (relațiile lui Viète)',
+        tip: 'Nu e nevoie să afli soluțiile. Relațiile lui Viète dau suma lor (6) și produsul lor (4), iar suma pătratelor este pătratul sumei minus dublul produsului.',
+        html: 'Numerele <b>x<sub>1</sub></b> și <b>x<sub>2</sub></b> sunt soluțiile ecuației' + eq(sup('x', '2') + ' − 6x + 4 = 0') + 'Cât este <b>' + sup('x<sub>1</sub>', '2') + ' + ' + sup('x<sub>2</sub>', '2') + '</b>?' },
+      { topic: 'Triunghiul dreptunghic', type: 'number', answer: '7.2',
+        ref: 'manualul clasei a 8-a, Geometrie, Capitolul 4, §1 și §2 (teorema înălțimii, teorema lui Pitagora)',
+        tip: 'Află ipotenuza cu teorema lui Pitagora. Apoi aria triunghiului se poate scrie în două feluri: jumătate din produsul catetelor sau jumătate din produsul ipotenuzei cu înălțimea.',
+        html: 'Un triunghi dreptunghic are catetele de <b>9 cm</b> și <b>12 cm</b>. Cât este lungimea înălțimii duse din vârful unghiului drept pe ipotenuză, în cm?' },
+      { topic: 'Asemănarea triunghiurilor', type: 'number', answer: '12',
+        ref: 'manualul clasei a 8-a, Geometrie, Capitolul 3, §1 și §2 (teorema lui Thales, triunghiuri asemenea) și Capitolul 2, §3 (trapezul)',
+        tip: 'Triunghiurile AOB și COD sunt asemenea, pentru că AB este paralelă cu CD. Raportul de asemănare este 18 la 12, adică 3 la 2, deci AO reprezintă 3 din cele 5 părți ale diagonalei AC.',
+        html: 'În trapezul <b>ABCD</b>, cu <b>AB ∥ CD</b>, bazele au lungimile <b>AB = 18 cm</b> și <b>CD = 12 cm</b>. Diagonalele <b>AC</b> și <b>BD</b> se intersectează în <b>O</b>, iar <b>AC = 20 cm</b>. Cât este lungimea segmentului <b>AO</b>, în cm?' },
+      { topic: 'Dreptunghi: diagonală și perimetru', type: 'number', answer: '300',
+        ref: 'manualul clasei a 8-a, Algebră, Capitolul 2, §2 (formule de calcul prescurtat) și Geometrie, Capitolul 4, §2 (teorema lui Pitagora)',
+        tip: 'Notează laturile cu a și b. Din perimetru, a + b = 35; din teorema lui Pitagora, a² + b² = 625. Folosește pătratul sumei, (a + b)² = a² + 2ab + b², ca să afli produsul ab, adică aria.',
+        html: 'Un teren dreptunghiular are perimetrul de <b>70 m</b> și diagonala de <b>25 m</b>. Calculează aria terenului, în m².' }
+    ],
+
+    /* clasa a 10-a: se testează materia clasei a 9-a (manualul clasei a 9-a, Algebră și Geometrie) */
+    10: [
+      { topic: 'Puteri și radicali', type: 'number', answer: '5',
+        ref: 'manualul clasei a 9-a, Algebră, Capitolul 1, §3 (puteri și radicali)',
+        tip: 'Înmulțește fiecare termen din paranteză cu rădăcina din 2 (rădăcina din 18 ori rădăcina din 2 este rădăcina din 36). Puterea cu exponent negativ înseamnă inversul: 3 la minus 2 este 1 împărțit la 9.',
+        html: 'Calculează:' + eq('(' + rt(18) + ' − ' + rt(8) + ') · ' + rt(2) + ' + ' + sup('3', '−2') + ' · 27') },
+      { topic: 'Ecuații de gradul II', type: 'number', answer: '7',
+        ref: 'manualul clasei a 9-a, Algebră, Capitolul 4, §2 (ecuații de gradul II cu o necunoscută)',
+        tip: 'Calculează discriminantul Δ = b² − 4ac, apoi folosește formula soluțiilor. Sau caută două numere cu suma 5 și produsul −14.',
+        html: 'Rezolvă ecuația:' + eq(sup('x', '2') + ' − 5x − 14 = 0') + 'Care este soluția pozitivă?' },
+      { topic: 'Rapoarte algebrice', type: 'number', answer: '1.5',
+        ref: 'manualul clasei a 9-a, Algebră, Capitolul 2, §2 și §4 (amplificarea și simplificarea rapoartelor algebrice, transformări identice)',
+        tip: 'Descompune în factori numărătorul (x² − 9 = (x − 3)(x + 3)) și numitorul (x² − 3x = x(x − 3)), simplifică raportul și abia apoi înlocuiește x.',
+        html: 'Calculează valoarea expresiei' + eq(fr(sup('x', '2') + ' − 9', sup('x', '2') + ' − 3x')) + 'pentru <b>x = 6</b>.' },
+      { topic: 'Probabilități', type: 'number', answer: '65',
+        ref: 'manualul clasei a 9-a, Algebră, Capitolul 6, §1 și §2 (evenimente, probabilitate)',
+        tip: 'Probabilitatea este raportul dintre numărul cazurilor favorabile și al celor posibile. Sunt 20 de bile, iar cele care nu sunt albe sunt 5 + 8. Apoi transformă raportul în procente.',
+        html: 'O urnă conține <b>5</b> bile roșii, <b>7</b> bile albe și <b>8</b> bile negre, toate la fel la atingere. Se extrage la întâmplare o bilă. Care este probabilitatea, în procente, ca bila extrasă să <b>nu</b> fie albă?' },
+      { topic: 'Funcția de gradul II', type: 'number', answer: '-4',
+        ref: 'manualul clasei a 9-a, Algebră, Capitolul 3, §3 (funcția de gradul II)',
+        tip: 'Graficul este o parabolă cu ramurile în sus, deci cea mai mică valoare este ordonata vârfului. Abscisa vârfului este −b : 2a = 3, apoi calculezi f(3).',
+        html: 'Care este cea mai mică valoare pe care o ia funcția' + eq('f(x) = ' + sup('x', '2') + ' − 6x + 5') + '?' },
+      { topic: 'Inecuații de gradul II', type: 'number', answer: '9',
+        ref: 'manualul clasei a 9-a, Algebră, Capitolul 5, §2 (inecuații de gradul II, metoda intervalelor)',
+        tip: 'Află rădăcinile ecuației de gradul II asociate și folosește metoda intervalelor: expresia este negativă sau zero între rădăcini. Numără apoi numerele întregi din acel interval, inclusiv capetele.',
+        html: 'Câte numere întregi <b>x</b> verifică inecuația' + eq(sup('x', '2') + ' − 4x − 12 ≤ 0') + '?' },
+      { topic: 'Piramida', type: 'number', answer: '240',
+        ref: 'manualul clasei a 9-a, Geometrie, Capitolul 3, §3 (piramida) și Capitolul 2, §3 (aria triunghiului)',
+        tip: 'Apotema piramidei se află cu teorema lui Pitagora, în triunghiul dreptunghic format din înălțime, jumătate din latura bazei și apotemă. Aria laterală este suma ariilor celor 4 fețe triunghiulare egale.',
+        html: 'O piramidă patrulateră regulată are latura bazei de <b>12 cm</b> și înălțimea de <b>8 cm</b>. Calculează aria laterală a piramidei, în cm².' },
+      { topic: 'Probleme cu ecuații raționale', type: 'number', answer: '30',
+        ref: 'manualul clasei a 9-a, Algebră, Capitolul 4, §3 și §5 (ecuații raționale, probleme cu ecuații)',
+        tip: 'Într-o oră primul robinet umple o douăzecime din bazin, iar cele două împreună o douăsprezecime. Notează cu x orele celui de-al doilea, scrie ecuația cu numitori și rezolv-o.',
+        html: 'Două robinete umplu împreună un bazin în <b>12 ore</b>. Primul robinet, singur, îl umple în <b>20 de ore</b>. În câte ore îl umple al doilea robinet, singur?' }
     ]
   };
 
@@ -80,7 +194,7 @@
   /* un număr scris de elev: "204", "204 lei", "17,0", "x = 17", "−3", "24 litri" */
   function num(v) {
     var s = String(v == null ? '' : v).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(',', '.').replace(/^[a-z]=/, '');
-    var m = /^(-?\d+(?:\.\d+)?)(?:lei|cm|m|pagini|grade|°|l|litri|parcele|zile)?$/.exec(s);
+    var m = /^(-?\d+(?:\.\d+)?)(?:lei|cm|m|km|pagini|grade|°|l|litri|parcele|zile|ore|%|m²|m2|mp|cm²|cm2)?$/.exec(s);
     return m ? parseFloat(m[1]) : NaN;
   }
   function right(q, a) {
@@ -91,6 +205,7 @@
 
   var Bank = {
     ready: function (cls) { return !!BANK[cls]; },
+    classes: function () { return Object.keys(BANK).map(Number).sort(function (a, b) { return a - b; }); },
     questions: function (cls) {
       return (BANK[cls] || []).map(function (d, i) {
         return {

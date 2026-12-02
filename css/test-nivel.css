@@ -272,3 +272,8 @@ html body.pm .sl-main .tn-cls.is-locked .tn-clsk[aria-pressed="false"] { opacity
 .tn-fr__d { display: block; padding: 0.08em 0.22em 0; }
 .tn-eq { display: block; margin: 0.45em 0; padding: 0.15em 0; text-align: center; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .tn-eq b { font-weight: 700; }
+
+/* a square root with a bar over the number, and sub/superscripts that do not push the lines apart */
+.tn-rt { white-space: nowrap; }
+.tn-rt__v { padding: 0 0.1em 0 0.06em; border-top: 0.075em solid currentColor; }
+.tn-q__body sup, .tn-q__body sub { line-height: 0; font-size: 0.7em; }
