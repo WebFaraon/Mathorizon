@@ -92,7 +92,7 @@ html body.pm:has(#classRoot) .cv-fig--lo { --t: var(--cv-no-edge); --ti: var(--c
 html body.pm:has(#classRoot) .cv-fig--free { --t: var(--pm-line-2); --ti: var(--cv-free-ink); --tc: var(--cv-free); }
 html body.pm:has(#classRoot) .cv-fig.is-muted { opacity: .72; }
 html body.pm:has(#classRoot) .cv-fig__ico { flex: 0 0 auto; display: grid; place-items: center; }
-html body.pm:has(#classRoot) .cv-fig:hover .cv-fig__ico img { animation: cv-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+html body.pm:has(#classRoot) .cv-fig:hover .cv-fig__ico img { animation: cv-pop .5s cubic-bezier(.25, 1, .5, 1); }
 html body.pm:has(#classRoot) .cv-fig__body { min-width: 0; }
 html body.pm:has(#classRoot) .cv-fig__val { font-size: 1.95rem; line-height: 1; font-weight: 800; color: var(--ti); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 html body.pm:has(#classRoot) .cv-fig__of { font-size: 1rem; font-weight: 700; color: var(--pm-ink-2); }
@@ -280,7 +280,7 @@ html body.pm:has(#classRoot) .cv-legacy .catalog-wrap { margin: 0; }
 .cv-dlg {
   display: flex; flex-direction: column; width: min(680px, 100%); max-height: min(92vh, 860px); overflow: hidden;
   background: var(--pm-face, #fff); color: var(--pm-ink, #1E1631); border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 24px; box-shadow: 0 6px 0 0 var(--pm-edge, #CFC6E3);
-  transform: translateY(14px) scale(.97); transition: transform .26s cubic-bezier(.2, 1.2, .3, 1);
+  transform: translateY(14px) scale(.97); transition: transform .26s cubic-bezier(.25, 1, .5, 1);
 }
 .cv-ov.is-on .cv-dlg { transform: none; }
 .cv-dlg--report { width: min(620px, 100%); }
