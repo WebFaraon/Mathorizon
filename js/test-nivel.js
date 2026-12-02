@@ -51,7 +51,7 @@
 
   function norm(v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, '').replace(',', '.'); }
 
-  var Bank = window.TeoremaTestBank || {
+  var Bank = (!DEMO && window.TeoremaTestBank) || {
     questions: function () {
       var out = [], i;
       if (DEMO) {
@@ -139,12 +139,16 @@
     if (!nameOk()) miss.push('numele');
     if (!S.cls) miss.push('clasa');
     if (contactAsked() && phoneVal() === null) miss.push('telefonul părintelui');
-    var off = !!S.linkWait || miss.length > 0;
+    /* the bank may not have a test for this class yet (only some classes are written) */
+    var soon = !!S.cls && typeof Bank.ready === 'function' && !Bank.ready(S.cls);
+    var off = !!S.linkWait || miss.length > 0 || soon;
     $('tnStart').disabled = off;
     var h = $('tnWhoHint');
-    if (S.linkWait || !miss.length) h.hidden = true;
-    else { h.hidden = false; h.textContent = 'Mai lipsește: ' + miss.join(', ').replace(/, ([^,]*)$/, ' și $1') + '.'; }
-    return miss.length === 0;
+    if (S.linkWait) h.hidden = true;
+    else if (miss.length) { h.hidden = false; h.textContent = 'Mai lipsește: ' + miss.join(', ').replace(/, ([^,]*)$/, ' și $1') + '.'; }
+    else if (soon) { h.hidden = false; h.textContent = 'Testul pentru clasa a ' + S.cls + '-a se pregătește. Acum poți face testul pentru clasa a 7-a.'; }
+    else h.hidden = true;
+    return miss.length === 0 && !soon;
   }
   $('tnName').addEventListener('input', function () {
     if ($('tnName').readOnly) return;
