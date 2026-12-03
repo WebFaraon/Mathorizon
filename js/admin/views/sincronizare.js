@@ -239,9 +239,9 @@
   }
 
   /* add a register / change which teacher account sees it */
-  let profs = null;
   async function loadProfs() {
-    if (profs) return profs;
+    // read again at every opening: a teacher deleted or approved in Conturi must show up (or vanish) at once, a cached list kept the old one
+    let profs;
     try { profs = (await rpc('admin_professor_overview')).filter(p => p.status === 'active'); }
     catch (e) { try { profs = (await rpc('get_all_professors')).filter(p => p.status === 'active'); } catch (e2) { profs = []; } }
     return profs;
