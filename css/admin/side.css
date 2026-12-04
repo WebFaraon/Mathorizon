@@ -441,3 +441,43 @@ body.ax .el-sph .in-ph { flex: 1 1 150px; max-width: 200px; }
 body.ax .el-sph__msg { display: block; margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: var(--ax-bad); }
 body.ax .in-fld .in-opt { margin-left: 6px; }
 body.ax.ax-brand .in-fld .in-req { border-color: var(--bx-violet); background: var(--bx-violet); color: #FFFFFF; }
+
+
+/* ---- Conturi, Cereri: every request is a card (who and when on top, the official name and the two keys on a tint plate below) ---- */
+body.ax.ax-brand .cn-req { display: grid; gap: 16px; padding: 0; border: 0; border-radius: 0; background: none; }
+body.ax.ax-brand .cn-req__row {
+  display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 18px;
+  border: 1.5px solid var(--bx-line); border-bottom-width: 1.5px; border-radius: 20px; background: var(--ax-panel);
+  box-shadow: 0 4px 0 0 var(--bx-edge);
+}
+body.ax.ax-brand .cn-req__row:last-child { border-bottom: 1.5px solid var(--bx-line); }
+body.ax.ax-brand .cn-req__top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+body.ax.ax-brand .cn-req__top .cn-ini { width: 52px; height: 52px; border: 0; border-radius: 16px; background: var(--bx-violet); color: var(--bx-lime); font-size: 1.05rem; box-shadow: 0 3px 0 0 var(--bx-violet-edge); }
+body.ax.ax-brand .cn-req__who { flex: 1; min-width: 0; display: grid; gap: 3px; }
+body.ax.ax-brand .cn-req__line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+body.ax.ax-brand .cn-req__line b { display: block; font-size: 1.12rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+body.ax.ax-brand .cn-req__mail { font-size: 0.9rem; font-weight: 600; color: var(--ax-ink-2); overflow-wrap: anywhere; }
+body.ax.ax-brand .cn-req__top .cn-role { margin: 0; padding: 3px 10px; border: 1.5px solid var(--bx-line); border-radius: 999px; background: var(--bx-tint); color: var(--bx-key-ink); font-size: 0.7rem; letter-spacing: 0.06em; vertical-align: 0; }
+body.ax.ax-brand .cn-role--profesor { border-color: color-mix(in srgb, var(--bx-lime) 55%, var(--bx-line)); background: color-mix(in srgb, var(--bx-lime) 16%, var(--ax-panel)); }
+body.ax.ax-brand .cn-req__when { flex: none; display: grid; gap: 1px; padding: 8px 14px; border: 1.5px solid var(--bx-line); border-radius: 14px; background: var(--ax-panel); text-align: right; }
+body.ax.ax-brand .cn-req__when span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ax-ink-3); }
+body.ax.ax-brand .cn-req__when b { font-size: 0.92rem; font-weight: 800; white-space: nowrap; }
+body.ax.ax-brand .cn-req__act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: end; padding: 14px; border-radius: 14px; background: var(--bx-tint); }
+body.ax.ax-brand .cn-req__name { display: grid; gap: 6px; min-width: 0; max-width: 520px; flex: none; }
+body.ax.ax-brand .cn-req__lbl { font-size: 0.8rem; font-weight: 800; color: var(--bx-key-ink); }
+body.ax.ax-brand .cn-req__name .ax-input { min-height: 46px; padding: 0 14px; border-radius: 12px; font-size: 1rem; font-weight: 700; }
+body.ax.ax-brand .cn-req__keys { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+body.ax.ax-brand .cn-req__keys .ax-btn { min-height: 46px; padding: 0 20px; border-radius: 12px; font-size: 0.95rem; }
+body.ax.ax-brand .cn-req__keys .cn-approve,
+body.ax.ax-brand .cn-req__keys .cn-approve:hover { border-color: var(--bx-lime-edge); background: var(--bx-lime); color: var(--bx-lime-ink); box-shadow: 0 4px 0 0 var(--bx-lime-edge); }
+body.ax.ax-brand .cn-req__keys .cn-approve:active { box-shadow: 0 0 0 0 var(--bx-lime-edge); transform: translateY(4px); }
+@media (max-width: 760px) {
+  body.ax.ax-brand .cn-req__row { gap: 12px; padding: 14px; border-radius: 18px; }
+  body.ax.ax-brand .cn-req__top { flex-wrap: wrap; row-gap: 10px; }
+  body.ax.ax-brand .cn-req__top .cn-ini { width: 46px; height: 46px; border-radius: 14px; }
+  body.ax.ax-brand .cn-req__when { flex: 1 1 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; text-align: left; }
+  body.ax.ax-brand .cn-req__act { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  body.ax.ax-brand .cn-req__name { max-width: none; }
+  body.ax.ax-brand .cn-req__keys { display: grid; grid-template-columns: 1fr 1fr; }
+  body.ax.ax-brand .cn-req__keys .ax-btn { width: 100%; justify-content: center; padding: 0 10px; }
+}

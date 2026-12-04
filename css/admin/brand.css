@@ -325,6 +325,10 @@ body.ax.ax-brand .ax-ms__list { border: 1.5px solid var(--bx-line); border-radiu
 /* the list of a select scrolls (a plain overflow: hidden above cut it at 320px: Clasa stopped at VIII, the hours at 15:00) */
 body.ax.ax-brand .ax-sel__list { border-width: 0; }
 body.ax.ax-brand .ax-sel.is-open > .ax-sel__list { border-width: 1.5px; }
+/* closed multi-select list takes no room (it kept its 3px of border), open list with nothing to choose says so instead of showing an empty bar */
+body.ax.ax-brand .ax-ms__list { border-width: 0; box-shadow: none; }
+body.ax.ax-brand .ax-ms.is-open .ax-ms__list { border-width: 1.5px; box-shadow: var(--ax-shadow-pop); }
+body.ax.ax-brand .ax-ms__none { margin: 0; padding: 10px 12px; font-size: 0.84rem; font-weight: 600; line-height: 1.4; color: var(--ax-ink-3); }
 body.ax.ax-brand .ax-sel__in { border: 0; border-radius: 12px; background: var(--ax-panel); }
 body.ax.ax-brand .ax-sel__pop { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 body.ax.ax-brand .ax-sel__opt.is-on,

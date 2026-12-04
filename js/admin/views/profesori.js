@@ -216,14 +216,21 @@
     return `<ul class="cn-req">
       ${list.map((p, i) => `
         <li class="cn-req__row" data-uid="${esc(p.user_id)}" data-arrive style="--i:${i}">
-          <span class="cn-ini" aria-hidden="true">${esc(initials(p.full_name))}</span>
-          <span class="cn-req__who"><b>${esc(p.full_name || 'Fără nume')}</b> <span class="cn-role">${p.role === 'manager' ? 'Manager' : 'Profesor'}</span><span class="ax-sub">${esc(p.email || '')}</span></span>
-          <label class="cn-req__name"><span class="ax-sub">Nume oficial (Nume Prenume)</span><input class="ax-input" data-name="${esc(p.user_id)}" value="${esc(p.full_name || '')}" autocomplete="off" maxlength="80"></label>
-          <span class="cn-req__when"><span class="ax-sub">Cerere trimisă</span><b>${esc(fmtDate(p.created_at)) || 'necunoscut'}</b></span>
-          <span class="cn-req__keys">
-            <button type="button" class="ax-btn ax-btn--primary ax-btn--sm cn-approve" data-approve="${esc(p.user_id)}">${ico('check', 16)} Aprobă</button>
-            <button type="button" class="ax-btn ax-btn--sm cn-reject" data-reject="${esc(p.user_id)}">${ico('x', 16)} Respinge</button>
-          </span>
+          <div class="cn-req__top">
+            <span class="cn-ini" aria-hidden="true">${esc(initials(p.full_name))}</span>
+            <span class="cn-req__who">
+              <span class="cn-req__line"><b>${esc(p.full_name || 'Nume necompletat')}</b><span class="cn-role cn-role--${p.role === 'manager' ? 'manager' : 'profesor'}">${p.role === 'manager' ? 'Manager' : 'Profesor'}</span></span>
+              <span class="cn-req__mail">${esc(p.email || '')}</span>
+            </span>
+            <span class="cn-req__when"><span>Cerere trimisă</span><b>${esc(fmtDate(p.created_at)) || 'necunoscut'}</b></span>
+          </div>
+          <div class="cn-req__act">
+            <label class="cn-req__name"><span class="cn-req__lbl">Nume oficial, scris Nume Prenume</span><input class="ax-input" data-name="${esc(p.user_id)}" value="${esc(p.full_name || '')}" placeholder="de exemplu Popescu Ion" autocomplete="off" maxlength="80"></label>
+            <span class="cn-req__keys">
+              <button type="button" class="ax-btn ax-btn--primary ax-btn--sm cn-approve" data-approve="${esc(p.user_id)}">${ico('check', 16)} Aprobă</button>
+              <button type="button" class="ax-btn ax-btn--sm cn-reject" data-reject="${esc(p.user_id)}">${ico('x', 16)} Respinge</button>
+            </span>
+          </div>
         </li>`).join('')}
     </ul>`;
   }

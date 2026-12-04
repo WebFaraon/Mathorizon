@@ -108,11 +108,11 @@
         ${ico('chevron-down', 16)}
       </button>
       <div class="ax-ms__list" role="listbox" aria-multiselectable="true" aria-label="${esc(label)}"><div class="ax-ms__clip"><div class="ax-ms__in">
-        ${options.map(o => `
+        ${options.length ? options.map(o => `
           <button type="button" class="ax-ms__opt${tone ? ' ax-tone--' + esc(o.tone || o.value) : ''}" role="option" data-value="${esc(o.value)}" aria-checked="false">
             <span class="ax-ms__box" aria-hidden="true"></span><span>${esc(o.label)}</span>
             ${o.count != null ? `<span class="ax-ms__n">${nf.format(o.count)}</span>` : ''}
-          </button>`).join('')}
+          </button>`).join('') : '<p class="ax-ms__none">Nimic de ales deocamdată. Valorile apar după ce există grupe.</p>'}
       </div></div></div>`;
     const btn = wrap.querySelector('.ax-ms__btn');
     btn.addEventListener('click', () => {

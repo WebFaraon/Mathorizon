@@ -34,6 +34,10 @@ html.bnav-off #bnav { display: none !important; }
   html:is(.bm-authed, .bm-gnav):not(.bnav-off) { overscroll-behavior-y: none; }   /* only the page itself: on body it would stop touch scrolling from reaching the page */
   html:is(.bm-authed, .bm-gnav) #bnav { transform: translateZ(0); will-change: transform; backface-visibility: hidden; }
 
+  /* iPhone (Safari with the floating toolbar): the page is drawn under the toolbar, but a fixed bar stays above it, so the page showed
+     through below the bar and the bar looked lifted. The bar's colour continues below it, so nothing shows between the bar and the screen's edge. */
+  html:is(.bm-authed, .bm-gnav) #bnav::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 160px; background: var(--bn-face); pointer-events: none; }
+
   #bnav .bn-brand, #bnav .bn-t { display: none; }
   /* indicatorul: o cheie ușor colorată care alunecă la tabul curent */
   #bnav .bn-ind { position: absolute; left: 6px; top: 8px; width: calc((100% - 12px) / 7); height: 54px; border: 1.5px solid var(--bn-line2); border-radius: 16px; background: var(--bn-tint); box-shadow: 0 3px 0 var(--bn-edge); transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none; }
