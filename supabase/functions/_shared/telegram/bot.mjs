@@ -15,6 +15,7 @@
    is not written to: the manager sees that in the console and calls him. */
 import { startCheck } from '../registru/start-rule.mjs';
 import * as A from './assistant.mjs';
+import * as S from './staff.mjs';
 
 export const TZ = 'Europe/Chisinau';
 export const WRITE_FROM = 8, WRITE_TO = 21;
@@ -49,9 +50,8 @@ const T = {
   linked: name => `✅ <b>Gata${name ? ', ' + esc(name) : ''}!</b> Contul tău Teorema e conectat la acest chat.`,
   badCode: 'Codul nu mai e valabil (ține 15 minute) sau a fost deja folosit. Intră pe Teorema, la profilul tău, apasă „Conectează Telegram” și folosește linkul nou.',
   notLinked: 'Acest chat nu e conectat la un cont Teorema. Intră pe Teorema, la profilul tău, apasă „Conectează Telegram” și deschide linkul primit.',
-  linkedManager: name => `✅ <b>Gata${name ? ', ' + esc(name) : ''}!</b> Contul tău de manager e conectat la acest chat.
-Comenzile și alertele pentru manageri nu sunt pornite încă, deocamdată nu primești nimic aici.`,
-  managerSoon: 'Contul tău de manager e conectat, dar comenzile și alertele pentru manageri nu sunt pornite încă. Poți opri legătura oricând cu /stop.',
+  linkedStaff: (name, role) => `✅ <b>Gata${name ? ', ' + esc(name) : ''}!</b> Contul tău de ${role === 'admin' ? 'administrator' : 'manager'} e conectat la acest chat.`,
+  notForRole: 'Comanda aceasta nu e pentru contul tău. Alege una de mai jos:',
   hello: name => `👋 Salut${name ? ', ' + esc(name) : ''}!`,
   stopped: 'Am oprit mesajele și am șters legătura cu contul tău. O poți reface oricând din profilul tău de pe Teorema.',
   unknown: 'Nu am înțeles. Alege o comandă:',
@@ -83,6 +83,15 @@ async function runCommand(cmd, user, { db, say, sayAll, now }) {
   else if (cmd === 'inlocuiri') await sayAll(A.replacementsText(view, now));
 }
 
+/* the answer of an admin or a manager: the data is read for him, the text comes from ./staff.mjs */
+async function runStaffCommand(cmd, user, { db, sayAll, now }) {
+  const view = await db.staffView(user.user_id, user.role);
+  const text = S.answer(cmd, view, now);
+  if (text) await sayAll(text);
+}
+/* his own list of commands in Telegram's menu (the teachers keep the general one); a failure is not worth stopping for */
+const setStaffCommands = (api, chat, role) => api.setMyCommands ? Promise.resolve(api.setMyCommands(chat, S.telegramCommands(role))).catch(() => {}) : null;
+
 export async function handleUpdate(update, { db, api, now = new Date() }) {
   if (update && update.callback_query) return handleCallback(update.callback_query, { db, api, now });
   const m = update && update.message;
@@ -98,28 +107,45 @@ export async function handleUpdate(update, { db, api, now = new Date() }) {
       if (!code) { await say(T.badCode); return { handled: true, linked: false }; }
       const u = await db.saveLink({ user_id: code.user_id, chat_id: chat, username: m.from && m.from.username || null, first_name: m.from && m.from.first_name || null });
       const who = u && u.name || (m.from && m.from.first_name) || '';
-      if (u && u.role === 'manager') { await say(T.linkedManager(who), { reply_markup: { remove_keyboard: true } }); return { handled: true, linked: true, manager: true }; }
+      if (u && S.isStaff(u.role)) {
+        await say(T.linkedStaff(who, u.role), { reply_markup: S.menuKeyboard() });
+        await say(S.helpText(u.role), { reply_markup: S.helpKeyboard(u.role) });
+        await setStaffCommands(api, chat, u.role);
+        return { handled: true, linked: true, staff: u.role };
+      }
       await say(T.linked(who), { reply_markup: A.menuKeyboard() });
       await say(A.helpText, { reply_markup: A.helpKeyboard() });
       return { handled: true, linked: true };
     }
     const u = await db.userByChat(chat);
-    if (u && u.role === 'manager') { await say(T.managerSoon); return { handled: true, manager: true }; }
+    if (u && S.isStaff(u.role)) {
+      await say(T.hello(u.name), { reply_markup: S.menuKeyboard() });
+      await say(S.helpText(u.role), { reply_markup: S.helpKeyboard(u.role) });
+      await setStaffCommands(api, chat, u.role);
+      return { handled: true, staff: u.role };
+    }
     await say(u ? T.hello(u.name) : T.notLinked, u ? { reply_markup: A.menuKeyboard() } : undefined);
     if (u) await say(A.helpText, { reply_markup: A.helpKeyboard() });
     return { handled: true };
   }
-  if (/^\/stop(?:@\w+)?\s*$/i.test(text)) { await db.unlinkChat(chat); await say(T.stopped, { reply_markup: { remove_keyboard: true } }); return { handled: true, unlinked: true }; }
+  if (/^\/stop(?:@\w+)?\s*$/i.test(text)) { await db.unlinkChat(chat); if (api.deleteMyCommands) await Promise.resolve(api.deleteMyCommands(chat)).catch(() => {}); await say(T.stopped, { reply_markup: { remove_keyboard: true } }); return { handled: true, unlinked: true }; }
+
+  const asked = await db.userByChat(chat);
+  if (asked && S.isStaff(asked.role)) {
+    const sc = S.commandOf(text);
+    if (sc === 'ajutor') { await say(S.helpText(asked.role), { reply_markup: S.helpKeyboard(asked.role) }); await setStaffCommands(api, chat, asked.role); return { handled: true, command: sc, staff: asked.role }; }
+    if (!sc) { await say(T.unknown, { reply_markup: S.helpKeyboard(asked.role) }); return { handled: true, staff: asked.role }; }
+    if (!S.staffCommandNames(asked.role).includes(sc)) { await say(T.notForRole, { reply_markup: S.helpKeyboard(asked.role) }); return { handled: true, staff: asked.role }; }
+    try { await runStaffCommand(sc, asked, { db, sayAll, now }); }
+    catch (e) { await say(T.error); return { handled: true, command: sc, staff: asked.role, failed: true }; }
+    return { handled: true, command: sc, staff: asked.role };
+  }
 
   const cmd = A.commandOf(text);
-  if (cmd === 'ajutor') {
-    const who = await db.userByChat(chat);
-    if (who && who.role === 'manager') { await say(T.managerSoon); return { handled: true, manager: true }; }
-    await say(A.helpText, { reply_markup: A.helpKeyboard() }); return { handled: true, command: cmd }; }
+  if (cmd === 'ajutor') { await say(A.helpText, { reply_markup: A.helpKeyboard() }); return { handled: true, command: cmd }; }
 
-  const user = await db.userByChat(chat);
+  const user = asked;
   if (!user) { await say(T.notLinked); return { handled: true }; }
-  if (user.role === 'manager') { await say(T.managerSoon); return { handled: true, manager: true }; }
   const waiting = await db.awaitingReason(chat);
   if (waiting && !cmd && !text.startsWith('/')) {
     const reason = text.slice(0, 500);
@@ -144,12 +170,20 @@ async function handleCallback(cb, { db, api, now }) {
 
   // a key of the help: the command runs, the answer comes as a new message
   const key = /^cmd:(azi|maine|saptamana|grupe|salariu|statistici|inlocuiri|meet|reguli)$/.exec(data);
-  if (key && chat) {
+  const skey = /^cmd:(azi|maine|starturi|schimbari|teste|grupe|inlocuiri|cifre|sincronizare)$/.exec(data);
+  if ((key || skey) && chat) {
     const user = await db.userByChat(chat);
     if (!user) { await answer(T.notYours); return { handled: true }; }
     await answer('');
     const say = (t, extra) => api.sendMessage(chat, t, extra);
     const sayAll = async (t, extra) => { const parts = chunks(t); for (let i = 0; i < parts.length; i++) await say(parts[i], i === parts.length - 1 ? extra : undefined); };
+    if (S.isStaff(user.role)) {
+      const name = skey ? skey[1] : key[1];
+      if (!S.staffCommandNames(user.role).includes(name)) { await say(T.notForRole); return { handled: true }; }
+      try { await runStaffCommand(name, user, { db, sayAll, now }); } catch (e) { await say(T.error); return { handled: true, failed: true }; }
+      return { handled: true, command: name, staff: user.role };
+    }
+    if (!key) { await say(T.notForRole); return { handled: true }; }
     try { await runCommand(key[1], user, { db, say, sayAll, now }); } catch (e) { await say(T.error); return { handled: true, failed: true }; }
     return { handled: true, command: key[1] };
   }

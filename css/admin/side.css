@@ -521,3 +521,82 @@ body.ax.ax-brand .cn-req__keys .cn-approve:active { box-shadow: 0 0 0 0 var(--bx
 @media (max-width: 480px) {
   body.ax.ax-brand .cn-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* ---- Sincronizare on a phone: the three keys of a register stretch across the card (Sincronizează on its own row, Deschide and Setări side by side) ---- */
+@media (max-width: 900px) {
+  body.ax.ax-brand .sy-table td:last-child { grid-column: 1 / -1; padding-top: 4px; }
+  body.ax.ax-brand .sy-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-content: stretch; }
+  body.ax.ax-brand .sy-keys .ax-btn { width: 100%; min-height: 46px; justify-content: center; border-radius: 12px; }
+  body.ax.ax-brand .sy-keys .ax-btn:first-child { grid-column: 1 / -1; }
+  body.ax.ax-brand .sy-table td:first-child .sy-issues { margin-top: 10px; }
+}
+@media (max-width: 700px) {
+  body.ax.ax-brand .ax-head__keys:has(#syAll) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  body.ax.ax-brand .ax-head__keys:has(#syAll) .ax-btn { width: 100%; min-height: 46px; justify-content: center; border-radius: 12px; }
+  body.ax.ax-brand .ax-head__keys:has(#syAll) #syAll { grid-column: 1 / -1; }
+  body.ax.ax-brand .sy-table td.cn-nowrap { white-space: normal; }
+}
+@media (max-width: 700px) {
+  body.ax.ax-brand .sy-table td[data-l] .ax-st { white-space: normal; align-items: flex-start; }
+}
+
+
+/* ======================================================================================================
+   Uniform blocks (2026-12-05): every box of the console has the same build as the cards of the site:
+   white face, 1.5px line, 18 to 22px corners, a solid edge under it. Boxes inside a box stay flat.
+   ====================================================================================================== */
+body.ax.ax-brand .ax-panel,
+body.ax.ax-brand .an-filters,
+body.ax.ax-brand .rp-sum,
+body.ax.ax-brand .ax-table-wrap:not(:has(> .or-table, > .cn-table)) {
+  border: 1.5px solid var(--bx-line); border-radius: 20px; background: var(--ax-panel); box-shadow: 0 4px 0 0 var(--bx-edge);
+}
+body.ax.ax-brand .ax-panel { margin-bottom: 4px; }
+body.ax.ax-brand .ax-panel__head { background: var(--bx-tint); border-bottom: 1.5px solid var(--bx-line); border-radius: 18px 18px 0 0; }
+body.ax.ax-brand .ax-panel .ax-table-wrap,
+body.ax.ax-brand .ax-panel .ax-table-wrap:not(:has(> .or-table, > .cn-table)) { border: 0; border-radius: 0 0 18px 18px; box-shadow: none; background: none; }
+body.ax.ax-brand .ax-panel.ax-empty { box-shadow: 0 4px 0 0 var(--bx-edge); }
+body.ax.ax-brand .st-sec__h { border: 1.5px solid var(--bx-line); border-radius: 16px; background: var(--ax-panel); box-shadow: 0 4px 0 0 var(--bx-edge); }
+body.ax.ax-brand details[open] > .st-sec__h { border-radius: 16px 16px 0 0; }
+
+/* the upload drop zone of Culegeri: a plate with volume, not a dashed box */
+body.ax.ax-brand .cg-drop { border: 1.5px solid var(--bx-line); border-radius: 18px; background: var(--bx-tint); box-shadow: 0 4px 0 0 var(--bx-edge); }
+body.ax.ax-brand .cg-drop:hover { background: color-mix(in srgb, var(--bx-violet) 8%, var(--bx-tint)); }
+body.ax.ax-brand .cg-drop.is-set { border-color: var(--bx-violet); }
+
+/* Profil */
+body.ax.ax-brand .pr-card { gap: 16px; padding: 20px; border: 1.5px solid var(--bx-line); border-radius: 22px; background: var(--ax-panel); box-shadow: 0 5px 0 0 var(--bx-edge); }
+body.ax.ax-brand .pr-h { font-size: 1.15rem; letter-spacing: -0.005em; }
+body.ax.ax-brand .pr-h--ico { display: flex; align-items: center; gap: 14px; }
+body.ax.ax-brand .pr-ico { flex: none; width: 56px; height: 56px; }
+body.ax.ax-brand .pr-who { gap: 16px; padding: 14px; border: 1.5px solid var(--bx-line); border-radius: 16px; background: var(--bx-tint); }
+body.ax.ax-brand .pr-avatar { width: 76px; height: 76px; border-radius: 22px; overflow: hidden; background: var(--bx-violet); color: var(--bx-lime); font-size: 1.4rem; box-shadow: 0 4px 0 0 var(--bx-violet-edge); }
+body.ax.ax-brand .pr-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.ax.ax-brand .pr-photo { display: grid; gap: 10px; }
+body.ax.ax-brand .pr-photo .ax-btn { justify-self: start; min-height: 46px; gap: 10px; }
+body.ax.ax-brand .pr-btnico { flex: none; width: 24px; height: 24px; }
+body.ax.ax-brand .pr-note--lead { font-size: 0.92rem; color: var(--ax-ink-2); }
+body.ax.ax-brand .pr-f--ro b { border: 1.5px solid var(--bx-line); border-radius: 12px; background: var(--bx-tint); }
+body.ax.ax-brand .pr-official { border-top: 1.5px solid var(--bx-line); }
+body.ax.ax-brand .pr-keys .ax-btn { min-height: 46px; }
+body.ax.ax-brand .ax-sign__avatar { overflow: hidden; }
+body.ax.ax-brand .ax-sign__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+@media (max-width: 600px) {
+  body.ax.ax-brand .pr-card { padding: 16px; }
+  body.ax.ax-brand .pr-photo .ax-btn, body.ax.ax-brand .pr-keys .ax-btn { width: 100%; justify-content: center; }
+  body.ax.ax-brand .pr-keys { display: grid; grid-template-columns: 1fr; }
+}
+
+/* tables inside cards on a phone: tighter cells so the figures fit */
+@media (max-width: 600px) {
+  body.ax.ax-brand .an-table th, body.ax.ax-brand .an-table td { padding: 8px 6px; font-size: 0.8rem; }
+  body.ax.ax-brand .an-table th { white-space: normal; line-height: 1.2; }
+}
+@media (max-width: 600px) {
+  body.ax.ax-brand .an-meter { min-width: 0; grid-template-columns: minmax(20px, 1fr) 34px; gap: 6px; }
+  body.ax.ax-brand .an-table th:first-child, body.ax.ax-brand .an-table td:first-child { padding-left: 10px; }
+}
+@media (max-width: 1180px) {
+  body.ax.ax-brand .ax-rail { max-height: none; height: auto; overflow: visible; padding-bottom: 16px; }
+}

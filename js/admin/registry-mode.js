@@ -569,19 +569,9 @@
       box.addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (b) setSource(b.dataset.src); });
     }
     if (box) { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === (reg ? 'registre' : 'demo')))); box.classList.toggle('is-busy', busy); }
-    const pillEl = document.getElementById('axRegPill');
-    if (pillEl) pillEl.classList.toggle('is-busy', busy);
-    let pill = document.getElementById('axRegPill');
-    if (!pill) {
-      pill = document.createElement('span');
-      pill.className = 'ax-regpill';
-      pill.id = 'axRegPill';
-      pill.title = 'Date din registrele Google Sheets';
-      pill.innerHTML = '<i aria-hidden="true"></i><b>Registre</b><button type="button" class="ax-regpill__r" title="Reîncarcă acum datele din registre" aria-label="Reîncarcă datele din registre"></button>';
-      pill.querySelector('button').innerHTML = (window.AdminUI && window.AdminUI.ico) ? window.AdminUI.ico('refresh-cw', 14) : '↻';
-      pill.querySelector('button').addEventListener('click', () => poll(true));
-      right.insertBefore(pill, box ? box.nextSibling : right.firstChild);
-    }
+    // No "Registre" pill in the side panel any more: the data follows the registers by itself (poll every 15 s); "Reîncarcă" lives on the Sincronizare page.
+    const old = document.getElementById('axRegPill');
+    if (old) old.remove();
   }
 
   /* The registers are read into the platform by the sync (every few minutes, or "Sincronizează acum"). The console on screen follows by itself:

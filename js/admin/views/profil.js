@@ -18,6 +18,26 @@
     return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
   }
 
+  /* The photo is the SAME one as on the site: auth user_metadata.custom_avatar_url, file avatars/<user id>.jpg (see js/profile-page.js). One place, so the two
+     can never differ. Without a photo the console shows the initials, as before. */
+  const photoUrl = () => (window.BMAuth && window.BMAuth.avatarUrl && window.BMAuth.avatarUrl()) || '';
+  const avatarInner = (name, url) => url ? `<img src="${esc(url)}" alt="" decoding="async">` : esc(initials(name));
+  function compress(file, maxDim) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), obj = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(obj);
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; } } else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        cv.toBlob(b => b ? resolve(b) : reject(new Error('Imaginea nu a putut fi pregătită.')), 'image/jpeg', 0.85);
+      };
+      img.onerror = () => { URL.revokeObjectURL(obj); reject(new Error('Fișierul nu e o imagine pe care o pot citi.')); };
+      img.src = obj;
+    });
+  }
+
   let stats = { status: 'idle', data: null, error: '' };
   let tgPoll = null;
   const stopPoll = () => { if (tgPoll) { clearInterval(tgPoll); tgPoll = null; } };
@@ -29,8 +49,14 @@
     return `<section class="pr-card" aria-labelledby="prAccT">
       <h2 class="pr-h" id="prAccT">Contul tău</h2>
       <div class="pr-who">
-        <span class="pr-avatar" id="prAvatar" aria-hidden="true">${esc(initials(name))}</span>
+        <span class="pr-avatar" id="prAvatar" aria-hidden="true">${avatarInner(name, photoUrl())}</span>
         <div><b id="prWho">${esc(name)}</b><span class="ax-sub">${esc(role)}${email ? ' · ' + esc(email) : ''}</span></div>
+      </div>
+      <div class="pr-photo">
+        <input type="file" id="prPhotoIn" accept="image/*" hidden>
+        <button type="button" class="ax-btn" id="prPhotoBtn"><img class="pr-btnico" src="assets/images/profile/btn-camera.svg" alt="" width="22" height="22"> Schimbă poza</button>
+        <p class="pr-note">E aceeași poză ca pe site: o schimbi într-un loc și se vede în ambele.</p>
+        <div class="pr-err" id="prPhotoErr" role="alert"></div>
       </div>
       ${isMgr() ? `<div class="pr-f pr-f--ro"><span>Numele tău real</span><b>${esc(name)}</b></div>
       <p class="pr-note">Îl scrii o singură dată, la prima intrare. După aceea îl poate schimba doar administratorul: scrie-i dacă trebuie corectat.</p>` : `<form class="pr-form" id="prNameForm" novalidate>
@@ -63,10 +89,9 @@
       if (error) throw error;
       try { await sb().rpc('sync_own_profile_identity', { p_display_name: v, p_avatar_url: window.BMAuth.avatarUrl ? window.BMAuth.avatarUrl() : null }); } catch (e) { /* the sign-in sync does it next time */ }
       root.querySelector('#prWho').textContent = v;
-      root.querySelector('#prAvatar').textContent = initials(v);
       const side = document.querySelector('.ax-sign__user b'), av = document.querySelector('.ax-sign__avatar');
+      if (!photoUrl()) { root.querySelector('#prAvatar').textContent = initials(v); if (av) av.textContent = initials(v); }
       if (side) side.textContent = v;
-      if (av) av.textContent = initials(v);
       input.value = v;
       U.toast('Numele a fost salvat.', 'ok');
     } catch (e) {
@@ -75,10 +100,38 @@
     btn.disabled = false;
   }
 
+  async function savePhoto(root, file) {
+    const err = root.querySelector('#prPhotoErr'), btn = root.querySelector('#prPhotoBtn'), a = window.BMAuth;
+    err.textContent = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { err.textContent = 'Alege o imagine (JPG, PNG, WebP).'; return; }
+    if (file.size > 15 * 1024 * 1024) { err.textContent = 'Imaginea e prea mare (cel mult 15 MB).'; return; }
+    btn.disabled = true;
+    try {
+      const blob = await compress(file, 500), path = a.user.id + '.jpg';
+      const up = await sb().storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+      if (up.error) throw up.error;
+      // the same address every time: a changing query string makes the browser fetch the new picture (the site does the same)
+      const url = sb().storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+      const { error } = await sb().auth.updateUser({ data: { custom_avatar_url: url } });
+      if (error) throw error;
+      try { localStorage.removeItem('prof_avatar_v1'); } catch (e) { /* not important */ }
+      try { await sb().rpc('sync_own_profile_identity', { p_display_name: a.displayName(), p_avatar_url: url }); } catch (e) { /* the next sign-in does it */ }
+      const name = a.displayName();
+      root.querySelector('#prAvatar').innerHTML = avatarInner(name, url);
+      const side = document.querySelector('.ax-sign__avatar'); if (side) side.innerHTML = avatarInner(name, url);
+      U.toast('Poza a fost schimbată. O vezi și pe site.', 'ok');
+    } catch (e) {
+      err.textContent = 'Nu am putut schimba poza: ' + String((e && e.message) || e).slice(0, 160);
+    }
+    btn.disabled = false;
+  }
+
   /* ---- Telegram ---- */
   function telegramHTML() {
     return `<section class="pr-card" id="prTelegram" aria-labelledby="prTgT">
-      <h2 class="pr-h" id="prTgT">Telegram</h2>
+      <h2 class="pr-h pr-h--ico" id="prTgT"><img class="pr-ico" src="assets/images/profile/telegram.svg" alt="" width="40" height="40"><span>Telegram</span></h2>
+      <p class="pr-note pr-note--lead">${isMgr() ? 'Botul Teorema îți arată în Telegram lecțiile de azi, startele de sunat, schimbările și testele de nivel.' : 'Botul Teorema îți răspunde în Telegram: lecțiile de azi, startele, schimbările, testele de nivel, grupele, starea registrelor.'}</p>
       <p class="pr-note" id="tgNote">Se verifică…</p>
       <div id="tgBox"></div>
     </section>`;
@@ -96,7 +149,7 @@
       ]);
       return { bot: b.error ? null : (b.data && b.data.username) || null, link: l.error ? null : l.data || null, missing: !!(b.error || l.error) };
     };
-    const what = mgr ? 'Botul recunoaște contul tău de manager. Comenzile și alertele pentru manageri nu sunt pornite încă, deocamdată nu primești nimic acolo.' : 'Botul recunoaște contul tău.';
+    const what = mgr ? 'Scrie /ajutor în bot ca să vezi comenzile tale de manager.' : 'Scrie /ajutor în bot ca să vezi comenzile de administrator.';
     const paint = async () => {
       stopPoll();
       if (!root.contains(note)) return;
@@ -118,7 +171,7 @@
         return;
       }
       note.textContent = 'Conectează Telegram: apeși butonul, se deschide botul, apeși Start și contul e legat.';
-      box.innerHTML = `<div class="pr-keys"><button type="button" class="ax-btn ax-btn--primary" id="tgOn">${ico('message-circle', 16)} Conectează Telegram</button></div><p class="pr-note" id="tgHow" hidden></p>`;
+      box.innerHTML = `<div class="pr-keys"><button type="button" class="ax-btn ax-btn--primary" id="tgOn"><img class="pr-btnico" src="assets/images/profile/telegram.svg" alt="" width="22" height="22"> Conectează Telegram</button></div><p class="pr-note" id="tgHow" hidden></p>`;
       box.querySelector('#tgOn').addEventListener('click', async e => {
         const btn = e.currentTarget; btn.disabled = true;
         const how = box.querySelector('#tgHow');
@@ -211,6 +264,8 @@
         <div class="pr-grid">${accountHTML(a)}${telegramHTML()}</div>
         <div id="prStats"></div>`;
       const nf = root.querySelector('#prNameForm'); if (nf) nf.addEventListener('submit', e => { e.preventDefault(); saveName(root); });
+      const pb = root.querySelector('#prPhotoBtn'), pi = root.querySelector('#prPhotoIn');
+      if (pb && pi) { pb.addEventListener('click', () => pi.click()); pi.addEventListener('change', () => { const f = pi.files && pi.files[0]; pi.value = ''; savePhoto(root, f); }); }
       wireTelegram(root);
       loadStats(root);
       paintStats(root);

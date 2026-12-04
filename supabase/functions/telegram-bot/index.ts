@@ -8,6 +8,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { handleUpdate, dispatch, MAX_ATTEMPTS } from '../_shared/telegram/bot.mjs';
 import { sameSecret } from '../_shared/registru/hook.mjs';
+import { nameKey } from '../_shared/registru/manager-list.mjs';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -28,7 +29,10 @@ async function call(method: string, body: Record<string, unknown>) {
 const api = {
   sendMessage: (chat: number, text: string, extra: Record<string, unknown> = {}) => call('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true, ...extra }),
   editMessageText: (chat: number, id: number, text: string, extra: Record<string, unknown> = {}) => call('editMessageText', { chat_id: chat, message_id: id, text, parse_mode: 'HTML', ...extra }),
-  answerCallbackQuery: (id: string, text: string) => call('answerCallbackQuery', { callback_query_id: id, text: text || undefined })
+  answerCallbackQuery: (id: string, text: string) => call('answerCallbackQuery', { callback_query_id: id, text: text || undefined }),
+  /* the list of commands for ONE chat (an admin or a manager gets his own, the teachers keep the general one) */
+  setMyCommands: (chat: number, commands: unknown[]) => call('setMyCommands', { commands, scope: { type: 'chat', chat_id: chat } }),
+  deleteMyCommands: (chat: number) => call('deleteMyCommands', { scope: { type: 'chat', chat_id: chat } })
 };
 
 /* the official name when the admin set one (migration 20261101110000), else the name of the profile */
@@ -39,7 +43,7 @@ const nameOf = async (userId: string) => {
   return (d?.official_name as string) || (d?.display_name as string) || '';
 };
 
-/* the role of an account (profesor, manager, admin): a manager is linked but has no commands yet */
+/* the role of an account (profesor, manager, admin): an admin and a manager get their own commands (see staff.mjs) */
 const roleOf = async (userId: string) => {
   const { data } = await sb.from('user_profiles').select('role').eq('user_id', userId).maybeSingle();
   return ((data as any)?.role as string) || '';
@@ -98,6 +102,63 @@ const db = {
       origTeacher: nameOfWb.get(r.orig_workbook) ?? '', replTeacher: nameOfWb.get(r.repl_workbook) ?? ''
     }));
     return { workbooks, groups: groups ?? [], students, lessons, replacements };
+  },
+  /* everything an admin or a manager may ask about (see staff.mjs). A manager sees the groups where he has a student (by the official name, the same rule as the
+     Schimbări page and manager_my_stats); the starts, the tests and the replacements are the same for every staff account, as in the console. */
+  async staffView(userId: string, role: string) {
+    const isAdmin = role === 'admin';
+    const { data: prof } = await sb.from('user_profiles').select('official_name').eq('user_id', userId).maybeSingle();
+    const myKey = isAdmin ? '' : nameKey((prof as any)?.official_name ?? '');
+    const base: any = { role, name: await nameOf(userId), groups: [], students: [], starts: [], changes: [], tests: [], replacements: [], workbooks: [], noName: !isAdmin && !myKey };
+
+    const { data: wbs, error } = await sb.from('reg_workbooks').select('id, teacher_name, owner_user_id, enabled, last_status, last_error, last_synced_at');
+    if (error) throw new Error(error.message);
+    const allWbs: any[] = wbs ?? [], live = allWbs.filter(w => w.enabled !== false);
+    const teacherOf = new Map(allWbs.map(w => [w.id, w.teacher_name as string]));
+    if (isAdmin) base.workbooks = allWbs.map(w => ({ teacher_name: w.teacher_name, last_status: w.last_status, last_error: w.last_error, last_synced_at: w.last_synced_at, enabled: w.enabled }));
+
+    const wids = live.map(w => w.id);
+    const groups: any[] = wids.length ? await allRows((a, b) => sb.from('reg_groups').select('id, workbook_id, sheet_id, format_size, state, subject, grade, level, mode, schedule').in('workbook_id', wids).order('id').range(a, b)) : [];
+    const gids = groups.map(g => g.id);
+    const students: any[] = gids.length ? await allRows((a, b) => sb.from('reg_students').select('group_id, name, status, manager, sold').in('group_id', gids).order('group_id').order('col', { ascending: true }).range(a, b)) : [];
+    const COUNTED = ['activ', 'ora de proba', 'ora de proba confirmata', 'instabil', 'inlocuire'];
+    const plainSt = (t: unknown) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const mark = students.map(s => ({ group_id: s.group_id, name: s.name, status: s.status, sold: s.sold, mine: isAdmin || (!!myKey && nameKey(s.manager) === myKey && COUNTED.includes(plainSt(s.status))) }));
+    const mineGroups = new Set(mark.filter(s => s.mine).map(s => s.group_id));
+    const scoped = isAdmin ? groups : groups.filter(g => mineGroups.has(g.id));
+    const scopedIds = new Set(scoped.map(g => g.id));
+    base.groups = scoped.map(g => ({ ...g, teacher: teacherOf.get(g.workbook_id) ?? '' }));
+    base.students = mark.filter(s => scopedIds.has(s.group_id));
+
+    // the starts (the console shows every start to every staff account)
+    const { data: reqs } = await sb.from('group_start_requests').select('id, workbook_id, status, subject, grade, schedule, decided_at, reason, manager_done_at, created_at').order('created_at', { ascending: false }).limit(150);
+    const ownerOf = new Map(allWbs.map(w => [w.id, w.owner_user_id as string | null]));
+    const owners = [...new Set((reqs ?? []).map((r: any) => ownerOf.get(r.workbook_id)).filter(Boolean))] as string[];
+    const { data: links } = owners.length ? await sb.from('telegram_links').select('user_id').in('user_id', owners) : { data: [] };
+    const linked = new Set((links ?? []).map((l: any) => l.user_id));
+    base.starts = (reqs ?? []).map((r: any) => ({ ...r, teacher: teacherOf.get(r.workbook_id) ?? '', hasOwner: !!ownerOf.get(r.workbook_id), hasTelegram: linked.has(ownerOf.get(r.workbook_id)) }));
+
+    // the lesson changes of the last 30 days (a manager: only those of his groups), and which of them this person already marked as seen
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    const { data: evs } = await sb.from('lesson_change_events').select('id, group_id, teacher_name, kind, orig_start, new_start, reason, created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(200);
+    const mine = (evs ?? []).filter((e: any) => isAdmin || scopedIds.has(e.group_id)).slice(0, 40);
+    const { data: seen } = mine.length ? await sb.from('lesson_change_seen').select('event_id').eq('user_id', userId).in('event_id', mine.map((e: any) => e.id)) : { data: [] };
+    const seenIds = new Set((seen ?? []).map((x: any) => x.event_id));
+    const gInfo = new Map(groups.map(g => [g.id, g]));
+    base.changes = mine.map((e: any) => { const g: any = gInfo.get(e.group_id) ?? {}; return { kind: e.kind, orig_start: e.orig_start, new_start: e.new_start, reason: e.reason, created_at: e.created_at, teacher: e.teacher_name || teacherOf.get(g.workbook_id) || '', subject: g.subject, grade: g.grade, seen: seenIds.has(e.id) }; });
+
+    // the level tests nobody called yet (the numbers stay in the console)
+    const { data: tests } = await sb.from('level_tests').select('student_name, class_no, grade, level, created_at, status, source').eq('status', 'nou').order('created_at', { ascending: false }).limit(40);
+    base.tests = tests ?? [];
+
+    // the replacements
+    const { data: reps } = await sb.from('reg_replacements').select('id, status, orig_workbook, orig_sheet, repl_workbook, repl_sheet, dates').eq('status', 'active');
+    const rrows: any[] = reps ?? [];
+    if (rrows.length) {
+      const { data: origs } = await sb.from('reg_groups').select('workbook_id, sheet_id, subject, grade, mode').in('workbook_id', [...new Set(rrows.map(r => r.orig_workbook))]);
+      base.replacements = rrows.map(r => ({ ...r, orig: (origs ?? []).find((g: any) => g.workbook_id === r.orig_workbook && String(g.sheet_id) === String(r.orig_sheet)) ?? null, origTeacher: teacherOf.get(r.orig_workbook) ?? '', replTeacher: teacherOf.get(r.repl_workbook) ?? '' }));
+    }
+    return base;
   },
   async request(id: string) { const { data } = await sb.from('group_start_requests').select('*').eq('id', id).maybeSingle(); return data; },
   async groupState(r: any) {

@@ -20,15 +20,15 @@ const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9,
 
 export const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const pad = n => String(n).padStart(2, '0');
-const plain = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+export const plain = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const nf = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 2 });
 const nf1 = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const money = n => nf.format(Math.round((Number(n) || 0) * 100) / 100) + ' lei';
-const hh = h => `${pad(h)}:00`;
+export const hh = h => `${pad(h)}:00`;
 
 export const gradeText = g => { const n = ROMAN[String(g == null ? '' : g).trim().toUpperCase()]; return n ? `clasa a ${n}-a` : (g ? `clasa ${g}` : ''); };
-const groupName = g => [esc(g.subject || 'Grupă'), esc(gradeText(g.grade))].filter(Boolean).join(', ');
+export const groupName = g => [esc(g.subject || 'Grupă'), esc(gradeText(g.grade))].filter(Boolean).join(', ');
 
 /* ---------- the clock of Chisinau ---------- */
 export function localNow(date) {
@@ -39,7 +39,7 @@ export function localNow(date) {
 }
 export function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 export function dowOf(iso) { const d = new Date(iso + 'T12:00:00Z').getUTCDay(); return d === 0 ? 7 : d; }
-const dateText = iso => `${DAYS[dowOf(iso) - 1]}, ${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+export const dateText = iso => `${DAYS[dowOf(iso) - 1]}, ${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
 const diffDays = (a, b) => Math.round((Date.parse(a + 'T12:00:00Z') - Date.parse(b + 'T12:00:00Z')) / 864e5);
 export function dayName(iso, todayIso) {
   const d = diffDays(iso, todayIso);
@@ -144,13 +144,13 @@ export function dayItems(view, iso) {
 }
 
 /* a quote block (the indented block with a bar) groups the lines of one lesson, one group, one replacement */
-const quote = lines => `<blockquote>${Array.isArray(lines) ? lines.join('\n') : lines}</blockquote>`;
+export const quote = lines => `<blockquote>${Array.isArray(lines) ? lines.join('\n') : lines}</blockquote>`;
 /* a table in a fixed-width block: labels on the left, values aligned on the right (the only way to line numbers up in a chat) */
-function table(rows, gap = 3) {
+export function table(rows, gap = 3) {
   const a = Math.max(...rows.map(r => r[0].length)), b = Math.max(...rows.map(r => r[1].length));
   return '<pre>' + rows.map(([x, y]) => esc(x.padEnd(a + gap) + y.padStart(b))).join('\n') + '</pre>';
 }
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+export const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 function itemText(view, it) {
   const g = it.group;
@@ -276,7 +276,7 @@ export const backKeyboard = { inline_keyboard: [[{ text: '‹ Toate grupele', ca
 
 /* ---------- pay and numbers ---------- */
 
-const ago = (iso, now) => {
+export const ago = (iso, now) => {
   if (!iso) return '';
   const m = Math.max(0, Math.round((now.getTime() - Date.parse(iso)) / 60000));
   return m < 1 ? 'chiar acum' : m < 60 ? `acum ${plural(m, 'minut', 'minute')}` : m < 1440 ? `acum ${plural(Math.round(m / 60), 'oră', 'ore')}` : `acum ${plural(Math.round(m / 1440), 'zi', 'zile')}`;

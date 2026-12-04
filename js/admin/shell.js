@@ -116,7 +116,7 @@
               </span>`}
             </div>
             <a class="ax-sign__user" href="admin.html#profil" title="Profilul tău">
-              <span class="ax-sign__avatar">${esc(initials(name))}</span>
+              <span class="ax-sign__avatar">${(auth && auth.avatarUrl && auth.avatarUrl()) ? `<img src="${esc(auth.avatarUrl())}" alt="" decoding="async">` : esc(initials(name))}</span>
               <span class="ax-hide-folded"><b>${esc(name)}</b><small>${window.AdminAccess.manager ? 'Manager' : 'Administrator'}</small></span>
             </a>
             <div class="ax-sign__row">

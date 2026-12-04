@@ -6,7 +6,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; if (fails.length < 25) fail
 
 /* a database in memory with the same methods the Edge Function gives the bot */
 function memDb() {
-  const s = { codes: new Map(), links: new Map(), requests: new Map(), groups: new Map(), students: new Map(), owners: new Map(), names: new Map(), roles: new Map(), views: new Map() };
+  const s = { codes: new Map(), links: new Map(), requests: new Map(), groups: new Map(), students: new Map(), owners: new Map(), names: new Map(), roles: new Map(), views: new Map(), staff: new Map() };
   return {
     s,
     async consumeLinkCode(code) { const c = s.codes.get(code); if (!c || c.expires < Date.now()) return null; s.codes.delete(code); return { user_id: c.user_id }; },
@@ -14,6 +14,7 @@ function memDb() {
     async userByChat(chat) { for (const [u, x] of s.links) if (x.chat_id === chat) return { user_id: u, name: s.names.get(u) || '', role: s.roles.get(u) || 'profesor' }; return null; },
     async unlinkChat(chat) { for (const [u, x] of s.links) if (x.chat_id === chat) s.links.delete(u); },
     async teacherView(userId) { if (s.viewFails) throw new Error('db down'); return s.views.get(userId) || { workbooks: [], groups: [], students: [], lessons: [], replacements: [] }; },
+    async staffView(userId, role) { return s.staff.get(userId) || { role, name: s.names.get(userId) || '', groups: [], students: [], starts: [], changes: [], tests: [], replacements: [], workbooks: [] }; },
     async request(id) { return s.requests.get(id) || null; },
     async groupState(r) { return (s.groups.get(r.group_id) || {}).state || null; },
     async setRequest(id, patch, allowed) { const r = s.requests.get(id); if (!r || !allowed.includes(r.status)) return null; Object.assign(r, patch); return r; },
@@ -33,7 +34,9 @@ function fakeApi(opts) {
     log,
     async sendMessage(chat, text, extra) { if (opts && opts.fail) throw new Error('Forbidden: bot was blocked by the user'); log.push({ m: 'send', chat, text, extra }); return { message_id: ++n }; },
     async editMessageText(chat, id, text, extra) { log.push({ m: 'edit', chat, id, text, extra }); return {}; },
-    async answerCallbackQuery(id, text) { log.push({ m: 'answer', id, text }); return {}; }
+    async answerCallbackQuery(id, text) { log.push({ m: 'answer', id, text }); return {}; },
+    async setMyCommands(chat, commands) { log.push({ m: 'cmds', chat, commands }); return true; },
+    async deleteMyCommands(chat) { log.push({ m: 'cmds-off', chat }); return true; }
   };
 }
 
@@ -442,24 +445,119 @@ function fakeApi(opts) {
     ok(/^✅ Ai confirmat startul grupei\n\nMatematica, clasa a 12-a/.test(done) && /Managerul a fost anunțat și sună elevii\.\n➡️ Prima lecție: marți, 3 noiembrie · 15:00$/.test(done), 'the confirmation says what comes next: ' + done);
   }
 
-  // ---- a manager links the account: no teacher menu, no teacher answers, only a plain note ----
+  // ---- the admin and the managers have their own commands ----
   {
-    const w = tw();
-    w.db.s.names.set('u-mgr', 'Ion Manager'); w.db.s.roles.set('u-mgr', 'manager');
-    w.db.s.codes.set('MGRCODE2', { user_id: 'u-mgr', expires: Date.now() + 60000 });
-    const msg3 = (t, chat = 4242) => ({ message: { message_id: 1, chat: { id: chat, type: 'private' }, from: { id: chat, first_name: 'Ion' }, text: t } });
-    const r1 = await handleUpdate(msg3('/start MGRCODE2'), { db: w.db, api: w.api, now });
-    const sent = w.api.log.filter(x => x.m === 'send');
-    ok(r1.linked && r1.manager && sent.length === 1 && /Ion Manager/.test(sent[0].text) && /manager e conectat/.test(sent[0].text) && /nu primești nimic/.test(sent[0].text), 'manager link: one plain message: ' + (sent[0] && sent[0].text));
-    ok(sent[0].extra && sent[0].extra.reply_markup && sent[0].extra.reply_markup.remove_keyboard === true && w.db.s.links.get('u-mgr').chat_id === 4242, 'manager link: no teacher keyboard, the link is saved');
-    for (const t of ['/azi', '/grupe', 'azi', '/ajutor', '/start', 'ceva']) {
-      const n = w.api.log.length;
-      await handleUpdate(msg3(t), { db: w.db, api: w.api, now });
-      const out = w.api.log.slice(n).filter(x => x.m === 'send');
-      ok(out.length === 1 && /comenzile și alertele pentru manageri nu sunt pornite/.test(out[0].text) && !(out[0].extra && out[0].extra.reply_markup), 'manager "' + t + '": the same short note, no teacher answer: ' + (out[0] && out[0].text));
+    const SF = await import('../supabase/functions/_shared/telegram/staff.mjs');
+    const tw2 = () => world();
+    const nowS = new Date('2026-11-02T10:00:00Z');                                  // Monday 12:00 in Chisinau
+    const mk = (id, extra) => Object.assign({ id, workbook_id: 'wb1', sheet_id: 1, tab: 't', format_size: 6, state: 'Activ', subject: 'Matematica', grade: 'XII', level: '7-8', mode: 'Offline', schedule: [{ day: 1, hour: 15, cabinet: '3' }, { day: 1, hour: 16, cabinet: '3' }], teacher: 'Ana Profesor' }, extra);
+    const viewOf = role => ({
+      role, name: 'Ion', noName: false,
+      groups: [mk('a1'), mk('a2', { state: 'Se completează', mode: 'Online', schedule: [{ day: 2, hour: 10 }], grade: 'VII', teacher: 'Dan Popa' }), mk('a3', { state: 'Startează', schedule: [{ day: 1, hour: 18 }], sheet_id: 3 }), mk('a4', { state: 'Inactiv' })],
+      students: [{ group_id: 'a1', name: 'Elev Unu', status: 'Activ', sold: -50, mine: true }, { group_id: 'a1', name: 'Elev Doi', status: 'Oră de probă', sold: 10, mine: role === 'admin' }, { group_id: 'a2', name: 'Elev Trei', status: 'Activ', sold: 0, mine: true }, { group_id: 'a2', name: 'Elev Patru', status: 'Activ', sold: 0, mine: true }],
+      starts: [
+        { id: 's1', status: 'confirmed', subject: 'Matematica', grade: 'XII', schedule: [{ day: 3, hour: 15 }], teacher: 'Ana Profesor', decided_at: '2026-11-02T08:00:00Z', created_at: '2026-11-01T08:00:00Z' },
+        { id: 's2', status: 'declined', subject: 'Matematica', grade: 'IX', schedule: [], teacher: 'Dan Popa', decided_at: '2026-11-02T08:00:00Z', reason: 'Nu pot în ziua aceea', created_at: '2026-11-01T08:00:00Z' },
+        { id: 's3', status: 'pending', subject: 'Matematica', grade: 'X', schedule: [], teacher: 'Eva Rus', created_at: '2026-11-02T07:00:00Z', hasOwner: true, hasTelegram: false },
+        { id: 's4', status: 'confirmed', manager_done_at: '2026-11-02T09:00:00Z', subject: 'Matematica', grade: 'XI', schedule: [], teacher: 'Zed', created_at: '2026-10-30T07:00:00Z' }
+      ],
+      changes: [
+        { kind: 'moved', orig_start: '2026-11-03T10:00:00', new_start: '2026-11-04T17:00:00', created_at: '2026-11-02T09:00:00Z', teacher: 'Ana Profesor', subject: 'Matematica', grade: 'XII', seen: false },
+        { kind: 'cancelled', orig_start: '2026-11-20T15:00:00', reason: 'Boală', created_at: '2026-11-01T09:00:00Z', teacher: 'Dan Popa', subject: 'Matematica', grade: 'VII', seen: true }
+      ],
+      tests: [{ student_name: 'Mihai Test', class_no: 7, grade: 8, level: '8-9', created_at: '2026-11-02T08:00:00Z', status: 'nou', source: 'link', parent_contact: '+37369000000' }, { student_name: 'Vechi', class_no: 8, grade: 5, status: 'contactat', created_at: '2026-10-01T08:00:00Z', source: 'public' }],
+      replacements: [{ status: 'active', orig_workbook: 'wb1', orig_sheet: 1, repl_workbook: 'wb2', repl_sheet: 9, dates: [{ iso: '2026-11-02', start: 15, duration: 2, cabinet: '3' }, { iso: '2026-11-09', start: 15, duration: 2 }], orig: { subject: 'Matematica', grade: 'XII' }, origTeacher: 'Ana Profesor', replTeacher: 'Dan Popa' }],
+      workbooks: [{ teacher_name: 'Ana Profesor', last_status: 'ok', last_synced_at: '2026-11-02T09:59:00Z', enabled: true }, { teacher_name: 'Dan Popa', last_status: 'failed', last_error: 'permission denied', last_synced_at: '2026-11-02T09:50:00Z', enabled: true }, { teacher_name: 'Oprit', last_status: 'ok', enabled: false }]
+    });
+    const msg3 = (t, chat) => ({ message: { message_id: 1, chat: { id: chat, type: 'private' }, from: { id: chat, first_name: 'Ion' }, text: t } });
+    const sendsOf = (api, n) => api.log.slice(n).filter(x => x.m === 'send');
+    const T = x => String(x).replace(/<[^>]+>/g, '');
+
+    // linking: a menu, the help with its own keys, the list of commands of this chat
+    for (const role of ['admin', 'manager']) {
+      const w = tw2(), uid = 'u-' + role, chat = role === 'admin' ? 7001 : 7002;
+      w.db.s.names.set(uid, 'Ion ' + role); w.db.s.roles.set(uid, role); w.db.s.staff.set(uid, viewOf(role));
+      w.db.s.codes.set('STAFFCODE', { user_id: uid, expires: Date.now() + 60000 });
+      const r = await handleUpdate(msg3('/start STAFFCODE', chat), { db: w.db, api: w.api, now: nowS });
+      const sent = sendsOf(w.api, 0), cmds = w.api.log.filter(x => x.m === 'cmds').pop();
+      ok(r.linked && r.staff === role && sent.length === 2 && /conectat/.test(sent[0].text) && sent[0].extra.reply_markup.keyboard && !/nu sunt pornite/.test(sent[0].text), role + ' link: welcome with the quick keys: ' + (sent[0] && sent[0].text));
+      const keys = sent[1].extra.reply_markup.inline_keyboard.flat();
+      ok(keys.length === (role === 'admin' ? 9 : 8) && keys.every(k => /^cmd:/.test(k.callback_data)) && !keys.some(k => /salariu|meet|reguli|saptamana/.test(k.callback_data)), role + ' help: its own keys, none of the teacher\'s: ' + keys.map(k => k.callback_data));
+      ok(keys.some(k => k.callback_data === 'cmd:sincronizare') === (role === 'admin'), role + ': only the admin has the registers key');
+      ok(cmds && cmds.chat === chat && cmds.commands.some(c => c.command === 'starturi') && cmds.commands.some(c => c.command === 'sincronizare') === (role === 'admin') && !cmds.commands.some(c => c.command === 'salariu'), role + ': the slash menu of this chat is set: ' + (cmds && cmds.commands.map(c => c.command)));
     }
-    await handleUpdate(msg3('/stop'), { db: w.db, api: w.api, now });
-    ok(!w.db.s.links.has('u-mgr'), 'a manager can stop the link');
+
+    const run = async (role, text, mutate) => {
+      const w = tw2(), uid = 'u-' + role, chat = 8000;
+      const v = viewOf(role); if (mutate) mutate(v);
+      w.db.s.names.set(uid, 'Ion'); w.db.s.roles.set(uid, role); w.db.s.staff.set(uid, v); w.db.s.links.set(uid, { chat_id: chat });
+      await handleUpdate(msg3(text, chat), { db: w.db, api: w.api, now: nowS });
+      return sendsOf(w.api, 0).map(x => x.text).join('\n---\n');
+    };
+    // today: the lessons of every group with a lesson on Monday, in order, with the teacher; a replaced one says who goes
+    let t = T(await run('admin', '/azi'));
+    ok(/Azi, luni, 2 noiembrie · 2 lecții/.test(t) && t.indexOf('15:00 – 17:00') < t.indexOf('18:00 – 19:00') && /Ana Profesor · 📍 cab\. 3 · 👥 2/.test(t) && /înlocuit de Dan Popa/.test(t) && /lecție de probă/.test(t) && !/Dan Popa · 💻/.test(t), 'admin /azi: ' + t);
+    t = T(await run('manager', 'azi'));
+    ok(/👥 2 \(1 ai tăi\)/.test(t), 'a manager sees how many of the students in a lesson are his: ' + t);
+    t = T(await run('admin', '📅 Mâine'));
+    ok(/Mâine, marți, 3 noiembrie/.test(t) && /Nicio lecție/.test(t), 'tomorrow: Tuesday has only a filling group, so no lesson: ' + t);
+    // starts: three buckets, the finished one hidden, no phone
+    t = T(await run('manager', '/starturi'));
+    ok(/De sunat · 1/.test(t) && /Nu a confirmat · 1|nu a confirmat/i.test(t) && /Nu pot în ziua aceea/.test(t) && /Așteaptă profesorul · 1/.test(t) && /fără Telegram, sună-l/.test(t) && !/Zed/.test(t) && !/\+373/.test(t), 'starts: buckets, reason, no Telegram hint, finished one hidden: ' + t);
+    ok(/Nimic de făcut/.test(T(await run('admin', 'starturi', v => { v.starts = []; }))), 'starts: empty');
+    // changes: the new one first, urgent mark for a lesson within 24 hours, the seen one plain
+    t = T(await run('manager', '/schimbari'));
+    ok(/1 nouă/.test(t) && /🆕 ⚠️ Matematica, clasa a 12-a/.test(t) && /mutată: marți, 3 noiembrie, 10:00 → miercuri, 4 noiembrie, 17:00/.test(t) && /anulată: vineri, 20 noiembrie, 15:00\s*Boală/.test(t) && !/🆕 [^\n]*clasa a 7-a/.test(t) && /atinge o lecție din următoarele 24/.test(t), 'changes: ' + t);
+    // tests: only the ones nobody called, never a number
+    t = T(await run('admin', '/teste'));
+    ok(/1 de sunat/.test(t) && /Mihai Test · clasa a 7-a/.test(t) && /nota 8 · nivel 8-9/.test(t) && !/Vechi/.test(t) && !/\+373|69000000/.test(t), 'tests: ' + t);
+    // groups: the counts, who is close to starting, who has started
+    t = T(await run('admin', 'grupe'));
+    ok(/Se completează\s+1/.test(t) && /Matematica, clasa a 7-a · Dan Popa/.test(t) && /2\/6 elevi · mai trebuie 2 elevi/.test(t) && /Pornesc/.test(t) && /Active\s+1/.test(t) && /Inactive\s+1/.test(t), 'groups: ' + t);
+    // replacements: only from today on
+    t = T(await run('manager', 'inlocuiri'));
+    ok(/2 lecții/.test(t) && /azi, luni, 2 noiembrie · 15:00–17:00/.test(t) && /Dan Popa înlocuiește pe Ana Profesor · cab\. 3/.test(t), 'replacements: ' + t);
+    // numbers: a manager counts his own people, the admin everybody
+    t = T(await run('manager', '/cifre'));
+    ok(/Cifrele tale/.test(t) && /Elevi înscriși\s+3/.test(t) && /Activi\s+3/.test(t) && /Cu sold negativ\s+1/.test(t) && /Starturi de sunat\s+2/.test(t) && /Schimbări noi\s+1/.test(t) && /Teste de sunat\s+1/.test(t), 'manager numbers: ' + t);
+    t = T(await run('admin', 'cifre'));
+    ok(/Elevi înscriși\s+4/.test(t) && /La oră de probă\s+1/.test(t) && /toată platforma/.test(t), 'admin numbers: ' + t);
+    // the registers: the admin only
+    t = T(await run('admin', '/sincronizare'));
+    ok(/Registre\s+2/.test(t) && /La zi\s+1/.test(t) && /Cu eroare\s+1/.test(t) && /Oprite\s+1/.test(t) && /permission denied/.test(t) && /acum 1 minut/.test(t), 'registers: ' + t);
+    t = T(await run('manager', '/sincronizare'));
+    ok(/nu e pentru contul tău/.test(t) && !/Registre/.test(t.split('---')[0].replace('Comanda aceasta nu e pentru contul tău. Alege una de mai jos:', '')), 'a manager cannot ask for the registers: ' + t);
+    // a teacher's commands do not answer a staff account: no teacher data, a hint with his keys
+    for (const w of ['/salariu', '/meet', '/grupele mele', 'ceva']) {
+      const out = await run('admin', w);
+      ok(!/Salariul tău|Linkul tău Meet/.test(out) && /Alege|nu e pentru|Grupe/.test(out), 'staff "' + w + '": no teacher answer: ' + out);
+    }
+    // a manager without his official name: told why there is nothing, the rest works
+    t = T(await run('manager', '/azi', v => { v.noName = true; }));
+    ok(/nu ți-a pus încă numele oficial/.test(t), 'a manager without an official name is told: ' + t);
+    ok(/Starturi/.test(T(await run('manager', '/starturi', v => { v.noName = true; }))), 'the starts still answer without the name');
+    // the buttons of the help run the same answers; a callback for a teacher command is refused
+    {
+      const w = tw2(); w.db.s.names.set('u-admin', 'Ion'); w.db.s.roles.set('u-admin', 'admin'); w.db.s.staff.set('u-admin', viewOf('admin')); w.db.s.links.set('u-admin', { chat_id: 9100 });
+      await handleUpdate(press(9100, 'cmd:starturi'), { db: w.db, api: w.api, now: nowS });
+      ok(/Starturi/.test(T(sendsOf(w.api, 0).pop().text)), 'a help key runs the staff command');
+      const n = w.api.log.length;
+      await handleUpdate(press(9100, 'cmd:salariu'), { db: w.db, api: w.api, now: nowS });
+      ok(!/Salariul/.test(sendsOf(w.api, n).map(x => x.text).join('')) && /nu e pentru contul tău/.test(sendsOf(w.api, n)[0].text), 'a teacher key does not work for an admin');
+      w.db.s.staff.set('u-admin', null); w.db.staffView = async () => { throw new Error('down'); };
+      const m = w.api.log.length;
+      await handleUpdate(press(9100, 'cmd:azi'), { db: w.db, api: w.api, now: nowS });
+      ok(/Nu am putut citi datele/.test(sendsOf(w.api, m).pop().text), 'a failed read says so');
+    }
+    // /stop: the link and the slash menu of the chat are removed
+    {
+      const w = tw2(); w.db.s.names.set('u-manager', 'Ion'); w.db.s.roles.set('u-manager', 'manager'); w.db.s.links.set('u-manager', { chat_id: 9200 });
+      await handleUpdate(msg3('/stop', 9200), { db: w.db, api: w.api, now: nowS });
+      ok(!w.db.s.links.has('u-manager') && w.api.log.some(x => x.m === 'cmds-off' && x.chat === 9200), 'stop: unlinked and the menu of the chat removed');
+    }
+    // the words and the lists
+    ok(['azi', 'maine', 'starturi', 'schimbari', 'teste', 'grupe', 'inlocuiri', 'cifre', 'sincronizare'].every(c => SF.commandOf(c) === c) && SF.commandOf('🔔 Schimbări') === 'schimbari' && SF.commandOf('/teste@Bot') === 'teste' && SF.commandOf('salariu') === null, 'words of the staff');
+    ok(SF.telegramCommands('manager').length === 8 + 3 && SF.telegramCommands('admin').length === 9 + 3 && SF.telegramCommands('admin').every(c => c.description && c.description.length <= 256), 'the slash menus');
   }
 
   console.log(`TELEGRAM: ${pass} checks passed, ${fail} failed`);
