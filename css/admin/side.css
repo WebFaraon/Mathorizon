@@ -481,3 +481,43 @@ body.ax.ax-brand .cn-req__keys .cn-approve:active { box-shadow: 0 0 0 0 var(--bx
   body.ax.ax-brand .cn-req__keys { display: grid; grid-template-columns: 1fr 1fr; }
   body.ax.ax-brand .cn-req__keys .ax-btn { width: 100%; justify-content: center; padding: 0 10px; }
 }
+
+
+/* ---- Conturi on a phone and a small tablet: keys across the whole width, every account a card with small info tiles ---- */
+@media (max-width: 900px) {
+  body.ax.ax-brand .ax-table-wrap:has(> .cn-table) { overflow: visible; border: 0; border-radius: 0; background: none !important; box-shadow: none; }
+  body.ax.ax-brand .cn-table, body.ax.ax-brand .cn-table tbody { display: grid; gap: 14px; }
+  body.ax.ax-brand .cn-table thead { display: none; }
+  body.ax.ax-brand .cn-table tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 14px;
+    border: 1.5px solid var(--bx-line); border-radius: 18px; background: var(--ax-panel); box-shadow: 0 4px 0 0 var(--bx-edge);
+  }
+  body.ax.ax-brand .cn-table tr:last-child { border-bottom: 1.5px solid var(--bx-line); }
+  body.ax.ax-brand .cn-table td { display: block; min-width: 0; padding: 0; }
+  body.ax.ax-brand .cn-table td:first-child { grid-column: 1 / -1; padding-bottom: 4px; }
+  body.ax.ax-brand .cn-table td.cn-mail { font-size: 1rem; }
+  body.ax.ax-brand .cn-table .cn-who { align-items: center; gap: 12px; }
+  body.ax.ax-brand .cn-table .cn-who .cn-ini { width: 46px; height: 46px; border: 0; border-radius: 14px; background: var(--bx-violet); color: var(--bx-lime); font-size: 0.95rem; box-shadow: 0 3px 0 0 var(--bx-violet-edge); }
+  body.ax.ax-brand .cn-table .cn-who .cn-av { width: 46px; height: 46px; border-radius: 14px; }
+  body.ax.ax-brand .cn-table .cn-who b { font-size: 1.05rem; }
+  body.ax.ax-brand .cn-table .cn-who .ax-sub { font-size: 0.86rem; overflow-wrap: anywhere; }
+  /* an info tile: the label small on top, the value under it */
+  body.ax.ax-brand .cn-table td[data-l] { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border: 1.5px solid var(--bx-line); border-radius: 12px; background: var(--bx-tint); }
+  body.ax.ax-brand .cn-table td[data-l]::before { flex: none; font-size: 0.68rem; letter-spacing: 0.06em; }
+  body.ax.ax-brand .cn-table td[data-l]:nth-child(odd of [data-l]):nth-last-child(1 of [data-l]) { grid-column: 1 / -1; }
+  body.ax.ax-brand .cn-table td.ax-num b { display: inline; margin: 0 8px 0 0; font-size: 1.05rem; }
+  body.ax.ax-brand .cn-table td.cn-act { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 0 0; }
+  body.ax.ax-brand .cn-table td.cn-act .ax-btn { width: 100%; min-height: 46px; justify-content: center; border-radius: 12px; }
+  body.ax.ax-brand .cn-table td[data-l] .ax-btn { min-height: 36px; }
+}
+@media (max-width: 600px) {
+  body.ax.ax-brand .cn-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  body.ax.ax-brand .cn-tabs button { min-height: 46px; justify-content: center; padding: 0 4px; }
+  body.ax.ax-brand .cn-bar { gap: 12px; }
+  body.ax.ax-brand .cn-search { flex: 1 1 100%; max-width: none; }
+  body.ax.ax-brand .cn-stamp { flex: 1; margin: 0; }
+  body.ax.ax-brand .cn-bar #cnReload { flex: none; min-height: 40px; }
+}
+@media (max-width: 480px) {
+  body.ax.ax-brand .cn-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
