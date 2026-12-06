@@ -2121,25 +2121,15 @@ a.cap-key__face:focus-visible {
 .lb-modal__me .lb-xp { min-width: 84px; justify-content: flex-end; }
 /* two boards behind two tabs: Elevi (XP) and Profesori (daily streak) */
 .lb-tabs { display: flex; gap: 10px; padding: 12px 20px 8px; }
-.lb-tab { flex: 1; min-width: 0; height: 44px; border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 13px; background: var(--pm-face, #fff); color: var(--pm-ink, #1E1631); font: 800 0.94rem/1 inherit; font-family: inherit; box-shadow: 0 4px 0 var(--pm-edge, #CFC6E3); cursor: pointer; transition: transform 0.08s, box-shadow 0.08s, filter 0.15s; }
+.lb-tab { flex: 1; min-width: 0; height: 44px; border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 13px; background: var(--pm-face, #fff); color: var(--pm-ink, #1E1631); font-family: inherit; font-size: 0.94rem; font-weight: 800; line-height: 1; box-shadow: 0 4px 0 var(--pm-edge, #CFC6E3); cursor: pointer; transition: transform 0.08s, box-shadow 0.08s, filter 0.15s; }
 .lb-tab:hover { background: var(--pm-face, #fff); color: var(--pm-ink, #1E1631); border-color: var(--pm-line, #DDD6EA); filter: brightness(0.96); }
 .lb-tab:active { transform: translateY(4px); box-shadow: 0 0 0 var(--pm-edge, #CFC6E3); }
 .lb-tab.is-on, .lb-tab.is-on:hover { background: var(--pm-violet, #3F236E); color: #fff; border-color: #2A1750; box-shadow: 0 4px 0 #2A1750; }
 .lb-tab.is-on:active { transform: translateY(4px); box-shadow: 0 0 0 #2A1750; }
 .lb-tab:focus-visible { outline: 2px solid var(--pm-violet, #3F236E); outline-offset: 2px; }
 .lb-modal__empty { margin: 24px 8px; text-align: center; font-size: 0.92rem; font-weight: 700; color: var(--pm-ink-2, #5B4F74); }
-/* teacher rows: no XP column */
-.lb-row--t, .lb-list--modal .lb-row--t, .lb-modal__me .lb-row--t { grid-template-columns: 30px 40px minmax(0, 1fr) auto; }
-.lb-days { display: inline-flex; align-items: center; gap: 4px; font-size: 0.92rem; font-weight: 800; color: var(--lb-ink2, #5B4F74); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.lb-days img { width: 18px; height: 18px; flex: none; opacity: 0.4; filter: grayscale(1); }
-.lb-days small { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
-.lb-days.is-on { color: #C9560C; }
-.lb-days.is-on img { opacity: 1; filter: none; }
-.lb-podium--big .lb-days { font-size: 1rem; }
-[data-theme="dark"] .lb-days.is-on { color: #FF9A55; }
 @media (max-width: 480px) {
   .lb-tabs { padding: 10px 12px 6px; }
-  .lb-list--modal .lb-row--t, .lb-modal__me .lb-row--t { grid-template-columns: 26px 34px minmax(0, 1fr) auto; }
   .lb-modal__head { padding: 12px 12px 12px 14px; }
   .lb-modal__body { padding: 14px 12px 16px; }
   .lb-modal__me { padding: 8px 12px 12px; }
@@ -2152,6 +2142,56 @@ a.cap-key__face:focus-visible {
   .lb-list--modal .lb-row__avatar, .lb-modal__me .lb-row__avatar { width: 34px; height: 34px; border-radius: 11px; }
   .lb-list--modal .lb-xp, .lb-modal__me .lb-xp { min-width: 0; }
 }
+/* every row and podium place is a link to that profile page */
+.lb-row, .lb-pod { position: relative; }
+.lb-link { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.lb-link:focus-visible { outline: 2px solid var(--pm-violet, #3F236E); outline-offset: 2px; }
+.lb-row { transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s; }
+.lb-row:hover { background: color-mix(in srgb, var(--pm-violet, #3F236E) 6%, var(--lb-face, var(--pm-face, #fff))); }
+.lb-row.is-you:hover { background: color-mix(in srgb, var(--k-go, #7CB800) 20%, var(--lb-face, var(--pm-face, #fff))); }
+.lb-row:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+.lb-row.is-you:active { box-shadow: 0 0 0 transparent; }
+.lb-pod__avatar { transition: transform 0.12s; }
+.lb-pod:hover .lb-pod__avatar { transform: translateY(-2px); }
+.lb-pod:active .lb-pod__avatar { transform: translateY(1px); }
+
+/* streak and XP side by side under a podium name */
+.lb-pod__nums { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 10px; min-height: 18px; }
+
+/* podium blocks: a lit top face, a front face tinted in the place's own medal colour, a diagonal glare and a round medal with the place */
+.lb-podium .lb-pod__step { position: relative; overflow: hidden; display: grid; place-items: center; padding-top: 8px; border: 1.5px solid color-mix(in srgb, var(--pc) 60%, var(--lb-line)); border-bottom-width: 0; border-radius: 14px 14px 0 0; background: color-mix(in srgb, var(--pc) 20%, var(--lb-face)); box-shadow: none; color: #2A1750; }
+.lb-podium .lb-pod__step::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: var(--pc); box-shadow: 0 2px 0 var(--pe); }
+.lb-podium .lb-pod__step::after { content: ''; position: absolute; top: 11px; bottom: 0; left: 16%; width: 13%; transform: skewX(-18deg); background: rgba(255, 255, 255, 0.34); box-shadow: 24px 0 0 -3px rgba(255, 255, 255, 0.2); pointer-events: none; }
+.lb-podium .lb-pod--1 .lb-pod__step { background: var(--pm-violet, #3F236E); border-color: var(--pe); color: #2A1750; }
+.lb-podium .lb-pod--1 .lb-pod__step::after { background: rgba(255, 255, 255, 0.16); box-shadow: 24px 0 0 -3px rgba(255, 255, 255, 0.09); }
+.lb-pod__medal { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pc); box-shadow: 0 3px 0 var(--pe), inset 0 2px 0 rgba(255, 255, 255, 0.45); font-size: 0.92rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.lb-podium .lb-pod--1 .lb-pod__medal { width: 32px; height: 32px; font-size: 1.15rem; }
+.lb-podium--big .lb-pod__medal { width: 34px; height: 34px; font-size: 1.1rem; }
+.lb-podium--big .lb-pod--1 .lb-pod__medal { width: 44px; height: 44px; font-size: 1.5rem; }
+.lb-podium .lb-pod--1 .lb-pod__step { height: 56px; }
+.lb-podium .lb-pod--2 .lb-pod__step { height: 46px; }
+.lb-podium .lb-pod--3 .lb-pod__step { height: 38px; }
+.lb-podium--big .lb-pod--1 .lb-pod__step { height: 82px; }
+.lb-podium--big .lb-pod--2 .lb-pod__step { height: 64px; }
+.lb-podium--big .lb-pod--3 .lb-pod__step { height: 52px; }
+.lb-podium .lb-pod.is-you .lb-pod__step { border-color: var(--k-go, #7CB800); }
+.lb-podium .lb-pod.is-you .lb-pod__step::before { box-shadow: 0 2px 0 var(--k-go, #7CB800); }
+@media (min-width: 1180px) and (max-height: 980px) {
+  .lb-card .lb-podium .lb-pod__step { padding-top: 6px; }
+  .lb-card .lb-podium .lb-pod__step::before { height: 6px; }
+  .lb-card .lb-podium .lb-pod__step::after { top: 8px; }
+  .lb-card .lb-podium .lb-pod--1 .lb-pod__step { height: 44px; }
+  .lb-card .lb-podium .lb-pod--2 .lb-pod__step { height: 36px; }
+  .lb-card .lb-podium .lb-pod--3 .lb-pod__step { height: 30px; }
+  .lb-card .lb-pod__medal, .lb-card .lb-podium .lb-pod--1 .lb-pod__medal { width: 20px; height: 20px; font-size: 0.72rem; box-shadow: 0 2px 0 var(--pe); }
+}
+
+/* "Locul tău" slides up over the list only while your own place is out of sight */
+.lb-modal { position: relative; overflow: hidden; }
+.lb-modal__body.has-me { padding-bottom: 104px; }
+.lb-modal__me { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; transform: translateY(105%); opacity: 0; visibility: hidden; transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, visibility 0s linear 0.26s; }
+.lb-modal__me.is-on { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .lb-modal__me { transition: none; } }
 [data-theme="dark"] .lb-pod--1 .lb-pod__step { background: var(--pm-violet, #6C47BC); border-color: var(--pm-violet, #6C47BC); }
 [data-theme="dark"] .lb-streak.is-on { color: #FF9A55; }
 /* short windows: the podium card gets tighter so Misiunile zilei and Top elevi both fit the fixed rail */

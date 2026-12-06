@@ -73,6 +73,7 @@
   var uid = function () { return (A() && A().user && A().user.id) || ''; };
   var setOf = function (role) { return role === 'elev' ? 'elev' : 'profesor'; };
   var last = {};   /* ultimele cifre pe rol, pentru fereastra deschisă dintr-un click */
+  var viewLast = {};   /* cifrele altui cont (profil public), pentru fereastra deschisă din pagina lui */
 
   function lsGet(k, dflt) { try { var v = localStorage.getItem(k); return v == null ? dflt : v; } catch (e) { return dflt; } }
   function lsJSON(k, dflt) { try { return JSON.parse(localStorage.getItem(k) || 'null') || dflt; } catch (e) { return dflt; } }
@@ -216,9 +217,21 @@
   }
 
   /* ---- în cardul de profil: ținta cea mai apropiată, insignele câștigate și cheia spre toate ---- */
-  function section(role, st) {
+  function section(role, st, opts) {
     role = setOf(role);
     var ev = evaluate(role, st), tt = totals(ev);
+    /* profilul altcuiva (pagina utilizator.html): doar insignele luate, fără "următoarea țintă" (e a lui, nu a ta) */
+    if (opts && opts.view) {
+      viewLast[role] = st;
+      var gotV = ev.filter(function (x) { return x.level > 0; }).sort(function (a, b) { return b.level - a.level; });
+      var showV = gotV.slice(0, 8), moreV = gotV.length - showV.length;
+      var rowV = showV.map(function (x) {
+        return '<button type="button" class="am-chip" data-ach-open="' + role + '" data-ach-view="1" title="' + esc(x.d.name + ' (' + LV[x.level - 1] + ')') + '">' + badge(x, 52) + '</button>';
+      }).join('') + (moreV > 0 ? '<button type="button" class="am-chip am-chip--more" data-ach-open="' + role + '" data-ach-view="1">+' + moreV + '</button>' : '');
+      return '<h4 class="rl-h rl-h--ach"><img class="am-hico" src="assets/images/gamification/realizari.svg" alt="" width="38" height="38" decoding="async">Realizări <span class="am-count"><b>' + tt.earned + '</b> din ' + tt.total + '</span></h4>' +
+        '<div class="am-box am-box--view">' + (rowV ? '<div class="am-row">' + rowV + '</div>' : '<p class="am-none">Nu a primit încă nicio realizare.</p>') + '</div>' +
+        '<button type="button" class="rl-btn am-open" data-ach-open="' + role + '" data-ach-view="1"><img class="am-bico" src="assets/images/gamification/realizari-mini.svg" alt="" width="26" height="26" decoding="async">Toate realizările</button>';
+    }
     var open = ev.filter(function (x) { return !x.soon && !x.max; }).sort(function (a, b) { return b.pct - a.pct || a.next - b.next; })[0];
     var goal = open
       ? '<div class="am-next"><div class="am-next__m">' + badge(open, 56) + '</div><div class="am-next__t">' +
@@ -237,9 +250,9 @@
   }
 
   /* ---- fereastra cu toate: o insignă pe realizare, cu nivelurile ei ---- */
-  function open(role) {
+  function open(role, view) {
     role = setOf(role);
-    var st = last[role] || local(role), ev = evaluate(role, st), tt = totals(ev);
+    var st = view ? (viewLast[role] || {}) : (last[role] || local(role)), ev = evaluate(role, st), tt = totals(ev);
     var pct = tt.total ? Math.round(tt.earned / tt.total * 100) : 0;
     var dlg = document.createElement('div');
     dlg.className = 'am-dlg'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Realizări');
@@ -261,7 +274,7 @@
         '<div class="am-card__b"><div class="am-card__h"><b>' + esc(x.d.name) + '</b>' +
         (x.soon ? '' : '<span class="am-r ' + (x.level ? 'am-lv' + (x.level - 1) : 'am-lvx') + '">' + (x.level ? LV[x.level - 1] : 'Blocată') + '</span>') + '</div>' + body + '</div></li>';
     }).join('');
-    dlg.innerHTML = '<div class="am-dlg__card"><div class="am-dlg__h"><img class="am-dlg__ico" src="assets/images/gamification/realizari.svg" alt="" width="52" height="52" decoding="async"><div><h2>Realizările tale</h2><p>' + (role === 'elev' ? 'Fiecare realizare are cinci niveluri, de la Bronz la Mitic.' : 'Insigne pentru ce faci cu elevii tăi, în cinci niveluri, de la Bronz la Mitic.') + '</p></div>' +
+    dlg.innerHTML = '<div class="am-dlg__card"><div class="am-dlg__h"><img class="am-dlg__ico" src="assets/images/gamification/realizari.svg" alt="" width="52" height="52" decoding="async"><div><h2>' + (view ? 'Realizările' : 'Realizările tale') + '</h2><p>' + (role === 'elev' ? 'Fiecare realizare are cinci niveluri, de la Bronz la Mitic.' : 'Insigne pentru ce faci cu elevii tăi, în cinci niveluri, de la Bronz la Mitic.') + '</p></div>' +
       '<button type="button" class="am-dlg__x" aria-label="Închide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="am-dlg__sum"><span><b>' + tt.earned + '</b> din ' + tt.total + ' niveluri</span><div class="am-bar am-bar--lg"><i style="width:' + pct + '%"></i></div>' + (tt.soon ? '<small>+ ' + tt.soon + ' în curând</small>' : '') + '</div>' +
       '<ul class="am-list">' + cards + '</ul></div>';
@@ -276,7 +289,7 @@
 
   if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ach-open]');
-    if (b) open(b.getAttribute('data-ach-open'));
+    if (b) open(b.getAttribute('data-ach-open'), b.hasAttribute('data-ach-view'));
   });
 
   /* ---- "Realizare nouă": o singură dată pentru fiecare nivel (prima vizită doar le memorează) ---- */

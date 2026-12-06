@@ -115,3 +115,9 @@
 .am-dot.is-on { border: 1.5px solid var(--lv-line); background: var(--lv-bg); box-shadow: 0 2px 0 0 var(--lv-line); }
 .am-card .am-bar { align-self: auto; height: 12px; margin-top: 0; }
 .am-card.is-soon .am-card__b p { margin-bottom: 2px; }
+
+/* profilul altcuiva: doar insignele luate */
+.am-box--view .am-row { margin-top: 0; padding-top: 0; border-top: 0; gap: 8px; }
+.am-none { margin: 4px 2px; font-size: 0.86rem; font-weight: 700; color: var(--pm-ink-2, #5B4F74); }
+.pf-railmount .am-box.am-box--view { display: block; }
+.pf-railmount .am-box.am-box--view .am-row { padding: 0; border-left: 0; }

@@ -239,5 +239,29 @@
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  window.BMRail = { refresh: schedule };
+  /* ---- cardul altcuiva (pagina utilizator.html): aceeași carte ca a ta, dar cu datele lui; identitatea (poza, numele) stă în placa paginii ---- */
+  function publicHTML(d) {
+    var xp = Math.max(0, Number(d.total_xp) || 0), L = levelOf(xp, 100), level = L.level, pct = Math.round(L.pct * 100);
+    var role = d.role === 'elev' ? 'elev' : 'profesor', streak = Number(d.streak) || 0;
+    var st = {}, ach = d.ach || {};
+    Object.keys(ach).forEach(function (k) { st[k] = Number(ach[k]) || 0; });
+    st.streak = Math.max(st.streak || 0, streak);
+    var rankTxt = d.rank != null ? '#' + d.rank : '—';
+    return '<div class="rl-card"><div class="rl-body">' +
+      '<div class="rl-hero"><div class="rl-hero__top">' +
+        '<div class="rl-badge" role="img" aria-label="Nivel ' + level + '">' + BADGE + '<span class="rl-badge__in"><b>' + level + '</b></span></div>' +
+        '<div class="rl-hero__t"><p class="rl-hero__k">Nivel</p><p class="rl-hero__xp"><b>' + L.xpIntoLevel + '</b><span> / ' + L.xpForNextLevel + ' XP</span></p></div>' +
+      '</div>' +
+      '<div class="rl-xp"><div class="rl-xp__track" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Nivel ' + level + ': ' + pct + '%"><i class="rl-xp__fill" style="--xp:' + pct + '%"></i></div><span class="rl-xp__next" title="Următorul nivel: ' + (level + 1) + '">' + (level + 1) + '</span></div></div>' +
+      '<h4 class="rl-h">Statistici</h4><div class="rl-ps">' +
+        '<div class="rl-ps__card"><img src="' + IC.streak + '" alt=""><div><b>' + streak + '</b><span>' + (streak === 1 ? 'zi la rând' : 'zile la rând') + '</span></div></div>' +
+        '<div class="rl-ps__card"><img src="' + IC.xp + '" alt=""><div><b>' + xp + '</b><span>XP total</span></div></div>' +
+        '<div class="rl-ps__card rl-ps__card--soon"><span class="rl-ps__tag">ÎN CURÂND</span><img src="' + IC.liga + '" alt=""><div><b>Ligi</b><span>Liga curentă</span></div></div>' +
+        '<div class="rl-ps__card"><img src="' + IC.trophy + '" alt=""><div><b>' + rankTxt + '</b><span>în clasament</span></div></div>' +
+      '</div>' +
+      (window.BMAch ? window.BMAch.section(role, st, { view: true }) : '') +
+    '</div></div>';
+  }
+
+  window.BMRail = { refresh: schedule, publicHTML: publicHTML };
 })();

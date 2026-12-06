@@ -7,6 +7,19 @@ export function fmtXp(n: number): string {
   return n.toLocaleString('ro-RO');
 }
 
+/** 'xp' = students, 'streak' = teachers. Both show streak and XP; the mode only changes the small label under a name and which board it is. */
+export type LbMode = 'xp' | 'streak';
+
+/** A row opens that person's profile page; your own row opens your own profile. */
+function profileHref(row: LeaderboardRow, you: boolean): string {
+  return you ? 'profile.html' : `utilizator.html?u=${encodeURIComponent(row.userId)}`;
+}
+
+/** An empty link laid over the whole row or podium place, so the whole block is the key (and still a real link for keyboards and screen readers). */
+function Cover({ row, you }: { row: LeaderboardRow; you: boolean }) {
+  return <a className="lb-link" href={profileHref(row, you)} aria-label={`Profilul lui ${row.displayName}`} />;
+}
+
 function Avatar({ row, className }: { row: LeaderboardRow; className: string }) {
   return (
     <span className={className} aria-hidden="true">
@@ -34,21 +47,6 @@ function Streak({ row }: { row: LeaderboardRow }) {
   );
 }
 
-/** The teachers' board ranks by the daily streak alone: flame, days in a row. */
-function Days({ row }: { row: LeaderboardRow }) {
-  const n = row.streak ?? 0;
-  return (
-    <span className={`lb-days${n > 0 ? ' is-on' : ''}`} title={`Serie de ${n} zile`}>
-      <img src={`${IMG}streak-mini.svg`} alt="" />
-      {n}
-      <small>{n === 1 ? 'zi' : 'zile'}</small>
-    </span>
-  );
-}
-
-/** 'xp' = students (total XP and streak); 'streak' = teachers (daily streak only). */
-export type LbMode = 'xp' | 'streak';
-
 function Xp({ row }: { row: LeaderboardRow }) {
   return (
     <span className="lb-xp">
@@ -69,8 +67,8 @@ function Crown() {
   );
 }
 
-/** Top three on a podium: 2nd, 1st, 3rd, each with photo, name, XP and streak. */
-export function Podium({ rows, currentUserId, big = false, mode = 'xp' }: { rows: LeaderboardRow[]; currentUserId: string | null; big?: boolean; mode?: LbMode }) {
+/** Top three on a podium: 2nd, 1st, 3rd, each with photo, name, streak and XP. */
+export function Podium({ rows, currentUserId, big = false }: { rows: LeaderboardRow[]; currentUserId: string | null; big?: boolean; mode?: LbMode }) {
   const by = (rank: number) => rows.find((r) => r.rank === rank) ?? rows[rank - 1];
   const order = [by(2), by(1), by(3)].filter(Boolean) as LeaderboardRow[];
   if (order.length === 0) return null;
@@ -81,22 +79,18 @@ export function Podium({ rows, currentUserId, big = false, mode = 'xp' }: { rows
         const you = row.userId === currentUserId;
         return (
           <li key={row.userId} className={`lb-pod lb-pod--${place}${you ? ' is-you' : ''}`} style={{ gridColumn: place === 2 ? 1 : place === 1 ? 2 : 3 }}>
+            <Cover row={row} you={you} />
             {place === 1 && <Crown />}
             <span className="lb-pod__who">
               <Avatar row={row} className="lb-pod__avatar" />
               <b className="lb-pod__name" title={row.displayName}>{row.displayName}</b>
-              {you && <span className="lb-you">Tu</span>}
             </span>
-            {mode === 'streak' ? (
-              <Days row={row} />
-            ) : (
-              <>
-                <Xp row={row} />
-                <Streak row={row} />
-              </>
-            )}
+            <span className="lb-pod__nums">
+              <Streak row={row} />
+              <Xp row={row} />
+            </span>
             <span className="lb-pod__step" aria-label={`Locul ${row.rank}`}>
-              <span>{row.rank}</span>
+              <span className="lb-pod__medal">{row.rank}</span>
             </span>
           </li>
         );
@@ -105,28 +99,21 @@ export function Podium({ rows, currentUserId, big = false, mode = 'xp' }: { rows
   );
 }
 
-/** One ranked row: place, photo, name and level, streak, total XP. */
+/** One ranked row: place, photo, name and level (or Profesor), streak, total XP. */
 export function LbRow({ row, you, mode = 'xp' }: { row: LeaderboardRow; you: boolean; mode?: LbMode }) {
-  const teacher = mode === 'streak';
   return (
-    <li className={`lb-row${you ? ' is-you' : ''}${teacher ? ' lb-row--t' : ''}`}>
+    <li className={`lb-row${you ? ' is-you' : ''}`} data-lb-you={you ? '1' : undefined}>
+      <Cover row={row} you={you} />
       <span className="lb-row__rank">{row.rank}</span>
       <Avatar row={row} className="lb-row__avatar" />
       <span className="lb-row__main">
         <b className="lb-row__name" title={row.displayName}>
           <span className="lb-t">{row.displayName}</span>
-          {you && <span className="lb-you">Tu</span>}
         </b>
-        <small className="lb-row__lvl">{teacher ? 'Profesor' : `Nivel ${row.level}`}</small>
+        <small className="lb-row__lvl">{mode === 'streak' ? 'Profesor' : `Nivel ${row.level}`}</small>
       </span>
-      {teacher ? (
-        <Days row={row} />
-      ) : (
-        <>
-          <Streak row={row} />
-          <Xp row={row} />
-        </>
-      )}
+      <Streak row={row} />
+      <Xp row={row} />
     </li>
   );
 }

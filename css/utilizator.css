@@ -1,0 +1,30 @@
+/* Profilul public al unui profesor sau elev (utilizator.html). Plăcile și cardurile vin din premium.css / rail.css (aceleași ca pe profile.html,
+   prin id-ul #profileContent); aici doar ce e al acestei pagini: cheia "Înapoi", numărătoarea urmăritorilor, cheia "Urmărește" și starea goală. */
+
+.up-wrap { display: flex; flex-direction: column; gap: 16px; }
+
+html body.pm:has(#profileContent) .up-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px 0 11px; min-height: 42px; text-decoration: none; }
+html body.pm:has(#profileContent) .up-back svg { flex: none; }
+
+/* urmăritori / urmărești: doar cifre, nu sunt încă relații reale */
+.up-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; font-size: 0.86rem; font-weight: 600; color: var(--pm-ink-2, #5B4F74); }
+.up-counts b { font-weight: 800; color: var(--pm-ink, #1E1631); font-variant-numeric: tabular-nums; }
+
+/* cheia Urmărește: cheie 3D violetă cu plusul auriu al site-ului */
+html body.pm:has(#profileContent) .up-follow { display: inline-flex; align-items: center; gap: 8px; padding: 0 20px 0 11px; min-height: 46px; }
+html body.pm:has(#profileContent) .up-follow .pf-key__ico { width: 26px; height: 26px; }
+
+/* cardul cu nivelul, statisticile și realizările: aceeași cutie ca pe profilul tău, cu aer deasupra */
+.up-card { margin: 0; }
+.up-card.pf-railmount { margin: 0; }
+
+/* contul nu există sau nu se poate încărca */
+html body.pm:has(#profileContent) .up-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 24px 44px; text-align: center; }
+.up-empty__owl { display: block; width: 104px; height: 104px; }
+.up-empty .pf-h { margin: 0; }
+.up-empty p { margin: 0; max-width: 40ch; font-size: 0.92rem; font-weight: 600; line-height: 1.5; color: var(--pm-ink-2, #5B4F74); }
+
+@media (max-width: 720px) {
+  .up-counts { gap: 4px 14px; font-size: 0.82rem; }
+  html body.pm:has(#profileContent) .up-wrap > .up-back { align-self: stretch; justify-content: center; }
+}

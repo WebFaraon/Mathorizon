@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ro" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Profil — Teorema</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/images/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@600..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/bnav.css">
+  <link rel="stylesheet" href="css/calculator.css">
+  <link rel="stylesheet" href="css/premium.css?v=20261130">
+  <link rel="stylesheet" href="css/rail.css?v=20261130">
+  <link rel="stylesheet" href="css/achievements.css?v=20261207">
+  <link rel="stylesheet" href="css/owl.css">
+  <script src="js/theme.js"></script>
+  <script src="js/transitions.js"></script>
+  <script src="js/sfx.js" defer></script>
+  <script src="js/auth-hint.js"></script>
+  <script src="js/bnav.js"></script>
+  <script src="js/classpick.js"></script>
+  <script>
+    /* Pagină protejată: un vizitator fără cont ajunge pe prima pagină înainte să se deseneze ceva. */
+    BM.__protectedRoute = true;
+    BM.requireAuthOrRedirect();
+  </script>
+  <link rel="stylesheet" href="css/tabs-align.css">
+  <link rel="stylesheet" href="css/utilizator.css?v=20261207">
+</head>
+<body class="pm">
+
+  <!-- NAVBAR -->
+  <nav class="nav" id="nav-root"></nav>
+  <script src="js/icons.js"></script>
+  <script src="js/nav-loader.js"></script>
+
+  <!-- CONTENT: aceleași id-uri ca pagina de profil, ca plăcile și cardurile să aibă același aspect -->
+  <main class="main container">
+    <div id="profileSkeleton" aria-hidden="true">
+      <div class="pf-skel"></div>
+      <div class="pf-skel pf-skel--row"></div>
+    </div>
+    <div id="profileContent" style="display:none"></div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/training-stats.js?v=20261126"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/owl.js"></script>
+  <script src="js/rail-icons.js"></script>
+  <script src="js/achievements.js?v=20261207"></script>
+  <script src="js/rail.js?v=20261207"></script>
+  <script src="js/utilizator.js?v=20261207"></script>
+</body>
+</html>
