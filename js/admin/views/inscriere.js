@@ -64,6 +64,8 @@
   function railHTML() {
     const hourOpts = (cur, any) => opt('', any, cur) + Array.from({ length: H1 - H0 + 1 }, (_, i) => H0 + i).map(h => opt(h, hh(h), cur)).join('');
     return `
+      <div class="in-fold"><button type="button" class="in-fold__b" data-fold aria-expanded="true" aria-controls="inRail"><span class="in-fold__t"><b>Filtrele elevului</b><small data-fold-sum></small></span><svg class="in-fold__c" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="in-fold__go" data-see hidden></button></div>
+      <div class="in-rail__body">
       <div class="ax-rail__head"><b>Informații generale</b></div>
       <div class="in-fl"><span class="ax-rail__lbl" id="inLs">Materia</span><select class="ax-select" data-k="subject" aria-labelledby="inLs">${D.SUBJECTS.map(x => opt(x, x, S.subject)).join('')}</select></div>
       <div class="in-fl"><span class="ax-rail__lbl" id="inLg">Clasa</span><select class="ax-select" data-k="grade" aria-labelledby="inLg">${opt('', 'Alege clasa', S.grade)}${D.GRADES.map(x => opt(x, 'Clasa ' + x, S.grade)).join('')}</select></div>
@@ -81,7 +83,26 @@
       <div class="in-fl"><span class="ax-rail__lbl" id="inLz">Mărimea grupei</span><select class="ax-select" data-k="size" aria-labelledby="inLz">${sizeOpts()}</select></div>
       <div class="in-fl"><span class="ax-rail__lbl">Profesorul</span><div class="ax-search">${ico('search', 16)}<input id="inProfQ" class="ax-input" type="search" autocomplete="off" placeholder="Nume profesor" aria-label="Profesorul" value="${esc(S.prof)}"></div></div>
       <button type="button" class="in-clear" data-clear-wish hidden>Șterge dorințele</button>
-      <button type="button" class="in-reset" data-reset>${ico('undo', 16)} Începe de la zero</button>`;
+      <button type="button" class="in-reset" data-reset>${ico('undo', 16)} Începe de la zero</button>
+      </div>`;
+  }
+  /* On a phone the filters stack above the groups, so they can fill the whole screen: the card folds to one line (what was chosen) and a key jumps to the groups. */
+  let railFold = false;
+  function foldSummary() {
+    const bits = [];
+    if (S.grade) bits.push('Clasa ' + S.grade + (S.profile && lyceum() ? ' ' + S.profile : ''));
+    if (S.fmt) bits.push(S.fmt === 'online' ? 'Online' : 'Offline');
+    if (S.levels.length) bits.push('Nivel ' + S.levels.slice().sort().join(', '));
+    return bits.length ? bits.join(' · ') : 'Alege clasa, formatul și nivelul';
+  }
+  function syncFold() {
+    const rail = root && root.querySelector('#inRail'); if (!rail) return;
+    rail.classList.toggle('is-folded', railFold);
+    const b = rail.querySelector('[data-fold]'); b.setAttribute('aria-expanded', String(!railFold));
+    rail.querySelector('[data-fold-sum]').textContent = foldSummary();
+    const go = rail.querySelector('[data-see]');
+    go.hidden = !(ready() && S.mode === 'exist');
+    go.textContent = lastN === 1 ? 'Vezi grupa' : `Vezi ${Math.max(lastN, 0)} grupe`;
   }
   /* what changes when a dropdown changes, without redrawing the rail (so the open ones stay open) */
   function syncRail() {
@@ -89,6 +110,7 @@
     rail.querySelector('#inProf').classList.toggle('is-open', lyceum());
     const c = rail.querySelector('[data-clear-wish]'), n = wishes();
     c.hidden = !n; c.textContent = n ? `Șterge dorințele (${n})` : 'Șterge dorințele';
+    syncFold();
   }
   function buildRail() {
     const rail = root.querySelector('#inRail');
@@ -115,6 +137,8 @@
       save(); syncRail(); paintPane(true);
     });
     rail.addEventListener('click', e => {
+      if (e.target.closest('[data-see]')) { railFold = true; syncFold(); const t = root.querySelector('.in-res'); if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
+      if (e.target.closest('[data-fold]')) { railFold = !railFold; syncFold(); if (!railFold) setTimeout(() => rail.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); return; }
       if (e.target.closest('[data-clear-wish]')) { Object.assign(S, { days: [], from: '', to: '', size: '', prof: '' }); save(); buildRail(); paintPane(true); return; }
       if (e.target.closest('[data-reset]')) { S = fresh(); save(); buildRail(); paintPane(true); }
     });
@@ -273,6 +297,7 @@
     moveInk();
     if (ready() && lastN !== list.length) { nb.classList.remove('bump'); void nb.offsetWidth; nb.classList.add('bump'); }
     lastN = list.length;
+    syncFold();
   }
   function moveInk() {
     const ink = root.querySelector('#inInk'), on = root.querySelector('.in-tab[aria-selected="true"]');
@@ -572,7 +597,7 @@
           </div>
         </div>`;
       root.querySelector('#inTabs').innerHTML = tabsHTML();
-      lastN = -1;
+      lastN = -1; railFold = ready() && window.matchMedia('(max-width: 1180px)').matches;
       buildRail(); wireRail();
       paintPane(true);
       wire(root.querySelector('.in-res'));

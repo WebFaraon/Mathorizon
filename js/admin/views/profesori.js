@@ -287,22 +287,29 @@
     });
     if (!rows.length) return noMatch();
     const page = rows.slice(0, shown);
-    return `<div class="ax-table-wrap"><table class="ax-table cn-table">
-      <thead><tr>${sortTh('profesori', 'name', 'Profesor')}${sortTh('profesori', 'status', 'Status')}${sortTh('profesori', 'groups', 'Grupe', 'ax-num')}<th class="ax-num">Elevi / lecție</th>${sortTh('profesori', 'lessons', 'Lecții predate', 'ax-num')}${sortTh('profesori', 'income', 'Venit generat', 'ax-num')}<th></th></tr></thead>
-      <tbody>${page.map(({ p, x }, i) => {
-        const st = PROF_ST[p.status] || { cls: 'inactiv', name: p.status || 'Necunoscut' };
-        const none = C.plain ? NA : '<span class="ax-sub" title="Contul nu are un registru legat (pagina Sincronizare)">fără registru</span>';
-        return `<tr data-arrive style="--i:${i}" data-uid="${esc(p.user_id)}">
-          <td><div class="cn-who">${avatarHTML(p)}<span><b class="ax-strong">${esc(p.official_name || p.full_name || 'Fără nume')}</b><span class="ax-sub">${esc(p.email || '')}</span></span></div></td>
-          <td data-l="Status"><span class="ax-st ax-st--${st.cls}"><i class="ax-st__i"></i>${esc(st.name)}</span></td>
-          <td class="ax-num" data-l="Grupe">${x ? `<b>${nf.format(x.groups)}</b><span class="ax-sub">${nf.format(x.active)} ${x.active === 1 ? "activă" : "active"}</span>` : none}</td>
-          <td class="ax-num" data-l="Elevi / lecție">${x && x.avg != null ? `<b>${dec1.format(x.avg)}</b>` : NA}</td>
-          <td class="ax-num" data-l="Lecții predate">${x ? `<b>${nf.format(x.lessons)}</b>` : NA}</td>
-          <td class="ax-num" data-l="Venit generat">${x ? `<b>${U.money(x.income)}</b>` : NA}</td>
-          <td class="cn-act"><button type="button" class="ax-btn ax-btn--sm" data-rename="${esc(p.user_id)}" title="Numele oficial, cel din consolă și din registre">${ico('pencil', 16)} Nume</button> <button type="button" class="ax-btn ax-btn--sm cn-reject" data-remove="${esc(p.user_id)}" title="Pierde funcțiile de profesor; clasele trec la contul tău">${ico('trash-2', 16)} Șterge</button></td>
-        </tr>`;
-      }).join('')}</tbody>
-    </table></div>${moreHTML(rows.length)}`;
+    const fact = (k, v, sub) => `<div class="cn-pc__f"><dt>${k}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
+    const bar = [['name', 'Nume'], ['status', 'Status'], ['groups', 'Grupe'], ['lessons', 'Lecții'], ['income', 'Venit']];
+    return `<div class="cn-sortbar" role="group" aria-label="Sortează"><span class="cn-sortbar__l">Sortat după</span>${bar.map(([k, l]) => `<button type="button" class="cn-sk" data-sort-btn="profesori:${k}" aria-pressed="${sort.profesori === k}">${l}</button>`).join('')}</div>
+    <ul class="cn-pcs">${page.map(({ p, x }, i) => {
+      const st = PROF_ST[p.status] || { cls: 'inactiv', name: p.status || 'Necunoscut' };
+      const none = C.plain ? NA : '<span class="ax-sub" title="Contul nu are un registru legat (pagina Sincronizare)">fără registru</span>';
+      return `<li class="cn-pc cn-pc--${st.cls}" data-arrive style="--i:${i}" data-uid="${esc(p.user_id)}">
+        <div class="cn-pc__id">${avatarHTML(p)}<span class="cn-pc__who"><b>${esc(p.official_name || p.full_name || 'Fără nume')}</b><span class="cn-pc__mail">${esc(p.email || '')}</span><span class="ax-st ax-st--${st.cls}"><i class="ax-st__i"></i>${esc(st.name)}</span></span></div>
+        <dl class="cn-pc__facts">
+          ${fact('Grupe', x ? `<b>${nf.format(x.groups)}</b>` : none, x ? `${nf.format(x.active)} ${x.active === 1 ? 'activă' : 'active'}` : '')}
+          ${fact('Elevi / lecție', x && x.avg != null ? `<b>${dec1.format(x.avg)}</b>` : NA)}
+          ${fact('Lecții predate', x ? `<b>${nf.format(x.lessons)}</b>` : NA)}
+          ${fact('Venit generat', x ? `<b>${U.money(x.income)}</b>` : NA)}
+        </dl>
+        <div class="cn-pc__keys">${keysHTML(p.user_id, 'data-remove', 'Pierde funcțiile de profesor; clasele trec la contul tău')}</div>
+      </li>`;
+    }).join('')}</ul>${moreHTML(rows.length)}`;
+  }
+
+  /* the two small keys of a card: the picture only, the words are in the label */
+  function keysHTML(uid, removeAttr, removeTitle) {
+    return `<button type="button" class="cn-ik" data-rename="${esc(uid)}" aria-label="Schimbă numele oficial" title="Nume oficial, cel din consolă și din registre">${ico('pencil', 18)}</button>
+      <button type="button" class="cn-ik cn-ik--del" ${removeAttr}="${esc(uid)}" aria-label="Șterge contul" title="${esc(removeTitle)}">${ico('trash-2', 18)}</button>`;
   }
 
   function mgrsHTML() {
@@ -310,20 +317,18 @@
     const list = C.mgrs.filter(p => match(p.full_name, p.official_name, p.email));
     if (!list.length) return noMatch();
     const page = list.slice(0, shown);
-    return `<div class="ax-table-wrap"><table class="ax-table cn-table">
-      <thead><tr><th>Manager</th><th>Status</th><th title="Dacă numele e în lista de manageri din registre">Lista registrelor</th><th>Cont din</th><th></th></tr></thead>
-      <tbody>${page.map((p, i) => {
-        const st = PROF_ST[p.status] || { cls: 'inactiv', name: p.status || 'Necunoscut' };
-        const inList = p.status !== 'active' ? NA : p.config_synced_at ? '<span class="ax-st ax-st--activ"><i class="ax-st__i"></i>Da</span>' : `<span class="ax-st ax-st--completare"><i class="ax-st__i"></i>Lipsește</span> <button type="button" class="ax-btn ax-btn--sm" data-config>Trimite</button>`;
-        return `<tr data-arrive style="--i:${i}" data-uid="${esc(p.user_id)}">
-          <td><div class="cn-who">${avatarHTML(p)}<span><b class="ax-strong">${esc(p.official_name || p.full_name || 'Fără nume')}</b><span class="ax-sub">${esc(p.email || '')}</span></span></div></td>
-          <td data-l="Status"><span class="ax-st ax-st--${st.cls}"><i class="ax-st__i"></i>${esc(st.name)}</span></td>
-          <td data-l="Lista registrelor">${inList}</td>
-          <td class="cn-nowrap" data-l="Cont din">${esc(fmtDate(p.created_at))}</td>
-          <td class="cn-act"><button type="button" class="ax-btn ax-btn--sm" data-rename="${esc(p.user_id)}" title="Numele oficial, cel din consolă și din registre">${ico('pencil', 16)} Nume</button> <button type="button" class="ax-btn ax-btn--sm cn-reject" data-remove-mgr="${esc(p.user_id)}" title="Pierde accesul la consolă">${ico('trash-2', 16)} Șterge</button></td>
-        </tr>`;
-      }).join('')}</tbody>
-    </table></div>${moreHTML(list.length)}`;
+    return `<ul class="cn-pcs cn-pcs--mgr">${page.map((p, i) => {
+      const st = PROF_ST[p.status] || { cls: 'inactiv', name: p.status || 'Necunoscut' };
+      const inList = p.status !== 'active' ? NA : p.config_synced_at ? '<span class="ax-st ax-st--activ"><i class="ax-st__i"></i>Da</span>' : `<span class="ax-st ax-st--completare"><i class="ax-st__i"></i>Lipsește</span> <button type="button" class="ax-btn ax-btn--sm" data-config>Trimite</button>`;
+      return `<li class="cn-pc cn-pc--${st.cls}" data-arrive style="--i:${i}" data-uid="${esc(p.user_id)}">
+        <div class="cn-pc__id">${avatarHTML(p)}<span class="cn-pc__who"><b>${esc(p.official_name || p.full_name || 'Fără nume')}</b><span class="cn-pc__mail">${esc(p.email || '')}</span><span class="ax-st ax-st--${st.cls}"><i class="ax-st__i"></i>${esc(st.name)}</span></span></div>
+        <dl class="cn-pc__facts cn-pc__facts--2">
+          <div class="cn-pc__f"><dt title="Dacă numele e în lista de manageri din registre">Lista registrelor</dt><dd>${inList}</dd></div>
+          <div class="cn-pc__f"><dt>Cont din</dt><dd><b>${esc(fmtDate(p.created_at))}</b></dd></div>
+        </dl>
+        <div class="cn-pc__keys">${keysHTML(p.user_id, 'data-remove-mgr', 'Pierde accesul la consolă')}</div>
+      </li>`;
+    }).join('')}</ul>${moreHTML(list.length)}`;
   }
 
   function waitHTML() {
@@ -334,15 +339,13 @@
     const list = w.rows.filter(r => match(r.email, r.sursa, r.clasa));
     if (!list.length) return noMatch();
     const page = list.slice(0, shown);
-    return `<div class="ax-table-wrap"><table class="ax-table cn-table">
-      <thead><tr><th>E-mail</th><th>Clasa</th><th>Sursa</th><th>Data</th></tr></thead>
-      <tbody>${page.map((r, i) => `<tr data-arrive style="--i:${i}">
-        <td class="ax-strong cn-mail">${esc(r.email)}</td>
-        <td data-l="Clasa">${r.clasa ? `<span class="ax-grade">${esc(r.clasa)}</span>` : ''}</td>
-        <td data-l="Sursa">${esc(r.sursa || '') || '<span class="ax-sub">necunoscută</span>'}</td>
-        <td class="cn-nowrap" data-l="Data">${esc(fmtDate(r.created_at))}</td>
-      </tr>`).join('')}</tbody>
-    </table></div>${moreHTML(list.length)}`;
+    return `<ul class="cn-pcs cn-pcs--wl">${page.map((r, i) => `<li class="cn-pc cn-pc--wl" data-arrive style="--i:${i}">
+      <div class="cn-pc__id"><span class="cn-wl__ic" aria-hidden="true">${ico('mail', 22)}</span><span class="cn-pc__who"><b class="cn-mail">${esc(r.email)}</b><span class="cn-pc__mail">${esc(r.sursa || '') || 'sursă necunoscută'}</span></span></div>
+      <dl class="cn-pc__facts cn-pc__facts--2">
+        <div class="cn-pc__f"><dt>Clasa</dt><dd>${r.clasa ? `<span class="ax-grade">${esc(r.clasa)}</span>` : NA}</dd></div>
+        <div class="cn-pc__f"><dt>Data</dt><dd><b>${esc(fmtDate(r.created_at))}</b></dd></div>
+      </dl>
+    </li>`).join('')}</ul>${moreHTML(list.length)}`;
   }
 
   function bodyHTML() {
@@ -411,15 +414,15 @@
       if (b.dataset.armed) { removeProf(b.dataset.remove); return; }
       b.dataset.armed = '1';
       b.classList.add('is-armed');
-      b.innerHTML = `${ico('trash-2', 16)} Confirmă ștergerea`;
-      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.classList.remove('is-armed'); b.innerHTML = `${ico('trash-2', 16)} Șterge`; } }, 4000);
+      b.innerHTML = `${ico('trash-2', 18)}<span>Confirmă</span>`;
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.classList.remove('is-armed'); b.innerHTML = ico('trash-2', 18); } }, 4000);
     }));
     box.querySelectorAll('[data-remove-mgr]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.armed) { removeMgr(b.dataset.removeMgr); return; }
       b.dataset.armed = '1';
       b.classList.add('is-armed');
-      b.innerHTML = `${ico('trash-2', 16)} Confirmă ștergerea`;
-      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.classList.remove('is-armed'); b.innerHTML = `${ico('trash-2', 16)} Șterge`; } }, 4000);
+      b.innerHTML = `${ico('trash-2', 18)}<span>Confirmă</span>`;
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.classList.remove('is-armed'); b.innerHTML = ico('trash-2', 18); } }, 4000);
     }));
     // a photo that does not load: the initials instead
     box.querySelectorAll('img.cn-av').forEach(im => im.addEventListener('error', () => {

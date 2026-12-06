@@ -29,7 +29,8 @@
 
   const GST = Object.fromEntries(D.GROUP_STATUS.map(s => [s.id, s.name]));
   const SST = Object.fromEntries(D.STUDENT_STATUS.map(s => [s.id, s.name]));
-  const TEACHERS = D.teachers.slice().sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+  /* read at every use: the list of teachers changes when the real registers arrive (it was frozen at script load, with the demo ones) */
+  const teachersNow = () => D.teachers.slice().sort((a, b) => a.name.localeCompare(b.name, 'ro'));
   const REGIMES = [['all', 'Toate'], ['normal', 'Normal'], ['vara', 'Școala de Vară']];
 
   /* ---- per-group student counts (cached per render) ---- */
@@ -53,7 +54,7 @@
   const DIMS = {
     materie: { label: 'Materie', key: g => g.subject, order: D.SUBJECTS, name: k => k },
     clasa: { label: 'Clasă', key: g => g.grade, order: D.GRADES, name: k => 'Clasa ' + k },
-    profesor: { label: 'Profesor', key: g => g.teacher, order: TEACHERS.map(t => t.id), name: k => D.teacher(k).name },
+    profesor: { label: 'Profesor', key: g => g.teacher, get order() { return teachersNow().map(t => t.id); }, name: k => D.teacher(k).name },
     proiect: { label: 'Proiect', key: g => g.project, order: D.PROJECTS.map(p => p.id), name: k => D.project(k).name },
     statut: { label: 'Statut grup', key: g => g.status, order: D.GROUP_STATUS.map(s => s.id), name: k => GST[k] },
     format: { label: 'Format grup', key: g => g.size, order: [1, 2, 3, 4, 5, 6, 8, 10], name: k => (k === 1 ? 'Individual' : k + ' locuri') }
@@ -630,7 +631,7 @@
       </header>
       <div class="an-filters" role="group" aria-label="Filtre pentru toată pagina">
         ${selectHTML('anProject', 'Proiect', [['all', 'Toate proiectele'], ...D.PROJECTS.map(p => [p.id, p.name])], st.project)}
-        ${selectHTML('anTeacher', 'Profesor', [['', 'Toți profesorii'], ...TEACHERS.map(t => [t.id, t.name])], st.teacher)}
+        ${selectHTML('anTeacher', 'Profesor', [['', 'Toți profesorii'], ...teachersNow().map(t => [t.id, t.name])], st.teacher)}
         ${selectHTML('anRegim', 'Regim', REGIMES, st.regim)}
         ${st.project !== 'all' ? `<span class="ax-line ax-line--${st.project} an-filters__line">${esc(D.project(st.project).name)}</span>` : ''}
         ${anyFilter ? '<button type="button" class="ax-link an-filters__clear" id="anClear">Șterge filtrele</button>' : ''}

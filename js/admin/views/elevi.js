@@ -161,10 +161,10 @@
     const abs = list.filter(st => absences(st) > 0).length;
     const v = (n, unit) => `<span class="ax-stat__v">${n}${unit ? `<small class="el-unit">${unit}</small>` : ''}</span>`;
     return `
-      <div class="ax-stat" data-arrive style="--i:0"><span class="ax-stat__k">${ico('users', 16)} Elevi în listă</span>${v(nf.format(list.length))}<span class="ax-stat__s">din ${nf.format(D.students.length)} în total</span></div>
-      <div class="ax-stat" data-arrive style="--i:1"><span class="ax-stat__k">${ico('circle-check', 16)} Activi</span>${v(nf.format(act))}<span class="ax-stat__s">${U.pct(act, list.length)}% din listă</span></div>
-      <div class="ax-stat" data-arrive style="--i:2"><span class="ax-stat__k">${ico('wallet', 16)} Sold total negativ</span>${v((neg < 0 ? '−' : '') + nf.format(Math.abs(neg)), 'lei')}<span class="ax-stat__s">${countWord(debtors.length, 'elev', 'elevi')} cu datorie</span></div>
-      <div class="ax-stat" data-arrive style="--i:3"><span class="ax-stat__k">${ico('calendar', 16)} Cu absențe recente</span>${v(nf.format(abs))}<span class="ax-stat__s">Cel puțin o absență în ultimele 3 lecții</span></div>`;
+      <div class="ax-stat ax-stat--pic" data-arrive style="--i:0"><span class="ax-stat__pic">${U.pic('elevi', 46)}</span><span class="ax-stat__k">Elevi în listă</span>${v(nf.format(list.length))}<span class="ax-stat__s">din ${nf.format(D.students.length)} în total</span></div>
+      <div class="ax-stat ax-stat--pic" data-arrive style="--i:1"><span class="ax-stat__pic">${U.pic('activi', 46)}</span><span class="ax-stat__k">Activi</span>${v(nf.format(act))}<span class="ax-stat__s">${U.pct(act, list.length)}% din listă</span></div>
+      <div class="ax-stat ax-stat--pic" data-arrive style="--i:2"><span class="ax-stat__pic">${U.pic('sold', 46)}</span><span class="ax-stat__k">Sold total negativ</span>${v((neg < 0 ? '−' : '') + nf.format(Math.abs(neg)), 'lei')}<span class="ax-stat__s">${countWord(debtors.length, 'elev', 'elevi')} cu datorie</span></div>
+      <div class="ax-stat ax-stat--pic" data-arrive style="--i:3"><span class="ax-stat__pic">${U.pic('absente', 46)}</span><span class="ax-stat__k">Cu absențe recente</span>${v(nf.format(abs))}<span class="ax-stat__s">Cel puțin o absență în ultimele 3 lecții</span></div>`;
   }
 
   function segHTML(k, label, opts, s, cls) {

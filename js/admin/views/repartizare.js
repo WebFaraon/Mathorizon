@@ -294,7 +294,7 @@
           const { n, c, today } = dayStats(s, ci, d);
           return `<button type="button" data-day="${d.id}" aria-pressed="${d.id === s.day}"${today ? ' class="is-today"' : ''}
             aria-label="${esc(d.name)}${today ? ', azi' : ''}: ${plural(n, 'lecție', 'lecții')}${c ? ', ' + plural(c, 'suprapunere', 'suprapuneri') : ''}">
-            <span class="rp-days__n"><span class="rp-days__full">${esc(d.name)}</span><span class="rp-days__short">${esc(d.short)}</span></span>
+            <span class="rp-days__n"><span class="rp-days__full">${esc(d.name)}</span><span class="rp-days__short">${esc(d.short)}</span><span class="rp-days__one">${esc(String(d.name).charAt(0))}</span></span>
             <span class="rp-days__c">${today ? '<em>azi</em>' : ''}${nf.format(n)}</span>
             ${c ? '<i class="rp-days__x" aria-hidden="true"></i>' : ''}
           </button>`;

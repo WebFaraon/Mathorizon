@@ -59,14 +59,14 @@
     const movedSum = all.reduce((s, x) => s + x.f.ach + x.f.red, 0);
     const att = all.filter(x => x.f.attention).length;
     const items = [
-      { k: 'În lucru', v: open.length, s: open.length ? 'urmărite acum' : 'nicio înlocuire deschisă', icon: 'replace' },
-      { k: 'Lecții de ținut', v: ahead, s: ahead ? 'de azi încolo' : 'nicio lecție programată', icon: 'clock' },
-      { k: 'Bani mutați', v: money(movedSum) + ' lei', s: 'din registrele grupelor', icon: 'wallet', small: true },
-      { k: 'De verificat', v: att, s: att ? 'erori sau bani insuficienți' : 'totul e în regulă', icon: 'alert', warn: att > 0 }
+      { k: 'În lucru', v: open.length, s: open.length ? 'urmărite acum' : 'nicio înlocuire deschisă', icon: 'inlucru' },
+      { k: 'Lecții de ținut', v: ahead, s: ahead ? 'de azi încolo' : 'nicio lecție programată', icon: 'lectii' },
+      { k: 'Bani mutați', v: money(movedSum) + ' lei', s: 'din registrele grupelor', icon: 'bani', small: true },
+      { k: 'De verificat', v: att, s: att ? 'erori sau bani insuficienți' : 'totul e în regulă', icon: 'verificare', warn: att > 0 }
     ];
     return items.map((it, i) => `
-      <div class="ax-stat cn-stat${it.warn ? ' is-warn' : ''}" style="--i:${i}">
-        <span class="ax-stat__k">${ico(it.icon, 16)} ${esc(it.k)}</span>
+      <div class="ax-stat ax-stat--pic cn-stat${it.warn ? ' is-warn' : ''}" style="--i:${i}">
+        <span class="ax-stat__pic">${U.pic(it.icon, 46)}</span><span class="ax-stat__k">${esc(it.k)}</span>
         <span class="ax-stat__v${it.small ? ' ri-small' : ''}">${typeof it.v === 'number' ? U.nf.format(it.v) : esc(it.v)}</span>
         <span class="ax-stat__s">${esc(it.s)}</span>
       </div>`).join('');

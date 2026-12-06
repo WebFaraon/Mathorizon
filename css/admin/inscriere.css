@@ -225,3 +225,29 @@ body.ax .in-gc__room { display: flex; align-items: center; justify-content: cent
 body.ax .in-gc__room .ax-tag { white-space: nowrap; }
 body.ax .in-rooms__h .in-opt { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--ax-rule-2); font-size: 0.7rem; font-weight: 700; font-style: normal; color: var(--ax-ink-3); vertical-align: 2px; }
 body.ax .in-rm--none b { font-size: 1rem; }
+
+/* Phone and tablet: the filters fold to one line so the groups are never pushed out of reach */
+body.ax .in-fold { display: none; }
+@media (max-width: 1180px) {
+  body.ax .in-fold { display: flex; align-items: stretch; gap: 10px; margin-bottom: 4px; }
+  body.ax .in-fold__b { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px 2px; border: 0; background: none; color: var(--ax-ink); text-align: left; cursor: pointer; }
+  body.ax .in-fold__t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  body.ax .in-fold__t b { font-size: 0.98rem; font-weight: 800; }
+  body.ax .in-fold__t small { font-size: 0.82rem; font-weight: 600; color: var(--ax-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.ax .in-fold__c { flex: none; transition: transform 0.25s var(--ax-ease); }
+  body.ax .in-fold__b[aria-expanded="true"] .in-fold__c { transform: rotate(180deg); }
+  body.ax .in-fold__go { flex: none; align-self: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--ax-ink); border-radius: 12px; background: var(--k-go, #7cb800); color: var(--k-go-ink, #1a2a00); font: inherit; font-size: 0.88rem; font-weight: 800; box-shadow: 0 3px 0 var(--k-go-edge, #4f7a00); cursor: pointer; }
+  body.ax .in-fold__go:active { transform: translateY(3px); box-shadow: none; }
+  body.ax .in-fold__go[hidden] { display: none; }
+  body.ax .in-rail.is-folded .in-rail__body { display: none; }
+  body.ax .in-rail.is-folded { padding-top: 12px; padding-bottom: 12px; }
+  body.ax .in-rail.is-folded .in-fold { margin-bottom: 0; }
+}
+@media (max-width: 1180px) {
+  /* an open filter card is taller than a phone: it scrolls away with the page instead of sticking over the groups */
+  body.ax.ax-brand .in-rail { position: static; }
+  body.ax.ax-brand .in-rail.is-folded { position: sticky; top: 66px; z-index: 12; }
+}
+@media (min-width: 961px) and (max-width: 1180px) {
+  body.ax.ax-brand .in-rail.is-folded { top: 14px; }
+}

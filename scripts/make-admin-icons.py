@@ -171,6 +171,35 @@ I['grupe'] = svg(
     fill('<circle cx="17" cy="43" r="4.2"/>', V1) + fill('<path d="M9.5 54Q9.5 48.5 17 48.5Q24.5 48.5 24.5 54Z"/>', V1) +
     fill('<circle cx="47" cy="43" r="4.2"/>', V2) + fill('<path d="M39.5 54Q39.5 48.5 47 48.5Q54.5 48.5 54.5 54Z"/>', V2) + spark(58, 4, VL, 0.9))
 
+# Elevi and Inlocuiri: the figures at the top of those pages
+I['activi'] = svg(
+    sh('<circle cx="26" cy="20" r="10"/>', GOLD, GOLDE) + sh('<path d="M4 57Q4 37 26 37Q48 37 48 57Z"/>', V2, VE) +
+    fill('<path d="M11 57Q11 45 26 45Q41 45 41 57Z"/>', V3) +
+    sh('<circle cx="46" cy="42" r="13"/>', LIME, LIMEE) +
+    '<path d="M39.5 42.5l4.8 4.8L53 37.6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' + spark(10, 8, VL))
+I['sold'] = svg(
+    sh('<ellipse cx="26" cy="46" rx="20" ry="9"/>', GOLD, GOLDE, 3) + sh('<ellipse cx="26" cy="36" rx="20" ry="9"/>', GOLD, GOLDE, 3) +
+    sh('<ellipse cx="26" cy="26" rx="20" ry="9"/>', GOLD, GOLDE, 3) + '<ellipse cx="26" cy="26" rx="13" ry="5" fill="none" stroke="%s" stroke-width="2"/>' % GOLDE +
+    sh('<circle cx="46" cy="18" r="13"/>', ORG, ORGE) + '<path d="M39.5 18h13" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/>' + spark(8, 8, VL))
+I['absente'] = open(os.path.join(os.path.dirname(__file__), '..', 'assets', 'images', 'class', 'absente.svg'), encoding='utf-8').read()
+I['lectii'] = open(os.path.join(os.path.dirname(__file__), '..', 'assets', 'images', 'class', 'lectie.svg'), encoding='utf-8').read()
+I['inlucru'] = svg(
+    sh('<rect x="12" y="6" width="40" height="6" rx="3"/>', V2, VE, 2) + sh('<rect x="12" y="52" width="40" height="6" rx="3"/>', V2, VE, 2) +
+    sh('<path d="M16 12H48C48 24 38 28 34.5 32C38 36 48 40 48 52H16C16 40 26 36 29.5 32C26 28 16 24 16 12Z"/>', WH, WHE, 2) +
+    fill('<path d="M20 14H44C43 21 38 24 32 28C26 24 21 21 20 14Z"/>', GOLD) + fill('<path d="M22 50H42C41 44 37 41 32 38C27 41 23 44 22 50Z"/>', GOLD) +
+    fill('<rect x="30.6" y="28" width="2.8" height="10" rx="1.4"/>', GOLDE) + spark(56, 10, VL))
+I['bani'] = svg(
+    sh('<ellipse cx="22" cy="48" rx="17" ry="8"/>', GOLD, GOLDE, 3) + sh('<ellipse cx="22" cy="39" rx="17" ry="8"/>', GOLD, GOLDE, 3) +
+    sh('<circle cx="42" cy="26" r="17"/>', GOLD, GOLDE) + '<circle cx="42" cy="26" r="12.5" fill="none" stroke="%s" stroke-width="2.2"/>' % GOLDE +
+    '<path d="M42 17.5v17" fill="none" stroke="%s" stroke-width="2.4" stroke-linecap="round"/><path d="M46.2 22.4C46.2 18.6 38 18.6 38 23.4C38 27.9 46.2 26.3 46.2 30.8C46.2 35.5 38 35.5 38 31.2" fill="none" stroke="%s" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' % (GOLDE, GOLDE) +
+    spark(9, 14, VL))
+I['verificare'] = svg(
+    st('M40 40L56 56', V2, VE, 8, 2) +
+    sh('<circle cx="26" cy="26" r="20"/>', WH, WHE, 3) + '<circle cx="26" cy="26" r="20" fill="none" stroke="%s" stroke-width="5"/>' % V2 +
+    sh('<circle cx="26" cy="26" r="12"/>', LAV, WHE, 0) +
+    '<path d="M26 19.5v8" stroke="%s" stroke-width="4" stroke-linecap="round"/>' % ORGE + fill('<circle cx="26" cy="33.2" r="2.4"/>', ORGE) +
+    spark(55, 10, VL))
+
 os.makedirs(OUT, exist_ok=True)
 for k, v in I.items():
     open(os.path.join(OUT, k + '.svg'), 'w', encoding='utf-8').write(v)
