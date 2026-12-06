@@ -200,6 +200,31 @@ I['verificare'] = svg(
     '<path d="M26 19.5v8" stroke="%s" stroke-width="4" stroke-linecap="round"/>' % ORGE + fill('<circle cx="26" cy="33.2" r="2.4"/>', ORGE) +
     spark(55, 10, VL))
 
+
+# Conturi: the five figures at the top of that page
+RED, REDE = '#E5484D', '#A82A30'
+def bust(body, extra=''):
+    return (sh('<circle cx="26" cy="20" r="10"/>', GOLD, GOLDE) + sh('<path d="M4 57Q4 37 26 37Q48 37 48 57Z"/>', body, VE) +
+            fill('<path d="M11 57Q11 45 26 45Q41 45 41 57Z"/>', V3) + extra)
+def badge(face, edge, mark):
+    return sh('<circle cx="46" cy="42" r="13"/>', face, edge) + mark
+CHECK = '<path d="M39.5 42.5l4.8 4.8L53 37.6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+I['cereri'] = svg(bust(V2) + badge(ORG, ORGE, '<circle cx="46" cy="42" r="7.6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M46 37.6V42l3.2 2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>') + spark(10, 8, VL))
+I['prof_ok'] = svg(
+    bust(V2) +
+    sh('<path d="M26 3L42 10L26 17L10 10Z"/>', V1, VE, 2) + fill('<path d="M17 14v6q9 5 18 0v-6L26 18Z"/>', VE) +
+    '<path d="M40 11v8" stroke="%s" stroke-width="2" stroke-linecap="round"/>' % GOLD + fill('<circle cx="40" cy="20" r="2"/>', GOLD) +
+    badge(LIME, LIMEE, CHECK))
+I['mgr_ok'] = svg(
+    bust(V2) + sh('<path d="M23 37h6l2 5-5 4-5-4Z"/>', ORG, ORGE, 2) + fill('<path d="M23.4 45.5L26 57l2.6-11.5L26 47Z"/>', ORG) +
+    badge(LIME, LIMEE, CHECK))
+I['resp'] = svg(bust(V2) + badge(RED, REDE, '<path d="M40.6 36.6l10.8 10.8M51.4 36.6L40.6 47.4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>') + spark(10, 8, VL))
+I['waitlist'] = svg(
+    sh('<rect x="6" y="16" width="52" height="36" rx="7"/>', WH, WHE, 3) +
+    '<path d="M8 20L32 38L56 20" fill="none" stroke="%s" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' % V2 +
+    sh('<circle cx="50" cy="16" r="10"/>', GOLD, GOLDE, 2) + '<path d="M45.5 16h9M50 11.5v9" stroke="%s" stroke-width="3" stroke-linecap="round"/>' % GOLDE +
+    spark(10, 8, VL))
+
 os.makedirs(OUT, exist_ok=True)
 for k, v in I.items():
     open(os.path.join(OUT, k + '.svg'), 'w', encoding='utf-8').write(v)

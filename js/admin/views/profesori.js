@@ -171,15 +171,16 @@
     const v = x => (C.status === 'loading' ? '<span class="cn-dots" aria-label="se încarcă">···</span>' : x == null ? '<span class="cn-na">n/d</span>' : nf.format(x));
     const wSub = C.wait && C.wait.status === 'error' ? 'Lista nu s-a putut încărca' : (n && n.wait != null ? `din ${plural(n.wait, 'înscriere', 'înscrieri')}` : 'Lista de pe pagina principală');
     const items = [
-      { k: 'Cereri în așteptare', v: n && n.pending, s: 'Profesori și manageri de aprobat', tab: 'cereri', warn: n && n.pending > 0, icon: 'clock' },
-      { k: 'Profesori aprobați', v: n && n.approved, s: 'Conturi active', tab: 'profesori', icon: 'check' },
-      { k: 'Manageri aprobați', v: n && n.managers, s: 'Conturi active', tab: 'manageri', icon: 'user' },
-      { k: 'Cereri respinse', v: n && n.rejected, s: 'Fără acces', tab: 'cereri', icon: 'x' },
-      { k: 'Waitlist clasa a 9-a', v: n && n.wait9, s: wSub, tab: 'waitlist', icon: 'mail' }
+      { k: 'Cereri în așteptare', v: n && n.pending, s: 'Profesori și manageri de aprobat', tab: 'cereri', warn: n && n.pending > 0, icon: 'cereri' },
+      { k: 'Profesori aprobați', v: n && n.approved, s: 'Conturi active', tab: 'profesori', icon: 'prof_ok' },
+      { k: 'Manageri aprobați', v: n && n.managers, s: 'Conturi active', tab: 'manageri', icon: 'mgr_ok' },
+      { k: 'Cereri respinse', v: n && n.rejected, s: 'Fără acces', tab: 'cereri', icon: 'resp' },
+      { k: 'Waitlist clasa00A0a00A09-a', v: n && n.wait9, s: wSub, tab: 'waitlist', icon: 'waitlist' }
     ];
     return items.map((it, i) => `
-      <button type="button" class="ax-stat cn-stat${it.warn ? ' is-warn' : ''}" data-tab="${it.tab}" data-arrive style="--i:${i}">
-        <span class="ax-stat__k">${ico(it.icon, 16)} ${esc(it.k)}</span>
+      <button type="button" class="ax-stat ax-stat--pic cn-stat${it.warn ? ' is-warn' : ''}" data-tab="${it.tab}" data-arrive style="--i:${i}">
+        <span class="ax-stat__pic">${U.pic(it.icon, 46)}</span>
+        <span class="ax-stat__k">${esc(it.k)}</span>
         <span class="ax-stat__v">${v(it.v)}</span>
         <span class="ax-stat__s">${esc(it.s)}</span>
       </button>`).join('');
@@ -288,9 +289,7 @@
     if (!rows.length) return noMatch();
     const page = rows.slice(0, shown);
     const fact = (k, v, sub) => `<div class="cn-pc__f"><dt>${k}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
-    const bar = [['name', 'Nume'], ['status', 'Status'], ['groups', 'Grupe'], ['lessons', 'Lecții'], ['income', 'Venit']];
-    return `<div class="cn-sortbar" role="group" aria-label="Sortează"><span class="cn-sortbar__l">Sortat după</span>${bar.map(([k, l]) => `<button type="button" class="cn-sk" data-sort-btn="profesori:${k}" aria-pressed="${sort.profesori === k}">${l}</button>`).join('')}</div>
-    <ul class="cn-pcs">${page.map(({ p, x }, i) => {
+    return `<ul class="cn-pcs">${page.map(({ p, x }, i) => {
       const st = PROF_ST[p.status] || { cls: 'inactiv', name: p.status || 'Necunoscut' };
       const none = C.plain ? NA : '<span class="ax-sub" title="Contul nu are un registru legat (pagina Sincronizare)">fără registru</span>';
       return `<li class="cn-pc cn-pc--${st.cls}" data-arrive style="--i:${i}" data-uid="${esc(p.user_id)}">

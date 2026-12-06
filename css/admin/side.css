@@ -709,15 +709,6 @@ body.ax.ax-brand .cn-ik--del { color: var(--ax-bad); }
 body.ax.ax-brand .cn-ik--del:hover { border-color: var(--ax-bad); background: color-mix(in srgb, var(--ax-bad) 8%, var(--ax-panel)); color: var(--ax-bad); }
 body.ax.ax-brand .cn-ik.is-armed, body.ax.ax-brand .cn-ik.is-armed:hover { padding: 0 13px; border-color: var(--ax-bad); background: var(--ax-bad); color: #fff; }
 
-body.ax.ax-brand .cn-sortbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
-body.ax.ax-brand .cn-sortbar__l { margin-right: 4px; font-size: 0.8rem; font-weight: 800; color: var(--ax-ink-3); }
-body.ax.ax-brand .cn-sk {
-  min-height: 36px; padding: 0 14px; border: 1.5px solid var(--bx-line); border-radius: 12px; background: var(--ax-panel); color: var(--ax-ink);
-  font: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 0 var(--bx-edge);
-}
-body.ax.ax-brand .cn-sk:hover { background: var(--bx-tint); }
-body.ax.ax-brand .cn-sk:active { transform: translateY(3px); box-shadow: none; }
-body.ax.ax-brand .cn-sk[aria-pressed="true"], body.ax.ax-brand .cn-sk[aria-pressed="true"]:hover { border-color: var(--bx-violet); background: var(--bx-violet); color: #fff; }
 
 body.ax.ax-brand .cn-wl__ic { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 17px; background: var(--bx-tint); color: var(--bx-key-ink, var(--bx-violet)); border: 1.5px solid var(--bx-line); }
 body.ax.ax-brand .cn-pcs--wl .cn-pc { grid-template-columns: minmax(250px, 1.4fr) minmax(0, 1fr); }
