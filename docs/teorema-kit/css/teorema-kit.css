@@ -1,0 +1,454 @@
+/* ============================================================
+   Teorema kit: stilul platformei Teorema, scos din cod si facut portabil
+   ============================================================
+   Un singur fisier, fara dependente. Clasele incep cu tk-, tokenii pastreaza
+   numele din platforma (--pm-*, --k-go*), ca sa poti compara cu codul original.
+
+   Cele sapte reguli (mai pe larg in STYLE-GUIDE.md):
+   1. Orice suprafata e un cadru: fata alba, linie de 1,5px, colturi mari si o
+      MUCHIE PLINA mai inchisa dedesubt (box-shadow 0 Npx 0 0), nu umbra moale.
+   2. Orice se apasa e o tasta: in repaus sta pe muchie, la hover doar se
+      intuneca putin (filter), la apasare coboara pe muchie (translateY = muchia).
+   3. Violetul e culoarea marcii, verdele (lime) are un singur job: tasta GO
+      (una pe ecran), LED-urile si progresul.
+   4. Textul e Plus Jakarta Sans, cifrele si formulele Space Grotesk. Greutatea
+      tine ierarhia (800 pentru titluri si taste).
+   5. Deschis si inchis sunt tokenizate complet; inchis nu e o inversare.
+   6. Miscarea e de hardware: intrari scurte cu fill-mode `backwards` (nu `both`,
+      altfel tasta nu mai coboara), nimic nu straluceste, totul se opreste la
+      prefers-reduced-motion.
+   7. Bufnita si iconitele ilustrate poarta personalitatea; textul e scurt.
+   ============================================================ */
+
+/* ---------- 1. Tokeni ---------- */
+:root {
+  --tk-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tk-font-num: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;   /* cifre, formule, coduri */
+  --tk-font-lcd: 'Doto', monospace;                                              /* optional: doar afisaje de cifre */
+
+  /* culori de marca si suprafete (aceleasi nume ca in premium.css) */
+  --pm-violet: #3F236E;          /* marca: pasta, panouri violet, tasta apasata */
+  --pm-violet-edge: #1F1035;     /* muchia de sub o suprafata violet */
+  --pm-band: #3F236E;
+  --pm-key-ink: #3F236E;         /* textul tastelor albe */
+  --pm-ink: #1E1631;             /* text */
+  --pm-ink-2: #5B4F74;           /* text secundar */
+  --pm-line: #DDD6EA;            /* linia cardurilor */
+  --pm-line-2: #C9BFE0;          /* linia tastelor si a campurilor */
+  --pm-edge: #CFC6E3;            /* muchia plina de sub carduri si taste albe */
+  --pm-face: #FFFFFF;            /* fata cardurilor */
+  --pm-tint: #EDE7F8;            /* suprafata linistita: placi, tab-uri, pastile */
+  --pm-paper: #F5F3FA;           /* fundalul paginii */
+  --pm-grid: #E9E4F2;            /* liniile hartiei milimetrice */
+  --pm-lime: #7BB403;            /* verdele marcii (umpleri, LED-uri, progres) */
+  --pm-lime-edge: #4F7A00;
+  --pm-lime-ink: #1E1631;
+  --pm-lav: #CFC4E8;
+  --pm-track: #E3DDF0;           /* santul unei bare de progres */
+
+  --k-blue: #5A31A6;             /* violetul "viu": tasta activa, accente */
+  --k-blue-edge: #3A1F70;
+  --k-go: #7CB800;               /* tasta GO: o singura data pe ecran */
+  --k-go-edge: #4C7A00;
+  --k-go-ink: #14200A;
+  --k-green: #4B7A0A;            /* verdele CITIBIL (text, bife) */
+  --k-red: #BF3D29;
+  --k-orange: #DE6A1E;
+
+  /* stari (pastila, toast, avertisment): fond + text */
+  --tk-ok-bg: #E3F3C2;   --tk-ok-ink: #3F6908;
+  --tk-err-bg: #FBE0E4;  --tk-err-ink: #C2253F;
+  --tk-warn-bg: #FFE6B0; --tk-warn-ink: #7A4B00;
+  --tk-info-bg: #EDE7F8; --tk-info-ink: #5A31A6;
+  --tk-gold: #FFD23F;    --tk-gold-edge: #C99600;
+
+  /* tasta oprita: pastreaza volumul, doar mai stinsa */
+  --tk-off-face: #ECEAF1; --tk-off-edge: #CFCBDA; --tk-off-ink: #8F89A0;
+
+  /* forma */
+  --tk-r-field: 12px;   /* campuri, taste mici */
+  --tk-r-key: 14px;     /* taste */
+  --tk-r-card: 20px;    /* carduri */
+  --tk-r-panel: 22px;   /* panouri mari, dialoguri (24px) */
+  --tk-line: 1.5px;
+  --tk-edge-key: 4px;   /* muchia unei taste */
+  --tk-edge-card: 5px;  /* muchia unui card */
+  --tk-edge-panel: 6px; /* muchia unui panou mare */
+
+  /* miscare */
+  --tk-ease: cubic-bezier(0.34, 1.56, 0.64, 1);   /* usor elastic, pentru intrari si sarituri */
+  --tk-t-press: 0.1s;
+}
+
+[data-theme="dark"] {
+  --pm-violet: #6C47BC;
+  --pm-violet-edge: #2A1752;
+  --pm-band: #33225A;
+  --pm-key-ink: #D5C6F5;
+  --pm-ink: #ECE7F6;
+  --pm-ink-2: #A99DC2;
+  --pm-line: #3A2E52;
+  --pm-line-2: #4A3C68;
+  --pm-edge: #0F0A18;
+  --pm-face: #241B35;
+  --pm-tint: #33264D;
+  --pm-paper: #1B1428;
+  --pm-grid: #2A2040;
+  --pm-lime: #8CC81E;
+  --pm-lime-edge: #3F6B00;
+  --pm-lime-ink: #101A06;
+  --pm-lav: #B9AAD8;
+  --pm-track: #33264D;
+
+  --k-blue: #8B66DC;
+  --k-blue-edge: #3F2578;
+  --k-go: #8CC81E;
+  --k-go-edge: #3F6B00;
+  --k-go-ink: #101A06;
+  --k-green: #9CCB3B;
+  --k-red: #EE7560;
+  --k-orange: #F08A3C;
+
+  --tk-ok-bg: #2A3A12;   --tk-ok-ink: #B6E83A;
+  --tk-err-bg: #3E1722;  --tk-err-ink: #FF8FA3;
+  --tk-warn-bg: #4A3512; --tk-warn-ink: #FFD58A;
+  --tk-info-bg: #33264D; --tk-info-ink: #CDBFF0;
+
+  --tk-off-face: #2A2140; --tk-off-edge: #120C1E; --tk-off-ink: #7C7195;
+}
+
+/* ---------- 2. Baza ---------- */
+.tk, .tk *, .tk *::before, .tk *::after { box-sizing: border-box; }
+body.tk {
+  margin: 0;
+  font-family: var(--tk-font);
+  color: var(--pm-ink);
+  background-color: var(--pm-paper);
+  /* hartie milimetrica: patrate de 28px, foarte slabe */
+  background-image:
+    linear-gradient(var(--pm-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pm-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+.tk ::selection { background: var(--pm-lime); color: var(--pm-lime-ink); }
+.tk h1, .tk h2, .tk h3, .tk p { margin: 0; }
+.tk h1, .tk h2, .tk h3 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.tk-h1, .tk-h2, .tk-h3 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.tk-h1 { font-size: clamp(2.3rem, 4.8vw, 4rem); letter-spacing: -0.035em; line-height: 1.04; }
+.tk-h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.tk-h3 { font-size: 1.55rem; letter-spacing: -0.025em; }
+.tk-lede { font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 1.55; color: var(--pm-ink-2); max-width: 54ch; }
+.tk-kicker { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pm-ink-2); }
+.tk-muted { color: var(--pm-ink-2); }
+.tk-num { font-family: var(--tk-font-num); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }   /* cifre, formule, coduri */
+.tk-accent { color: var(--pm-violet); }
+[data-theme="dark"] .tk-accent { color: #CDBBF2; }
+
+/* focus la tastatura: acelasi inel peste tot */
+.tk :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--pm-violet); outline-offset: 3px; }
+[data-theme="dark"] .tk :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: #A98BF0; }
+
+/* ---------- 3. Tasta (tasta 3D) ----------
+   Marimea si forma stau DOAR in regula de repaus: o regula de hover care le-ar repeta ar bate
+   modificatorii (--lg, --sm) si tasta si-ar schimba marimea. La hover se repeta fiecare
+   proprietate de CULOARE, ca o regula mai veche sa nu strecoare alta culoare. */
+.tk-key {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px;
+  border: var(--tk-line) solid var(--pm-line-2); border-radius: var(--tk-r-key);
+  background: var(--pm-face); color: var(--pm-key-ink);
+  font-family: inherit; font-size: 1rem; font-weight: 800; line-height: 1.1; text-align: center; text-decoration: none;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 var(--tk-edge-key) 0 0 var(--pm-edge);
+  transition: transform var(--tk-t-press) ease, box-shadow var(--tk-t-press) ease, filter 0.15s ease;
+}
+.tk-key:hover { border-color: var(--pm-line-2); background: var(--pm-face); color: var(--pm-key-ink); filter: brightness(0.95); }
+.tk-key:active { transform: translateY(var(--tk-edge-key)); box-shadow: 0 0 0 0 var(--pm-edge); }
+.tk-key > img, .tk-key > svg { flex: none; width: 26px; height: 26px; display: block; }
+.tk-key--ico { padding: 0; width: 48px; }                       /* tasta doar cu pictograma */
+.tk-key--sm { min-height: 38px; padding: 0 14px; border-radius: var(--tk-r-field); font-size: 0.9rem; --tk-edge-key: 3px; }
+.tk-key--lg { min-height: 56px; padding: 0 28px; border-radius: 16px; font-size: 1.08rem; }
+.tk-key--block { display: flex; width: 100%; }
+
+/* violet: tasta de marca (actiune importanta, dar nu GO) */
+.tk-key--violet, .tk-key--violet:hover { border-color: var(--pm-violet-edge); background: var(--pm-violet); color: #fff; }
+.tk-key--violet { box-shadow: 0 var(--tk-edge-key) 0 0 var(--pm-violet-edge); }
+.tk-key--violet:active { box-shadow: 0 0 0 0 var(--pm-violet-edge); }
+
+/* GO: tasta care porneste sau confirma. UNA singura pe ecran. Fata lime, text inchis (alb pe lime are 2,3:1). */
+.tk-key--go, .tk-key--go:hover { border-color: var(--k-go-edge); background: var(--k-go); color: var(--k-go-ink); }
+.tk-key--go { box-shadow: 0 var(--tk-edge-key) 0 0 var(--k-go-edge); }
+.tk-key--go:active { box-shadow: 0 0 0 0 var(--k-go-edge); }
+
+/* primejdie (stergere): trandafiriu, tot cu muchie */
+.tk-key--rose, .tk-key--rose:hover { border-color: #E6A6B1; background: var(--tk-err-bg); color: var(--tk-err-ink); }
+.tk-key--rose { box-shadow: 0 var(--tk-edge-key) 0 0 #E6A6B1; }
+.tk-key--rose:active { box-shadow: 0 0 0 0 #E6A6B1; }
+[data-theme="dark"] .tk-key--rose, [data-theme="dark"] .tk-key--rose:hover { border-color: #6B2A39; }
+[data-theme="dark"] .tk-key--rose { box-shadow: 0 var(--tk-edge-key) 0 0 #1F0A10; }
+
+/* aprinsa (selectata, ca in filtre): violet cu un LED lime in colt */
+.tk-key.is-on, .tk-key.is-on:hover { border-color: var(--pm-violet-edge); background: var(--pm-violet); color: #fff; }
+.tk-key.is-on { box-shadow: 0 var(--tk-edge-key) 0 0 var(--pm-violet-edge); }
+.tk-key.is-on:active { box-shadow: 0 0 0 0 var(--pm-violet-edge); }
+
+/* oprita: pastreaza volumul si muchia, doar mai stinsa, nu se misca */
+.tk-key:disabled, .tk-key.is-off, .tk-key:disabled:hover, .tk-key.is-off:hover {
+  border-color: var(--tk-off-edge); background: var(--tk-off-face); color: var(--tk-off-ink);
+  box-shadow: 0 var(--tk-edge-key) 0 0 var(--tk-off-edge); filter: none; transform: none; cursor: not-allowed;
+}
+
+/* link simplu: pentru comutatoare repetate pe fiecare rand (nu sunt taste 3D) */
+.tk-link { color: var(--pm-key-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; }
+.tk-link:hover { color: var(--pm-key-ink); filter: brightness(0.8); }
+[data-theme="dark"] .tk-link, [data-theme="dark"] .tk-link:hover { color: #CDBBF2; }
+
+/* ---------- 4. Cardul si panoul ---------- */
+.tk-card {
+  background: var(--pm-face); color: var(--pm-ink);
+  border: var(--tk-line) solid var(--pm-line); border-radius: var(--tk-r-card);
+  box-shadow: 0 var(--tk-edge-card) 0 0 var(--pm-edge);
+  padding: 20px;
+}
+.tk-card--panel { border-radius: var(--tk-r-panel); box-shadow: 0 var(--tk-edge-panel) 0 0 var(--pm-edge); padding: 26px 24px; }
+/* card care se ridica la hover (carduri de prezentare) */
+.tk-card--lift { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.tk-card--lift:hover { transform: translateY(-3px); box-shadow: 0 calc(var(--tk-edge-card) + 3px) 0 0 var(--pm-edge); }
+/* card care se apasa ca o tasta (randuri de lista, carduri pe care dai click) */
+.tk-card--press { cursor: pointer; transition: transform var(--tk-t-press) ease, box-shadow var(--tk-t-press) ease, background-color 0.15s ease, border-color 0.15s ease; }
+.tk-card--press:hover { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); border-color: var(--pm-line-2); }
+.tk-card--press:active { transform: translateY(3px); box-shadow: 0 2px 0 0 var(--pm-edge); }
+/* card linistit: fata tinta, aceeasi muchie */
+.tk-card--tint { background: var(--pm-tint); }
+
+/* placa de date fara volum: un fapt scurt (Tara, E-mail ...). Plata, doar o linie. */
+.tk-fact { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--pm-tint); border: 1px solid var(--pm-line); border-radius: 14px; }
+.tk-fact b { display: block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pm-ink-2); }
+.tk-fact span { font-weight: 700; }
+
+/* placa violet cu hartie milimetrica (hero, antet de clasa) */
+.tk-plate {
+  position: relative; overflow: hidden; color: #fff;
+  background-color: var(--pm-band);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  border: var(--tk-line) solid var(--pm-violet-edge); border-radius: var(--tk-r-panel);
+  box-shadow: 0 6px 0 0 var(--pm-violet-edge);
+  padding: 28px;
+}
+
+/* ---------- 5. Pastila, LED, eticheta ---------- */
+.tk-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px;
+  border-radius: 999px; border: var(--tk-line) solid var(--pm-line); background: var(--pm-tint);
+  font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pm-violet); white-space: nowrap;
+}
+[data-theme="dark"] .tk-pill { color: #CDBBF2; }
+.tk-pill--ok   { background: var(--tk-ok-bg);   border-color: transparent; color: var(--tk-ok-ink); }
+.tk-pill--err  { background: var(--tk-err-bg);  border-color: transparent; color: var(--tk-err-ink); }
+.tk-pill--warn { background: var(--tk-warn-bg); border-color: transparent; color: var(--tk-warn-ink); }
+.tk-pill--grey { background: var(--tk-off-face); color: #5F5878; }
+[data-theme="dark"] .tk-pill--grey { color: #B7ABD0; }
+.tk-pill--plain { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+.tk-led { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pm-lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pm-lime) 28%, transparent); }
+.tk-led--off { background: #A9A3B8; box-shadow: none; }
+.tk-led--pulse { animation: tk-pulse 2s ease-in-out infinite; }
+@keyframes tk-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pm-lime) 12%, transparent); } }
+
+/* ---------- 6. Campuri ---------- */
+.tk-label { display: block; margin-bottom: 7px; font-size: 0.82rem; font-weight: 800; color: var(--pm-ink-2); }
+.tk-input, .tk-select, .tk-textarea {
+  display: block; width: 100%; min-height: 48px; padding: 0 14px;
+  border: var(--tk-line) solid var(--pm-line-2); border-radius: var(--tk-r-field);
+  background: var(--pm-face); color: var(--pm-ink);
+  font-family: inherit; font-size: 1rem; font-weight: 600;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tk-textarea { min-height: 110px; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+.tk-input::placeholder, .tk-textarea::placeholder { color: color-mix(in srgb, var(--pm-ink-2) 70%, transparent); font-weight: 500; }
+.tk-input:focus, .tk-select:focus, .tk-textarea:focus { outline: none; border-color: var(--pm-violet); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pm-violet) 20%, transparent); }
+.tk-input.is-bad { border-color: var(--k-red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-red) 16%, transparent); }
+.tk-select { appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B4F74' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
+.tk-hint { margin-top: 6px; font-size: 0.82rem; color: var(--pm-ink-2); }
+.tk-hint.is-bad { color: var(--k-red); font-weight: 700; }
+/* camp cu cifre/cod: Space Grotesk, litere mari */
+.tk-input--code { font-family: var(--tk-font-num); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; text-align: center; font-size: 1.2rem; }
+
+/* comutator cu glisare 3D (checkbox) */
+.tk-switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 54px; height: 30px; margin: 0; border-radius: 999px; cursor: pointer;
+  background: var(--pm-track); border: var(--tk-line) solid var(--pm-line-2);
+  box-shadow: inset 0 3px 4px rgba(30, 22, 49, 0.18); transition: background-color 0.2s ease, border-color 0.2s ease; }
+.tk-switch::after { content: ''; position: absolute; left: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--pm-face); border: var(--tk-line) solid var(--pm-line-2); box-shadow: 0 2px 0 0 var(--pm-edge);
+  transition: transform 0.22s var(--tk-ease); }
+.tk-switch:checked { background: var(--pm-lime); border-color: var(--pm-lime-edge); }
+.tk-switch:checked::after { transform: translateX(24px); border-color: var(--pm-lime-edge); box-shadow: 0 2px 0 0 var(--pm-lime-edge); }
+.tk-switch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- 7. Progres ---------- */
+/* bara de XP: sant afundat, umplutura lime cu lumina sus si muchie inchisa jos, moneda urmatorului nivel */
+.tk-xp { display: flex; align-items: center; gap: 10px; }
+.tk-xp__track { position: relative; flex: 1; height: 20px; border-radius: 999px; overflow: hidden; background: var(--pm-track);
+  box-shadow: inset 0 3px 4px rgba(30, 22, 49, 0.22), 0 2px 0 rgba(255, 255, 255, 0.7); }
+[data-theme="dark"] .tk-xp__track { box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.5), 0 2px 0 rgba(255, 255, 255, 0.06); }
+.tk-xp__fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--xp, 0%); border-radius: 999px; transition: width 0.6s ease;
+  background: linear-gradient(180deg, #B6E83A 0%, #8FC90A 55%, #7BB403 100%);
+  box-shadow: inset 0 -4px 0 rgba(60, 100, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+.tk-xp__fill::after { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
+.tk-coin { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--pm-violet); color: #fff;
+  font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; border: 3px solid var(--tk-gold); box-shadow: 0 3px 0 var(--tk-gold-edge), inset 0 2px 0 rgba(255, 255, 255, 0.25); }
+.tk-xp--lg .tk-xp__track { height: 26px; } .tk-xp--lg .tk-coin { width: 42px; height: 42px; font-size: 1.1rem; }
+
+/* segmente: pasii unui parcurs (gata = lime, curent = violet) */
+.tk-segs { display: flex; gap: 6px; }
+.tk-segs > i { flex: 1; height: 10px; border-radius: 999px; background: var(--pm-track); box-shadow: inset 0 2px 2px rgba(30, 22, 49, 0.15); transition: background-color 0.3s ease; }
+.tk-segs > i.is-done { background: var(--pm-lime); box-shadow: inset 0 -2px 0 rgba(60, 100, 0, 0.45); }
+.tk-segs > i.is-cur { background: var(--pm-violet); }
+
+/* ---------- 8. Taburi si grupuri de chei ---------- */
+.tk-tabs { display: flex; gap: 8px; padding: 10px 10px 14px; overflow-x: auto; scrollbar-width: none;   /* loc sub taste pentru muchie: un rand care deruleaza lateral taie in jos */
+  background: var(--pm-tint); border: var(--tk-line) solid var(--pm-line); border-radius: 18px; box-shadow: 0 var(--tk-edge-card) 0 0 var(--pm-edge); }
+.tk-tabs::-webkit-scrollbar { display: none; }
+.tk-tabs .tk-key { min-height: 40px; min-width: 96px; }
+.tk-tabs .tk-key.is-on, .tk-tabs .tk-key.is-on:hover { background: var(--pm-violet); color: #fff; border-color: var(--pm-violet-edge); }
+.tk-keys { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- 9. Dialogul si toast-ul ---------- */
+.tk-overlay { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 18px;
+  background: rgba(30, 22, 49, 0.55); backdrop-filter: blur(4px); }   /* blur doar pe suprapuneri */
+.tk-overlay.is-open { display: flex; animation: tk-fade 0.18s ease; }
+.tk-dialog { width: min(520px, 100%); max-height: calc(100dvh - 36px); overflow: auto; padding: 22px 22px 24px;
+  background: var(--pm-face); color: var(--pm-ink); border: var(--tk-line) solid var(--pm-line); border-radius: 24px;
+  box-shadow: 0 var(--tk-edge-panel) 0 0 var(--pm-edge); animation: tk-pop 0.3s var(--tk-ease); }
+.tk-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.tk-dialog__head h3 { font-size: 1.3rem; display: flex; align-items: center; gap: 12px; }
+.tk-dialog__head h3 img { width: 44px; height: 44px; }
+.tk-dialog__foot { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 22px; }
+/* tasta de inchidere: aceeasi pe tot site-ul (44px, X-ul se roteste la hover) */
+.tk-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: var(--pm-face); color: var(--pm-key-ink); border: var(--tk-line) solid var(--pm-line-2); border-radius: 14px; box-shadow: 0 4px 0 0 var(--pm-edge);
+  transition: transform var(--tk-t-press) ease, box-shadow var(--tk-t-press) ease, background-color 0.15s ease; }
+.tk-x svg { width: 18px; height: 18px; transition: transform 0.2s ease; }
+.tk-x:hover { background: var(--pm-tint); color: var(--pm-key-ink); border-color: var(--pm-line-2); }
+.tk-x:hover svg { transform: rotate(90deg); }
+.tk-x:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge); }
+
+.tk-toasts { position: fixed; right: 20px; bottom: 20px; z-index: 100000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.tk-toast { display: flex; align-items: center; gap: 12px; max-width: 340px; padding: 11px 16px 11px 12px; pointer-events: all;
+  background: var(--pm-face); color: var(--pm-ink); border: var(--tk-line) solid var(--pm-line); border-radius: 16px; box-shadow: 0 4px 0 var(--pm-edge);
+  font-size: 0.9rem; font-weight: 700; line-height: 1.35; animation: tk-toast-in 0.25s var(--tk-ease); --tt-bg: var(--tk-info-bg); --tt-ink: var(--tk-info-ink); }
+.tk-toast > i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--tt-bg); color: var(--tt-ink); font-style: normal; font-weight: 800; }
+.tk-toast--ok { --tt-bg: var(--tk-ok-bg); --tt-ink: var(--tk-ok-ink); }
+.tk-toast--err { --tt-bg: var(--tk-err-bg); --tt-ink: var(--tk-err-ink); }
+.tk-toast.is-hiding { animation: tk-toast-out 0.2s ease forwards; }
+@keyframes tk-toast-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes tk-toast-out { to { opacity: 0; transform: translateX(16px); } }
+
+/* ---------- 10. Bufnita: balon, scena, incarcare ---------- */
+.owl { display: block; flex: none; width: var(--ow, 140px); aspect-ratio: 300 / 270; pointer-events: none; }   /* umplut de js/owl.js dupa data-owl */
+.owl svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.owl--xs { --ow: 84px; } .owl--sm { --ow: 108px; } .owl--md { --ow: 140px; } .owl--lg { --ow: 190px; }
+.owl.is-owl { animation: tk-owl-in 0.6s var(--tk-ease) backwards; }
+@keyframes tk-owl-in { from { opacity: 0; transform: translateY(14px) scale(0.7); } }
+.tk-bubble { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 14px 18px; max-width: 320px;
+  background: var(--pm-face); color: var(--pm-ink); border: var(--tk-line) solid var(--pm-line); border-radius: 18px; box-shadow: 0 4px 0 0 var(--pm-edge); }
+.tk-bubble::after { content: ''; position: absolute; right: -9px; bottom: 16px; width: 16px; height: 16px; background: var(--pm-face);
+  border-right: var(--tk-line) solid var(--pm-line); border-top: var(--tk-line) solid var(--pm-line); transform: rotate(45deg); }
+.tk-bubble--left::after { right: auto; left: -9px; transform: rotate(-135deg); }
+.tk-bubble b { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+.tk-bubble span { font-size: 0.92rem; color: var(--pm-ink-2); }
+/* stare goala: bufnita si cateva cuvinte, nu un patrat cu pictograma */
+.tk-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px; text-align: center; }
+.tk-empty h3 { font-size: 1.2rem; } .tk-empty p { color: var(--pm-ink-2); max-width: 36ch; }
+/* incarcare: bufnita si o bara care aluneca, fara text */
+.tk-load { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 20px; }
+.tk-load__bar { position: relative; width: 150px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--pm-track); box-shadow: inset 0 2px 2px rgba(30, 22, 49, 0.18); }
+.tk-load__bar::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; border-radius: 999px; background: var(--pm-lime); animation: tk-slide 1.15s ease-in-out infinite; }
+@keyframes tk-slide { from { left: -45%; } to { left: 100%; } }
+
+/* cifra cu pictograma (statistici): pictograma ilustrata in stanga, cifra mare */
+.tk-fig { display: flex; align-items: center; gap: 16px; padding: 16px 22px 16px 16px;
+  background: var(--pm-face); border: var(--tk-line) solid var(--pm-line); border-radius: var(--tk-r-card); box-shadow: 0 var(--tk-edge-card) 0 0 var(--pm-edge); }
+.tk-fig > img { flex: none; width: 60px; height: 60px; }
+.tk-fig div { display: flex; flex-direction: column; min-width: 0; }
+.tk-fig b { font-size: 2rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tk-fig span { font-size: 0.95rem; font-weight: 600; line-height: 1.3; color: var(--pm-ink-2); }
+.tk-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* ---------- 11. Cadrul aplicatiei: panou lateral / bara de jos ----------
+   O singura structura (nav.tk-nav cu a.tk-nav__a > img + span):
+   - de la 1180px: panou alb plutitor in stanga, sigla pe bloc violet, pictograma + nume
+   - 601 la 1179px: acelasi panou, doar pictograme
+   - pana la 600px: bara de jos cu un indicator care aluneca la tabul curent (--i = indexul)
+   Pagina pune <main class="tk-main"> si primeste padding-ul panoului. */
+:root { --tk-gap: 14px; --tk-side-w: 84px; --tk-bar-h: 70px; --tk-side-off: calc(var(--tk-side-w) + var(--tk-gap) * 2); }
+@media (min-width: 1180px) { :root { --tk-side-w: 256px; } }
+.tk-nav { --n: 7; }
+.tk-nav__brand { display: grid; place-items: center; height: 56px; border-radius: 14px; background: var(--pm-band); border-bottom: 3px solid var(--pm-violet-edge); color: #fff; font-weight: 800; letter-spacing: -0.02em; }
+.tk-nav__brand img { height: 26px; width: auto; display: block; }
+.tk-nav__brand .tk-nav__mark { display: none; height: 34px; }   /* doar bufnita: panoul ingust */
+.tk-nav__a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 14px; color: var(--pm-ink); font-weight: 800; font-size: 0.98rem; text-decoration: none;
+  border: var(--tk-line) solid transparent; transition: background-color 0.15s ease, transform var(--tk-t-press) ease; }
+.tk-nav__a img { flex: none; width: 32px; height: 32px; object-fit: contain; transition: transform 0.18s var(--tk-ease); }
+.tk-nav__a:hover { background: color-mix(in srgb, var(--pm-tint) 60%, transparent); }
+.tk-nav__a:hover img { transform: scale(1.08); }
+.tk-nav__a.is-on { background: var(--pm-tint); border-color: var(--pm-line-2); box-shadow: 0 3px 0 var(--pm-edge); }
+.tk-nav__a.is-on:active { transform: translateY(3px); box-shadow: 0 0 0 var(--pm-edge); }
+.tk-nav__ind { display: none; }
+
+@media (min-width: 601px) {
+  .tk-nav { position: fixed; z-index: 300; left: var(--tk-gap); top: var(--tk-gap); bottom: calc(var(--tk-gap) + 5px); width: var(--tk-side-w);
+    display: flex; flex-direction: column; gap: 6px; padding: 10px; overflow-y: auto; scrollbar-width: none;
+    background: var(--pm-face); border: var(--tk-line) solid var(--pm-line); border-radius: var(--tk-r-panel); box-shadow: 0 5px 0 0 var(--pm-edge); }
+  .tk-nav__brand { margin-bottom: 8px; }
+  .tk-main { padding: 18px 28px 40px calc(var(--tk-side-off) + 28px); }
+}
+@media (min-width: 601px) and (max-width: 1179px) {
+  .tk-nav__a { justify-content: center; padding: 0; } .tk-nav__a span { display: none; }
+  .tk-nav__brand .tk-nav__word { display: none; }
+  .tk-nav__brand .tk-nav__mark { display: block; }
+}
+@media (max-width: 600px) {
+  .tk-nav { position: fixed; z-index: 300; left: 0; right: 0; bottom: 0; display: flex; height: calc(var(--tk-bar-h) + env(safe-area-inset-bottom, 0px)); padding: 8px 6px env(safe-area-inset-bottom, 0px);
+    background: var(--pm-face); border-top: var(--tk-line) solid var(--pm-line); }
+  .tk-nav::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 160px; background: var(--pm-face); pointer-events: none; }   /* iPhone: nimic nu se vede sub bara */
+  .tk-nav__brand, .tk-nav__a span { display: none; }
+  .tk-nav__a { position: relative; z-index: 1; flex: 1; min-width: 0; height: 54px; justify-content: center; padding: 0; }
+  .tk-nav__a.is-on { background: none; border-color: transparent; box-shadow: none; }
+  .tk-nav__a.is-on img { transform: scale(1.14); }
+  .tk-nav__ind { display: block; position: absolute; left: 6px; top: 8px; width: calc((100% - 12px) / var(--n)); height: 54px; border: var(--tk-line) solid var(--pm-line-2); border-radius: 16px;
+    background: var(--pm-tint); box-shadow: 0 3px 0 var(--pm-edge); transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none; }
+  .tk-nav__ind.go { transition: transform 0.38s cubic-bezier(0.3, 1.35, 0.5, 1); }
+  .tk-main { padding: 14px 16px calc(var(--tk-bar-h) + 28px + env(safe-area-inset-bottom, 0px)); }
+  .tk-toasts { bottom: calc(var(--tk-bar-h) + 12px + env(safe-area-inset-bottom, 0px)); right: 12px; left: 12px; }
+  .tk-toast { max-width: none; }
+  html { overscroll-behavior-y: none; }   /* NICIODATA pe body: opreste derularea cu degetul */
+}
+
+/* ---------- 12. Miscare ---------- */
+/* intrare: fill-mode `backwards`, nu `both`: cu `both` transform-ul ramane fixat si tasta nu mai coboara la apasare */
+.tk-in { animation: tk-rise 0.5s var(--tk-ease) backwards; animation-delay: var(--d, 0s); }
+@keyframes tk-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes tk-pop { from { opacity: 0; transform: translateY(14px) scale(0.95); } }
+@keyframes tk-fade { from { opacity: 0; } }
+@keyframes tk-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 70% { transform: translateY(-3px); } }
+@keyframes tk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.tk-hop { animation: tk-hop 0.9s ease-in-out infinite; } .tk-float { animation: tk-float 7s ease-in-out infinite; }
+/* aparitie la derulare (kit.js adauga .is-in): inainte de .is-in elementul e ascuns, dupa el apare */
+[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s var(--tk-ease); transition-delay: var(--d, 0s); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+/* o bucata de pagina care nu trebuie sa palpaie la schimbarea paginii poate sta in html.tk-instant */
+@media (prefers-reduced-motion: reduce) {
+  .tk *, .tk *::before, .tk *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* ---------- 13. Bare de derulare ---------- */
+.tk * { scrollbar-width: thin; scrollbar-color: var(--pm-lime) transparent; }
+.tk .tk-nav, .tk .tk-tabs { scrollbar-width: none; }   /* navigarea si taburile deruleaza fara bara vizibila */

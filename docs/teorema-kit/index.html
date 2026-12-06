@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teorema kit: toate componentele</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/images/favicon.svg">
+<script>try{var t=localStorage.getItem('tk_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Doto:wght@600..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/teorema-kit.css">
+<style>
+  /* doar pentru pagina demo: aranjarea sectiunilor */
+  .demo { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+  .demo section { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 24px; }
+  .demo .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .demo .cols { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .sw { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; border: var(--tk-line) solid var(--pm-line); box-shadow: 0 4px 0 var(--pm-edge); background: var(--pm-face); }
+  .sw i { display: block; height: 64px; border-bottom: var(--tk-line) solid var(--pm-line); }
+  .sw b { padding: 8px 12px 0; font-size: 0.82rem; } .sw span { padding: 0 12px 10px; font-size: 0.74rem; color: var(--pm-ink-2); font-family: var(--tk-font-num); }
+  .demo section.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 36px; align-items: center; }
+  .demo section.hero .tk-plate { min-height: 330px; }
+  .hero .owl { position: absolute; right: 8%; bottom: -4px; --ow: min(280px, 56%); }
+  .hero .tk-bubble { position: absolute; left: 7%; top: 11%; max-width: 50%; }
+  .topbar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 18px; max-width: 1100px; margin-inline: auto; }
+  @media (max-width: 860px) { .demo section.hero { grid-template-columns: 1fr; } }
+  .scene { position: relative; }
+</style>
+</head>
+<body class="tk">
+
+<nav class="tk-nav" aria-label="Navigare principala">
+  <a class="tk-nav__brand" href="#"><img class="tk-nav__word" src="assets/images/teorema-wordmark.svg" alt="Teorema"><img class="tk-nav__mark" src="assets/images/avatar-owl.svg" alt="Teorema"></a>
+  <a class="tk-nav__a is-on" href="#" data-tk-demo><img src="assets/images/tabs/invata.svg" alt=""><span>Învață</span></a>
+  <a class="tk-nav__a" href="#" data-tk-demo><img src="assets/images/tabs/exercitii.svg" alt=""><span>Exerciții</span></a>
+  <a class="tk-nav__a" href="#" data-tk-demo><img src="assets/images/tabs/simulare.svg" alt=""><span>Simulare</span></a>
+  <a class="tk-nav__a" href="#" data-tk-demo><img src="assets/images/tabs/antrenament.svg" alt=""><span>Antrenament</span></a>
+  <a class="tk-nav__a" href="#" data-tk-demo><img src="assets/images/tabs/clase.svg" alt=""><span>Clase</span></a>
+  <a class="tk-nav__a" href="#" data-tk-demo><img src="assets/images/tabs/misiuni.svg" alt=""><span>Misiuni</span></a>
+  <a class="tk-nav__a" href="#" data-tk-demo><img src="assets/images/tabs/profil.svg" alt=""><span>Profil</span></a>
+  <i class="tk-nav__ind"></i>
+</nav>
+
+<main class="tk-main">
+<div class="topbar">
+  <button class="tk-key tk-key--sm" type="button" data-tk-theme>Tema: deschis / închis</button>
+</div>
+
+<div class="demo">
+
+<!-- ========== hero ========== -->
+<section class="hero" id="hero">
+  <div style="display:flex;flex-direction:column;gap:22px">
+    <span class="tk-pill tk-in" style="align-self:flex-start"><i class="tk-led tk-led--pulse"></i>Kit de design</span>
+    <h1 class="tk-h1 tk-in" style="--d:.06s">Aplicația ta, <span class="tk-accent">în stilul Teorema.</span></h1>
+    <p class="tk-lede tk-in" style="--d:.12s">Carduri cu muchie plină, taste care coboară când le apeși, o bufniță care te însoțește și un verde care apare doar acolo unde contează.</p>
+    <div class="row tk-in" style="--d:.18s">
+      <button class="tk-key tk-key--go tk-key--lg" type="button" data-tk-open="dlg">Pornește</button>
+      <button class="tk-key tk-key--lg" type="button" onclick="TK.toast('Salvat cu succes','ok')">Arată un mesaj</button>
+    </div>
+  </div>
+  <div class="tk-plate scene tk-in" style="--d:.1s">
+    <div class="tk-bubble"><b>Bună!</b><span>Eu sunt bufnița. Ochii mei urmăresc cursorul.</span></div>
+    <span class="owl" data-owl="idle" data-owl-theme="dark"></span>
+  </div>
+</section>
+
+<!-- ========== culori ========== -->
+<section id="culori">
+  <h2 class="tk-h2" data-reveal>Culori</h2>
+  <p class="tk-muted">Schimbă tema cu butonul de sus: toate valorile se mută pe tokenii închiși. Violetul e marca, verdele are un singur rol (tasta GO, LED-uri, progres).</p>
+  <div class="cols" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+    <div class="sw" data-reveal><i style="background:var(--pm-violet)"></i><b>violet</b><span>--pm-violet</span></div>
+    <div class="sw" data-reveal><i style="background:var(--k-blue)"></i><b>violet viu</b><span>--k-blue</span></div>
+    <div class="sw" data-reveal><i style="background:var(--k-go)"></i><b>GO (lime)</b><span>--k-go</span></div>
+    <div class="sw" data-reveal><i style="background:var(--pm-paper)"></i><b>hârtie</b><span>--pm-paper</span></div>
+    <div class="sw" data-reveal><i style="background:var(--pm-face)"></i><b>față card</b><span>--pm-face</span></div>
+    <div class="sw" data-reveal><i style="background:var(--pm-tint)"></i><b>tentă</b><span>--pm-tint</span></div>
+    <div class="sw" data-reveal><i style="background:var(--pm-edge)"></i><b>muchie</b><span>--pm-edge</span></div>
+    <div class="sw" data-reveal><i style="background:var(--pm-line)"></i><b>linie</b><span>--pm-line</span></div>
+    <div class="sw" data-reveal><i style="background:var(--pm-ink)"></i><b>text</b><span>--pm-ink</span></div>
+    <div class="sw" data-reveal><i style="background:var(--pm-ink-2)"></i><b>text secundar</b><span>--pm-ink-2</span></div>
+    <div class="sw" data-reveal><i style="background:var(--tk-gold)"></i><b>auriu</b><span>--tk-gold</span></div>
+    <div class="sw" data-reveal><i style="background:var(--k-red)"></i><b>roșu</b><span>--k-red</span></div>
+  </div>
+</section>
+
+<!-- ========== tipografie ========== -->
+<section id="tipografie">
+  <h2 class="tk-h2" data-reveal>Tipografie</h2>
+  <div class="tk-card" data-reveal style="display:flex;flex-direction:column;gap:14px">
+    <p class="tk-kicker">Plus Jakarta Sans 800, titlu mare</p>
+    <p class="tk-h1" style="font-size:clamp(2rem,4vw,3rem)">Matematica merge mai bine</p>
+    <p class="tk-h3">Titlu de secțiune, 800, spațiere strânsă</p>
+    <p class="tk-lede">Textul de lectură: 1rem până la 1,2rem, culoarea secundară, rânduri de cel mult 54 de caractere.</p>
+    <p class="tk-num" style="font-size:2rem">0,(3) &middot; 3/4 &middot; 1 250 XP &middot; AB12CD</p>
+    <p class="tk-muted" style="font-size:.85rem">Space Grotesk pentru cifre, formule și coduri. Cifrele sunt mereu tabulare.</p>
+  </div>
+</section>
+
+<!-- ========== taste ========== -->
+<section id="taste">
+  <h2 class="tk-h2" data-reveal>Taste</h2>
+  <p class="tk-muted">În repaus stau pe o muchie plină. La hover doar se întunecă ușor. La apăsare coboară pe muchie. Încearcă-le.</p>
+  <div class="tk-card" data-reveal style="display:flex;flex-direction:column;gap:22px">
+    <div class="row">
+      <button class="tk-key" type="button">Albă</button>
+      <button class="tk-key tk-key--violet" type="button">Violet</button>
+      <button class="tk-key tk-key--go" type="button">GO (una pe ecran)</button>
+      <button class="tk-key tk-key--rose" type="button">Șterge</button>
+      <button class="tk-key" type="button" disabled>Oprită</button>
+    </div>
+    <div class="row">
+      <button class="tk-key tk-key--sm" type="button">Mică</button>
+      <button class="tk-key" type="button"><img src="assets/images/class/plus.svg" alt="">Cu pictogramă</button>
+      <button class="tk-key tk-key--ico" type="button" aria-label="Catalog"><img src="assets/images/class/catalog.svg" alt=""></button>
+      <button class="tk-key tk-key--lg" type="button">Mare</button>
+      <a class="tk-link" href="#taste">link simplu</a>
+    </div>
+    <div>
+      <p class="tk-kicker" style="margin-bottom:10px">Grup cu o singură tastă aprinsă</p>
+      <div class="tk-keys" data-tk-one>
+        <button class="tk-key tk-key--sm is-on" type="button" aria-pressed="true">Luni</button>
+        <button class="tk-key tk-key--sm" type="button" aria-pressed="false">Marți</button>
+        <button class="tk-key tk-key--sm" type="button" aria-pressed="false">Miercuri</button>
+        <button class="tk-key tk-key--sm" type="button" aria-pressed="false">Joi</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== carduri ========== -->
+<section id="carduri">
+  <h2 class="tk-h2" data-reveal>Carduri și panouri</h2>
+  <div class="cols">
+    <div class="tk-card" data-reveal><h3 class="tk-h3" style="font-size:1.2rem;margin-bottom:6px">Card simplu</h3><p class="tk-muted">Față albă, linie de 1,5px, colțuri de 20px, muchie plină de 5px.</p></div>
+    <div class="tk-card tk-card--lift" data-reveal style="--d:.06s"><h3 class="tk-h3" style="font-size:1.2rem;margin-bottom:6px">Se ridică la hover</h3><p class="tk-muted">Pentru carduri de prezentare.</p></div>
+    <div class="tk-card tk-card--press" data-reveal style="--d:.12s" tabindex="0"><h3 class="tk-h3" style="font-size:1.2rem;margin-bottom:6px">Se apasă ca o tastă</h3><p class="tk-muted">Pentru rânduri și carduri pe care dai click.</p></div>
+  </div>
+  <div class="cols">
+    <div class="tk-card tk-card--tint" data-reveal><p class="tk-kicker">Card liniștit</p><p>Față în tentă, aceeași muchie. Pentru informații secundare.</p></div>
+    <div class="tk-fact" data-reveal><img src="assets/images/class/orar.svg" alt="" width="40" height="40"><div><b>Program</b><span>Luni și Joi, 17:00</span></div></div>
+  </div>
+  <div class="tk-grid">
+    <div class="tk-fig" data-reveal><img src="assets/images/gamification/streak.svg" alt=""><div><b>12</b><span>zile la rând</span></div></div>
+    <div class="tk-fig" data-reveal style="--d:.06s"><img src="assets/images/gamification/xp.svg" alt=""><div><b>1 840</b><span>XP total</span></div></div>
+    <div class="tk-fig" data-reveal style="--d:.12s"><img src="assets/images/gamification/tokenuri.svg" alt=""><div><b>3</b><span>tokenuri</span></div></div>
+  </div>
+</section>
+
+<!-- ========== pastile ========== -->
+<section id="pastile">
+  <h2 class="tk-h2" data-reveal>Pastile și LED-uri</h2>
+  <div class="row" data-reveal>
+    <span class="tk-pill">Etichetă</span>
+    <span class="tk-pill tk-pill--ok"><i class="tk-led"></i>Activ</span>
+    <span class="tk-pill tk-pill--warn">Se completează</span>
+    <span class="tk-pill tk-pill--err">Înlocuire</span>
+    <span class="tk-pill tk-pill--grey"><i class="tk-led tk-led--off"></i>Inactiv</span>
+    <span class="tk-pill tk-pill--plain">text normal</span>
+  </div>
+</section>
+
+<!-- ========== campuri ========== -->
+<section id="campuri">
+  <h2 class="tk-h2" data-reveal>Câmpuri</h2>
+  <div class="tk-card" data-reveal>
+    <div class="cols">
+      <div><label class="tk-label" for="f1">Nume</label><input class="tk-input" id="f1" placeholder="Popescu Ion"><p class="tk-hint">Doar litere, cel puțin două cuvinte.</p></div>
+      <div><label class="tk-label" for="f2">Clasa</label><select class="tk-select" id="f2"><option>a VII-a</option><option>a VIII-a</option><option>a IX-a</option></select></div>
+      <div><label class="tk-label" for="f3">Cod invitație</label><input class="tk-input tk-input--code" id="f3" value="AB12CD" maxlength="6"></div>
+      <div><label class="tk-label" for="f4">Cu greșeală</label><input class="tk-input is-bad" id="f4" value="x"><p class="tk-hint is-bad">Introdu cel puțin două litere.</p></div>
+    </div>
+    <div class="row" style="margin-top:18px"><label style="display:flex;align-items:center;gap:12px;font-weight:700"><input type="checkbox" class="tk-switch" checked>Notificări pornite</label></div>
+    <div style="margin-top:18px"><label class="tk-label" for="f5">Mesaj</label><textarea class="tk-textarea" id="f5" placeholder="Scrie aici..."></textarea></div>
+  </div>
+</section>
+
+<!-- ========== progres ========== -->
+<section id="progres">
+  <h2 class="tk-h2" data-reveal>Progres</h2>
+  <div class="tk-card" data-reveal style="display:flex;flex-direction:column;gap:24px">
+    <div><p class="tk-kicker" style="margin-bottom:10px">Bara de XP, cu moneda nivelului următor</p>
+      <div class="tk-xp tk-xp--lg"><div class="tk-xp__track"><div class="tk-xp__fill" style="--xp:64%"></div></div><span class="tk-coin">5</span></div></div>
+    <div><p class="tk-kicker" style="margin-bottom:10px">Segmente: pași dintr-un parcurs</p>
+      <div class="tk-segs"><i class="is-done"></i><i class="is-done"></i><i class="is-cur"></i><i></i><i></i></div></div>
+  </div>
+</section>
+
+<!-- ========== taburi ========== -->
+<section id="taburi">
+  <h2 class="tk-h2" data-reveal>Taburi</h2>
+  <div class="tk-tabs" data-tk-one data-reveal>
+    <button class="tk-key is-on" type="button" aria-pressed="true">Sumar</button>
+    <button class="tk-key" type="button" aria-pressed="false">Mesaje</button>
+    <button class="tk-key" type="button" aria-pressed="false">Teme</button>
+    <button class="tk-key" type="button" aria-pressed="false">Simulări</button>
+    <button class="tk-key" type="button" aria-pressed="false">Catalog</button>
+  </div>
+</section>
+
+<!-- ========== bufnita ========== -->
+<section id="bufnita">
+  <h2 class="tk-h2" data-reveal>Bufnița</h2>
+  <p class="tk-muted">Orice element cu <code>data-owl</code> devine bufnița, în una din stările de mai jos. Pe fond deschis e plină, pe fond violet e conturul alb.</p>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+    <div class="tk-card" data-reveal style="display:grid;place-items:center;gap:6px;text-align:center"><span class="owl owl--sm" data-owl="idle"></span><b>idle</b><span class="tk-muted" style="font-size:.85rem">atentă</span></div>
+    <div class="tk-card" data-reveal style="display:grid;place-items:center;gap:6px;text-align:center"><span class="owl owl--sm" data-owl="happy"></span><b>happy</b><span class="tk-muted" style="font-size:.85rem">bucurie</span></div>
+    <div class="tk-card" data-reveal style="display:grid;place-items:center;gap:6px;text-align:center"><span class="owl owl--sm" data-owl="think"></span><b>think</b><span class="tk-muted" style="font-size:.85rem">gândește</span></div>
+    <div class="tk-card" data-reveal style="display:grid;place-items:center;gap:6px;text-align:center"><span class="owl owl--sm" data-owl="wrong"></span><b>wrong</b><span class="tk-muted" style="font-size:.85rem">încurajare</span></div>
+    <div class="tk-card" data-reveal style="display:grid;place-items:center;gap:6px;text-align:center"><span class="owl owl--sm" data-owl="verify"></span><b>verify</b><span class="tk-muted" style="font-size:.85rem">verifică</span></div>
+    <div class="tk-card" data-reveal style="display:grid;place-items:center;gap:6px;text-align:center"><span class="owl owl--sm" data-owl="sleep"></span><b>sleep</b><span class="tk-muted" style="font-size:.85rem">doarme</span></div>
+  </div>
+  <div class="cols">
+    <div class="tk-card" data-reveal><div class="tk-empty"><span class="owl owl--md" data-owl="idle"></span><h3>Nicio temă încă</h3><p>Când profesorul dă o temă, o găsești aici.</p></div></div>
+    <div class="tk-card" data-reveal><div class="tk-load"><span class="owl owl--md" data-owl="load"></span><div class="tk-load__bar"></div></div></div>
+  </div>
+</section>
+
+<!-- ========== dialog si toast ========== -->
+<section id="dialog">
+  <h2 class="tk-h2" data-reveal>Dialog și mesaje</h2>
+  <div class="row" data-reveal>
+    <button class="tk-key tk-key--violet" type="button" data-tk-open="dlg">Deschide dialogul</button>
+    <button class="tk-key" type="button" onclick="TK.toast('Salvat cu succes','ok')">Mesaj de succes</button>
+    <button class="tk-key" type="button" onclick="TK.toast('Ceva nu a mers. Încearcă din nou.','err')">Mesaj de eroare</button>
+    <button class="tk-key" type="button" onclick="TK.toast('Lecția începe peste 10 minute')">Mesaj de informare</button>
+  </div>
+</section>
+
+</div>
+</main>
+
+<div class="tk-overlay" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="tk-dialog">
+    <div class="tk-dialog__head">
+      <h3 id="dlgT"><img src="assets/images/class/cod.svg" alt="">Intră într-o clasă</h3>
+      <button class="tk-x" type="button" data-tk-close aria-label="Închide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label class="tk-label" for="cod">Codul clasei</label>
+    <input class="tk-input tk-input--code" id="cod" maxlength="6" placeholder="······">
+    <p class="tk-hint">Îl primești de la profesor.</p>
+    <div class="tk-dialog__foot">
+      <button class="tk-key" type="button" data-tk-close>Anulează</button>
+      <button class="tk-key tk-key--go" type="button" onclick="TK.dialog.close('dlg');TK.toast('Cererea a fost trimisă','ok')">Trimite cererea</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/teorema-kit.js"></script>
+<script src="js/owl.js"></script>
+<script src="js/sfx.js" defer></script>
+</body>
+</html>
