@@ -152,9 +152,8 @@
         <section aria-label="De rezolvat" class="ax-stats ah-att">
           ${att.map((a, i) => `
             <a class="ax-stat ah-att__item${a.warn ? ' is-warn' : ''}" href="${a.href}" data-arrive style="--i:${i};--pg:var(--ax-c-${esc(a.href.replace('#', '').split('?')[0])}, var(--ax-hi))">
-              <span class="ah-att__top"><span class="ah-att__ico">${window.AdminUI.pic(a.icon, 64)}</span><span class="ax-stat__k">${esc(a.k)}</span></span>
+              <span class="ah-att__top"><span class="ah-att__ico">${window.AdminUI.pic(a.icon, 48)}</span><span class="ax-stat__k">${esc(a.k)}</span></span>
               <span class="ax-stat__v">${nf.format(a.v)}</span>
-              <span class="ah-att__go">${ico('arrow-right', 18)}</span>
             </a>`).join('')}
         </section>
 
