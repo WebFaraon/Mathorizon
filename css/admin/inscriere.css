@@ -251,3 +251,8 @@ body.ax .in-fold { display: none; }
 @media (min-width: 961px) and (max-width: 1180px) {
   body.ax.ax-brand .in-rail.is-folded { top: 14px; }
 }
+
+/* the filters sit in a wrapper (so a phone can fold them): it keeps the rail's column and gaps */
+body.ax .in-rail__body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+body.ax .in-rail__body > .in-prof { margin: -10px 0 0; }
+body.ax .in-rail__body > .in-prof.is-open { margin-top: 0; }
