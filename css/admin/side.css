@@ -600,3 +600,25 @@ body.ax.ax-brand .ax-sign__avatar img { display: block; width: 100%; height: 100
 @media (max-width: 1180px) {
   body.ax.ax-brand .ax-rail { max-height: none; height: auto; overflow: visible; padding-bottom: 16px; }
 }
+
+/* ---- Profil: name with its own Schimbă key, Telegram connected, registers, the administrators ---- */
+body.ax.ax-brand .pr-namebox { display: grid; gap: 14px; }
+body.ax.ax-brand .pr-namebox .pr-view { display: grid; gap: 12px; }
+body.ax.ax-brand .pr-namebox.is-edit .pr-view { display: none; }
+body.ax.ax-brand .pr-namebox:not(.is-edit) .pr-form { display: none; }
+body.ax.ax-brand .pr-keys .ax-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+body.ax.ax-brand .pr-keys .ax-btn { gap: 10px; }
+body.ax.ax-brand .pr-tgok { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1.5px solid var(--bx-lime); border-radius: 16px; background: color-mix(in srgb, var(--bx-lime) 12%, var(--ax-panel)); color: var(--ax-ink); }
+body.ax.ax-brand .pr-tgok__tick { flex: none; width: 30px; height: 30px; }
+body.ax.ax-brand .pr-tgok > span { display: grid; gap: 2px; min-width: 0; }
+body.ax.ax-brand .pr-tgok__t { font-size: 0.86rem; font-weight: 600; color: var(--ax-ink-2); }
+body.ax.ax-brand .pr-tgok__n { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.005em; overflow-wrap: anywhere; }
+body.ax.ax-brand .pr-count { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; margin-left: 6px; border-radius: 99px; background: var(--bx-violet); color: #fff; font-size: 0.82rem; font-weight: 800; vertical-align: 2px; }
+body.ax.ax-brand .pr-team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+body.ax.ax-brand .pr-adm { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1.5px solid var(--bx-line); border-radius: 20px; background: var(--ax-panel); box-shadow: 0 4px 0 0 var(--bx-edge); min-width: 0; }
+body.ax.ax-brand .pr-adm.is-me { border-color: var(--bx-lime); }
+body.ax.ax-brand .pr-adm__av { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; overflow: hidden; background: var(--bx-violet); color: var(--bx-lime); font-size: 1.25rem; font-weight: 800; box-shadow: 0 4px 0 0 var(--bx-violet-edge); }
+body.ax.ax-brand .pr-adm__av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.ax.ax-brand .pr-adm__t { display: grid; gap: 3px; min-width: 0; }
+body.ax.ax-brand .pr-adm__t b { font-size: 1.05rem; font-weight: 800; overflow-wrap: anywhere; }
+body.ax.ax-brand .pr-adm__t small { font-size: 0.84rem; color: var(--ax-ink-3); }

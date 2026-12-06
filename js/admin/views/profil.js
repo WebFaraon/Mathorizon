@@ -55,16 +55,24 @@
       <div class="pr-photo">
         <input type="file" id="prPhotoIn" accept="image/*" hidden>
         <button type="button" class="ax-btn" id="prPhotoBtn"><img class="pr-btnico" src="assets/images/profile/btn-camera.svg" alt="" width="22" height="22"> Schimbă poza</button>
-        <p class="pr-note">E aceeași poză ca pe site: o schimbi într-un loc și se vede în ambele.</p>
         <div class="pr-err" id="prPhotoErr" role="alert"></div>
       </div>
       ${isMgr() ? `<div class="pr-f pr-f--ro"><span>Numele tău real</span><b>${esc(name)}</b></div>
-      <p class="pr-note">Îl scrii o singură dată, la prima intrare. După aceea îl poate schimba doar administratorul: scrie-i dacă trebuie corectat.</p>` : `<form class="pr-form" id="prNameForm" novalidate>
-        <label class="pr-f"><span>Numele afișat</span><input class="ax-input" id="prName" name="name" maxlength="80" autocomplete="name" value="${esc(name)}"></label>
-        <p class="pr-note">Așa te vede platforma, în meniu și în salut. Nu schimbă numele din registre.</p>
-        <div class="pr-err" id="prNameErr" role="alert"></div>
-        <div class="pr-keys"><button type="submit" class="ax-btn ax-btn--primary" id="prNameSave">${ico('check', 16)} Salvează numele</button></div>
-      </form>`}
+      <p class="pr-note">Îl scrii o singură dată, la prima intrare. După aceea îl poate schimba doar administratorul: scrie-i dacă trebuie corectat.</p>` : `<div class="pr-namebox" id="prNameBox">
+        <div class="pr-view">
+          <div class="pr-f pr-f--ro"><span>Numele afișat</span><b id="prNameShown">${esc(name)}</b></div>
+          <p class="pr-note">Așa te vede platforma, în meniu și în salut. Nu schimbă numele din registre.</p>
+          <div class="pr-keys"><button type="button" class="ax-btn" id="prNameEdit"><img class="pr-btnico" src="assets/images/profile/btn-editeaza.svg" alt="" width="22" height="22"> Schimbă numele</button></div>
+        </div>
+        <form class="pr-form" id="prNameForm" novalidate>
+          <label class="pr-f"><span>Numele afișat</span><input class="ax-input" id="prName" name="name" maxlength="80" autocomplete="name" value="${esc(name)}"></label>
+          <div class="pr-err" id="prNameErr" role="alert"></div>
+          <div class="pr-keys">
+            <button type="submit" class="ax-btn ax-btn--primary" id="prNameSave" disabled>${ico('check', 16)} Salvează numele</button>
+            <button type="button" class="ax-btn" id="prNameCancel">Anulează</button>
+          </div>
+        </form>
+      </div>`}
       <div class="pr-official" id="prOfficial"></div>
     </section>`;
   }
@@ -78,10 +86,17 @@
       <p class="pr-note">${n ? 'Elevii înscriși de tine apar în registre cu acest nume. Îl schimbă doar administratorul, ca să nu se rupă legătura cu ei: scrie-i dacă trebuie corectat.' : 'Administratorul îl pune la aprobarea contului. Până atunci nu apar elevii și schimbările tale.'}</p>`;
   }
 
+  const squash = s => String(s || '').replace(/\s+/g, ' ').trim();
+  function closeNameEdit(root) {
+    const box = root.querySelector('#prNameBox'); if (box) box.classList.remove('is-edit');
+    const err = root.querySelector('#prNameErr'); if (err) err.textContent = '';
+  }
   async function saveName(root) {
     const input = root.querySelector('#prName'), err = root.querySelector('#prNameErr'), btn = root.querySelector('#prNameSave');
-    const v = input.value.replace(/\s+/g, ' ').trim();
+    const v = squash(input.value);
     err.textContent = '';
+    if (btn.disabled) return;                                       // a second press while saving, or nothing changed
+    if (v === squash(root.querySelector('#prWho').textContent)) { closeNameEdit(root); return; }
     if (v.length < 3) { err.textContent = 'Scrie numele întreg (cel puțin 3 litere).'; input.focus(); return; }
     btn.disabled = true;
     try {
@@ -93,11 +108,13 @@
       if (!photoUrl()) { root.querySelector('#prAvatar').textContent = initials(v); if (av) av.textContent = initials(v); }
       if (side) side.textContent = v;
       input.value = v;
+      const shown = root.querySelector('#prNameShown'); if (shown) shown.textContent = v;
+      closeNameEdit(root);
       U.toast('Numele a fost salvat.', 'ok');
     } catch (e) {
       err.textContent = 'Nu am putut salva numele: ' + String((e && e.message) || e).slice(0, 160);
+      btn.disabled = false;
     }
-    btn.disabled = false;
   }
 
   async function savePhoto(root, file) {
@@ -149,19 +166,20 @@
       ]);
       return { bot: b.error ? null : (b.data && b.data.username) || null, link: l.error ? null : l.data || null, missing: !!(b.error || l.error) };
     };
-    const what = mgr ? 'Scrie /ajutor în bot ca să vezi comenzile tale de manager.' : 'Scrie /ajutor în bot ca să vezi comenzile de administrator.';
     const paint = async () => {
       stopPoll();
       if (!root.contains(note)) return;
       let s;
       try { s = await state(); } catch (e) { s = { missing: true }; }
+      note.classList.remove('pr-tgok');
       if (!s.bot || s.missing) {
         note.textContent = 'Botul de Telegram nu e pornit încă. Când e gata, apare aici butonul de conectare.';
         box.innerHTML = '';
         return;
       }
       if (s.link) {
-        note.textContent = 'Telegram e conectat' + (s.link.username ? ' (@' + s.link.username + ')' : '') + '. ' + what;
+        note.classList.add('pr-tgok');
+        note.innerHTML = `<img class="pr-tgok__tick" src="assets/images/gamification/bifa.svg" alt="" width="30" height="30"><span><span class="pr-tgok__t">Telegram e conectat</span>${s.link.username ? `<b class="pr-tgok__n">@${esc(s.link.username)}</b>` : ''}</span>`;
         box.innerHTML = `<div class="pr-keys"><button type="button" class="ax-btn" id="tgOff">Deconectează Telegram</button></div>`;
         box.querySelector('#tgOff').addEventListener('click', async e => {
           e.currentTarget.disabled = true;
@@ -243,6 +261,95 @@
     if (st) st.innerHTML = statsHTML();
   }
 
+  /* ---- the registers: read them now (admin only; a manager has no registers page) ---- */
+  function syncHTML() {
+    if (isMgr()) return '';
+    return `<section class="pr-card" id="prSync" aria-labelledby="prSyT">
+      <h2 class="pr-h pr-h--ico" id="prSyT"><img class="pr-ico" src="assets/images/admin/sincronizare.svg" alt="" width="40" height="40"><span>Registrele</span></h2>
+      <p class="pr-note pr-note--lead">Registrele din Google Sheets se citesc singure, în fiecare minut. Dacă tocmai ai schimbat ceva și vrei să vezi acum, le citești de aici.</p>
+      <p class="pr-note" id="prSyLast">Se verifică…</p>
+      <div class="pr-keys"><button type="button" class="ax-btn ax-btn--primary" id="prSyBtn">${ico('refresh-cw', 16)} Sincronizează acum</button></div>
+    </section>`;
+  }
+  function ago(iso) {
+    if (!iso) return 'încă nu s-a citit niciun registru';
+    const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (m < 1) return 'chiar acum';
+    if (m < 60) return 'acum ' + m + (m === 1 ? ' minut' : ' minute');
+    const h = Math.round(m / 60);
+    if (h < 24) return 'acum ' + h + (h === 1 ? ' oră' : ' ore');
+    const d = Math.round(h / 24);
+    return 'acum ' + d + (d === 1 ? ' zi' : ' zile');
+  }
+  async function syncLast(root) {
+    const el = root.querySelector('#prSyLast'); if (!el) return;
+    try {
+      const { data, error } = await sb().from('reg_workbooks').select('last_synced_at').eq('enabled', true);
+      if (error) throw error;
+      const last = (data || []).reduce((m, w) => (w.last_synced_at && (!m || w.last_synced_at > m) ? w.last_synced_at : m), null);
+      el.textContent = (data && data.length ? 'Ultima citire: ' : 'Registre: ') + (data && data.length ? ago(last) : 'niciun registru adăugat încă') + '.';
+    } catch (e) { el.textContent = ''; }
+  }
+  async function syncAll(root) {
+    const btn = root.querySelector('#prSyBtn'); if (!btn || btn.disabled) return;
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    try {
+      const { data: books, error } = await sb().from('reg_workbooks').select('id').eq('enabled', true);
+      if (error) throw error;
+      if (!books || !books.length) { U.toast('Nu e niciun registru adăugat încă.', 'warn'); return; }
+      let read = 0, failed = 0, left = 0;
+      for (let i = 0; i < books.length; i++) {
+        btn.textContent = 'Se citesc registrele ' + (i + 1) + '/' + books.length + '…';
+        let res = null;
+        for (let tries = 0; tries < 6; tries++) {
+          const r = await sb().functions.invoke('registru-sync', { body: { workbook_id: books[i].id, force: true } });
+          if (r.error) throw new Error(/401|403|not authorized/i.test(String(r.error.message || '')) ? 'Contul nu are drept de sincronizare.' : 'Funcția de sincronizare nu răspunde.');
+          res = ((r.data && r.data.results) || [])[0] || { status: 'none' };
+          if (res.status !== 'deferred') break;
+          await new Promise(ok => setTimeout(ok, 15000));          // Google allows about 60 reads a minute: ask again after a short wait
+        }
+        if (res.status === 'ok' || res.status === 'partial') read++; else if (res.status === 'failed') failed++; else left++;
+      }
+      U.toast(`${books.length} ${books.length === 1 ? 'registru verificat' : 'registre verificate'}, ${read} ${read === 1 ? 'citit' : 'citite'}${failed ? `, ${failed} cu erori` : ''}${left ? `, ${left} rămase pentru următoarea rulare` : ''}.`, failed || left ? 'warn' : undefined);
+      if (window.AdminRegistry && window.AdminRegistry.refresh) { try { await window.AdminRegistry.refresh(); } catch (e) { /* the poll reads it */ } }
+    } catch (e) {
+      U.toast('Sincronizarea nu a pornit: ' + String((e && e.message) || e).slice(0, 140), 'warn');
+    } finally {
+      if (root.contains(btn)) { btn.innerHTML = label; btn.disabled = false; syncLast(root); }
+    }
+  }
+
+  /* ---- the administrators of the platform ---- */
+  function sinceText(iso) {
+    try { return iso ? new Date(iso).toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' }) : ''; } catch (e) { return ''; }
+  }
+  function teamHTML(list, failed) {
+    let body;
+    if (failed) body = '<p class="pr-note">Lista apare după ce rulezi migrarea 20261208100000_lista_administratori.sql.</p>';
+    else if (list === null) body = '<p class="pr-note">Se încarcă…</p>';
+    else if (!list.length) body = '<p class="pr-note">Nu am găsit niciun administrator.</p>';
+    else {
+      const me = window.BMAuth && window.BMAuth.user && window.BMAuth.user.id;
+      body = `<ul class="pr-team">${list.map(p => `<li class="pr-adm${p.user_id === me ? ' is-me' : ''}">
+        <span class="pr-adm__av" aria-hidden="true">${avatarInner(p.name, p.avatar_url)}</span>
+        <span class="pr-adm__t"><b>${esc(p.name)}</b><small>Administrator${p.since ? ' din ' + esc(sinceText(p.since)) : ''}</small></span>
+      </li>`).join('')}</ul>`;
+    }
+    return `<section class="pr-sect" aria-labelledby="prTmT"><h2 class="pr-h" id="prTmT">Administratorii platformei${list && list.length ? ` <span class="pr-count">${list.length}</span>` : ''}</h2>${body}</section>`;
+  }
+  async function loadTeam(root) {
+    const box = root.querySelector('#prTeam'); if (!box) return;
+    box.innerHTML = teamHTML(null, false);
+    try {
+      const { data, error } = await sb().rpc('admin_team');
+      if (error) throw error;
+      if (root.contains(box)) box.innerHTML = teamHTML(data || [], false);
+    } catch (e) {
+      if (root.contains(box)) box.innerHTML = teamHTML(null, true);
+    }
+  }
+
   window.AdminViews.profil = {
     title: 'Profil',
     demo: false,
@@ -261,9 +368,22 @@
             </div>
           </div>
         </header>
-        <div class="pr-grid">${accountHTML(a)}${telegramHTML()}</div>
+        <div class="pr-grid">${accountHTML(a)}${telegramHTML()}${syncHTML()}</div>
+        <div id="prTeam"></div>
         <div id="prStats"></div>`;
-      const nf = root.querySelector('#prNameForm'); if (nf) nf.addEventListener('submit', e => { e.preventDefault(); saveName(root); });
+      const nf = root.querySelector('#prNameForm');
+      if (nf) {
+        const inp = root.querySelector('#prName'), sv = root.querySelector('#prNameSave');
+        nf.addEventListener('submit', e => { e.preventDefault(); saveName(root); });
+        inp.addEventListener('input', () => { sv.disabled = squash(inp.value) === squash(root.querySelector('#prWho').textContent); });
+        root.querySelector('#prNameEdit').addEventListener('click', () => {
+          inp.value = squash(root.querySelector('#prWho').textContent); sv.disabled = true;
+          root.querySelector('#prNameBox').classList.add('is-edit'); inp.focus(); inp.select();
+        });
+        root.querySelector('#prNameCancel').addEventListener('click', () => closeNameEdit(root));
+      }
+      const sb2 = root.querySelector('#prSyBtn'); if (sb2) { sb2.addEventListener('click', () => syncAll(root)); syncLast(root); }
+      loadTeam(root);
       const pb = root.querySelector('#prPhotoBtn'), pi = root.querySelector('#prPhotoIn');
       if (pb && pi) { pb.addEventListener('click', () => pi.click()); pi.addEventListener('change', () => { const f = pi.files && pi.files[0]; pi.value = ''; savePhoto(root, f); }); }
       wireTelegram(root);
