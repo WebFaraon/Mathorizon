@@ -175,7 +175,7 @@
       { k: 'Profesori aprobați', v: n && n.approved, s: 'Conturi active', tab: 'profesori', icon: 'prof_ok' },
       { k: 'Manageri aprobați', v: n && n.managers, s: 'Conturi active', tab: 'manageri', icon: 'mgr_ok' },
       { k: 'Cereri respinse', v: n && n.rejected, s: 'Fără acces', tab: 'cereri', icon: 'resp' },
-      { k: 'Waitlist clasa00A0a00A09-a', v: n && n.wait9, s: wSub, tab: 'waitlist', icon: 'waitlist' }
+      { k: 'Waitlist clasa a 9-a', v: n && n.wait9, s: wSub, tab: 'waitlist', icon: 'waitlist' }
     ];
     return items.map((it, i) => `
       <button type="button" class="ax-stat ax-stat--pic cn-stat${it.warn ? ' is-warn' : ''}" data-tab="${it.tab}" data-arrive style="--i:${i}">
