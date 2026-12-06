@@ -2119,7 +2119,27 @@ a.cap-key__face:focus-visible {
 .lb-modal__me .lb-row { grid-template-columns: 30px 40px minmax(0, 1fr) auto auto; gap: 12px; padding: 9px 14px 9px 10px; }
 .lb-modal__me .lb-row__avatar { width: 40px; height: 40px; border-radius: 13px; }
 .lb-modal__me .lb-xp { min-width: 84px; justify-content: flex-end; }
+/* two boards behind two tabs: Elevi (XP) and Profesori (daily streak) */
+.lb-tabs { display: flex; gap: 10px; padding: 12px 20px 8px; }
+.lb-tab { flex: 1; min-width: 0; height: 44px; border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 13px; background: var(--pm-face, #fff); color: var(--pm-ink, #1E1631); font: 800 0.94rem/1 inherit; font-family: inherit; box-shadow: 0 4px 0 var(--pm-edge, #CFC6E3); cursor: pointer; transition: transform 0.08s, box-shadow 0.08s, filter 0.15s; }
+.lb-tab:hover { background: var(--pm-face, #fff); color: var(--pm-ink, #1E1631); border-color: var(--pm-line, #DDD6EA); filter: brightness(0.96); }
+.lb-tab:active { transform: translateY(4px); box-shadow: 0 0 0 var(--pm-edge, #CFC6E3); }
+.lb-tab.is-on, .lb-tab.is-on:hover { background: var(--pm-violet, #3F236E); color: #fff; border-color: #2A1750; box-shadow: 0 4px 0 #2A1750; }
+.lb-tab.is-on:active { transform: translateY(4px); box-shadow: 0 0 0 #2A1750; }
+.lb-tab:focus-visible { outline: 2px solid var(--pm-violet, #3F236E); outline-offset: 2px; }
+.lb-modal__empty { margin: 24px 8px; text-align: center; font-size: 0.92rem; font-weight: 700; color: var(--pm-ink-2, #5B4F74); }
+/* teacher rows: no XP column */
+.lb-row--t, .lb-list--modal .lb-row--t, .lb-modal__me .lb-row--t { grid-template-columns: 30px 40px minmax(0, 1fr) auto; }
+.lb-days { display: inline-flex; align-items: center; gap: 4px; font-size: 0.92rem; font-weight: 800; color: var(--lb-ink2, #5B4F74); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-days img { width: 18px; height: 18px; flex: none; opacity: 0.4; filter: grayscale(1); }
+.lb-days small { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+.lb-days.is-on { color: #C9560C; }
+.lb-days.is-on img { opacity: 1; filter: none; }
+.lb-podium--big .lb-days { font-size: 1rem; }
+[data-theme="dark"] .lb-days.is-on { color: #FF9A55; }
 @media (max-width: 480px) {
+  .lb-tabs { padding: 10px 12px 6px; }
+  .lb-list--modal .lb-row--t, .lb-modal__me .lb-row--t { grid-template-columns: 26px 34px minmax(0, 1fr) auto; }
   .lb-modal__head { padding: 12px 12px 12px 14px; }
   .lb-modal__body { padding: 14px 12px 16px; }
   .lb-modal__me { padding: 8px 12px 12px; }

@@ -43,6 +43,59 @@ interface LeaderboardRpcRow {
   rank: number;
 }
 
+interface TeacherRpcRow {
+  user_id: string;
+  display_name: string;
+  nickname?: string | null;
+  avatar_url: string | null;
+  streak: number | null;
+  rank: number;
+}
+
+/**
+ * The teachers' board (get_teacher_leaderboard, migration 20261206100000): active
+ * teachers ranked by the daily streak, since teachers earn no XP. Read once when
+ * the modal that shows it opens (`enabled`), not on every page.
+ */
+export function useTeacherLeaderboard(enabled: boolean): LeaderboardState {
+  const [state, setState] = useState<LeaderboardState>({ rows: [], ready: false });
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    const run = async () => {
+      const auth = window.BMAuth;
+      const sb = auth?.supabase;
+      if (!auth?.user || !sb) {
+        if (!cancelled) setState({ rows: [], ready: true });
+        return;
+      }
+      try {
+        const { data, error } = await sb.rpc('get_teacher_leaderboard', { p_limit: 200 });
+        if (error) throw error;
+        const rows: LeaderboardRow[] = ((data ?? []) as TeacherRpcRow[]).map((row) => ({
+          userId: row.user_id,
+          displayName: row.nickname ? '@' + row.nickname : row.display_name,
+          avatarUrl: row.avatar_url,
+          totalXp: 0,
+          bestStreak: 0,
+          streak: typeof row.streak === 'number' ? row.streak : 0,
+          rank: row.rank,
+          level: 0
+        }));
+        if (!cancelled) setState({ rows, ready: true });
+      } catch (e) {
+        console.error('[leaderboard] get_teacher_leaderboard failed:', (e as { message?: string })?.message || e);
+        if (!cancelled) setState({ rows: [], ready: true, failed: true });
+      }
+    };
+    void run();
+    return () => { cancelled = true; };
+  }, [enabled]);
+
+  return state;
+}
+
 /**
  * Top students by lifetime XP — real numbers from training_stats, via the
  * get_xp_leaderboard security-definer function (training_stats itself has

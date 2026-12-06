@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import type { LeaderboardRow } from '../../hooks/useLeaderboard';
-import { Podium, LbRow } from './LeaderboardRows';
+import { useTeacherLeaderboard, type LeaderboardRow } from '../../hooks/useLeaderboard';
+import { Podium, LbRow, type LbMode } from './LeaderboardRows';
 
 interface LeaderboardModalProps {
   rows: LeaderboardRow[];
@@ -10,14 +10,23 @@ interface LeaderboardModalProps {
   onClose: () => void;
 }
 
+type Tab = 'elevi' | 'profesori';
+
 /**
- * The full roster, opened from LeaderboardCard's "Leaderboard" key: the podium
- * of the first three, then every other place as a card row, and a bar at the
- * bottom that always shows your own place. Portaled to document.body, because
- * the right rail is position:fixed with its own stacking context (a modal left
- * inside it ended up under the navbar and the other rail).
+ * The full roster, opened from LeaderboardCard's "Leaderboard" key. Two boards
+ * behind two tabs, because students and teachers earn differently: students are
+ * ranked by total XP, teachers (who get no XP) by the daily streak. Each tab has
+ * the podium of the first three, every other place as a card row, and a bar at
+ * the bottom that always shows your own place on that board. A teacher or admin
+ * opens on the teachers' tab, a student on the students' one. Portaled to
+ * document.body, because the right rail is position:fixed with its own stacking
+ * context (a modal left inside it ended up under the navbar and the other rail).
  */
-export function LeaderboardModal({ rows, currentUserId, onClose }: LeaderboardModalProps) {
+export function LeaderboardModal({ rows: studentRows, currentUserId, onClose }: LeaderboardModalProps) {
+  const role = window.BMAuth?.role ?? null;
+  const [tab, setTab] = useState<Tab>(role && role !== 'elev' ? 'profesori' : 'elevi');
+  const teachers = useTeacherLeaderboard(true);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -26,8 +35,16 @@ export function LeaderboardModal({ rows, currentUserId, onClose }: LeaderboardMo
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
+  const isT = tab === 'profesori';
+  const mode: LbMode = isT ? 'streak' : 'xp';
+  const rows = isT ? teachers.rows : studentRows;
+  const loading = isT && !teachers.ready;
   const me = currentUserId ? rows.find((r) => r.userId === currentUserId) : undefined;
   const rest = rows.slice(3);
+
+  const sub = isT
+    ? `Profesorii, după seria zilnică · ${rows.length} ${rows.length === 1 ? 'profesor' : 'profesori'}`
+    : `Toți elevii, după XP total · ${rows.length} ${rows.length === 1 ? 'elev' : 'elevi'}`;
 
   return createPortal(
     <div className="classes-modal">
@@ -37,21 +54,44 @@ export function LeaderboardModal({ rows, currentUserId, onClose }: LeaderboardMo
           <img className="lb-modal__ico" src="assets/images/gamification/leaderboard.svg" alt="" />
           <div className="lb-modal__t">
             <h3>Clasament</h3>
-            <p>Toți elevii, după XP total · {rows.length} {rows.length === 1 ? 'elev' : 'elevi'}</p>
+            <p>{loading ? 'Se încarcă...' : sub}</p>
           </div>
           <button type="button" className="cap-leaderboard-modal__close" onClick={onClose} aria-label="Închide">
             <X aria-hidden="true" />
           </button>
         </div>
 
+        <div className="lb-tabs" role="tablist" aria-label="Alege clasamentul">
+          <button type="button" role="tab" aria-selected={!isT} className={`lb-tab${!isT ? ' is-on' : ''}`} onClick={() => setTab('elevi')}>
+            Elevi
+          </button>
+          <button type="button" role="tab" aria-selected={isT} className={`lb-tab${isT ? ' is-on' : ''}`} onClick={() => setTab('profesori')}>
+            Profesori
+          </button>
+        </div>
+
         <div className="lb-modal__body">
-          <Podium rows={rows.slice(0, 3)} currentUserId={currentUserId} big />
-          {rest.length > 0 && (
-            <ol className="lb-list lb-list--modal">
-              {rest.map((r) => (
-                <LbRow key={r.userId} row={r} you={r.userId === currentUserId} />
-              ))}
-            </ol>
+          {loading ? (
+            <p className="lb-modal__empty">Se încarcă clasamentul...</p>
+          ) : rows.length === 0 ? (
+            <p className="lb-modal__empty">
+              {isT && teachers.failed
+                ? 'Clasamentul profesorilor nu se poate încărca acum. Încearcă din nou puțin mai târziu.'
+                : isT
+                  ? 'Încă nu e niciun profesor în clasament.'
+                  : 'Încă nu e niciun elev în clasament.'}
+            </p>
+          ) : (
+            <>
+              <Podium rows={rows.slice(0, 3)} currentUserId={currentUserId} big mode={mode} />
+              {rest.length > 0 && (
+                <ol className="lb-list lb-list--modal">
+                  {rest.map((r) => (
+                    <LbRow key={r.userId} row={r} you={r.userId === currentUserId} mode={mode} />
+                  ))}
+                </ol>
+              )}
+            </>
           )}
         </div>
 
@@ -59,7 +99,7 @@ export function LeaderboardModal({ rows, currentUserId, onClose }: LeaderboardMo
           <div className="lb-modal__me">
             <span className="lb-modal__mel">Locul tău</span>
             <ol className="lb-list">
-              <LbRow row={me} you />
+              <LbRow row={me} you mode={mode} />
             </ol>
           </div>
         )}
