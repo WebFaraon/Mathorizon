@@ -20,3 +20,6 @@ html[data-source="registre"] body.ax .ax-sign__btn--demo { display: none; }
 body.ax .ax-regpill__r { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-right: -4px; border: 0; border-radius: var(--ax-r); background: var(--ax-hover); color: var(--ax-ink); cursor: pointer; }
 body.ax .ax-regpill__r:hover { background: var(--ax-rule-2); }
 body.ax .ax-regpill.is-busy .ax-regpill__r svg { animation: ax-sync 0.8s ease-in-out infinite alternate; }
+
+/* until the first read of the registers ends, the page area stays hidden (the built-in demo numbers must never flash, js/admin/registry-mode.js) */
+html[data-src-load] #axView { visibility: hidden; }

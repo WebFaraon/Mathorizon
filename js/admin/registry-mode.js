@@ -603,10 +603,10 @@
   }
   setInterval(() => poll(false), 15000);
 
-  async function setSource(next, quiet) {
+  async function setSource(next, quiet, force) {
     if (busy) return false;
     const cur = D.readOnly() ? 'registre' : 'demo';
-    if (next === cur) { write(next); paint(); return true; }
+    if (next === cur && !force) { write(next); paint(); return true; }
     busy = true; paint();
     try {
       if (next === 'registre') {
@@ -640,6 +640,7 @@
       return false;
     } finally {
       busy = false; paint();
+      loaded();
     }
   }
 
@@ -653,14 +654,27 @@
 
   window.AdminRegistry = { saveStudentPhone, setSource, refresh, refreshGroups, refreshWorkbooks, refreshReplacements, setRooms, replace, cancelReplacement, settleReplacements, poll, command, setGroup, studentChange, setAvailability, isSaving, enrol, transfer, newGroup, source: () => (D.readOnly() ? 'registre' : 'demo'), preferred: read };
 
+  /* Outside ?demo=1 the console must never show the built-in demo numbers, not even for a moment while the real ones are read (it used to
+     draw the shell with invented groups and students first and swap them a second later). So from the start the data is EMPTY, the page area stays
+     hidden until the first read ends (or 12 s pass), and nobody sees invented figures. */
+  const root = document.documentElement;
+  const loaded = () => root.removeAttribute('data-src-load');
+  if (!demoOn) {
+    root.setAttribute('data-src-load', '1');
+    try {
+      D.useData(window.AdminRegistryDataset.build({ workbooks: [], groups: [], students: [], lessons: [], replacements: [], replacement_items: [], console_rooms: [], classes: [], platform_managers: [] }, { today: new Date().toISOString().slice(0, 10) }), { today: new Date() });
+    } catch (e) { /* the shell then starts with whatever it has, and the read below replaces it */ }
+    setTimeout(loaded, 12000);
+  }
+
   // the shell paints after the sign-in: wait for it, then draw the switch and restore the saved choice
   let tries = 0;
   const wait = setInterval(() => {
     if (document.getElementById('axShell')) {
       clearInterval(wait);
       paint();
-      if (window.AdminAccess && !window.AdminAccess.ok) return;                     // not approved yet: no data is read
-      if (read() === 'registre') setSource('registre', true);
-    } else if (++tries > 150) clearInterval(wait);
+      if (window.AdminAccess && !window.AdminAccess.ok) { loaded(); return; }       // not approved yet: no data is read
+      if (read() === 'registre') setSource('registre', true, true); else loaded();
+    } else if (++tries > 150) { clearInterval(wait); loaded(); }
   }, 100);
 })();
