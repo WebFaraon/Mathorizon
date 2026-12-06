@@ -333,7 +333,7 @@
       const me = window.BMAuth && window.BMAuth.user && window.BMAuth.user.id;
       body = `<ul class="pr-team">${list.map(p => `<li class="pr-adm${p.user_id === me ? ' is-me' : ''}">
         <span class="pr-adm__av" aria-hidden="true">${avatarInner(p.name, p.avatar_url)}</span>
-        <span class="pr-adm__t"><b>${esc(p.name)}</b><small>Administrator${p.since ? ' din ' + esc(sinceText(p.since)) : ''}</small></span>
+        <span class="pr-adm__t"><b>${esc(p.name)}</b><small>Administrator</small></span>
       </li>`).join('')}</ul>`;
     }
     return `<section class="pr-sect" aria-labelledby="prTmT"><h2 class="pr-h" id="prTmT">Administratorii platformei${list && list.length ? ` <span class="pr-count">${list.length}</span>` : ''}</h2>${body}</section>`;
