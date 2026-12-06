@@ -29,12 +29,12 @@
     const debt = D.students.filter(s => s.status === 'activ' && s.balance <= -1000);
     const can = id => !window.AdminAccess || window.AdminAccess.can(id);
     return [
-      { k: 'Conflicte în cabinete azi', v: conflicts.length, s: conflicts.length ? 'Același cabinet sau profesor de două ori' : 'Planul de azi e curat', href: '#repartizare?day=' + todayId(), warn: conflicts.length > 0, icon: 'alert' },
-      { k: 'Risc financiar', v: risk.length, s: 'Grupe active cu 2+ locuri libere', href: '#orar?quick=risc', icon: 'wallet' },
-      { k: 'Active incomplete', v: incomplete.length, s: 'Grupe active cu 1 loc liber', href: '#orar?quick=incomplete', icon: 'users' },
-      { k: 'Încep mâine', v: startTomorrow.length, s: 'Grupe care pornesc mâine', href: '#orar?quick=maine', icon: 'play' },
-      { k: 'Datorii peste 1 000 lei', v: debt.length, s: 'Elevi activi cu sold negativ mare', href: '#elevi?sold=mare&status=activ&sort=balance', icon: 'user-x' },
-      { k: 'Grupe în lucru', v: live.length, s: `din ${nf.format(D.groups.length)} grupe`, href: '#orar', icon: 'grid' }
+      { k: 'Conflicte în cabinete azi', v: conflicts.length, s: conflicts.length ? 'Același cabinet sau profesor de două ori' : 'Planul de azi e curat', href: '#repartizare?day=' + todayId(), warn: conflicts.length > 0, icon: 'conflicte' },
+      { k: 'Risc financiar', v: risk.length, s: 'Grupe active cu 2+ locuri libere', href: '#orar?quick=risc', icon: 'risc' },
+      { k: 'Active incomplete', v: incomplete.length, s: 'Grupe active cu 1 loc liber', href: '#orar?quick=incomplete', icon: 'incomplete' },
+      { k: 'Încep mâine', v: startTomorrow.length, s: 'Grupe care pornesc mâine', href: '#orar?quick=maine', icon: 'maine' },
+      { k: 'Datorii peste 100A000000A0lei', v: debt.length, s: 'Elevi activi cu sold negativ mare', href: '#elevi?sold=mare&status=activ&sort=balance', icon: 'datorii' },
+      { k: 'Grupe în lucru', v: live.length, s: `din ${nf.format(D.groups.length)} grupe`, href: '#orar', icon: 'grupe' }
     ].filter(a => can(a.href.replace('#', '').split('?')[0]));
   }
 
@@ -152,9 +152,8 @@
         <section aria-label="De rezolvat" class="ax-stats ah-att">
           ${att.map((a, i) => `
             <a class="ax-stat ah-att__item${a.warn ? ' is-warn' : ''}" href="${a.href}" data-arrive style="--i:${i};--pg:var(--ax-c-${esc(a.href.replace('#', '').split('?')[0])}, var(--ax-hi))">
-              <span class="ax-stat__k">${ico(a.icon, 16)} ${esc(a.k)}</span>
+              <span class="ah-att__top"><span class="ah-att__ico">${window.AdminUI.pic(a.icon, 64)}</span><span class="ax-stat__k">${esc(a.k)}</span></span>
               <span class="ax-stat__v">${nf.format(a.v)}</span>
-              <span class="ax-stat__s">${esc(a.s)}</span>
               <span class="ah-att__go">${ico('arrow-right', 18)}</span>
             </a>`).join('')}
         </section>

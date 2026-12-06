@@ -92,3 +92,24 @@ body.ax .ah-pl.is-boot .ah-pl__w { stroke-dasharray: 1; stroke-dashoffset: 1; an
 @media (min-width: 601px) and (max-width: 1500px) {
   body.ax .ah-att { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* "De rezolvat": an illustrated icon, the name and a big number (no small text under it) */
+body.ax.ax-brand .ah-att__item { gap: 10px; min-height: 168px; padding: 18px 18px 16px; }
+body.ax.ax-brand .ah-att__top { display: grid; gap: 10px; justify-items: start; padding-right: 30px; }
+body.ax.ax-brand .ah-att__ico { display: block; width: 64px; height: 64px; transition: transform 0.25s var(--ax-ease); }
+body.ax.ax-brand .ah-att__ico .ax-pic { display: block; width: 100%; height: 100%; }
+body.ax.ax-brand a.ah-att__item:hover .ah-att__ico { transform: translateY(-3px) rotate(-3deg); }
+body.ax.ax-brand .ah-att__item .ax-stat__k { padding-right: 0; font-size: 1rem; line-height: 1.25; font-weight: 800; color: var(--ax-ink); }
+body.ax.ax-brand .ah-att__item .ax-stat__v { margin-top: auto; font-size: clamp(2.3rem, 2rem + 1vw, 3rem); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+body.ax.ax-brand .ah-att__item.is-warn .ax-stat__k { color: var(--ax-yellow-ink); }
+@media (min-width: 601px) and (max-width: 1500px) {
+  body.ax.ax-brand .ah-att__top { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
+}
+@media (max-width: 600px) {
+  body.ax.ax-brand .ah-att__item { min-height: 150px; padding: 14px 14px 14px; }
+  body.ax.ax-brand .ah-att__ico { width: 48px; height: 48px; }
+  body.ax.ax-brand .ah-att__top { padding-right: 24px; }
+  body.ax.ax-brand .ah-att__item .ax-stat__k { font-size: 0.92rem; }
+  body.ax.ax-brand .ah-att__go { right: 12px; top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { body.ax.ax-brand a.ah-att__item:hover .ah-att__ico { transform: none; } }

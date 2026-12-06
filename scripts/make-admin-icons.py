@@ -142,6 +142,35 @@ I['teste'] = svg(
     sh('<circle cx="47" cy="45" r="13"/>', LIME, LIMEE) +
     '<path d="M41 45l4.5 4.5L53 40.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' + spark(8, 10, VL))
 
+# Acasa: the three tiles of "De rezolvat" that had no picture of their own (the other three use risc, incomplete and maine from Orar)
+import math
+def burst(cx, cy, ro, ri, n=8):
+    pts = []
+    for k in range(n * 2):
+        r = ro if k % 2 == 0 else ri
+        a = -math.pi / 2 + k * math.pi / n
+        pts.append('%.1f %.1f' % (cx + r * math.cos(a), cy + r * math.sin(a)))
+    return '<path d="M%sZ" stroke-linejoin="round" stroke-width="3"/>' % ' L'.join(pts)
+I['conflicte'] = svg(
+    sh('<rect x="4" y="14" width="34" height="30" rx="9"/>', V2, VE) + fill('<rect x="11" y="22" width="14" height="4" rx="2"/>', VL) + fill('<rect x="11" y="30" width="9" height="4" rx="2"/>', LAV) +
+    sh('<rect x="26" y="22" width="34" height="30" rx="9"/>', LIME, LIMEE) + fill('<rect x="40" y="30" width="14" height="4" rx="2"/>', '#fff') + fill('<rect x="45" y="38" width="9" height="4" rx="2"/>', '#fff') +
+    sh(burst(32, 32, 15.5, 10.5).replace('stroke-width="3"', 'stroke-width="3" stroke="%s"' % ORG), ORG, ORGE, 2) +
+    '<path d="M32 25.5v7.5" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>' + fill('<circle cx="32" cy="38.6" r="2.1"/>', '#fff') + spark(56, 8, VL))
+I['datorii'] = svg(
+    sh('<circle cx="24" cy="19" r="10"/>', GOLD, GOLDE) + sh('<path d="M3 56Q3 36 24 36Q45 36 45 56Z"/>', V2, VE) +
+    fill('<path d="M10 56Q10 44 24 44Q38 44 38 56Z"/>', V3) +
+    sh('<circle cx="45" cy="42" r="14"/>', GOLD, GOLDE) + fill('<circle cx="45" cy="42" r="9.5" fill-opacity="0"/>', GOLDE) +
+    '<circle cx="45" cy="42" r="9.6" fill="none" stroke="%s" stroke-width="2"/>' % GOLDE +
+    '<path d="M39.5 42h11" stroke="%s" stroke-width="4.2" stroke-linecap="round"/>' % ORGE +
+    st('M52 7V19', ORG, ORGE, 4.6, 2) + sh('<path d="M45 17L52 27L59 17Z" stroke-linejoin="round" stroke-width="2" stroke="%s"/>' % ORG, ORG, ORGE, 2) + spark(8, 8, VL))
+I['grupe'] = svg(
+    sh('<rect x="4" y="6" width="26" height="24" rx="8"/>', V2, VE) + sh('<rect x="34" y="6" width="26" height="24" rx="8"/>', LIME, LIMEE) +
+    sh('<rect x="4" y="34" width="26" height="24" rx="8"/>', GOLD, GOLDE) + sh('<rect x="34" y="34" width="26" height="24" rx="8"/>', WH, WHE) +
+    fill('<circle cx="17" cy="15" r="4.2"/>', '#fff') + fill('<path d="M9.5 26Q9.5 20.5 17 20.5Q24.5 20.5 24.5 26Z"/>', '#fff') +
+    fill('<circle cx="47" cy="15" r="4.2"/>', '#fff') + fill('<path d="M39.5 26Q39.5 20.5 47 20.5Q54.5 20.5 54.5 26Z"/>', '#fff') +
+    fill('<circle cx="17" cy="43" r="4.2"/>', V1) + fill('<path d="M9.5 54Q9.5 48.5 17 48.5Q24.5 48.5 24.5 54Z"/>', V1) +
+    fill('<circle cx="47" cy="43" r="4.2"/>', V2) + fill('<path d="M39.5 54Q39.5 48.5 47 48.5Q54.5 48.5 54.5 54Z"/>', V2) + spark(58, 4, VL, 0.9))
+
 os.makedirs(OUT, exist_ok=True)
 for k, v in I.items():
     open(os.path.join(OUT, k + '.svg'), 'w', encoding='utf-8').write(v)
