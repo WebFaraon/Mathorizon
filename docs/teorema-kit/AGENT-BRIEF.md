@@ -38,7 +38,7 @@ If the owner does not answer, take the defaults, state them, and continue.
 ## 2. Setup (do this first)
 
 1. Create `css/teorema-kit.css` with EXACTLY the stylesheet of section 10.
-2. Create `js/teorema-kit.js` with EXACTLY the script of section 11.
+2. Create `js/teorema-kit.js` with EXACTLY the script of section 11. **In a React app (or any component framework) do NOT load it**: it manipulates the DOM directly and would fight the framework. Port its behavior into components and hooks as described in section 2b, keeping the same class names and the same behavior. Keep the file only as the behavioral reference.
 3. Every HTML page starts like this (the inline theme script MUST come before the CSS so there is no flash):
 
 ```html
@@ -63,8 +63,31 @@ If the owner does not answer, take the defaults, state them, and continue.
 </html>
 ```
 
-4. Frameworks: if the new app is React/Vue/etc., keep the same CSS file and class names; do not rewrite the look in a UI library (no Tailwind/MUI/shadcn styling on top). Components are thin wrappers that output these classes. The theme attribute stays on `<html>`.
+4. Frameworks: the look lives in `css/teorema-kit.css` and its class names. Do not rewrite the look in a UI library (no Tailwind, MUI, shadcn, styled-components or CSS-in-JS on top). Components are thin wrappers that output these classes. The theme attribute stays on `<html>`. For React see section 2b.
 5. Brand colors: to change the brand violet, change ONLY `--pm-violet`, `--pm-band`, `--pm-key-ink`, `--pm-violet-edge`, `--k-blue`, `--k-blue-edge` (light and the `[data-theme="dark"]` block) and keep contrast. Do not touch the rest of the token structure.
+
+---
+
+## 2b. React stack (when the owner asks for React, this is mandatory)
+
+Use **React with TypeScript, built with Vite**, plain function components and hooks. Keep the kit's CSS as the single source of the look; React only produces markup with the kit's class names and owns the behavior.
+
+1. **CSS:** copy `css/teorema-kit.css` verbatim to `src/styles/teorema-kit.css`, import it ONCE in `src/main.tsx`, then import the app's own `src/styles/app.css` after it. No CSS-in-JS, no Tailwind, no component library. In `index.html` keep the inline theme script, the font links and `<body class="tk">`, exactly as in section 2.
+2. **Port the behavior of `js/teorema-kit.js` into `src/components/tk/`**, same class names, same behavior, no `data-tk-*` handlers:
+   - `ThemeProvider` and `useTheme()`: read and write `localStorage tk_theme`, set `data-theme` on `document.documentElement`, expose `toggle`.
+   - `ToastProvider` and `useToast()`: `toast(text, 'ok' | 'err' | 'info')`, a `.tk-toasts` container rendered by the provider, `.tk-toast` items with the icon chip, auto-dismiss about 3.2s, text rendered as a text child (never `dangerouslySetInnerHTML`).
+   - `Dialog` component: renders `.tk-overlay.is-open > .tk-dialog` through a portal into `document.fullscreenElement ?? document.body`, locks body scroll, closes on Esc and on backdrop click, traps focus, restores focus to the opener, `role="dialog" aria-modal aria-labelledby`. The close button is `.tk-x`.
+   - `Nav` component: `.tk-nav` with `NavLink`s from React Router (`.tk-nav__a`, `.is-on` from the active route, `aria-current="page"`), and the `.tk-nav__ind` indicator driven by CSS variables `--n` (number of tabs) and `--i` (active index) set via `style`, class `go` added after the first change so the first paint does not animate.
+   - `Key`, `Card`, `Pill`, `Field`, `Switch`, `Tabs`, `Xp` components are optional thin wrappers; if you skip a wrapper, write the class names directly. Never put inline styles that duplicate kit rules.
+   - `useReveal()` hook: IntersectionObserver that adds `.is-in` to elements with `data-reveal` (disabled under `prefers-reduced-motion`).
+   - `OneOf` / segmented groups (day keys, tabs) are controlled components: state decides `.is-on` and `aria-pressed`.
+3. **Entrance animations (`.tk-in`) must run once, on first mount only.** Do not put them on elements that re-mount on every render or on tab switches (use stable `key`s, keep the shell mounted, swap only the content). Never replay the header, nav or tab bar when the route changes.
+4. **Routing:** React Router; one persistent layout component renders `Nav` and `<main className="tk-main">` and only the page inside changes. Give each screen a route (deep links work, reload keeps the screen).
+5. **State and data:** keep server state in a query library (TanStack Query) and small UI state in hooks. Loading and empty states use the kit's `.tk-load` and `.tk-empty`, never a spinner library.
+6. **Heavy imperative widgets (maps, charts, canvases):** create them inside `useEffect` with a ref, always clean up on unmount, create the instance ONCE (guard against React StrictMode running effects twice in development), and never re-create them because React state changed. Push updates into them through their own API, and keep their state out of React render when it changes many times per second.
+7. **Accessibility:** buttons are `<button>`, links are `<a>`/`NavLink`, every icon-only control has an `aria-label`, focus ring comes from the kit (do not remove `outline`).
+8. **Structure:** `src/components/tk/` (the ported kit pieces), `src/components/` (app components), `src/pages/`, `src/lib/`, `src/styles/`. Use TypeScript strict mode; run `tsc --noEmit` and the linter before every report.
+9. **Verification is the same as section 13:** build and run the app (`vite`), look at it in a browser at 1440, 1024, 390 and 320 px in light and dark, press every key.
 
 ---
 
