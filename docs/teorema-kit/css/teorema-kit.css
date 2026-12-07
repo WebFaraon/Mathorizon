@@ -63,7 +63,7 @@
   --tk-gold: #FFD23F;    --tk-gold-edge: #C99600;
 
   /* tasta oprita: pastreaza volumul, doar mai stinsa */
-  --tk-off-face: #ECEAF1; --tk-off-edge: #CFCBDA; --tk-off-ink: #8F89A0;
+  --tk-off-face: #ECEAF1; --tk-off-edge: #CFCBDA; --tk-off-ink: #655F7E;
 
   /* forma */
   --tk-r-field: 12px;   /* campuri, taste mici */
@@ -114,7 +114,7 @@
   --tk-warn-bg: #4A3512; --tk-warn-ink: #FFD58A;
   --tk-info-bg: #33264D; --tk-info-ink: #CDBFF0;
 
-  --tk-off-face: #2A2140; --tk-off-edge: #120C1E; --tk-off-ink: #7C7195;
+  --tk-off-face: #2A2140; --tk-off-edge: #120C1E; --tk-off-ink: #9C91B8;
 }
 
 /* ---------- 2. Baza ---------- */
@@ -269,7 +269,7 @@ body.tk {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .tk-textarea { min-height: 110px; padding: 12px 14px; resize: vertical; line-height: 1.5; }
-.tk-input::placeholder, .tk-textarea::placeholder { color: color-mix(in srgb, var(--pm-ink-2) 70%, transparent); font-weight: 500; }
+.tk-input::placeholder, .tk-textarea::placeholder { color: color-mix(in srgb, var(--pm-ink-2) 88%, transparent); font-weight: 500; }
 .tk-input:focus, .tk-select:focus, .tk-textarea:focus { outline: none; border-color: var(--pm-violet); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pm-violet) 20%, transparent); }
 .tk-input.is-bad { border-color: var(--k-red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-red) 16%, transparent); }
 .tk-select { appearance: none; padding-right: 40px; cursor: pointer;
@@ -298,8 +298,9 @@ body.tk {
   box-shadow: inset 0 3px 4px rgba(30, 22, 49, 0.22), 0 2px 0 rgba(255, 255, 255, 0.7); }
 [data-theme="dark"] .tk-xp__track { box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.5), 0 2px 0 rgba(255, 255, 255, 0.06); }
 .tk-xp__fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--xp, 0%); border-radius: 999px; transition: width 0.6s ease;
-  background: linear-gradient(180deg, #B6E83A 0%, #8FC90A 55%, #7BB403 100%);
-  box-shadow: inset 0 -4px 0 rgba(60, 100, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+  /* jos o fasie mai inchisa de 4px (volumul), sus o linie de lumina */
+  background: linear-gradient(0deg, rgba(60, 100, 0, 0.55) 0 4px, transparent 4px), linear-gradient(180deg, #B6E83A 0%, #8FC90A 55%, #7BB403 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55); }
 .tk-xp__fill::after { content: ''; position: absolute; left: 8px; right: 8px; top: 3px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
 .tk-coin { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--pm-violet); color: #fff;
   font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; border: 3px solid var(--tk-gold); box-shadow: 0 3px 0 var(--tk-gold-edge), inset 0 2px 0 rgba(255, 255, 255, 0.25); }
@@ -390,7 +391,7 @@ body.tk {
 :root { --tk-gap: 14px; --tk-side-w: 84px; --tk-bar-h: 70px; --tk-side-off: calc(var(--tk-side-w) + var(--tk-gap) * 2); }
 @media (min-width: 1180px) { :root { --tk-side-w: 256px; } }
 .tk-nav { --n: 7; }
-.tk-nav__brand { display: grid; place-items: center; height: 56px; border-radius: 14px; background: var(--pm-band); border-bottom: 3px solid var(--pm-violet-edge); color: #fff; font-weight: 800; letter-spacing: -0.02em; }
+.tk-nav__brand { display: grid; place-items: center; height: 56px; border-radius: 14px; background: var(--pm-band); box-shadow: 0 3px 0 0 var(--pm-violet-edge); color: #fff; font-weight: 800; letter-spacing: -0.02em; }
 .tk-nav__brand img { height: 26px; width: auto; display: block; }
 .tk-nav__brand .tk-nav__mark { display: none; height: 34px; }   /* doar bufnita: panoul ingust */
 .tk-nav__a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 14px; color: var(--pm-ink); font-weight: 800; font-size: 0.98rem; text-decoration: none;
