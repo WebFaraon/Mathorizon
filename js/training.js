@@ -572,6 +572,8 @@
     next.hidden = n === 0 || n === WZ_LAST;
     start.hidden = n !== WZ_LAST;
     if (hint) hint.hidden = n === 0 || n === WZ_LAST;
+    const nav = wzEl('wzNav');
+    if (nav) nav.hidden = n === 0;   // the first step has no footer keys: without this an empty bar covered the grid on a phone
     const subs = effectiveSubcats().length;
     next.disabled = n === 1 && subs === 0;
     const picked = wzEl('wzPicked');

@@ -93,6 +93,7 @@
   }
 
   /* ---- Header ---- */
+  const PROG_LABEL = 'Progresul tău';
   function renderHeader() {
     const cat  = currentCategory;
     const prog = BM.Storage.getProgressForCategory(cat.id, BM.EXERCISES);
@@ -113,33 +114,26 @@
             <div class="ch__line"><h1 class="ch__name">${BM.esc(cat.name)}</h1></div>
             <p class="ch__desc">${BM.esc(cat.description)}</p>
           </div>
-          <div class="ch-lcd ch-lcd--boot" id="chLcd" aria-live="polite">
-            <div class="ch-lcd__ann" aria-hidden="true">
-              <span class="ch-lcd__a ch-lcd__a--on">CAP</span>
-              <span class="ch-lcd__a" id="chAnnTip">TIP</span>
-              <span class="ch-lcd__spacer"></span>
-              ${RARITIES.map(r => `<span class="ch-lcd__a" data-ann="${r}">${BM.rarityLabel[r][0]}</span>`).join('')}
+          <div class="ch-prog" id="chProg">
+            <img class="ch-prog__ico" src="assets/images/tabs/exercitii.svg" alt="" width="58" height="58">
+            <div class="ch-prog__main">
+              <div class="ch-prog__top">
+                <span class="ch-prog__lbl" id="chProgLabel">${PROG_LABEL}</span>
+                <span class="ch-prog__n"><b id="hdr-solved">${prog.solved}</b> din <span id="hdr-total">${prog.total}</span> rezolvate</span>
+              </div>
+              <div class="ch-prog__bar">
+                <span class="ch-prog__track"><i id="chProgFill" style="width:${prog.percent}%"${prog.percent ? '' : ' data-zero'}></i></span>
+                <span class="ch-prog__pct" id="hdr-pct">${prog.percent}%</span>
+              </div>
             </div>
-            <p class="ch-lcd__input"><span id="chLcdLabel">${BM.esc(cat.name)}</span><span class="ch-lcd__cursor" aria-hidden="true"></span></p>
-            <div class="ch-lcd__rar" id="chLcdRar"></div>
-            <div class="ch-lcd__result" id="chLcdResult">
-              <span class="ch-lcd__pct" id="hdr-pct">${prog.percent}%</span>
-              <span class="ch-lcd__val" id="hdr-solved">${prog.solved}</span>
-              <span class="ch-lcd__tot">/<span id="hdr-total">${prog.total}</span></span>
-              <span class="ch-lcd__unit">rezolvate</span>
-            </div>
+            <div class="ch-prog__rar" id="chProgRar"></div>
           </div>
         </div>
       </div>
     `;
-
-    // Power-on segment test, once per page load (see .ch-lcd--boot).
-    const lcd = document.getElementById('chLcd');
-    const bootMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 560;
-    setTimeout(() => lcd && lcd.classList.remove('ch-lcd--boot'), bootMs);
   }
 
-  /* ---- Header LCD ----
+  /* ---- Header progress ----
      Reads out one scope: the whole chapter, the open subcategory, or the
      subcategory deck under the pointer. Rarity breakdown per scope from
      BM.RARITY_BY_DIFF (Comun/Rar/Epic/Legendar). */
@@ -156,16 +150,15 @@
     return out;
   }
 
-  function defaultLcdScope() {
+  function defaultScope() {
     const sub = currentSubcat ? BM.getSubcategoryById(currentCategory.id, currentSubcat) : null;
     return {
-      label: sub ? sub.name : currentCategory.name,
-      isSub: Boolean(sub),
+      label: PROG_LABEL,   // the name of the page is already the title above
       exs: sub ? allExercises.filter(e => e.subcategoryId === sub.id) : allExercises
     };
   }
 
-  function lcdShow(scope) {
+  function progShow(scope) {
     const solvedMap = BM.Storage.getSolved();
     const total  = scope.exs.length;
     const solved = scope.exs.filter(e => solvedMap[e.id]).length;
@@ -173,31 +166,20 @@
     const rar    = rarityBreakdown(scope.exs, solvedMap);
 
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    set('chLcdLabel', scope.label);
+    set('chProgLabel', scope.label);
     set('hdr-pct', pct + '%');
     set('hdr-solved', solved);
     set('hdr-total', total);
 
-    const tip = document.getElementById('chAnnTip');
-    if (tip) tip.classList.toggle('ch-lcd__a--on', scope.isSub);
-    document.querySelectorAll('#chLcd [data-ann]').forEach(el => {
-      el.classList.toggle('ch-lcd__a--on', rar[el.dataset.ann].total > 0);
-    });
+    const fill = document.getElementById('chProgFill');
+    if (fill) { fill.style.width = pct + '%'; fill.toggleAttribute('data-zero', pct === 0); }
 
-    const rarEl = document.getElementById('chLcdRar');
+    const rarEl = document.getElementById('chProgRar');
     if (rarEl) {
       rarEl.innerHTML = RARITIES
         .filter(r => rar[r].total > 0)
-        .map(r => `<span class="ch-lcd__rar-item"><b>${BM.rarityLabel[r]}</b> ${rar[r].solved}/${rar[r].total}</span>`)
+        .map(r => `<span class="ch-prog__r ch-prog__r--${r}"><i aria-hidden="true"></i>${BM.rarityLabel[r]} <b>${rar[r].solved}/${rar[r].total}</b></span>`)
         .join('');
-    }
-
-    // An LCD refreshes, it doesn't tween: restart the strobe on the figures.
-    const result = document.getElementById('chLcdResult');
-    if (result) {
-      result.classList.remove('ch-lcd--refresh');
-      void result.offsetWidth;
-      result.classList.add('ch-lcd--refresh');
     }
   }
 
@@ -264,8 +246,8 @@
   /* Each subcategory is a deck of exercise cards: a key-face on top of a
      stack whose visible edges are its rarities (Comun/Rar/Epic/Legendar,
      only the ones it has), plus a strip showing how much of each rarity is
-     solved. Hovering a deck fans the stack and reads it out on the header
-     LCD. The face is a real link (middle-click / new tab work); a plain
+     solved. Hovering a deck fans the stack and reads it out in the header's
+     progress block. The face is a real link (middle-click / new tab work); a plain
      click switches views in place, like before. */
   function renderSubcatCards() {
     const cat    = currentCategory;
@@ -320,11 +302,11 @@
 
     grid.querySelectorAll('.deck:not(.deck--soon)').forEach(deck => {
       const sub = BM.getSubcategoryById(cat.id, deck.dataset.sub);
-      const scope = { label: sub.name, isSub: true, exs: allExercises.filter(e => e.subcategoryId === sub.id) };
-      deck.addEventListener('mouseenter', () => lcdShow(scope));
-      deck.querySelector('.deck__face').addEventListener('focus', () => lcdShow(scope));
+      const scope = { label: sub.name, exs: allExercises.filter(e => e.subcategoryId === sub.id) };
+      deck.addEventListener('mouseenter', () => progShow(scope));
+      deck.querySelector('.deck__face').addEventListener('focus', () => progShow(scope));
     });
-    grid.onmouseleave = () => lcdShow(defaultLcdScope());
+    grid.onmouseleave = () => progShow(defaultScope());
   }
 
   // Plain click: switch views in place. Modified clicks (new tab/window)
@@ -740,7 +722,7 @@
               </div>
             </div>
             <div class="rarity-card__title">${BM.esc(ex.title)}</div>
-            <div class="rarity-card__source">${BM.esc(ex.source)}</div>
+            <div class="rarity-card__source">${sourceText(ex)}</div>
             ${previewBox}
           </div>
         </div>`;
@@ -867,6 +849,19 @@
     });
   }
 
+  /* "BAC — Algebră" in the data reads "BAC, Algebră" on the page */
+  const sourceText = ex => BM.esc(String(ex.source || '').replace(/\s+—\s+/g, ', '));
+  /* The points as words on one line ("5 puncte"); an estimated value keeps its note in the tooltip and says "circa". */
+  function modalPoints(ex) {
+    const n = Number(ex.puncteTotal);
+    if (!n) return '';
+    const txt = (ex.puncteEstimat ? 'circa ' : '') + n + (n === 1 ? ' punct' : (n % 100 === 0 || n % 100 >= 20) ? ' de puncte' : ' puncte');
+    return `<span class="points-badge"${ex.puncteEstimat ? ' title="Punctaj estimat de AI, neconfirmat oficial"' : ''}>${txt}</span>`;
+  }
+  const baremBtnHTML = open => open
+    ? '<img src="assets/images/class/ochi-inchis.svg" alt="" width="28" height="28"> Ascunde baremul'
+    : '<img src="assets/images/class/vezi-profil.svg" alt="" width="28" height="28"> Arată baremul';
+
   function buildRarityModalBody(ex) {
     const cat   = currentCategory;
     const sub   = BM.getSubcategoryById(cat.id, ex.subcategoryId);
@@ -884,9 +879,9 @@
 
     return `
       <div class="rarity-modal__meta">
-        ${BM.pointsBadge(ex.puncteTotal, ex.puncteEstimat)}
+        ${modalPoints(ex)}
         <span class="type-badge">${BM.esc(sub?.name || ex.subcategoryId)}</span>
-        <span class="source-text">${BM.esc(ex.source)}</span>
+        ${ex.source ? `<span class="source-text">${sourceText(ex)}</span>` : ''}
       </div>
       <h3 class="rarity-modal__title">${BM.esc(ex.title)}</h3>
       <div class="rarity-modal__statement math-content">${BM.trustedNl2br(ex.statement)}</div>
@@ -894,10 +889,10 @@
       ${barem.length ? `
       <div class="rarity-modal__barem-head">
         <span class="rarity-modal__barem-title">Barem</span>
-        <button type="button" class="rarity-modal__barem-btn" id="rarityBaremToggle">${icon('eye', { size: 16 })} Arată baremul</button>
+        <button type="button" class="rarity-modal__barem-btn" id="rarityBaremToggle">${baremBtnHTML(false)}</button>
       </div>
       <div class="rarity-modal__barem-gate" id="rarityBaremGate">
-        <span class="rarity-modal__barem-gate-icon">${icon('lock', { size: 15 })}</span>
+        <span class="rarity-modal__barem-gate-icon"><img src="assets/images/path/lacat.svg" alt="" width="48" height="48"></span>
         <p class="rarity-modal__barem-gate-text">Rezolvă exercițiul, apoi verifică-ți rezolvarea.</p>
       </div>
       <div class="rarity-modal__barem-content" id="rarityBaremContent" hidden>
@@ -910,12 +905,12 @@
     return `
       <div class="classes-modal rarity-modal" id="rarityModal" data-rarity="${rarity}">
         <div class="classes-modal__backdrop"></div>
-        <button class="rarity-modal__nav rarity-modal__nav--prev" id="rarityModalPrev" aria-label="Exercițiul anterior" ${hasPrev ? '' : 'hidden'}>‹</button>
-        <button class="rarity-modal__nav rarity-modal__nav--next" id="rarityModalNext" aria-label="Exercițiul următor" ${hasNext ? '' : 'hidden'}>›</button>
+        <button class="rarity-modal__nav rarity-modal__nav--prev" id="rarityModalPrev" aria-label="Exercițiul anterior" ${hasPrev ? '' : 'hidden'}>${icon('chevron-left', { size: 20 })}</button>
+        <button class="rarity-modal__nav rarity-modal__nav--next" id="rarityModalNext" aria-label="Exercițiul următor" ${hasNext ? '' : 'hidden'}>${icon('chevron-right', { size: 20 })}</button>
         <div class="classes-modal__dialog rarity-modal__dialog">
           <div class="rarity-modal__head">
             <span class="rarity-badge">${rarityPips(rarity)}${BM.rarityLabel[rarity]}</span>
-            <button class="icon-btn" id="rarityModalClose">${icon('x', { size: 20 })}</button>
+            <button class="icon-btn" id="rarityModalClose" title="Închide" aria-label="Închide">${icon('x', { size: 20 })}</button>
           </div>
           <div class="rarity-modal__body">${buildRarityModalBody(ex)}</div>
         </div>
@@ -978,9 +973,7 @@
       const reveal = content.hidden; // currently hidden → this click reveals it
       content.hidden = !reveal;
       gate.hidden = reveal;
-      btn.innerHTML = reveal
-        ? `${icon('eye-off', { size: 16 })} Ascunde baremul`
-        : `${icon('eye', { size: 16 })} Arată baremul`;
+      btn.innerHTML = baremBtnHTML(reveal);
       // An explanation that was left open is sized against the width it had
       // when it opened; refit now that the content is on screen again.
       if (reveal) BM.fitDisplayMath(content);
@@ -1004,7 +997,7 @@
       const newEx = navList[navIdx];
       const newRarity = RARITY_BY_DIFF[newEx.difficulty] || 'comun';
       modal.dataset.rarity = newRarity;
-      modal.querySelector('.rarity-badge').textContent = newRarity;
+      modal.querySelector('.rarity-badge').innerHTML = rarityPips(newRarity) + BM.rarityLabel[newRarity];
       prevBtn.hidden = navIdx <= 0;
       nextBtn.hidden = navIdx >= navList.length - 1;
 
@@ -1186,7 +1179,7 @@
                 ${BM.pointsBadge(ex.puncteTotal, ex.puncteEstimat)}
                 <span class="type-badge">${BM.esc(sub?.name || ex.subcategoryId)}</span>
                 ${ex._custom ? `<span class="type-badge type-badge--custom" title="Adăugat din panoul admin">${icon('sparkles', { size: 16 })} Adăugat</span>` : ''}
-                <span class="source-text">${BM.esc(ex.source)}</span>
+                <span class="source-text">${sourceText(ex)}</span>
               </div>
               <div class="ex-card__title">${BM.esc(ex.title)}</div>
               ${mathPrev ? `<div class="ex-card__math-preview math-content math-pending">${mathPrev}</div>` : ''}
@@ -1356,7 +1349,7 @@
 
   /* ---- Refresh header progress (categorie sau subcategorie) ---- */
   function refreshHeader() {
-    lcdShow(defaultLcdScope());
+    progShow(defaultScope());
   }
 
   /* ---- Random set ---- */

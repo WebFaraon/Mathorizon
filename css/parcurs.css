@@ -49,8 +49,12 @@
 /* drumul */
 .path { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 0 22px; }
 .nw { position: relative; height: 96px; width: 96px; display: flex; align-items: center; justify-content: center; transform: translateX(calc(var(--dx) * var(--k, 1px))); --k: 1px; }
-.nw:has(.pp-pop) { z-index: 8; }
 .nw[data-state="cur"] { margin-top: 32px; z-index: 4; }
+/* the open info panel hangs over the header of the NEXT section, but the header of its own section (stuck at the top) stays above it */
+.nw:has(.pp-pop) { z-index: 5; }
+.pp-sec:has(.pp-pop) ~ .pp-sec .unit { z-index: 3; }
+/* another circle's panel is open: the ÎNCEPE tag would stick out from behind it */
+.pp-root:has(.pp-pop) .go-tag { visibility: hidden; }
 .nd { position: relative; width: 96px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
 .nd { --rim-on: #7BB403; --rim-on-e: #4C7A00; --rim-off: var(--pm-line-2); --rim-off-e: var(--pm-edge); }
 /* ring flush with the edge of the violet face, a puck of its own: top face + side below (center = face center) */
@@ -106,7 +110,7 @@
 @keyframes pp-unlock { 0% { transform: scale(0.7); filter: grayscale(1); } 60% { transform: scale(1.12); } 100% { transform: none; } }
 
 /* popup */
-.pp-pop { scroll-margin-bottom: calc(var(--cap-tabbar-h, 0px) + 20px); position: absolute; left: 50%; top: calc(100% + 18px); width: 330px; max-width: calc(100vw - 24px); z-index: 20; padding: 16px 18px 18px; border: 2px solid var(--pm-line); border-bottom-width: 5px; border-radius: 20px; background: var(--pm-face); color: var(--pm-ink); text-align: left; transform: translateX(calc(-50% + var(--sx, 0px))) translateY(-6px); opacity: 0; transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); cursor: default; }
+.pp-pop { scroll-margin-bottom: calc(var(--cap-tabbar-h, 0px) + 20px); position: absolute; left: 50%; top: calc(100% + 18px); width: 330px; max-width: calc(100vw - 48px); z-index: 20; padding: 16px 18px 18px; border: 2px solid var(--pm-line); border-bottom-width: 5px; border-radius: 20px; background: var(--pm-face); color: var(--pm-ink); text-align: left; transform: translateX(calc(-50% + var(--sx, 0px))) translateY(-6px); opacity: 0; transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); cursor: default; }
 .pp-pop.on { opacity: 1; transform: translateX(calc(-50% + var(--sx, 0px))); }
 .pp-pop::before { content: ""; position: absolute; left: calc(50% - var(--sx, 0px)); top: -10px; width: 16px; height: 16px; margin-left: -8px; background: var(--pm-face); border-left: 2px solid var(--pm-line); border-top: 2px solid var(--pm-line); transform: rotate(45deg); }
 .pp-pop small { font-size: 11px; letter-spacing: 0.12em; font-weight: 800; color: var(--pm-ink-2); }

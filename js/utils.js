@@ -158,7 +158,7 @@ BM.rarityBadge = function(difficulty) {
 BM.pointsBadge = function(puncteTotal, puncteEstimat) {
   if (!puncteTotal) return '';
   if (puncteEstimat) {
-    return `<span class="points-badge points-badge--estimat" title="Punctaj estimat de AI pe baza complexității — neconfirmat oficial">${puncteTotal}p ?</span>`;
+    return `<span class="points-badge points-badge--estimat" title="Punctaj estimat de AI, neconfirmat oficial">circa ${puncteTotal}p</span>`;
   }
   return `<span class="points-badge">${puncteTotal}p</span>`;
 };

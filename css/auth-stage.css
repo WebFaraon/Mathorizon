@@ -154,7 +154,10 @@ html body.pm.ap .ap-title__l2 { padding-bottom: 0.24em; }
 @media (max-width: 899px) {
   html body.pm.ap .ap-side { padding: 12px 16px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   html body.pm.ap .ap-side__body, html body.pm.ap .ap-fl { display: none; }
-  html body.pm.ap .ap-main { padding-top: 56px; }
+  /* the bar stays on screen while the page scrolls: it must be ABOVE the panel and the owl that perches on it (the owl slid over its keys) */
+  html body.pm.ap .ap-side { z-index: 20; }
+  html body.pm.ap .ap-main { padding-top: 24px; }
+  html body.pm.ap .ap-panel > .owl--perch { --ow: 92px; margin-bottom: -14px; }
 }
 @media (max-width: 520px) {
   html body.pm.ap .ap-roles { grid-template-columns: repeat(3, 1fr); gap: 8px; }

@@ -7995,7 +7995,7 @@
             : `<span class="wb-fs-title" id="wbTitleLabel">${BM.esc(session.title)}</span>`}
         </div>
         <div class="wb-fs-header__right">
-          ${viewOnly ? `<span class="wb-fs-viewtag">${icon('eye', { size: 16 })} Doar vizualizare${session.started_at ? '<span class="wb-fs-viewtag__d"> · ' + BM.esc(formatTablaDateTime(session.started_at)) + '</span>' : ''}</span>` : ''}
+          ${viewOnly ? `<span class="wb-fs-viewtag" title="Doar vizualizare"><img src="assets/images/class/vezi-profil.svg" alt="" width="24" height="24"><span class="wb-fs-viewtag__t">Doar vizualizare${session.started_at ? '<span class="wb-fs-viewtag__d"> · ' + BM.esc(formatTablaDateTime(session.started_at)) + '</span>' : ''}</span></span>` : ''}
           <div class="wb-roster-strip" id="wbRosterStrip"${viewOnly ? ' hidden' : ''}>
             <button type="button" class="wb-roster-btn" id="wbRosterBtn" title="Participanți" aria-haspopup="true"><img class="wb-roster-ico" src="assets/images/admin/elevi.svg" alt=""><span class="wb-roster-btn__n" id="wbRosterCount">…</span></button>
           </div>

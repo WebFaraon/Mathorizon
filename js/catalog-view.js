@@ -404,7 +404,7 @@
      ============================================================ */
   function dlgHost() { return document.fullscreenElement || document.body; }
   function closeDlg() { document.querySelectorAll('.cv-ov').forEach(o => { o.classList.add('is-out'); setTimeout(() => o.remove(), 160); }); document.removeEventListener('keydown', escKey, true); }
-  function escKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeDlg(); } }
+  function escKey(e) { if (e.key === 'Escape' && !document.querySelector('.cv-ov .cv-dd.is-open')) { e.stopPropagation(); closeDlg(); } }
   function showDlg(html, onMount) {
     closeDlg();
     const ov = document.createElement('div');
@@ -538,6 +538,55 @@
     ta.remove();
   }
 
+  /* The student picker of the report: our own list (the phone's native one looked foreign here).
+     A button and a listbox; arrows, Home, End, Enter, Escape and Tab work like in a native select. */
+  const pickFace = (r, i) => `<span class="cv-av cv-av--sm cv-av--${AV_TONES[i % 4]}">${esc(initials(r.name))}</span><span class="cv-dd__n">${esc(r.name)}${r.loose ? '<small>cont nelegat de registru</small>' : ''}</span>`;
+  function pickHTML(id, labId, list, cur) {
+    const at = list.indexOf(cur);
+    return `<div class="cv-dd">
+      <button type="button" class="cv-dd__btn" id="${id}" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}List" aria-labelledby="${labId} ${id}"><span class="cv-dd__v">${pickFace(cur, at)}</span><i class="cv-dd__ar" aria-hidden="true"></i></button>
+      <ul class="cv-dd__list" id="${id}List" role="listbox" aria-labelledby="${labId}" hidden>${list.map((r, i) => `<li class="cv-dd__o" id="${id}O${i}" role="option" data-i="${i}" aria-selected="${r === cur}">${pickFace(r, i)}</li>`).join('')}</ul>
+    </div>`;
+  }
+  function bindPick(dd, list, onPick) {
+    const btn = dd.querySelector('.cv-dd__btn'), ul = dd.querySelector('.cv-dd__list'), opts = [...ul.children];
+    let at = Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true')), hot = at;
+    const isOpen = () => dd.classList.contains('is-open');
+    const mark = i => {
+      hot = Math.max(0, Math.min(opts.length - 1, i));
+      opts.forEach((o, k) => o.classList.toggle('is-hot', k === hot));
+      btn.setAttribute('aria-activedescendant', opts[hot].id);
+      const o = opts[hot];
+      if (o.offsetTop < ul.scrollTop) ul.scrollTop = o.offsetTop - 6;
+      else if (o.offsetTop + o.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = o.offsetTop + o.offsetHeight - ul.clientHeight + 6;
+    };
+    const outside = e => { if (!dd.isConnected || !dd.contains(e.target)) close(); };
+    const open = () => { ul.hidden = false; dd.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); mark(at); document.addEventListener('pointerdown', outside, true); };
+    function close() { ul.hidden = true; dd.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); btn.removeAttribute('aria-activedescendant'); document.removeEventListener('pointerdown', outside, true); }
+    const pick = i => {
+      const changed = i !== at;
+      at = i;
+      opts.forEach((o, k) => o.setAttribute('aria-selected', k === at));
+      dd.querySelector('.cv-dd__v').innerHTML = pickFace(list[at], at);
+      close();
+      if (changed) onPick(list[at]);
+    };
+    btn.addEventListener('click', () => (isOpen() ? close() : open()));
+    ul.addEventListener('click', e => { const o = e.target.closest('.cv-dd__o'); if (o) { pick(+o.dataset.i); btn.focus(); } });
+    ul.addEventListener('pointermove', e => { const o = e.target.closest('.cv-dd__o'); if (o && e.pointerType === 'mouse' && +o.dataset.i !== hot) mark(+o.dataset.i); });
+    btn.addEventListener('keydown', e => {
+      const k = e.key;
+      if (!isOpen()) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); open(); } return; }
+      if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (k === 'Tab') close();
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); pick(hot); }
+      else if (k === 'ArrowDown') { e.preventDefault(); mark(hot + 1); }
+      else if (k === 'ArrowUp') { e.preventDefault(); mark(hot - 1); }
+      else if (k === 'Home') { e.preventDefault(); mark(0); }
+      else if (k === 'End') { e.preventDefault(); mark(opts.length - 1); }
+    });
+  }
+
   function openReport(ctx, rows, key) {
     const list = rows.filter(r => r.enrolled).sort((a, b) => a.name.localeCompare(b.name, 'ro'));
     if (!list.length) return;
@@ -547,8 +596,8 @@
         <div class="cv-dlg__t"><h3>Raport pentru un elev</h3><p class="cv-dlg__p">Alegi elevul și cui îi scrii. Textul se poate edita înainte să-l copiezi sau să-l descarci.</p></div>
         <button type="button" class="icon-btn cd-x" data-cv-close aria-label="Închide">${ctx.h.icon('x', { size: 22 })}</button></div>
       <div class="cv-dlg__body">
-        <label class="cv-lab" for="cvRepStudent">Elev</label>
-        <div class="cv-sel"><select id="cvRepStudent">${list.map(r => `<option value="${esc(r.key)}"${r.key === cur.key ? ' selected' : ''}>${esc(r.name)}${r.loose ? ' (cont nelegat de registru)' : ''}</option>`).join('')}</select></div>
+        <div class="cv-lab" id="cvRepStudentLab">Elev</div>
+        ${pickHTML('cvRepStudent', 'cvRepStudentLab', list, cur)}
         <div class="cv-lab">Pentru</div>
         <div class="cv-aud" role="group"><button type="button" class="cv-audk is-on" data-aud="parinte">Părinte</button><button type="button" class="cv-audk" data-aud="manager">Manager</button></div>
         <label class="cv-lab" for="cvRepText">Text</label>
@@ -559,11 +608,11 @@
       <div class="cv-dlg__foot"><button type="button" class="cv-key" data-cv-pdf>${ico(ctx, 'tip-pdf', 22)}<span>Descarcă PDF</span></button><button type="button" class="cv-key cv-key--go" data-cv-copy><span>Copiază textul</span></button></div>
     </div>`;
     showDlg(html, ov => {
-      const ta = ov.querySelector('#cvRepText'), sel = ov.querySelector('#cvRepStudent'), note = ov.querySelector('#cvRepNote');
+      const ta = ov.querySelector('#cvRepText'), note = ov.querySelector('#cvRepNote');
       const fill = () => { ta.value = reportText(ctx, cur, aud, note.value.trim()); edited = false; };
       fill();
       ta.addEventListener('input', () => { edited = true; });
-      sel.addEventListener('change', () => { cur = list.find(r => r.key === sel.value) || cur; fill(); });
+      bindPick(ov.querySelector('#cvRepStudent').closest('.cv-dd'), list, r => { cur = r; fill(); });
       note.addEventListener('input', () => { if (!edited) fill(); });
       ov.querySelectorAll('[data-aud]').forEach(b => b.addEventListener('click', () => { aud = b.dataset.aud; ov.querySelectorAll('[data-aud]').forEach(x => x.classList.toggle('is-on', x === b)); fill(); }));
       ov.querySelector('[data-cv-copy]').addEventListener('click', () => copyText(ta.value));

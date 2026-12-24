@@ -147,9 +147,7 @@ html body.pm:has(#catHeader) .rarity-card__title { color: var(--pm-ink); }
 html body.pm:has(#catHeader) .rarity-card__source { color: var(--pm-ink-2); }
 
 /* Points: a soft pill. */
-html body.pm:has(#catHeader) .rarity-card__tags .points-badge,
-html body.pm:has(#catHeader) .rarity-modal__meta .points-badge,
-html body.pm:has(#catHeader) .rarity-modal__meta .type-badge {
+html body.pm:has(#catHeader) .rarity-card__tags .points-badge {
   height: 26px;
   padding: 0 11px;
   border: 0;
@@ -231,43 +229,75 @@ html body.pm:has(#catHeader) .rarity-modal .rarity-badge {
 html body.pm:has(#catHeader) .rarity-modal .rarity-badge .rc-pips i { border-radius: 50%; background: rgba(255, 255, 255, 0.24); }
 html body.pm:has(#catHeader) .rarity-modal .rarity-badge .rc-pips i.on { background: var(--pm-lime); }
 
-html body.pm:has(#catHeader) #rarityModalClose,
-html body.pm:has(#catHeader) #rarityModalClose:hover,
+/* the close key of the class dialogs (.cd-x in css/class-refresh.css): 44px, solid edge, the X turns on hover, sinks on press */
+html body.pm:has(#catHeader) #rarityModalClose {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; min-width: 44px; margin: 0; padding: 0;
+  border: 1.5px solid var(--pm-line-2); border-radius: 14px; background: var(--pm-face); color: var(--pm-ink-2);
+  box-shadow: 0 4px 0 0 var(--pm-edge); filter: none; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .1s ease, box-shadow .1s ease;
+}
+html body.pm:has(#catHeader) #rarityModalClose svg { display: block; width: 18px; height: 18px; transition: transform .24s cubic-bezier(.3, 1.5, .5, 1); }
+html body.pm:has(#catHeader) #rarityModalClose:hover {
+  width: 44px; height: 44px; border: 1.5px solid var(--pm-line-2); border-radius: 14px;
+  background: color-mix(in srgb, var(--pm-tint) 80%, var(--pm-face)); color: var(--pm-key-ink); filter: none;
+}
+html body.pm:has(#catHeader) #rarityModalClose:hover svg { transform: rotate(90deg) scale(1.1); }
+html body.pm:has(#catHeader) #rarityModalClose:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--pm-edge); background: var(--pm-tint); }
+html body.pm:has(#catHeader) #rarityModalClose:active svg { transform: rotate(90deg) scale(.92); }
+html body.pm:has(#catHeader) #rarityModalClose:focus-visible { outline: 3px solid var(--pm-lime); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html body.pm:has(#catHeader) #rarityModalClose svg { transition: none; } }
+
+/* previous / next: the arrow is a drawn chevron, exactly in the middle of the key (the font glyph sat low) */
 html body.pm:has(#catHeader) .rarity-modal__nav,
 html body.pm:has(#catHeader) .rarity-modal__nav:hover {
-  border: 1.5px solid var(--pm-line);
-  border-radius: 10px;
-  background: var(--pm-face);
-  color: var(--pm-key-ink);
+  width: 44px; height: 44px; padding: 0;
+  border: 1.5px solid var(--pm-line-2); border-radius: 14px; background: var(--pm-face); color: var(--pm-key-ink);
 }
-html body.pm:has(#catHeader) #rarityModalClose,
-html body.pm:has(#catHeader) .rarity-modal__nav { box-shadow: 0 3px 0 0 var(--pm-edge); }
-html body.pm:has(#catHeader) #rarityModalClose:active { box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#catHeader) .rarity-modal__nav { box-shadow: 0 4px 0 0 var(--pm-edge); }
 html body.pm:has(#catHeader) .rarity-modal__nav:active { box-shadow: 0 0 0 0 var(--pm-edge); }
+html body.pm:has(#catHeader) .rarity-modal__nav svg { display: block; width: 20px; height: 20px; stroke-width: 2.8; }
+
+/* the line above the title: the points in orange, the subchapter as a white plate with an edge, the source in plain text */
+html body.pm:has(#catHeader) .rarity-modal__meta { gap: 10px; margin-bottom: 16px; }
+html body.pm:has(#catHeader) .rarity-modal__meta :is(.points-badge, .type-badge) {
+  width: auto; height: 34px; padding: 0 14px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  border: 1.5px solid var(--pm-line-2); border-radius: 12px; box-shadow: 0 3px 0 0 var(--pm-edge); opacity: 1;
+  font-size: 0.84rem; font-weight: 800; letter-spacing: 0; line-height: 1;
+}
+html body.pm:has(#catHeader) .rarity-modal__meta .type-badge { background: var(--pm-face); color: var(--pm-key-ink); }
+html body.pm:has(#catHeader) .rarity-modal__meta .points-badge { background: #FFF1DC; border-color: #F5D2A0; color: #A34608; box-shadow: 0 3px 0 0 #F0C48A; }
+html[data-theme="dark"] body.pm:has(#catHeader) .rarity-modal__meta .points-badge { background: #3A2A1C; border-color: #5A4128; color: #FFB27A; box-shadow: 0 3px 0 0 #1E140B; }
+html body.pm:has(#catHeader) .rarity-modal__meta .source-text { font-size: 0.84rem; font-weight: 600; color: var(--pm-ink-2); }
 
 html body.pm:has(#catHeader) .rarity-modal__title { color: var(--pm-ink); }
 
 html body.pm:has(#catHeader) .rarity-modal__barem-btn,
 html body.pm:has(#catHeader) .rarity-modal__barem-btn:hover {
+  height: 44px;
+  gap: 9px;
+  padding: 0 18px 0 13px;
   border: 1.5px solid var(--pm-violet);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--pm-violet);
   color: #fff;
+  font-size: 0.88rem;
+  font-weight: 800;
 }
-html body.pm:has(#catHeader) .rarity-modal__barem-btn { box-shadow: 0 3px 0 0 var(--pm-violet-edge); }
-html body.pm:has(#catHeader) .rarity-modal__barem-btn:active { box-shadow: 0 0 0 0 var(--pm-violet-edge); }
+html body.pm:has(#catHeader) .rarity-modal__barem-btn { box-shadow: 0 4px 0 0 var(--pm-violet-edge); }
+html body.pm:has(#catHeader) .rarity-modal__barem-btn:active { box-shadow: 0 0 0 0 var(--pm-violet-edge); transform: translateY(4px); }
+html body.pm:has(#catHeader) .rarity-modal__barem-btn img { display: block; width: 28px; height: 28px; }
 
 html body.pm:has(#catHeader) .rarity-modal__barem-gate {
+  gap: 14px;
   border: 1.5px solid var(--pm-line);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--pm-tint);
-  box-shadow: 0 3px 0 0 var(--pm-edge);
+  box-shadow: 0 4px 0 0 var(--pm-edge);
 }
-html body.pm:has(#catHeader) .rarity-modal__barem-gate-icon {
-  border-radius: 8px;
-  background: var(--pm-face);
-  color: var(--pm-key-ink);
-}
+html body.pm:has(#catHeader) .rarity-modal__barem-gate-icon { width: 48px; height: 48px; border-radius: 0; background: none; }
+html body.pm:has(#catHeader) .rarity-modal__barem-gate-icon img { display: block; width: 48px; height: 48px; }
+html body.pm:has(#catHeader) .rarity-modal__barem-gate-text { font-size: 0.92rem; font-weight: 600; color: var(--pm-ink); }
 html body.pm:has(#catHeader) .rarity-step__num {
   border-radius: 7px;
   background: var(--pm-lime);
@@ -1279,15 +1309,21 @@ html body.pm:has(#classRoot) .csim-card__actions { display: flex; align-items: c
   align-items: center;
   gap: 8px;
   padding: 7px 14px;
-  border: 1.5px solid var(--pm-line-2, #C9BFE0);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  background: var(--pm-tint, #EDE7F8);
-  color: var(--pm-key-ink, #3F236E);
+  background: rgba(20, 8, 42, 0.42);
+  color: #fff;
   font-size: 0.82rem;
   font-weight: 800;
   white-space: nowrap;
 }
-@media (max-width: 720px) { .wb-fs-viewtag { padding: 6px 10px; font-size: 0.74rem; } .wb-fs-viewtag__d { display: none; } }
+.wb-fs-viewtag img { display: block; width: 24px; height: 24px; flex: none; }
+/* on a phone only the eye stays, so the title of the board has room */
+@media (max-width: 720px) {
+  .wb-fs-viewtag { width: 40px; height: 36px; padding: 0; justify-content: center; border-radius: 12px; box-sizing: border-box; flex: none; }
+  .wb-fs-viewtag img { width: 28px; height: 28px; }
+  .wb-fs-viewtag__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 /* Top elevi: every row is a rounded cell, so the highlight of your own row and the hover fit the rest of the card. */
 html body.pm:has(#root) .cap-leaderboard__row {
@@ -1417,13 +1453,16 @@ html body.pm:has(#classesRoot) .cl-chip--today.is-on::after { content: none; dis
 }
 html body.pm:has(#classesRoot) .cl-today__head { box-shadow: 0 4px 0 0 var(--pm-edge); margin-bottom: 4px; }
 
-/* ---- Chapter and subchapter pages (2026-11-16): the green square before the page name is no longer clipped on the left (its ring was a box-shadow, which the
-   name's overflow:hidden cut; it is a real border now), and the lime light above the bar is gone ---- */
-body:has(#catHeader) .subcat-bc__current { padding-left: 1px; }
-body:has(#catHeader) .subcat-bc__current::before {
-  flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1.5px solid rgba(30, 60, 0, 0.55); border-radius: 3px; box-shadow: none;
+/* ---- Chapter and subchapter pages: the name in the bar is never cut, it goes on a second line (no green square before it any more) ---- */
+html body.pm:has(#catHeader) .subcat-bc__inner { height: auto; min-height: 68px; padding-block: 10px; box-sizing: border-box; }
+html body.pm:has(#catHeader) .subcat-bc__back { flex: none; white-space: nowrap; }
+html body.pm:has(#catHeader) .subcat-bc__current {
+  color: var(--pm-ink); min-width: 0; max-width: none; overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.25; overflow-wrap: break-word; text-wrap: balance;
 }
-body:has(#catHeader) .ch-lcd::after { content: none; display: none; }
+@media (max-width: 640px) {
+  html body.pm:has(#catHeader) .subcat-bc__inner { min-height: 60px; }
+  html body.pm:has(#catHeader) .subcat-bc__current { font-size: 0.88rem; }
+}
 
 /* ==========================================================================
    Profil (2026-11-17): the account facts in one row when they are few, the simulations and the tokens as two white cards (no display, no paper tape)

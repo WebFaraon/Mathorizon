@@ -357,7 +357,7 @@ body:has(#catHeader) {
 
 .ch {
   display: grid;
-  /* The LCD takes the larger share and grows toward the title. */
+  /* The progress block takes the larger share and grows toward the title. */
   grid-template-columns: auto minmax(0, 0.85fr) minmax(420px, 1.15fr);
   align-items: center;
   gap: 22px 24px;
@@ -406,124 +406,50 @@ body:has(#catHeader) {
   color: var(--k-ink-2);
 }
 
-/* LCD: same glass as the Capitole display (bezel ring, recess, lattice). */
-.ch-lcd {
-  margin: 7px;
-  padding: 10px 16px 12px;
-  border-radius: var(--k-r);
-  background-color: var(--k-lcd);
-  background-image: radial-gradient(circle, var(--k-lcd-ghost) 0.9px, transparent 1.1px);
-  background-size: 4px 4px;
-  box-shadow:
-    0 0 0 7px var(--k-bezel),
-    0 7px 0 7px color-mix(in srgb, var(--k-bezel) 70%, black),
-    inset 0 3px 6px rgba(0, 0, 0, 0.22);
-  color: var(--k-lcd-ink);
-}
-.ch-lcd__ann {
-  display: flex;
+/* The progress of the scope on screen (chapter, subchapter, exam item, or the deck under the pointer): a white block with a solid edge,
+   the sunken 3D bar of the site and one pill per rarity. Drawn by progHTML / progShow in js/category.js. */
+.ch-prog {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 16px;
   align-items: center;
-  gap: 10px;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1;
+  padding: 16px 20px 18px;
+  border: 1.5px solid var(--pm-line, #DDD6EA);
+  border-radius: 20px;
+  background: var(--pm-face, #fff);
+  box-shadow: 0 5px 0 0 var(--pm-edge, #CFC6E3);
+  color: var(--pm-ink, #1E1631);
 }
-.ch-lcd__a { color: var(--k-lcd-ghost); }
-[data-theme="dark"] .ch-lcd__a { color: rgba(188, 226, 150, 0.14); }
-.ch-lcd__a--on,
-[data-theme="dark"] .ch-lcd__a--on,
-.ch-lcd--boot .ch-lcd__a { color: var(--k-lcd-ink); }
-.ch-lcd__spacer { flex: 1; }
-
-.ch-lcd__input {
-  display: flex;
-  align-items: center;
-  min-height: 1.5em;
-  margin-top: 8px;
-  overflow: hidden;
-  font-size: 0.95rem;
-  font-weight: 600;
-  white-space: nowrap;
+.ch-prog__ico { display: block; width: 58px; height: 58px; }
+.ch-prog__main { min-width: 0; }
+.ch-prog__top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 14px; flex-wrap: wrap; }
+.ch-prog__lbl { min-width: 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+.ch-prog__n { font-size: 0.84rem; font-weight: 600; color: var(--pm-ink-2, #5B4F74); font-variant-numeric: tabular-nums; }
+.ch-prog__n b { font-size: 1.04rem; font-weight: 800; color: var(--pm-ink, #1E1631); }
+.ch-prog__bar { display: flex; align-items: center; gap: 12px; margin-top: 9px; }
+.ch-prog__track {
+  position: relative; flex: 1; height: 18px; overflow: hidden; border-radius: 999px;
+  background: var(--pm-track, #E3DDF0); box-shadow: inset 0 3px 0 0 rgba(31, 16, 53, 0.13);
 }
-.ch-lcd__input > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.ch-prog__track i {
+  position: absolute; inset: 0 auto 0 0; min-width: 18px; border-radius: 999px;
+  background: #8FC90A; box-shadow: inset 0 -5px 0 0 #5F9200; transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ch-lcd__cursor {
-  flex-shrink: 0;
-  width: 0.5em;
-  height: 1em;
-  margin-left: 3px;
-  background: var(--k-lcd-ink);
-  animation: ch-blink 1.05s steps(1, end) infinite;
+.ch-prog__track i::after { content: ''; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.45); }
+.ch-prog__track i[data-zero] { display: none; }
+.ch-prog__pct { min-width: 2.9em; text-align: right; font-size: 1.04rem; font-weight: 800; color: var(--pm-key-ink, #3F236E); font-variant-numeric: tabular-nums; }
+.ch-prog__rar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.ch-prog__rar:empty { display: none; }
+.ch-prog__r {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 10px; border: 1.5px solid var(--pm-line, #DDD6EA); border-radius: 999px;
+  background: var(--pm-tint, #EDE7F8); font-size: 0.78rem; font-weight: 600; line-height: 1.3; color: var(--pm-ink-2, #5B4F74); font-variant-numeric: tabular-nums;
 }
-@keyframes ch-blink { 50% { opacity: 0; } }
-
-.ch-lcd__rar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  min-height: 1.3em;
-  margin-top: 4px;
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
-}
-.ch-lcd__rar-item b { font-weight: 800; }
-
-.ch-lcd__result {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-.ch-lcd__pct {
-  margin-right: auto;
-  font-family: var(--k-lcd-font);
-  font-size: 1.35rem;
-  font-weight: 900;
-}
-.ch-lcd__val {
-  font-family: var(--k-lcd-font);
-  font-size: 2.5rem;
-  font-weight: 900;
-  line-height: 0.9;
-}
-.ch-lcd__tot {
-  font-family: var(--k-lcd-font);
-  font-size: 1.3rem;
-  font-weight: 900;
-}
-.ch-lcd__unit {
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-/* An LCD refreshes, it doesn't tween. */
-.ch-lcd--refresh { animation: ch-refresh 0.16s steps(3, end) both; }
-@keyframes ch-refresh { from { opacity: 0.1; } }
-
-/* Power-on segment test: every annunciator lit and a row of eights, then
-   the real readout (js/category.js drops the class). */
-.ch-lcd--boot { animation: ch-power 0.56s steps(6, end) both; }
-@keyframes ch-power {
-  0% { filter: brightness(0.45); }
-  30% { filter: brightness(1.08); }
-  100% { filter: brightness(1); }
-}
-.ch-lcd--boot .ch-lcd__result > * { visibility: hidden; }
-.ch-lcd--boot .ch-lcd__result::after {
-  content: '888';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  font-family: var(--k-lcd-font);
-  font-size: 2.5rem;
-  font-weight: 900;
-  line-height: 0.9;
-}
+.ch-prog__r i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--rc); box-shadow: 0 2px 0 0 color-mix(in srgb, var(--rc) 65%, black); }
+.ch-prog__r b { font-weight: 800; color: var(--pm-ink, #1E1631); }
+.ch-prog__r--comun { --rc: var(--r-comun); }
+.ch-prog__r--rar { --rc: var(--r-rar); }
+.ch-prog__r--epic { --rc: var(--r-epic); }
+.ch-prog__r--legendar { --rc: var(--r-legendar); }
 
 /* Loading shell (before js/category.js renders). */
 .ch--loading .ch__key { box-shadow: none; opacity: 0.4; }
@@ -790,9 +716,7 @@ a.deck__face:focus-visible {
 @keyframes ch-fill { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ch-lcd__cursor,
-  .ch-lcd--boot,
-  .ch-lcd--refresh { animation: none; }
+  .ch-prog__track i { transition: none; }
   .deck__card,
   .deck__face,
   .deck__symbol { transition: none; }
@@ -805,7 +729,7 @@ a.deck__face:focus-visible {
   .ch {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .ch-lcd { grid-column: 1 / -1; }
+  .ch-prog { grid-column: 1 / -1; }
   .ch__key { min-width: 64px; height: 64px; font-size: 1.9rem; }
 }
 @media (max-width: 640px) {
@@ -813,7 +737,10 @@ a.deck__face:focus-visible {
   .ch { gap: 16px; }
   .ch__key { min-width: 52px; height: 52px; padding: 0 10px; font-size: 1.6rem; }
   .ch__desc { font-size: 0.84rem; }
-  .ch-lcd__val { font-size: 2.1rem; }
+  .ch-prog { gap: 12px; padding: 14px 14px 16px; border-radius: 18px; }
+  .ch-prog__ico { width: 48px; height: 48px; }
+  .ch-prog__rar { gap: 6px; }
+  .ch-prog__r { gap: 5px; padding: 4px 9px 4px 7px; font-size: 0.72rem; }
   body:has(#catHeader) .subcat-cards-grid { gap: 24px; padding-top: 22px; }
 }
 
@@ -5032,24 +4959,12 @@ body:has(#catHeader) .filter-bar .filter-chip.active::after,
   pointer-events: none;
 }
 
-/* The current page in the breadcrumb of a chapter */
-body:has(#catHeader) .subcat-bc__current { display: inline-flex; align-items: center; gap: 9px; }
-body:has(#catHeader) .subcat-bc__current::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
-  background: var(--k-lime);
-  box-shadow: 0 0 0 1px rgba(30, 60, 0, 0.5);
-}
-
 /* ---- The power LED on every main display ----
    A real calculator has a small light on its body. Each big bezeled display
    has a lime one set into the lower lip of its frame. */
 .ld-lcd { position: relative; }
 .cl-status, .st-status { position: relative; }   /* so its power LED sits on the display, not at the bottom of the page */
 .cap-lcd::after,
-.ch-lcd::after,
 .ld-lcd::after,
 .st-status::after,
 .cl-status::after,

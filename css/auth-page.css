@@ -60,7 +60,7 @@ body.ap {
   --ap-lit-e: #9486B5;
   --ap-side-ink: #E5DDF3;
   --ap-side-ink-2: #C5B9DC;
-  --ap-key-on: #140A26;                  /* white on the dark theme's blue is under 4.5:1 */
+  --ap-key-on: #fff;                     /* the lit key is violet now, white is the readable one */
 }
 
 /* the site forces a scrollbar on every page; this one shows it only when the form is taller than the window */
