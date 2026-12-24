@@ -27,14 +27,12 @@
     'ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6', 'ex7', 'ex8', 'ex9', 'ex10', 'ex11', 'ex12'   // clasa a 9-a: itemii examenului
   ]);
 
-  /* ---- Fav / solved action-button icons (SVG, not font glyphs — a plain
-     "☐" read as an unclear placeholder rather than "mark as solved"). ---- */
-  function iconHeart(filled) {
-    return `<svg viewBox="0 0 24 24" width="15" height="15" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
-  }
-  function iconCheck(done) {
-    return `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/>${done ? '<polyline points="7.8 12.4 10.6 15.2 16.3 9"/>' : ''}</svg>`;
-  }
+  /* ---- Fav / solved action-button icons: the illustrated heart and tick of the site, each with a quiet "not yet" version ---- */
+  const actIcon = name => `<img src="assets/images/gamification/${name}.svg" alt="" width="26" height="26" draggable="false">`;
+  const iconHeart = filled => actIcon(filled ? 'inima' : 'inima-gol');
+  const iconCheck = done => actIcon(done ? 'bifa' : 'bifa-gol');
+  /* fetched ahead, so the first press on a card does not blink */
+  ['inima', 'inima-gol', 'bifa', 'bifa-gol'].forEach(n => { new Image().src = `assets/images/gamification/${n}.svg`; });
 
   function hasFullBankAccess() {
     const role = window.BMAuth?.role;
@@ -644,7 +642,6 @@
     return `
       <div class="rc-band">
         <span class="rc-rarity">${rarityPips(rarity)}${BM.rarityLabel[rarity]}</span>
-        <span class="rc-done" aria-hidden="true">${icon('circle-check', { size: 14 })} Rezolvat</span>
         <span class="rc-no">#${String(number).padStart(3, '0')}</span>
       </div>`;
   }

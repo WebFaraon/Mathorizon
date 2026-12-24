@@ -157,17 +157,16 @@ html body.pm .st-total span:last-child {
 html body.pm .st-tip {
   padding: 16px 18px 17px; border: 1.5px solid var(--pm-line); border-radius: 18px; background: var(--pm-face); box-shadow: 0 4px 0 0 var(--pm-edge);
 }
-html body.pm #setupView .st-tip { display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 3px 14px; align-items: start; }
+/* the column of the setup is never wider than 780px, so four cards in a row have no room at any screen width: always two by two (one on a phone) */
+.st-tips__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html body.pm #setupView .st-tip { display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 3px 14px; }
 .st-tip__ico { grid-row: 1 / -1; align-self: center; display: block; width: 52px; height: 52px; }
 html body.pm #setupView .st-tip__title { align-self: end; font-size: 0.98rem; }
 html body.pm #setupView .st-tip__desc { padding-left: 0; }
 
 /* ---------- narrow: the rail is gone below 1180px, the layout follows the page width ---------- */
-@media (max-width: 1179px) { .st-tips__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container (max-width: 900px) { .st-tips__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (max-width: 700px) {
   .st-tickets { grid-template-columns: minmax(0, 1fr); }
-  .st-tips__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   html body.pm #setupView .st-choose { padding: 14px 16px 40px; gap: 18px; }

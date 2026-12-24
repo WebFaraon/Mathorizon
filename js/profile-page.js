@@ -754,7 +754,7 @@
     const classesHTML = `
       <section class="pf-card">
         <div class="pf-h-row">
-          <h2 class="pf-h">Clasele mele</h2>
+          <h2 class="pf-h pf-h--pic"><img src="assets/images/tabs/clase.svg" alt="" width="44" height="44" decoding="async">Clasele mele</h2>
           <span class="pf-counter">${teacherClasses.length}</span>
         </div>
         ${teacherClasses.length ? `
@@ -771,7 +771,7 @@
     /* ---- Telegram: the bot asks the teacher whether he confirms the start of a group that has enough students ---- */
     const telegramHTML = isActiveTeacher ? `
       <section class="pf-card" id="pfTelegram">
-        <h2 class="pf-h">Telegram</h2>
+        <h2 class="pf-h pf-h--pic"><img src="assets/images/profile/telegram.svg" alt="" width="44" height="44" decoding="async">Telegram</h2>
         <p class="pf-note" id="tgNote">Se verifică…</p>
         <div id="tgBox"></div>
       </section>` : '';

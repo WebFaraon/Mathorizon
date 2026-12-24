@@ -866,25 +866,6 @@ body:has(#catHeader) .rarity-card:focus-visible {
   color: color-mix(in srgb, var(--rc-ink) 70%, var(--k-ink-3));
   font-variant-numeric: tabular-nums;
 }
-/* "Rezolvat" is printed only on solved cards, stamped in when marked. */
-.rc-done {
-  display: none;
-  align-items: center;
-  gap: 4px;
-  color: var(--k-green);
-}
-.rarity-card.solved .rc-done { display: inline-flex; }
-@media (prefers-reduced-motion: no-preference) {
-  .rarity-card.anim-solved .rc-done {
-    animation: rc-stamp 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-@keyframes rc-stamp {
-  0% { opacity: 0; transform: scale(1.8) rotate(-8deg); }
-  60% { opacity: 1; transform: scale(0.94) rotate(1deg); }
-  100% { transform: scale(1) rotate(0); }
-}
-
 body:has(#catHeader) .rarity-card__inner {
   flex: 1;
   height: auto;
@@ -1668,6 +1649,8 @@ body:has(#profileContent) .pf-avatar .prof-avatar-initials { font-size: 2rem; }
   margin-bottom: 12px;
 }
 .pf-h-row .pf-h { margin: 0; }
+.pf-h--pic { display: flex; align-items: center; gap: 12px; }
+.pf-h--pic img { flex: none; width: 44px; height: 44px; }
 
 .pf-card {
   padding: 18px 18px 20px;

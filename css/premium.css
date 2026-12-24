@@ -139,52 +139,52 @@ html body.pm:has(#catHeader) .rc-band {
   color: var(--pm-lime);
 }
 html body.pm:has(#catHeader) .rc-no { color: var(--pm-lav); }
-html body.pm:has(#catHeader) .rc-done { color: var(--pm-lime); }
 html body.pm:has(#catHeader) .rc-band .rc-pips i { border-radius: 50%; background: rgba(255, 255, 255, 0.24); }
 html body.pm:has(#catHeader) .rc-band .rc-pips i.on { background: var(--pm-lime); }
 
-html body.pm:has(#catHeader) .rarity-card__title { color: var(--pm-ink); }
+html body.pm:has(#catHeader) .rarity-card__title { color: var(--pm-ink); height: 2.8em; } /* two lines of 1.3 plus room for the tails of the letters */
 html body.pm:has(#catHeader) .rarity-card__source { color: var(--pm-ink-2); }
 
-/* Points: a soft pill. */
+/* Points: the orange plate with an edge, the same as in the exercise dialog. */
 html body.pm:has(#catHeader) .rarity-card__tags .points-badge {
-  height: 26px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--pm-tint);
-  color: var(--pm-key-ink);
+  height: 30px; padding: 0 12px; box-sizing: border-box; display: inline-flex; align-items: center; white-space: nowrap; opacity: 1;
+  border: 1.5px solid #F5D2A0; border-radius: 11px; background: #FFF1DC; color: #A34608; box-shadow: 0 3px 0 0 #F0C48A;
+  font-size: 0.8rem; line-height: 1;
 }
+html[data-theme="dark"] body.pm:has(#catHeader) .rarity-card__tags .points-badge { background: #3A2A1C; border-color: #5A4128; color: #FFB27A; box-shadow: 0 3px 0 0 #1E140B; }
 
-/* Favorite / solved keys. */
+/* Favorite / solved keys: white 3D keys with the illustrated heart and tick; pressed on, only the frame and the edge take the colour, so the picture stays readable. */
+html body.pm:has(#catHeader) .rarity-card__actions { gap: 8px; }
 html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn,
 html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn:hover {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 1.5px solid var(--pm-line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--pm-face);
   color: var(--pm-key-ink);
 }
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn { box-shadow: 0 3px 0 0 var(--pm-edge); }
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn:active { box-shadow: 0 0 0 0 var(--pm-edge); transform: translateY(3px); }
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn:hover { background: color-mix(in srgb, var(--pm-tint) 70%, var(--pm-face)); filter: none; }
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn img { display: block; width: 26px; height: 26px; pointer-events: none; }
+html:not([data-theme="dark"]) body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn:not(.active) img { filter: saturate(1.35) brightness(0.86); } /* the pale "not yet" pictures melted into the white key */
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn { --ke: var(--pm-edge); box-shadow: 0 3px 0 0 var(--ke); }
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn:active { box-shadow: 0 0 0 0 var(--ke); transform: translateY(3px); }
 html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active,
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active:hover {
-  border-color: var(--pm-violet);
-  background: var(--pm-violet);
-  color: var(--pm-lime);
-}
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active { box-shadow: 0 3px 0 0 var(--pm-violet-edge); }
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active:active { box-shadow: 0 0 0 0 var(--pm-violet-edge); }
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active svg { fill: var(--pm-lime); stroke: var(--pm-lime); }
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active:hover { --ke: #E0486A; border-color: #FF8FA5; background: #FFF0F3; }
 html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.solved.active,
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.solved.active:hover {
-  border-color: var(--pm-lime);
-  background: var(--pm-lime);
-  color: var(--pm-lime-ink);
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.solved.active:hover { --ke: var(--pm-lime-edge); border-color: var(--pm-lime); background: #F1F9DF; }
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.active { box-shadow: 0 3px 0 0 var(--ke); }
+html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.active:active { box-shadow: 0 0 0 0 var(--ke); }
+html[data-theme="dark"] body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active,
+html[data-theme="dark"] body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.fav.active:hover { --ke: #7A2139; border-color: #B8405E; background: #3A1C29; }
+html[data-theme="dark"] body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.solved.active,
+html[data-theme="dark"] body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.solved.active:hover { background: #26331A; }
+@media (prefers-reduced-motion: no-preference) {
+  .rarity-card.anim-fav .ex-action-btn.fav img,
+  .rarity-card.anim-solved .ex-action-btn.solved img { animation: rc-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 }
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.solved.active { box-shadow: 0 3px 0 0 var(--pm-lime-edge); }
-html body.pm:has(#catHeader) .rarity-card__actions .ex-action-btn.solved.active:active { box-shadow: 0 0 0 0 var(--pm-lime-edge); }
+@keyframes rc-pop { 0% { transform: scale(0.55); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
 /* Formula window: graph paper, 12px. */
 html body.pm:has(#catHeader) .rarity-card__statement,
