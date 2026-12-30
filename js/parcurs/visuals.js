@@ -425,5 +425,177 @@
       } };
   }
 
-  root.PV = { square: square, sqgrid: sqgrid, squeeze: squeeze, bar: bar, axis: axis, axisPick: axisPick, sets: sets, divSteps: divSteps, signs: signs, jump: jump, area: area, col: col, bars: bars, barCtl: barCtl, pop: pop, h: h };
+  /* ---------- toate numerele reale: ℕ, ℤ, ℚ într-o parte, iraționalele în cealaltă ----------
+     chips: [[scriere, 'n'|'z'|'q'|'i'], ...] */
+  function reals(chips) {
+    var wrap = h('div', 'pv-sets'), svg = s('svg', { viewBox: '0 0 460 250', class: 'pv-sets-svg', role: 'img', 'aria-label': 'Numerele reale: numerele raționale, cu N și Z în ele, și numerele iraționale' });
+    var E = { r: s('rect', { x: 3, y: 3, width: 454, height: 244, rx: 24, class: 'set z' }), q: s('ellipse', { cx: 157, cy: 138, rx: 140, ry: 96, class: 'set q' }), z: s('ellipse', { cx: 157, cy: 150, rx: 96, ry: 66, class: 'set z' }), n: s('ellipse', { cx: 157, cy: 162, rx: 52, ry: 38, class: 'set n' }), i: s('ellipse', { cx: 377, cy: 138, rx: 66, ry: 96, class: 'set q' }) };
+    ['r', 'q', 'z', 'n', 'i'].forEach(function (k) { svg.appendChild(E[k]); });
+    [[230, 31, 'ℝ'], [157, 72, 'ℚ'], [157, 113, 'ℤ'], [157, 170, 'ℕ'], [377, 145, 'I']].forEach(function (t) { svg.appendChild(s('text', { x: t[0], y: t[1], class: 'sl', 'text-anchor': 'middle', style: t[2] === 'I' ? 'font-family: Georgia, serif' : '' }, t[2])); });
+    var row = h('div', 'pv-chips'), say = h('div', 'pv-say', 'Atinge un număr.'), SAY = { n: '**natural**. Este și întreg, și rațional, și real.', z: '**întreg**, nu natural. Este și rațional, și real.', q: '**rațional**, nu întreg. Este și real.', i: '**irațional**. Este real, dar nu este rațional.' };
+    chips.forEach(function (c) {
+      var b = h('button', 'pv-chip', $m(c[0])); b.type = 'button';
+      b.onclick = function () {
+        row.querySelectorAll('.pv-chip').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on');
+        Object.keys(E).forEach(function (k) { E[k].classList.toggle('lit', k === c[1]); });
+        say.innerHTML = $m(c[0] + ' este ' + SAY[c[1]]); pop(b);
+      };
+      row.appendChild(b);
+    });
+    wrap.appendChild(svg); wrap.appendChild(row); wrap.appendChild(say);
+    return { el: wrap };
+  }
+
+  /* ---------- modulul ca distanță până la 0 ---------- */
+  function modAxis(o) {
+    var bar = null, pk, read = h('div', 'pv-read', '');
+    pk = axisPick({ min: o.min, max: o.max, sub: o.sub || 1, onchange: function (f) {
+      if (!bar) { bar = s('line', { y1: LY, y2: LY, class: 'ds' }); pk.svg.insertBefore(bar, pk.svg.querySelector('.mk')); }
+      bar.setAttribute('x1', pk.svg._X(0)); bar.setAttribute('x2', pk.svg._X(PM.val(f)));
+      read.innerHTML = '<b>' + $m('|' + PM.fmtDec(f) + '| = ' + PM.fmtDec(PM.abs(f))) + '</b>';
+    } });
+    pk.el.appendChild(read);
+    pk.place((o.start != null ? o.start : -3) * (o.sub || 1));
+    return { el: pk.el };
+  }
+
+  /* ---------- o mulțime de numere reale pe axă ----------
+     o: {min, max, a, b (null = fără capăt), ca, cb (capăt inclus), la, lb (scrierea capetelor), edit, onchange()}
+     La editare capetele merg din unitate în unitate; un pas dincolo de marginea axei înseamnă „fără capăt”. */
+  function interval(o) {
+    var wrap = h('div', 'pv-iv' + (o.edit ? ' box' : '')), svg = axisSvg({ min: o.min, max: o.max, sub: 1, pts: (o.pts || []).map(function (p) { return { v: { n: p[0], d: 1 }, l: p[1] }; }) }), X = svg._X, touched = false, locked = false;
+    var st = o.edit ? { a: o.min, b: o.max, ca: false, cb: false } : { a: o.a, b: o.b, ca: o.ca, cb: o.cb };
+    function xa(v) { return v == null ? PAD - 14 : X(v); } function xb(v) { return v == null ? AW - PAD + 14 : X(v); }
+    function paint(t, cls) {
+      var g = s('g', {});
+      g.appendChild(s('line', { x1: xa(t.a), x2: xb(t.b), y1: LY, y2: LY, class: 'iv ' + (cls || '') }));
+      [['a', t.ca, t.a, o.la], ['b', t.cb, t.b, o.lb]].forEach(function (e) {
+        if (e[2] == null) return;
+        g.appendChild(s('circle', { cx: X(e[2]), cy: LY, r: 9, class: 'en ' + (e[1] ? 'c ' : '') + (cls || '') }));
+        if (e[3] && !cls) g.appendChild(s('text', { x: X(e[2]), y: LY - 24, class: 'el', 'text-anchor': 'middle' }, e[3]));
+      });
+      return g;
+    }
+    var layer = o.pts || o.list ? s('g', {}) : paint(st); svg.appendChild(layer); wrap.appendChild(svg);
+    (o.list || []).forEach(function (t) { svg.appendChild(paint(t)); });
+    if (!o.edit) return { el: wrap };
+    var hd = {}, ka = h('button', 'pv-key'), kb = h('button', 'pv-key'), ctl = h('div', 'pv-ctls');
+    ka.type = kb.type = 'button'; ctl.appendChild(ka); ctl.appendChild(kb); wrap.appendChild(ctl);
+    function draw() {
+      var n = paint(st); svg.replaceChild(n, layer); layer = n;
+      ['a', 'b'].forEach(function (k) { hd[k].setAttribute('transform', 'translate(' + (k === 'a' ? xa(st.a) : xb(st.b)) + ',' + LY + ')'); hd[k].setAttribute('aria-valuetext', st[k] == null ? 'fără capăt' : neg(st[k])); svg.appendChild(hd[k]); });
+      [[ka, 'a', 'ca', 'Stânga'], [kb, 'b', 'cb', 'Dreapta']].forEach(function (z) { var no = st[z[1]] == null; z[0].disabled = locked || no; z[0].className = 'pv-key' + (st[z[2]] && !no ? ' c on' : ''); z[0].innerHTML = '<i></i><span>' + z[3] + ': ' + (no ? 'fără capăt' : st[z[2]] ? 'inclus' : 'neinclus') + '</span>'; });
+    }
+    function put(k, v) {
+      if (locked) return;
+      if (k === 'a') { v = Math.min(v, (st.b == null ? o.max + 1 : st.b) - 1); st.a = v < o.min ? null : v; } else { v = Math.max(v, (st.a == null ? o.min - 1 : st.a) + 1); st.b = v > o.max ? null : v; }
+      touched = true; draw(); if (o.onchange) o.onchange();
+    }
+    ['a', 'b'].forEach(function (k) {
+      var g = s('g', { class: 'hd', tabindex: '0', role: 'slider', 'aria-label': k === 'a' ? 'Capătul din stânga' : 'Capătul din dreapta' });
+      g.appendChild(s('circle', { r: 24, class: 'halo' })); hd[k] = g; svg.appendChild(g);
+      g.addEventListener('keydown', function (ev) { var d = ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowRight' ? 1 : 0; if (!d) return; ev.preventDefault(); put(k, (st[k] == null ? (k === 'a' ? o.min - 1 : o.max + 1) : st[k]) + d); });
+    });
+    ka.onclick = function () { st.ca = !st.ca; touched = true; draw(); pop(ka); if (o.onchange) o.onchange(); };
+    kb.onclick = function () { st.cb = !st.cb; touched = true; draw(); pop(kb); if (o.onchange) o.onchange(); };
+    var on = null, val = function (ev) { var r = svg.getBoundingClientRect(); return ((ev.clientX - r.left) / r.width * AW - PAD) / svg._cfg.W * (o.max - o.min) + o.min; };
+    svg.addEventListener('pointerdown', function (ev) {
+      if (locked) return; var v = val(ev), da = Math.abs(v - (st.a == null ? o.min - 0.5 : st.a)), db = Math.abs(v - (st.b == null ? o.max + 0.5 : st.b));
+      on = da <= db ? 'a' : 'b'; try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ok */ } put(on, Math.round(v)); ev.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (ev) { if (on) put(on, Math.round(val(ev))); });
+    svg.addEventListener('pointerup', function () { on = null; }); svg.addEventListener('pointercancel', function () { on = null; });
+    draw();
+    return { el: wrap, svg: svg, touched: function () { return touched; }, get: function () { return { a: st.a, b: st.b, ca: st.a != null && st.ca, cb: st.b != null && st.cb }; },
+      lock: function (right, t) { locked = true; draw(); hd.a.remove(); hd.b.remove(); svg.style.pointerEvents = 'none'; wrap.classList.add(right ? 'ok' : 'no'); if (!right) { var g = paint(t, 'good'); g.setAttribute('transform', 'translate(0,-34)'); svg.appendChild(g); } } };
+  }
+
+  /* ---------- două mulțimi care se suprapun: regiunile A \ B, A ∩ B, B \ A ----------
+     o: {a, m, b (liste de scrieri), na, nb (numele), tap, ops, on: [0,1,2], onchange()} */
+  function venn(o) {
+    var wrap = h('div', 'pv-venn'), svg = s('svg', { viewBox: '0 0 440 236', class: 'pv-venn__svg', role: 'img', 'aria-label': 'Două mulțimi care au o parte comună' }), on = {}, rg = [], say = null;
+    /* cercurile: centre (162,132) și (278,132), raza 98; se taie la x = 220, y = 132 ± 79 */
+    var P = ['M220 53A98 98 0 1 0 220 211A98 98 0 0 1 220 53Z', 'M220 53A98 98 0 0 1 220 211A98 98 0 0 1 220 53Z', 'M220 53A98 98 0 1 1 220 211A98 98 0 0 0 220 53Z'], NAME = ['Doar în ' + (o.na || 'A'), 'În amândouă', 'Doar în ' + (o.nb || 'B')];
+    (o.on || []).forEach(function (i) { on[i] = 1; });
+    P.forEach(function (d, i) {
+      var p = s('path', { d: d, class: 'rg' + (o.tap ? ' t' : '') + (on[i] ? ' on' : '') }); rg.push(p); svg.appendChild(p);
+      if (!o.tap) return;
+      p.setAttribute('tabindex', '0'); p.setAttribute('role', 'checkbox'); p.setAttribute('aria-label', NAME[i]); p.setAttribute('aria-checked', 'false');
+      var t = function () { if (p._off) return; on[i] = on[i] ? 0 : 1; p.classList.toggle('on', !!on[i]); p.setAttribute('aria-checked', String(!!on[i])); if (o.onchange) o.onchange(); };
+      p.addEventListener('click', t); p.addEventListener('keydown', function (ev) { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); t(); } });
+    });
+    svg.appendChild(s('text', { x: 86, y: 34, class: 'nm', 'text-anchor': 'middle' }, o.na || 'A')); svg.appendChild(s('text', { x: 354, y: 34, class: 'nm', 'text-anchor': 'middle' }, o.nb || 'B'));
+    [[o.a, 114, 2], [o.m, 220, 1], [o.b, 326, 2]].forEach(function (z) {
+      var L = z[0] || [], per = L.length > 3 ? z[2] : 1, rows = Math.ceil(L.length / per);
+      L.forEach(function (x, i) { var r = Math.floor(i / per), last = r === rows - 1 ? L.length - r * per : per; svg.appendChild(s('text', { x: z[1] + (i % per - (last - 1) / 2) * 44, y: 140 + (r - (rows - 1) / 2) * 34, 'text-anchor': 'middle' }, String(x))); });
+    });
+    wrap.appendChild(svg);
+    if (o.ops) {
+      var row = h('div', 'pv-chips'), A = o.a, M = o.m, B = o.b; say = h('div', 'pv-say', 'Atinge o operație.');
+      [['A ∪ B', [0, 1, 2], 'toate elementele, din A sau din B'], ['A ∩ B', [1], 'elementele comune'], ['A \\ B', [0], 'cele din A care nu sunt în B'], ['B \\ A', [2], 'cele din B care nu sunt în A']].filter(function (x) { return o.ops === true || o.ops.indexOf(x[0]) >= 0; }).forEach(function (x) {
+        var b = h('button', 'pv-chip', $m(x[0])); b.type = 'button';
+        b.onclick = function () {
+          row.querySelectorAll('.pv-chip').forEach(function (y) { y.classList.remove('on'); }); b.classList.add('on'); pop(b);
+          rg.forEach(function (p, i) { p.classList.toggle('on', x[1].indexOf(i) >= 0); });
+          var el = [].concat.apply([], x[1].map(function (i) { return [A, M, B][i]; })).sort(function (p, q) { return p - q; });
+          say.innerHTML = $m('**' + x[0] + '** = ⟨' + el.join(', ') + '⟩: ' + x[2] + '.');
+        };
+        row.appendChild(b);
+      });
+      wrap.appendChild(row); wrap.appendChild(say);
+    }
+    return { el: wrap, svg: svg, get: function () { return [0, 1, 2].filter(function (i) { return on[i]; }); }, lock: function (t) { rg.forEach(function (p, i) { p._off = 1; var g = t.indexOf(i) >= 0; p.classList.remove('on', 't'); if (on[i]) p.classList.add(g ? 'ok' : 'no'); else if (g) p.classList.add('miss'); }); } };
+  }
+
+  /* ---------- grila perechilor A × B ----------
+     o: {a, b, tap, blank (perechile nu sunt scrise), onchange()} ; fără tap, atingerea spune perechea */
+  function cart(o) {
+    var wrap = h('div', 'pv-cart'), g = h('div', 'pv-cart__g'), on = {}, cells = {}, say = o.tap ? null : h('div', 'pv-say', 'Atinge o căsuță.');
+    g.style.gridTemplateColumns = 'minmax(26px, 0.5fr) repeat(' + o.b.length + ', minmax(0, 1fr))';
+    g.appendChild(h('span', 'pv-cart__h', ''));
+    o.b.forEach(function (y) { g.appendChild(h('span', 'pv-cart__h', $m(String(y)))); });
+    o.a.forEach(function (x, i) {
+      g.appendChild(h('span', 'pv-cart__h', $m(String(x))));
+      o.b.forEach(function (y, j) {
+        var t = '(' + x + ', ' + y + ')', k = i + ',' + j, b = h('button', 'pv-cart__c', o.blank ? '' : t); b.type = 'button'; b.setAttribute('aria-label', 'Linia ' + x + ', coloana ' + y); b.setAttribute('aria-pressed', 'false'); cells[k] = b;
+        b.onclick = function () {
+          if (!o.tap) { g.querySelectorAll('.on').forEach(function (z) { z.classList.remove('on'); }); b.classList.add('on'); b.textContent = t; say.innerHTML = $m('Perechea **' + t + '**: întâi ' + x + ', din A, apoi ' + y + ', din B.'); return; }
+          on[k] = on[k] ? 0 : 1; b.classList.toggle('on', !!on[k]); b.setAttribute('aria-pressed', String(!!on[k])); if (o.blank) b.textContent = on[k] ? t : ''; if (o.onchange) o.onchange();
+        };
+        g.appendChild(b);
+      });
+    });
+    wrap.appendChild(g); if (say) wrap.appendChild(say);
+    return { el: wrap, get: function () { return Object.keys(on).filter(function (k) { return on[k]; }).sort(); }, lock: function (t) { Object.keys(cells).forEach(function (k) { var b = cells[k], good = t.indexOf(k) >= 0; b.disabled = true; b.classList.remove('on'); if (on[k]) b.classList.add(good ? 'ok' : 'no'); else if (good) { b.classList.add('miss'); } }); } };
+  }
+
+  /* ---------- factorii ies de sub radical doi câte doi ----------
+     o: {f: [2, 2, 2, 3], live (arată rezultatul), onchange()} */
+  function pull(o) {
+    var wrap = h('div', 'pv-pull'), row = h('div', 'pv-pull__row'), O = h('div', 'pv-pull__out'), I = h('div', 'pv-pull__in'), say = h('div', 'pv-pull__say', 'Atinge doi factori egali.');
+    var inn = o.f.slice(), out = [], sel = null, locked = false, prod = function (L) { return L.reduce(function (p, x) { return p * x; }, 1); };
+    row.appendChild(O); row.appendChild(I); wrap.appendChild(row); wrap.appendChild(say);
+    var result = function () { var a = prod(out), b = prod(inn); return (a > 1 || b === 1 ? a : '') + (b > 1 ? '√' + b : ''); };
+    function draw() {
+      O.innerHTML = ''; I.innerHTML = '<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.2L2.7 10.8L5.6 19L10 0"/></svg>';
+      out.forEach(function (x) { var b = h('button', 'pv-pull__f out', String(x)); b.type = 'button'; b.disabled = true; O.appendChild(b); });
+      if (!inn.length) I.appendChild(h('span', 'pv-pull__one', '1'));
+      inn.forEach(function (x, i) {
+        var b = h('button', 'pv-pull__f' + (sel === i ? ' sel' : ''), String(x)); b.type = 'button'; b.disabled = locked; b.setAttribute('aria-label', 'Factorul ' + x);
+        b.onclick = function () {
+          if (sel === null) { sel = i; draw(); return; }
+          if (sel === i) { sel = null; draw(); return; }
+          if (inn[sel] !== x) { say.innerHTML = $m(inn[sel] + ' și ' + x + ' nu sunt egali. Ies doar perechile de factori egali.'); sel = null; draw(); return; }
+          inn.splice(Math.max(sel, i), 1); inn.splice(Math.min(sel, i), 1); out.push(x); sel = null; draw(); pop(O.lastChild);
+          say.innerHTML = $m('√[' + x + '^2] = ' + x + ', deci perechea iese ca un singur **' + x + '**.' + (o.live ? ' √' + prod(o.f) + ' = ' + result().replace(/^(\d+)$/, '$1') : ''));
+          if (o.onchange) o.onchange();
+        };
+        I.appendChild(b);
+      });
+    }
+    draw();
+    return { el: wrap, moved: function () { return out.length > 0; }, done: function () { return inn.every(function (x, i) { return inn.indexOf(x) === i; }); }, lock: function (right) { locked = true; sel = null; draw(); wrap.classList.add(right ? 'ok' : 'no'); } };
+  }
+
+  root.PV = { reals: reals, modAxis: modAxis, interval: interval, venn: venn, cart: cart, pull: pull, square: square, sqgrid: sqgrid, squeeze: squeeze, bar: bar, axis: axis, axisPick: axisPick, sets: sets, divSteps: divSteps, signs: signs, jump: jump, area: area, col: col, bars: bars, barCtl: barCtl, pop: pop, h: h };
 })(window);

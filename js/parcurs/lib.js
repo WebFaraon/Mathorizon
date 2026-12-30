@@ -2,7 +2,7 @@
    Parcurs: aritmetica cu fracții și scrierea matematică (fără dependențe).
    Folosit de motorul lecțiilor (js/parcurs/engine.js), de generatoare (gens.js) și de verificările din scripts/check-parcurs.mjs.
 
-   Scriere (m): {a/b} = fracție, ^{n} sau ^n = exponent, √[expresie] sau √25 = radical, **text** = îngroșat, [[text]] = evidențiat, ▢ = loc gol.
+   Scriere (m): {a/b} = fracție, ^{n} sau ^n = exponent, √[expresie] sau √25 = radical, |expresie| = modul, _+ = indice, ⟨1, 2⟩ = mulțime cu acolade, ∣ = bara din ⟨x ∈ ℝ ∣ x < 3⟩, **text** = îngroșat, [[text]] = evidențiat, ▢ = loc gol.
    Numerele zecimale se scriu cu virgulă, perioada între paranteze: 0,(3).
    ============================================================ */
 (function (root) {
@@ -106,18 +106,19 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* tot ce e matematică (numere, zecimale, 0,(3), 3/4, x, =, +, −, ×, ÷, paranteze) primește <span class="mt">, ca să se scrie cu fontul formulelor din capitole (Space Grotesk) */
   var NUM = '\\d+(?:,(?:\\d+(?:\\(\\d+\\))?|\\(\\d+\\)))?';
-  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + ')?|(?<![\\p{L}\\d])[xyznk](?![\\p{L}])|[=+−×÷·≤≥≈≠()]|&lt;|&gt;)';
+  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + ')?|(?<![\\p{L}\\d])[xyznkA-FMPQ](?![\\p{L}])|[=+−×÷·≤≥≈≠()\\[\\]∪∩⊂∈∉∅\\\\]|&lt;|&gt;)';
   var RUN = null;
   try { RUN = new RegExp(ATOM + '(?:[ \\u00a0]?' + ATOM + ')*', 'gu'); } catch (e) { RUN = null; }
   function mathify(s) {
     if (!RUN) return s;
     return s.split(/(<[^>]*>)/).map(function (seg) {
       if (seg.charAt(0) === '<') return seg;
-      return seg.replace(RUN, function (r) {
-        if (!/[\d=+−×÷·≤≥≈≠xyznk]|&lt;|&gt;/.test(r)) return r;
+      /* I = mulțimea numerelor iraționale: cu serife, ca să nu semene cu o bară */
+      return seg.split(/((?<![\p{L}\d])I(?![\p{L}\d]))/u).map(function (part) { return part === 'I' ? '<span class="si">I</span>' : part.replace(RUN, function (r) {
+        if (!/[\d=+−×÷·≤≥≈≠xyznk∪∩⊂∈∉\\]|&lt;|&gt;/.test(r)) return r;
         /* un calcul lung se poate rupe înaintea semnului „=” (nu în mijlocul unui termen) */
         return r.split(/ (?=(?:=|≈|≠|&lt;|&gt;|≤|≥) )/).map(function (x) { return '<span class="mt">' + x + '</span>'; }).join(' ');
-      });
+      }); }).join('');
     }).join('');
   }
   /* 1 pas, 5 pași, 20 de pași: „de” apare de la 20 în sus (și la 100, 200...), nu la 101 sau 115 */
@@ -138,22 +139,30 @@
     for (var k = 0; k < 4 && s.indexOf('√[') >= 0; k++) s = s.replace(/√\[([^\[\]]*)\]/g, function (_, x) { return sqrtHTML(x); });
     return s;
   }
+  /* modulul: două bare cât înălțimea conținutului */
+  function modHTML(inner) {
+    var say = inner.replace(/√\[?/g, 'radical din ').replace(/\]/g, '').replace(/<\/i><i>/g, ' supra ').replace(/<sup>/g, ' la puterea ').replace(/<[^>]+>/g, '').replace(/▢/g, 'loc gol').replace(/"/g, '');
+    return '<span class="ab" role="img" aria-label="modul din ' + say + '">' + inner + '</span>';
+  }
   function m(src) {
     var s = esc(src == null ? '' : src);
+    s = s.replace(/\^\{([^{}]+)\}/g, '\uE000$1\uE001').replace(/\^(−?\w)/g, '\uE000$1\uE001');   /* exponenții întâi, ca să meargă și în fracții */
     /* fără spațiu înaintea semnelor de punctuație: „1/2 ?” devine „1/2?”, „3 + 4 .” devine „3 + 4.” */
     s = s.replace(/\s+([?!])/g, '$1').replace(/\s+\.(?=\s|$)/g, '.');
     /* număr mixt (8{3/4}): întregul și fracția formează o singură unitate, care nu se rupe la capăt de rând */
     s = s.replace(/(\d+)\{([^{}\/]+)\/([^{}]+)\}/g, function (_, w, a, b) { return '<span class="mx">' + w + '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span></span>'; });
     s = s.replace(/\{([^{}\/]+)\/([^{}]+)\}/g, function (_, a, b) { return '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span>'; });
-    s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>').replace(/\^(−?\w)/g, '<sup>$1</sup>');
+    s = s.replace(/\uE000/g, '<sup>').replace(/\uE001/g, '</sup>').replace(/_([+−\d]|[a-z]\b)/g, '<sub>$1</sub>');
+    s = s.replace(/\|([^|]+)\|/g, function (_, x) { return modHTML(x); });
     s = roots(s);
     s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[\[([^\]]+)\]\]/g, '<mark>$1</mark>');
     s = s.replace(/▢/g, '<span class="bx" aria-label="loc gol"></span>');
-    return mathify(s);
+    /* o mulțime scurtă rămâne pe un singur rând */
+    return mathify(s).replace(/⟨[^⟨⟩]*⟩/g, function (x) { return x.replace(/<[^>]*>/g, '').length <= 24 ? '<span class="nwg">' + x + '</span>' : x; }).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>');
   }
   /* aceeași scriere fără HTML, pentru titluri și aria */
   function plain(src) {
-    return String(src == null ? '' : src).replace(/√\[([^\[\]]*)\]/g, function (_, x) { return /^[\d,()]+$/.test(x) ? '√' + x : '√(' + x + ')'; }).replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '$1/$2').replace(/\^\{([^{}]+)\}/g, '^$1').replace(/\*\*|\[\[|\]\]/g, '');
+    return String(src == null ? '' : src).replace(/√\[([^\[\]]*)\]/g, function (_, x) { return /^[\d,()]+$/.test(x) ? '√' + x : '√(' + x + ')'; }).replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '$1/$2').replace(/\^\{([^{}]+)\}/g, '^$1').replace(/\*\*|\[\[|\]\]/g, '').replace(/⟨/g, '{').replace(/⟩/g, '}').replace(/∣/g, '|').replace(/_/g, '');
   }
 
   /* ---- hazard (se poate semăna, pentru verificări) ---- */
@@ -178,10 +187,10 @@
      fit: o expresie sau un rând de calcul care nu încape în lățime se micșorează puțin; dacă tot nu încape, se lasă să treacă pe rândul următor. */
   function glue(root) {
     if (typeof document === 'undefined' || !root) return;
-    var units = root.querySelectorAll('.fr, .mx, .sq');
+    var units = root.querySelectorAll('.fr, .mx, .sq, .ab');
     for (var i = 0; i < units.length; i++) {
       var u = units[i];
-      if (u.closest('.nwg') || (u.parentNode.closest && u.parentNode.closest('.sq, .fr')) || (u.classList.contains('fr') && u.parentNode.classList && u.parentNode.classList.contains('mx'))) continue;
+      if (u.closest('.nwg') || (u.parentNode.closest && u.parentNode.closest('.sq, .fr, .ab')) || (u.classList.contains('fr') && u.parentNode.classList && u.parentNode.classList.contains('mx'))) continue;
       var par = u.parentNode, prev = u.previousSibling, next = u.nextSibling, wrap = document.createElement('span'), pre = null;
       wrap.className = 'nwg';
       /* ce era înaintea fracției: ultimul cuvânt din text sau elementul matematic dinainte (cu spațiul dintre ele) */
@@ -200,7 +209,7 @@
         if (mp) { next.nodeValue = next.nodeValue.slice(mp[1].length); wrap.appendChild(document.createTextNode(mp[1])); }
       } else if (next && next.nodeType === 1 && /^\s?[?.,;:!)\]”]+$/.test(next.textContent || '')) wrap.appendChild(next);
       /* „√x = 5”: egalitatea scurtă de după radical rămâne în același rând */
-      if (u.classList.contains('sq')) {
+      if (u.classList.contains('sq') || u.classList.contains('ab')) {
         var g1 = wrap.nextSibling, g2 = g1 && g1.nodeType === 3 && /^\s+$/.test(g1.nodeValue) ? g1.nextSibling : null;
         if (g2 && g2.nodeType === 1 && /^[=≈<>≤≥]/.test(g2.textContent || '') && (g2.textContent || '').length <= 10) { 
           /* pe un telefon îngust: cuvântul dinainte rămâne pe rândul de sus, dacă altfel bucata nu încape */
@@ -212,6 +221,11 @@
       var hasOp = pre && pre.some(function (n) { return n.nodeType === 1 && /^[=+−×÷·<>≤≥]/.test((n.textContent || '').trim()); });
       if (hasOp) {
         var pg = wrap.previousSibling; while (pg && pg.nodeType === 3 && /^\s*$/.test(pg.nodeValue)) pg = pg.previousSibling;
+        /* „−8 < −√63 < −7”: primul număr al șirului rămâne lângă semnul de după el */
+        if (pg && pg.nodeType === 1 && pg.classList.contains('mt') && (pg.textContent || '').length <= 6 && /^[<>≤≥=≈]/.test(wrap.textContent)) {
+          while (pg.nextSibling && pg.nextSibling !== wrap) wrap.insertBefore(pg.nextSibling, wrap.firstChild);
+          wrap.insertBefore(pg, wrap.firstChild); continue;
+        }
         if (pg && pg.nodeType === 1 && pg.classList.contains('nwg')) {
           var cs = getComputedStyle(par), avail = par.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
           if (pg.getBoundingClientRect().width + wrap.getBoundingClientRect().width + 14 <= avail) {

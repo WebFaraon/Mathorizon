@@ -14,6 +14,12 @@
   var esc = PM.esc;
 
   var ICON = {
+    bars: '<path d="M5 4v16M19 4v16M9 8.5l6 7M15 8.5l-6 7"/>',
+    interval: '<path d="M8.5 12h7"/><circle cx="5.5" cy="12" r="3" fill="currentColor"/><circle cx="18.5" cy="12" r="3"/>',
+    venn: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+    grid: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+    out: '<path d="M10 13l2 6 3-14h6"/><path d="M8 7H2.5M5 4L2 7l3 3"/>',
+    power: '<path d="M4 9l8 10M12 9L4 19"/><path d="M15.5 5.5c.6-1.9 4-1.8 4 .3 0 1.7-4 2.7-4 4.7h4.2"/>',
     book: '<path d="M3 5.5C5 4.5 8 4.5 12 6.5c4-2 7-2 9-1v13c-2-1-5-1-9 1-4-2-7-2-9-1z"/><path d="M12 6.5v13"/>',
     scale: '<path d="M12 4v16M6 20h12M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
     axis: '<rect x="2.5" y="8.5" width="19" height="7" rx="1.8"/><path d="M7 8.5v3.5M11 8.5v2.5M15 8.5v3.5M19 8.5v2.5"/>',

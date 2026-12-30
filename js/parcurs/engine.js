@@ -133,6 +133,12 @@
     if (pg.bars) return PV.bars(pg.bars);
     if (pg.axis) return PV.axisPick({ min: pg.axis.min, max: pg.axis.max, sub: pg.axis.sub, readout: true, mirror: !!pg.axis.mirror, sq: !!pg.axis.sq });
     if (pg.sets) return PV.sets(pg.sets);
+    if (pg.reals) return PV.reals(pg.reals);
+    if (pg.mod) return PV.modAxis(pg.mod);
+    if (pg.iv) return PV.interval(pg.iv);
+    if (pg.venn) return PV.venn(pg.venn);
+    if (pg.cart) return PV.cart(pg.cart);
+    if (pg.pull) return PV.pull({ f: pg.pull, live: true });
     if (pg.div) return PV.divSteps(pg.div.n, pg.div.d);
     if (pg.signs) return PV.signs();
     if (pg.jump) return PV.jump(pg.jump);
@@ -218,6 +224,8 @@
   function visOf(sp) {
     if (!sp.vis) return null;
     if (sp.vis.k === 'axis') return PV.axis({ min: sp.vis.min, max: sp.vis.max, sub: sp.vis.sub, pts: sp.vis.pts }).el;
+    if (sp.vis.k === 'iv') return PV.interval(sp.vis).el;
+    if (sp.vis.k === 'venn') return PV.venn(sp.vis).el;
     if (sp.vis.k === 'bar') return PV.bar({ d: sp.vis.d, n: sp.vis.n }).el;
     return null;
   }

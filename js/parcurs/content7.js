@@ -1,5 +1,5 @@
 /* ============================================================
-   Parcurs, clasa a 7-a (programa Republicii Moldova, 2026-2027): capitolul 1, primele 4 teme din 12 (ordinea din manual).
+   Parcurs, clasa a 7-a (programa Republicii Moldova, 2026-2027): capitolul 1, temele 1 - 4 (5 - 12 sunt în content7b.js) (ordinea din manual).
    Structură: Capitol > Secțiune (o temă din tabel) > cerculeț (o subtemă) > 4 lecții (Învață, Exersează, Aplică, Provocare).
    Sfârșitul fiecărei secțiuni: un test (cufărul). Exercițiile se generează din js/parcurs/gens.js, deci la fiecare lecție sunt altele.
    CONȚINUT DE VALIDAT: textele explicative sunt scrise de AI și trebuie citite de fondator înainte să ajungă la elevi.
@@ -7,7 +7,8 @@
 (function (root) {
   'use strict';
   var PM = (typeof module !== 'undefined' && module.exports) ? require('./lib.js') : root.PM;
-  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens.js')) : root.PG;
+  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens.js')) : root.PG;
+  var MORE = (typeof module !== 'undefined' && module.exports) ? require('./content7b.js') : root.PCONTENT7B;   /* temele 5 - 12 */
   var G = PG.G;
 
   var LESSON_TITLES = ['Învață', 'Exersează', 'Aplică', 'Provocare'];
@@ -230,9 +231,6 @@
 
   /* temele următoare ale capitolului, în ordinea din manual, care urmează să fie scrise (apar blocate în Parcurs) */
   var UPCOMING = [
-    'Numere iraționale. Numere reale',
-    'Modulul numărului real',
-    'Compararea și ordonarea numerelor reale',
     'Scoaterea și introducerea factorilor sub radical',
     'Operații cu radicali',
     'Ridicarea la putere a radicalilor',
@@ -243,7 +241,7 @@
   var CLASS7 = {
     grade: 7,
     title: 'Clasa a 7-a',
-    chapters: [{ id: 'k1', n: 1, title: 'Numere și radicali', sections: [S1, S2, S3, S4], upcoming: UPCOMING }]
+    chapters: [{ id: 'k1', n: 1, title: 'Numere și radicali', sections: [S1, S2, S3, S4].concat(MORE), upcoming: UPCOMING }]
   };
   CLASS7.chapters.forEach(function (k, ki) {
     k.sections.forEach(function (s, si) {
@@ -345,7 +343,7 @@
           });
           (c.learn || []).forEach(function (pg, i) {
             if (!pg.p || !pg.title) errs.push(c.id_full + ' pagina ' + (i + 1) + ': lipsește textul');
-            var kinds = ['rows', 'bar', 'bars', 'axis', 'sets', 'div', 'signs', 'jump', 'area', 'col', 'square', 'sqgrid', 'squeeze'].filter(function (x) { return pg[x]; });
+            var kinds = ['rows', 'bar', 'bars', 'axis', 'sets', 'div', 'signs', 'jump', 'area', 'col', 'square', 'sqgrid', 'squeeze', 'reals', 'mod', 'iv', 'venn', 'cart', 'pull'].filter(function (x) { return pg[x]; });
             if (!kinds.length) errs.push(c.id_full + ' pagina ' + (i + 1) + ': fără element vizual');
           });
         });

@@ -307,6 +307,35 @@
     };
   };
 
+  /* ================= interval, venn, cart, pull (temele 5 - 12) ================= */
+  function host(el, v, note) { var box = h('div', 'lz-vis'); box.appendChild(v.el); el.appendChild(box); if (note) el.appendChild(h('div', 'lz-note', note)); }
+  BUILD.interval = function (sp, el) {
+    var v = PV.interval({ min: sp.min, max: sp.max, edit: true, onchange: function () { PLZ.setGo(true); } }), inf = sp.a == null || sp.b == null;
+    host(el, v, inf ? 'Trage capetele. Dacă mulțimea nu se oprește într-o parte, trage capătul dincolo de marginea axei.' : 'Trage capetele, apoi alege dacă sunt incluse.');
+    return {
+      canCheck: v.touched,
+      isRight: function () { var g = v.get(); return g.a === sp.a && g.b === sp.b && g.ca === !!sp.ca && g.cb === !!sp.cb; },
+      mark: function (right) { v.lock(right, sp); }, okEl: function () { return v.svg; },
+      answerText: function () { return sp.ans; }
+    };
+  };
+  var same = function (a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); };
+  BUILD.venn = function (sp, el) {
+    var v = PV.venn({ a: sp.a, m: sp.m, b: sp.b, na: sp.na, nb: sp.nb, tap: true, onchange: function () { PLZ.setGo(v.get().length > 0); } });
+    host(el, v, 'Atinge părțile desenului pe care vrei să le colorezi.');
+    return { canCheck: function () { return v.get().length > 0; }, isRight: function () { return same(v.get(), sp.target); }, mark: function () { v.lock(sp.target); }, okEl: function () { return v.svg; }, answerText: function () { return sp.ans; } };
+  };
+  BUILD.cart = function (sp, el) {
+    var v = PV.cart({ a: sp.A, b: sp.B, tap: true, blank: !!sp.blank, onchange: function () { PLZ.setGo(v.get().length > 0); } });
+    host(el, v, 'Pe linii este primul număr din pereche, pe coloane al doilea.');
+    return { canCheck: function () { return v.get().length > 0; }, isRight: function () { return same(v.get(), sp.target); }, mark: function () { v.lock(sp.target); }, okEl: function () { return v.el; }, answerText: function () { return sp.ans; } };
+  };
+  BUILD.pull = function (sp, el) {
+    var v = PV.pull({ f: sp.f, onchange: function () { PLZ.setGo(true); } });
+    host(el, v, 'Atinge doi factori egali ca să iasă de sub radical. Continuă până nu mai rămâne nicio pereche.');
+    return { canCheck: v.moved, isRight: v.done, mark: function (right) { v.lock(right); }, okEl: function () { return v.el; }, answerText: function () { return sp.ans; } };
+  };
+
   /* ================= rem: împărțirea își găsește perioada ================= */
   BUILD.rem = function (sp, el) {
     var sel = null, locked = false, rows = [];

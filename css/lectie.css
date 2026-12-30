@@ -1101,3 +1101,91 @@ body.lz-ended .lz-top { visibility: hidden; }
 
 /* eticheta „ÎNVAȚĂ” e un semn, nu un buton (clasa .lz-chip e folosită și de cardurile de tras) */
 .lz-meta .lz-chip { display: inline-block; min-width: 0; min-height: 0; padding: 4px 11px; border: 0; border-radius: 999px; background: var(--pm-tint); color: var(--pm-key-ink); box-shadow: none; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; cursor: default; }
+
+/* ============================================================
+   Temele 5 - 12 (2026-12-30): modulul, mulțimile, intervale pe axă, diagrama a două mulțimi, grila perechilor, factorii de sub radical
+   ============================================================ */
+.ab { display: inline-block; margin: 0 0.12em; padding: 0 0.16em; border: solid currentColor; border-width: 0 0.09em; white-space: nowrap; line-height: 1.15; font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; }
+.ab .fr { top: 0; }
+.ab .sq { margin-left: 0; }
+.br { font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; }
+sub { font-size: 0.68em; line-height: 0; }
+
+/* intervale pe axă */
+.pv-axis .iv { stroke: var(--pm-violet); stroke-width: 13; stroke-opacity: 0.42; }
+.pv-axis .en { fill: var(--pm-face); stroke: var(--pm-violet); stroke-width: 4; }
+.pv-axis .en.c { fill: var(--pm-violet); }
+.pv-axis .el { fill: var(--pm-key-ink); font: 700 23px 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; }
+.pv-axis .hd { cursor: grab; outline: none; }
+.pv-axis .hd .halo { fill: var(--pm-violet); opacity: 0.16; }
+.pv-axis .hd:focus-visible .halo { opacity: 0.4; }
+.pv-axis .ds { stroke: var(--pm-lime); stroke-width: 9; stroke-linecap: round; }
+.pv-axis .dl { fill: var(--pm-key-ink); font: 700 24px 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; }
+.pv-iv { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pv-iv.box { padding: 18px 8px 16px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 18px; background: var(--pm-face); box-sizing: border-box; }
+.pv-iv.ok .iv { stroke: var(--pm-lime); stroke-opacity: 0.75; }
+.pv-iv.ok .en { stroke: var(--pm-lime-edge); } .pv-iv.ok .en.c { fill: var(--pm-lime); }
+.pv-iv.no .iv { stroke: #E8742A; }
+.pv-iv.no .en { stroke: #E8742A; } .pv-iv.no .en.c { fill: #E8742A; }
+.pv-axis .iv.good { stroke: var(--lz-ok-line); stroke-width: 7; stroke-opacity: 1; stroke-dasharray: 9 6; }
+.pv-iv .pv-axis .en.good { stroke: var(--lz-ok-line); fill: var(--pm-face); } .pv-iv .pv-axis .en.good.c { fill: var(--lz-ok-line); }
+.pv-key { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 13px; background: var(--pm-face); color: var(--pm-ink); font: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+.pv-key:hover:not(:disabled) { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+.pv-key:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+.pv-key.on, .pv-key.on:hover { border-color: var(--pm-violet); background: var(--pm-tint); color: var(--pm-key-ink); }
+.pv-key:disabled { cursor: default; opacity: 0.6; }
+.pv-key i { width: 15px; height: 15px; border: 3px solid var(--pm-violet); border-radius: 50%; background: var(--pm-face); box-sizing: border-box; }
+.pv-key.c i { background: var(--pm-violet); }
+
+/* două mulțimi care se suprapun */
+.pv-venn { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pv-venn__svg { width: min(100%, 430px); height: auto; user-select: none; }
+.pv-venn .rg { fill: var(--pm-face); stroke: var(--pm-violet); stroke-width: 3; transition: fill 0.18s ease; }
+.pv-venn .rg.t { cursor: pointer; outline: none; }
+.pv-venn .rg.t:hover { fill: color-mix(in srgb, var(--pm-tint) 60%, var(--pm-face)); }
+.pv-venn .rg.t:focus-visible { stroke-width: 6; }
+.pv-venn .rg.on, .pv-venn .rg.t.on:hover { fill: color-mix(in srgb, var(--pm-violet) 45%, var(--pm-face)); }
+.pv-venn .rg.ok { fill: color-mix(in srgb, var(--pm-lime) 60%, var(--pm-face)); }
+.pv-venn .rg.no { fill: color-mix(in srgb, #E8742A 55%, var(--pm-face)); }
+.pv-venn .rg.miss { stroke: var(--lz-ok-line); stroke-width: 5; stroke-dasharray: 9 6; }
+.pv-venn text { fill: var(--pm-ink); font: 700 23px 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; pointer-events: none; }
+.pv-venn text.nm { fill: var(--pm-key-ink); font-weight: 800; }
+
+/* grila perechilor (produsul cartezian) */
+.pv-cart { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pv-cart__g { display: grid; gap: 6px; width: 100%; max-width: 440px; }
+.pv-cart__h { display: flex; align-items: center; justify-content: center; min-height: 34px; font-weight: 800; color: var(--pm-key-ink); }
+.pv-cart__c { min-height: 48px; padding: 2px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 12px; background: var(--pm-face); color: var(--pm-ink); font: 700 0.98rem 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; }
+.pv-cart__c:hover:not(:disabled) { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+.pv-cart__c:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+.pv-cart__c.on, .pv-cart__c.on:hover { border-color: var(--pm-violet); background: var(--pm-violet); color: #fff; }
+.pv-cart__c.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); color: var(--lz-ok); }
+.pv-cart__c.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); color: var(--lz-no); }
+.pv-cart__c.miss { border: 2px dashed var(--lz-ok-line); }
+.pv-cart__c:disabled { cursor: default; }
+
+/* factorii care ies de sub radical */
+.pv-pull { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 12px 16px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 18px; background: var(--pm-face); box-sizing: border-box; }
+.pv-pull__row { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; }
+.pv-pull__out { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pv-pull__in { position: relative; display: flex; flex-wrap: wrap; gap: 7px; min-width: 54px; min-height: 46px; padding: 14px 6px 2px 40px; }
+.pv-pull__in svg { position: absolute; left: 0; top: 2px; width: 34px; height: calc(100% - 2px); overflow: visible; fill: none; stroke: var(--pm-ink); }
+.pv-pull__in svg path { stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pv-pull__in::after { content: ""; position: absolute; left: 34px; right: 0; top: 0; height: 4px; border-radius: 0 3px 3px 0; background: var(--pm-ink); }
+.pv-pull__f { min-width: 42px; min-height: 44px; padding: 4px 8px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 12px; background: var(--pm-face); color: var(--pm-ink); font: 700 1.25rem 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; }
+.pv-pull__f:hover:not(:disabled) { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+.pv-pull__f.sel, .pv-pull__f.sel:hover { border-color: var(--pm-violet); background: var(--pm-tint); }
+.pv-pull__f:disabled { cursor: default; color: var(--pm-ink); }
+.pv-pull__f.out { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); color: var(--lz-ok); }
+.pv-pull__one { font: 700 1.25rem 'Space Grotesk', system-ui, sans-serif; align-self: center; }
+.pv-pull__say { min-height: 26px; text-align: center; font-weight: 700; color: var(--pm-ink-2); }
+.pv-pull__say b { color: var(--pm-ink); }
+.pv-pull.no { border-color: var(--lz-no-line); } .pv-pull.ok { border-color: var(--lz-ok-line); }
+@media (max-width: 420px) {
+  .pv-pull__f { min-width: 36px; font-size: 1.1rem; padding: 4px 5px; }
+  .pv-pull__in { gap: 5px; padding-left: 34px; } .pv-pull__in svg { width: 28px; } .pv-pull__in::after { left: 28px; }
+  .pv-cart__c { font-size: 0.86rem; } .pv-cart__g { gap: 5px; }
+}
+
+.si { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; }
+@media (max-width: 340px) { .lz-bin .lz-chip { font-size: 0.78rem; } .lz-bin .lz-chip .mt { letter-spacing: -0.02em; } }
