@@ -149,6 +149,8 @@
     s = s.replace(/\^\{([^{}]+)\}/g, '\uE000$1\uE001').replace(/\^(−?\w)/g, '\uE000$1\uE001');   /* exponenții întâi, ca să meargă și în fracții */
     /* fără spațiu înaintea semnelor de punctuație: „1/2 ?” devine „1/2?”, „3 + 4 .” devine „3 + 4.” */
     s = s.replace(/\s+([?!])/g, '$1').replace(/\s+\.(?=\s|$)/g, '.');
+    /* o fracție singură în paranteză: parantezele sunt înalte cât ea */
+    s = s.replace(/\((−?\{[^{}\/]+\/[^{}]+\})\)/g, '\uE002$1\uE003');
     /* număr mixt (8{3/4}): întregul și fracția formează o singură unitate, care nu se rupe la capăt de rând */
     s = s.replace(/(\d+)\{([^{}\/]+)\/([^{}]+)\}/g, function (_, w, a, b) { return '<span class="mx">' + w + '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span></span>'; });
     s = s.replace(/\{([^{}\/]+)\/([^{}]+)\}/g, function (_, a, b) { return '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span>'; });
@@ -157,8 +159,9 @@
     s = roots(s);
     s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[\[([^\]]+)\]\]/g, '<mark>$1</mark>');
     s = s.replace(/▢/g, '<span class="bx" aria-label="loc gol"></span>');
-    /* o mulțime scurtă rămâne pe un singur rând */
-    return mathify(s).replace(/⟨[^⟨⟩]*⟩/g, function (x) { return x.replace(/<[^>]*>/g, '').length <= 24 ? '<span class="nwg">' + x + '</span>' : x; }).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>');
+    /* o mulțime scurtă rămâne pe un singur rând, cu tot cu numele ei („B = ⟨1, 2⟩”) */
+    s = s.replace(/((?:^|[^\p{L}])(?=[A-Z] ))?((?:[A-Z](?: [∪∩\\] [A-Z])? = )?⟨[^⟨⟩]*⟩)/gu, function (_, p, x) { return (p || '') + (x.replace(/<[^>]*>/g, '').length <= (x.charAt(0) === '⟨' ? 24 : 28) ? '<span class="nwg set">' + x + '</span>' : x); });
+    return mathify(s).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>').replace(/\uE002/g, '<span class="bp">(</span>').replace(/\uE003/g, '<span class="bp">)</span>');
   }
   /* aceeași scriere fără HTML, pentru titluri și aria */
   function plain(src) {
@@ -211,7 +214,7 @@
       /* „√x = 5”: egalitatea scurtă de după radical rămâne în același rând */
       if (u.classList.contains('sq') || u.classList.contains('ab')) {
         var g1 = wrap.nextSibling, g2 = g1 && g1.nodeType === 3 && /^\s+$/.test(g1.nodeValue) ? g1.nextSibling : null;
-        if (g2 && g2.nodeType === 1 && /^[=≈<>≤≥]/.test(g2.textContent || '') && (g2.textContent || '').length <= 10) { 
+        if (g2 && g2.nodeType === 1 && /^[=≈<>≤≥]/.test(g2.textContent || '') && (g2.textContent || '').length <= 10 && !(g2.nextSibling && g2.nextSibling.nodeType === 1 && g2.nextSibling.matches('.sq, .fr, .ab'))) { 
           /* pe un telefon îngust: cuvântul dinainte rămâne pe rândul de sus, dacă altfel bucata nu încape */
           if (pre && pre.length === 1 && pre[0].nodeType === 3 && (wrap.textContent + g2.textContent).length > 17) par.insertBefore(pre[0], wrap);
           wrap.appendChild(g1); wrap.appendChild(g2);
@@ -238,9 +241,11 @@
       }
     }
   }
-  function fit(root) {
+  function fit(root, again) {
     if (typeof document === 'undefined' || !root) return;
     var els = root.querySelectorAll('.lz-eq, .lz-row:not(.txt):not(.lbl)');
+    /* literele calculelor vin după primul desen: se măsoară încă o dată când sunt aici */
+    if (document.fonts && document.fonts.status !== 'loaded' && !again) document.fonts.ready.then(function () { fit(root, true); });
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       el.style.whiteSpace = 'nowrap'; el.style.fontSize = '';

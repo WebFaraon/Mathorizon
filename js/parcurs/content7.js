@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var PM = (typeof module !== 'undefined' && module.exports) ? require('./lib.js') : root.PM;
-  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens.js')) : root.PG;
+  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens6.js'), require('./gens7.js'), require('./gens.js')) : root.PG;
   var MORE = (typeof module !== 'undefined' && module.exports) ? require('./content7b.js') : root.PCONTENT7B;   /* temele 5 - 12 */
   var G = PG.G;
 
@@ -230,13 +230,7 @@
   };
 
   /* temele următoare ale capitolului, în ordinea din manual, care urmează să fie scrise (apar blocate în Parcurs) */
-  var UPCOMING = [
-    'Scoaterea și introducerea factorilor sub radical',
-    'Operații cu radicali',
-    'Ridicarea la putere a radicalilor',
-    'Ordinea operațiilor cu radicali',
-    'Operații cu mulțimi'
-  ];
+  var UPCOMING = [];   /* teme anunțate, încă nescrise (apar blocate la sfârșitul capitolului) */
 
   var CLASS7 = {
     grade: 7,

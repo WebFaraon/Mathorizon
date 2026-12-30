@@ -499,7 +499,7 @@
       keys.appendChild(k);
     });
     row.appendChild(inp);
-    if (sp.unit) row.appendChild(h('span', 'lz-unit', PM.esc(sp.unit)));
+    if (sp.unit) row.appendChild(h('span', 'lz-unit', PM.m(sp.unit)));
     if (sym.length) wrap.appendChild(keys); wrap.appendChild(row); wrap.appendChild(msg); el.appendChild(wrap);
     inp.oninput = function () { setGo(inp.value.trim() !== ''); msg.textContent = ''; inp.classList.remove('bad'); };
     inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!go.disabled) go.click(); } };

@@ -160,6 +160,7 @@
 
   function upcomingHTML() {
     var ch = CLS.chapters[0];
+    if (!ch.upcoming || !ch.upcoming.length) return '';
     var rows = ch.upcoming.map(function (t, i) { return '<li><span class="sn">' + (ch.sections.length + i + 1) + '</span><b>' + esc(t) + '</b>' + lockImg(26) + '</li>'; }).join('');
     return '<section class="pp-soon"><div class="pp-soon__h"><small>URMEAZĂ ÎN CAPITOLUL ' + ch.n + '</small><h3>Se pregătesc încă ' + ch.upcoming.length + ' secțiuni</h3></div><ol>' + rows + '</ol></section>';
   }
@@ -380,7 +381,7 @@
       var st = t.testDone ? 'done' : (cur && ((cur.circle && cur.circle.section === s) || cur.test === s)) ? 'cur' : 'lock';
       h += '<button type="button" class="ur ' + st + '" data-goto="' + s.id + '"><span class="st">' + (st === 'done' ? svg('check') : st === 'cur' ? svg('bolt') : lockImg(24)) + '</span><span class="tx"><b>' + esc(PM.plain(s.title)) + '</b><small>' + s.circles.length + ' cerculețe + test</small></span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="pc">' + pct + '%</span></button>';
     });
-    ch.upcoming.forEach(function (t, i) { h += '<div class="ur lock static"><span class="st">' + lockImg(24) + '</span><span class="tx"><b>' + esc(t) + '</b><small>În pregătire</small></span></div>'; });
+    (ch.upcoming || []).forEach(function (t, i) { h += '<div class="ur lock static"><span class="st">' + lockImg(24) + '</span><span class="tx"><b>' + esc(t) + '</b><small>În pregătire</small></span></div>'; });
     h += '</div>';
     var d = dialog(h, 'wide');
     d.querySelector('[data-x]').onclick = closeDlg;
