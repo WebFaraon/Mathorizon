@@ -1,7 +1,8 @@
 /* ============================================================
    Parcurs: lecția de pe ecran (lectie.html?l=<id>). Un exercițiu pe ecran, explicație înainte de exerciții (lecția 1 a fiecărui cerculeț),
    indiciu la cerere, greșelile revin la final, 10 XP din prima și 5 la a doua încercare, mici animații la fiecare pas.
-   Tipuri de exerciții: mc, num, multi, order, bug, match, axis, bar (vezi gens.js) și cele interactive bins, rank, slice, zoom, rem, wholes (gens3.js, desenate în inter.js).
+   Tipuri de exerciții: mc, num, multi, order, bug, match, axis, bar (vezi gens.js) și cele interactive bins, rank, slice, zoom, rem, wholes (gens3.js, desenate în inter.js);
+   la radicali (gens4.js) și rad, two, square, squeeze.
    Conținutul vine din js/parcurs/content7.js, desenele din visuals.js, progresul din progress.js.
    ============================================================ */
 (function () {
@@ -130,13 +131,16 @@
   function visual(pg) {
     if (pg.bar) return PV.barCtl(pg.bar);
     if (pg.bars) return PV.bars(pg.bars);
-    if (pg.axis) return PV.axisPick({ min: pg.axis.min, max: pg.axis.max, sub: pg.axis.sub, readout: true, mirror: !!pg.axis.mirror });
+    if (pg.axis) return PV.axisPick({ min: pg.axis.min, max: pg.axis.max, sub: pg.axis.sub, readout: true, mirror: !!pg.axis.mirror, sq: !!pg.axis.sq });
     if (pg.sets) return PV.sets(pg.sets);
     if (pg.div) return PV.divSteps(pg.div.n, pg.div.d);
     if (pg.signs) return PV.signs();
     if (pg.jump) return PV.jump(pg.jump);
     if (pg.area) return PV.area(pg.area);
     if (pg.col) return PV.col(pg.col);
+    if (pg.square) return PV.square({ side: pg.square.side, max: pg.square.max, unit: pg.square.unit && PM.F(pg.square.unit[0], pg.square.unit[1]), live: true });
+    if (pg.sqgrid) return PV.sqgrid(pg.sqgrid);
+    if (pg.squeeze) return PV.squeeze({ a: PM.F(pg.squeeze.a), k: pg.squeeze.k, lo: pg.squeeze.lo, depth: pg.squeeze.depth, guided: true });
     return null;
   }
   function learnCard(pg, idx, n, animate) {
@@ -199,7 +203,7 @@
   }
   function lookFor(t) {
     if (t === 'learn') return { book: true, glasses: true };
-    if (t === 'num' || t === 'mixed' || t === 'order' || t === 'match' || t === 'axis' || t === 'bar' || t === 'slice' || t === 'rem') return { pencil: true };
+    if (t === 'num' || t === 'mixed' || t === 'order' || t === 'match' || t === 'axis' || t === 'bar' || t === 'slice' || t === 'rem' || t === 'rad' || t === 'two' || t === 'square') return { pencil: true };
     return { glasses: true };
   }
   function head(sp) {
@@ -410,6 +414,70 @@
     };
   };
 
+  /* casetă mică pentru un număr, folosită la radicali și la ecuațiile cu două soluții */
+  function smallIn(label, re, last) {
+    var i = h('input', 'lz-fin'); i.type = 'text'; i.maxLength = 9; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('inputmode', 'text'); i.setAttribute('enterkeyhint', last ? 'done' : 'next'); i.setAttribute('aria-label', label);
+    i.addEventListener('input', function () { i.value = i.value.replace(/[−–]/g, '-').replace(/\./g, ',').replace(re, ''); });
+    i.addEventListener('focus', function () { try { i.select(); } catch (e) { /* ignore */ } });
+    return i;
+  }
+  function wireIns(ins, msg) {
+    ins.forEach(function (i, k) {
+      i.addEventListener('input', function () { setGo(ins.every(function (x) { return x.value.trim() !== ''; })); msg.textContent = ''; ins.forEach(function (x) { x.classList.remove('bad'); }); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (ins[k + 1]) ins[k + 1].focus(); else if (!go.disabled) go.click(); } });
+    });
+    return {
+      bad: function (t, which) { msg.textContent = t; which.classList.add('bad'); which.classList.remove('shake'); void which.offsetWidth; which.classList.add('shake'); return null; },
+      mark: function (right) { ins.forEach(function (i) { i.readOnly = true; i.classList.add(right ? 'ok' : 'no'); }); },
+      focus: function () { try { ins[0].focus({ preventScroll: true }); } catch (e) { ins[0].focus(); } },
+      filled: function () { return ins.every(function (x) { return x.value.trim() !== ''; }); }
+    };
+  }
+
+  /* răspuns cu radical: se scrie direct sub semnul radicalului; cu coef, și o casetă în fața lui (3√5). a: {r, c?} */
+  BUILD.rad = function (sp, el) {
+    var wrap = h('div', 'lz-num lz-frac'), row = h('div', 'lz-mrow lz-rad'), msg = h('div', 'lz-msg'), ins = [];
+    var under = smallIn('Numărul de sub radical', /[^0-9,]/g, true), box = h('span', 'lz-rad__b', '<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.2L2.7 10.8L5.6 19L10 0"/></svg>');
+    if (sp.coef) { var c = smallIn('Numărul din fața radicalului', /[^0-9,-]/g, false); c.classList.add('lz-fwhole'); row.appendChild(c); ins.push(c); }
+    box.appendChild(under); row.appendChild(box); ins.push(under);
+    wrap.appendChild(row); wrap.appendChild(msg); el.appendChild(wrap);
+    var W = wireIns(ins, msg);
+    return {
+      canCheck: W.filled,
+      isRight: function () {
+        var r = PM.parseAnswer(under.value), c = sp.coef ? PM.parseAnswer(ins[0].value) : { f: PM.F(1) }, A = sp.a.c || PM.F(1);
+        if (!c) return W.bad('Scrie un număr în fața radicalului.', ins[0]);
+        if (!r) return W.bad('Scrie un număr sub radical.', under);
+        var sq = function (x, y) { return PM.mul(PM.mul(x, x), y); }, same = PM.eq(sq(c.f, r.f), sq(A, sp.a.r)) && (c.f.n < 0) === (A.n < 0);
+        if (same && !PM.eq(r.f, sp.a.r)) return W.bad('Valoarea e bună, dar mai poți scoate un factor de sub radical.', under);
+        return same;
+      },
+      mark: function (right) { W.mark(right); box.classList.add(right ? 'ok' : 'no'); },
+      focus: W.focus, okEl: function () { return row; },
+      answerText: function () { return (sp.a.c ? PM.fmtF(sp.a.c) : '') + '√[' + PM.fmtDec(sp.a.r) + ']'; }
+    };
+  };
+
+  /* o ecuație cu două soluții: două casete, ordinea nu contează. a: [f1, f2] */
+  BUILD.two = function (sp, el) {
+    var wrap = h('div', 'lz-num lz-frac'), row = h('div', 'lz-mrow lz-two'), msg = h('div', 'lz-msg'), i1 = smallIn('Prima soluție', /[^0-9,\/-]/g, false), i2 = smallIn('A doua soluție', /[^0-9,\/-]/g, true);
+    [i1, i2].forEach(function (i, k) { var p = h('span', 'lz-two__p', m('x = ')); p.appendChild(i); if (k) row.appendChild(h('span', 'lz-two__or', 'sau')); row.appendChild(p); });
+    wrap.appendChild(row); wrap.appendChild(msg); el.appendChild(wrap);
+    var W = wireIns([i1, i2], msg);
+    return {
+      canCheck: W.filled,
+      isRight: function () {
+        var p = PM.parseAnswer(i1.value), q = PM.parseAnswer(i2.value);
+        if (!p) return W.bad('Scrie un număr, de exemplu -3 sau 0,5.', i1);
+        if (!q) return W.bad('Scrie un număr, de exemplu -3 sau 0,5.', i2);
+        if (PM.eq(p.f, q.f)) return W.bad('Ai scris de două ori același număr. Caută și cealaltă soluție.', i2);
+        return (PM.eq(p.f, sp.a[0]) && PM.eq(q.f, sp.a[1])) || (PM.eq(p.f, sp.a[1]) && PM.eq(q.f, sp.a[0]));
+      },
+      mark: W.mark, focus: W.focus, okEl: function () { return row; },
+      answerText: function () { var f = sp.dec ? PM.fmtDec : PM.fmtF; return 'x = ' + f(sp.a[0]) + ' sau x = ' + f(sp.a[1]); }
+    };
+  };
+
   BUILD.num = function (sp, el) {
     if (sp.form === 'frac') return BUILD.frac(sp, el);
     var wrap = h('div', 'lz-num'), row = h('div', 'lz-num-row'), inp = h('input', 'lz-inp'), keys = h('div', 'lz-keys'), msg = h('div', 'lz-msg');
@@ -567,7 +635,7 @@
     fbT.textContent = right ? (streak >= 3 && streak % 3 === 0 ? 'Serie de ' + streak + '!' : OKT[Math.floor(Math.random() * OKT.length)]) : (giveUp ? 'Nu-i nimic.' : NOT[Math.floor(Math.random() * NOT.length)]);
     var txt = step.why || '', html = '';
     if (!right) {
-      if (ctl.answerText) html += '<span class="lz-fb__ans">Răspunsul corect<b>' + m(ctl.answerText()) + '</b></span>';
+      if (ctl.answerText) html += '<span class="lz-fb__ans">Răspunsul corect<b><span>' + m(ctl.answerText()) + '</span></b></span>';
       if (ctl.extra && ctl.extra()) html += '<span class="lz-fb__why"><span class="ln">' + m(ctl.extra()) + '</span></span>';
     }
     /* explicația, o frază pe rând; un rând care e doar calcul (începe cu o fracție sau o cifră) se vede mai mare */

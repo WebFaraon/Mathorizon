@@ -23,6 +23,8 @@
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     paren: '<path d="M8 4c-3 4-3 12 0 16M16 4c3 4 3 12 0 16"/>',
     times: '<path d="M6 6l12 12M18 6L6 18"/>',
+    root: '<path d="M3 13l3-1.6L10 20 14.5 4.5H21"/><path d="M15 11.5l4 5M19 11.5l-4 5"/>',
+    square: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>',
     signs: '<text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" stroke="none" font-family="Plus Jakarta Sans, sans-serif">±</text>',
     divide: '<circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="18" r="1.3"/><path d="M5 12h14"/>',
     order: '<path d="M4 7h16M4 12h10M4 17h6"/>',

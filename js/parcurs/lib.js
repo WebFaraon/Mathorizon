@@ -2,7 +2,7 @@
    Parcurs: aritmetica cu fracții și scrierea matematică (fără dependențe).
    Folosit de motorul lecțiilor (js/parcurs/engine.js), de generatoare (gens.js) și de verificările din scripts/check-parcurs.mjs.
 
-   Scriere (m): {a/b} = fracție, ^{n} sau ^n = exponent, **text** = îngroșat, [[text]] = evidențiat, ▢ = loc gol.
+   Scriere (m): {a/b} = fracție, ^{n} sau ^n = exponent, √[expresie] sau √25 = radical, **text** = îngroșat, [[text]] = evidențiat, ▢ = loc gol.
    Numerele zecimale se scriu cu virgulă, perioada între paranteze: 0,(3).
    ============================================================ */
 (function (root) {
@@ -28,6 +28,9 @@
   var eq = function (a, b) { return a.n * b.d === b.n * a.d; };
   var cmp = function (a, b) { var x = a.n * b.d - b.n * a.d; return x < 0 ? -1 : x > 0 ? 1 : 0; };
   var val = function (a) { return a.n / a.d; };
+  /* rădăcina pătrată, dacă e număr rațional; altfel null */
+  function isqrt(n) { if (n < 0) return null; var r = Math.round(Math.sqrt(n)); return r * r === n ? r : null; }
+  function sqrtF(a) { var f = F(a.n, a.d), n = isqrt(f.n), d = isqrt(f.d); return n === null || d === null ? null : { n: n, d: d }; }
 
   /* ---- scriere zecimală: {neg, ip, pre, per} din împărțirea n : d ---- */
   function decInfo(f) {
@@ -124,6 +127,17 @@
     var r = Math.abs(n) % 100;
     return n + (r === 0 || r >= 20 ? ' de ' : ' ') + many;
   }
+  /* radicalul: semnul e un desen care se întinde pe înălțimea a ceea ce acoperă (număr, fracție, calcul), bara e marginea de sus */
+  var SQ_SIGN = '<svg class="sq__s" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.2L2.7 10.8L5.6 19L10 0"/></svg>';
+  function sqrtHTML(inner) {
+    var say = inner.replace(/▢/g, 'loc gol').replace(/(\d)<span class="fr">/g, '$1 și ').replace(/<\/i><i>/g, ' supra ').replace(/<sup>/g, ' la puterea ').replace(/<[^>]+>/g, '').replace(/"/g, '');
+    return '<span class="sq" role="img" aria-label="radical din ' + say + '">' + SQ_SIGN + '<span class="sq__r">' + inner + '</span></span>';
+  }
+  function roots(s) {
+    s = s.replace(/√(\d+(?:,(?:\d+(?:\(\d+\))?|\(\d+\)))?|[a-zA-Z](?![a-zA-Zăâîșț])|▢)/g, '√[$1]');
+    for (var k = 0; k < 4 && s.indexOf('√[') >= 0; k++) s = s.replace(/√\[([^\[\]]*)\]/g, function (_, x) { return sqrtHTML(x); });
+    return s;
+  }
   function m(src) {
     var s = esc(src == null ? '' : src);
     /* fără spațiu înaintea semnelor de punctuație: „1/2 ?” devine „1/2?”, „3 + 4 .” devine „3 + 4.” */
@@ -132,13 +146,14 @@
     s = s.replace(/(\d+)\{([^{}\/]+)\/([^{}]+)\}/g, function (_, w, a, b) { return '<span class="mx">' + w + '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span></span>'; });
     s = s.replace(/\{([^{}\/]+)\/([^{}]+)\}/g, function (_, a, b) { return '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span>'; });
     s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>').replace(/\^(−?\w)/g, '<sup>$1</sup>');
+    s = roots(s);
     s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[\[([^\]]+)\]\]/g, '<mark>$1</mark>');
     s = s.replace(/▢/g, '<span class="bx" aria-label="loc gol"></span>');
     return mathify(s);
   }
   /* aceeași scriere fără HTML, pentru titluri și aria */
   function plain(src) {
-    return String(src == null ? '' : src).replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '$1/$2').replace(/\^\{([^{}]+)\}/g, '^$1').replace(/\*\*|\[\[|\]\]/g, '');
+    return String(src == null ? '' : src).replace(/√\[([^\[\]]*)\]/g, function (_, x) { return /^[\d,()]+$/.test(x) ? '√' + x : '√(' + x + ')'; }).replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '$1/$2').replace(/\^\{([^{}]+)\}/g, '^$1').replace(/\*\*|\[\[|\]\]/g, '');
   }
 
   /* ---- hazard (se poate semăna, pentru verificări) ---- */
@@ -163,18 +178,19 @@
      fit: o expresie sau un rând de calcul care nu încape în lățime se micșorează puțin; dacă tot nu încape, se lasă să treacă pe rândul următor. */
   function glue(root) {
     if (typeof document === 'undefined' || !root) return;
-    var units = root.querySelectorAll('.fr, .mx');
+    var units = root.querySelectorAll('.fr, .mx, .sq');
     for (var i = 0; i < units.length; i++) {
       var u = units[i];
-      if (u.closest('.nwg') || (u.classList.contains('fr') && u.parentNode.classList && u.parentNode.classList.contains('mx'))) continue;
+      if (u.closest('.nwg') || (u.parentNode.closest && u.parentNode.closest('.sq, .fr')) || (u.classList.contains('fr') && u.parentNode.classList && u.parentNode.classList.contains('mx'))) continue;
       var par = u.parentNode, prev = u.previousSibling, next = u.nextSibling, wrap = document.createElement('span'), pre = null;
       wrap.className = 'nwg';
       /* ce era înaintea fracției: ultimul cuvânt din text sau elementul matematic dinainte (cu spațiul dintre ele) */
-      var shortEl = function (n) { return n && n.nodeType === 1 && (n.textContent || '').length <= 9; };
+      var shortEl = function (n) { var x = n && n.nodeType === 1 ? (n.textContent || '') : ''; return x && x.length <= 9 && !/[.,;:]\s*$/.test(x); };
       if (prev && prev.nodeType === 3 && /^\s*$/.test(prev.nodeValue) && shortEl(prev.previousSibling)) { pre = [prev.previousSibling, prev]; }
       else if (prev && prev.nodeType === 3 && !/^\s*$/.test(prev.nodeValue)) {
         var mt = /(\S+\s*)$/.exec(prev.nodeValue);
-        if (mt) { var cut = prev.nodeValue.length - mt[1].length; var tail = prev.nodeValue.slice(cut); prev.nodeValue = prev.nodeValue.slice(0, cut); pre = [document.createTextNode(tail)]; }
+        /* „1,1; √4”: după un semn de punctuație rândul se poate rupe */
+        if (mt && !/^[.,;:]\s+$/.test(mt[1])) { var cut = prev.nodeValue.length - mt[1].length; var tail = prev.nodeValue.slice(cut); prev.nodeValue = prev.nodeValue.slice(0, cut); pre = [document.createTextNode(tail)]; }
       } else if (shortEl(prev)) pre = [prev];
       par.insertBefore(wrap, u);
       if (pre) pre.forEach(function (n) { wrap.appendChild(n); });
@@ -183,6 +199,15 @@
         var mp = /^(\s?[?.,;:!)\]”]+)/.exec(next.nodeValue);
         if (mp) { next.nodeValue = next.nodeValue.slice(mp[1].length); wrap.appendChild(document.createTextNode(mp[1])); }
       } else if (next && next.nodeType === 1 && /^\s?[?.,;:!)\]”]+$/.test(next.textContent || '')) wrap.appendChild(next);
+      /* „√x = 5”: egalitatea scurtă de după radical rămâne în același rând */
+      if (u.classList.contains('sq')) {
+        var g1 = wrap.nextSibling, g2 = g1 && g1.nodeType === 3 && /^\s+$/.test(g1.nodeValue) ? g1.nextSibling : null;
+        if (g2 && g2.nodeType === 1 && /^[=≈<>≤≥]/.test(g2.textContent || '') && (g2.textContent || '').length <= 10) { 
+          /* pe un telefon îngust: cuvântul dinainte rămâne pe rândul de sus, dacă altfel bucata nu încape */
+          if (pre && pre.length === 1 && pre[0].nodeType === 3 && (wrap.textContent + g2.textContent).length > 17) par.insertBefore(pre[0], wrap);
+          wrap.appendChild(g1); wrap.appendChild(g2);
+        }
+      }
       /* „3/5 + 1/4 ?”: o expresie cu operator între fracții rămâne într-un singur rând, dacă încape în lățimea textului */
       var hasOp = pre && pre.some(function (n) { return n.nodeType === 1 && /^[=+−×÷·<>≤≥]/.test((n.textContent || '').trim()); });
       if (hasOp) {
@@ -211,7 +236,7 @@
     }
   }
 
-  var PM = { pl: pl, glue: glue, fit: fit, gcd: gcd, lcm: lcm, F: F, add: add, sub: sub, mul: mul, div: div, neg: neg, abs: abs, eq: eq, cmp: cmp, val: val,
+  var PM = { pl: pl, glue: glue, fit: fit, gcd: gcd, lcm: lcm, F: F, add: add, sub: sub, mul: mul, div: div, neg: neg, abs: abs, eq: eq, cmp: cmp, val: val, sqrtF: sqrtF,
     decInfo: decInfo, fmtDec: fmtDec, isFiniteDec: isFinite_, fmtF: fmtF, fmtRaw: fmtRaw, par: par, parseAnswer: parseAnswer, m: m, plain: plain, esc: esc, rng: rng };
   root.PM = PM;
   if (typeof module !== 'undefined' && module.exports) module.exports = PM;

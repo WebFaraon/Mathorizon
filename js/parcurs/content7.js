@@ -1,5 +1,5 @@
 /* ============================================================
-   Parcurs, clasa a 7-a (programa Republicii Moldova, 2026-2027): conținutul primelor 3 teme din tabelul fondatorului.
+   Parcurs, clasa a 7-a (programa Republicii Moldova, 2026-2027): capitolul 1, primele 4 teme din 12 (ordinea din manual).
    Structură: Capitol > Secțiune (o temă din tabel) > cerculeț (o subtemă) > 4 lecții (Învață, Exersează, Aplică, Provocare).
    Sfârșitul fiecărei secțiuni: un test (cufărul). Exercițiile se generează din js/parcurs/gens.js, deci la fiecare lecție sunt altele.
    CONȚINUT DE VALIDAT: textele explicative sunt scrise de AI și trebuie citite de fondator înainte să ajungă la elevi.
@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var PM = (typeof module !== 'undefined' && module.exports) ? require('./lib.js') : root.PM;
-  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens.js')) : root.PG;
+  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens.js')) : root.PG;
   var G = PG.G;
 
   var LESSON_TITLES = ['Învață', 'Exersează', 'Aplică', 'Provocare'];
@@ -168,20 +168,82 @@
     ]
   };
 
-  /* temele următoare din tabel, care urmează să fie scrise (apar blocate în Parcurs) */
+  /* ------------------------------ secțiunea 4 ------------------------------ */
+  var S4 = {
+    id: 's4', title: 'Rădăcina pătrată dintr-un număr rațional nenegativ', short: 'Rădăcina pătrată',
+    circles: [
+      { id: 'c1', title: 'Ce este rădăcina pătrată', icon: 'root',
+        learn: [
+          { title: 'Pătratul unui număr', p: 'A ridica un număr la pătrat înseamnă a-l înmulți cu el însuși: **5^2 = 5 · 5 = 25**. Un pătrat cu latura 5 are exact 25 de pătrățele. Trage de colț și urmărește aria.', square: { side: 5, max: 10 } },
+          { title: 'Drumul invers', p: 'Acum știm aria și căutăm latura. Un pătrat are 36 de pătrățele. Câte sunt pe o latură? Căutăm numărul care, înmulțit cu el însuși, dă 36.', rows: ['6 · 6 = 36', 'Latura este 6', '√36 = 6', 'Citim: „radical din 36 este 6”'] },
+          { title: 'Definiția', p: '**Rădăcina pătrată** a unui număr nenegativ **a** este numărul **nenegativ b** care are pătratul **a**. O notăm **√a**. Nenegativ înseamnă mai mare decât 0 sau egal cu 0.', rows: ['√a = b, dacă b^2 = a', '√64 = 8, pentru că 8^2 = 64', '√1 = 1, pentru că 1^2 = 1', '√0 = 0, pentru că 0^2 = 0'] },
+          { title: 'Radicalul nu este negativ', p: 'Și 7, și −7 au pătratul 49. Prin definiție alegem numărul **nenegativ**, deci √49 are o singură valoare: **7**.', rows: ['7^2 = 49, iar (−7)^2 = 49', '√49 = 7', '−√49 = −7', '# Radicalul și pătratul se anulează', '(√5)^2 = 5'] },
+          { title: 'Când nu există', p: 'Sub radical nu poate sta un număr **negativ**. Niciun număr, înmulțit cu el însuși, nu dă un rezultat negativ.', rows: ['√[−49] nu are sens', '# Atenție la paranteze', '√[(−7)^2] = √49 = 7', '√[−7^2] = √[−49] nu are sens'] },
+          { title: 'Pătratele perfecte', p: 'Pătratele numerelor naturale se numesc **pătrate perfecte**. Atinge fiecare număr și vezi rădăcina lui. Merită să le știi pe de rost.', sqgrid: 15 }
+        ],
+        pools: [['sqSide', 'sqrtInt', 'sqrtMatch', 'sqrtWhy', 'sqrtTrue', 'sqrtExists'], ['sqSide', 'sqrtInt', 'sqrtWhy', 'sqrtMix', 'sqrtTrue', 'sqrtExists'], ['sqrtInt', 'sqrtMix', 'sqrtTrue', 'sqrtExists', 'sqSide']] },
+      { id: 'c2', title: 'Fracții și zecimale sub radical', icon: 'divide',
+        learn: [
+          { title: 'Un pătrat cu latura fracție', p: 'Aici fiecare pătrățel are latura {1/2}, deci aria {1/4}. Trage de colț și vezi ce arie are pătratul cu latura {3/2}, apoi cel cu latura {5/2}.', square: { side: 3, max: 7, unit: [1, 2] } },
+          { title: 'Radical dintr-o fracție', p: 'Căutăm fracția care are pătratul cel de sub radical. Ne uităm pe rând la **numărător** și la **numitor**.', rows: ['({5/7})^2 = {5·5/7·7} = {25/49}', 'deci √[{25/49}] = {5/7}', '√[{1/81}] = {1/9}'] },
+          { title: 'Radical dintr-un număr zecimal', p: 'Scriem numărul ca fracție cu numitorul 100 sau 10000. Rezultatul are **de două ori mai puține zecimale** decât numărul de sub radical.', rows: ['√0,49 = √[{49/100}] = {7/10} = 0,7', '√1,69 = √[{169/100}] = {13/10} = 1,3', '√0,0036 = 0,06'] },
+          { title: 'Pregătim numărul', p: 'Uneori pătratele nu se văd de la început. Calculăm sau simplificăm **întâi ce este sub radical**, apoi extragem rădăcina.', rows: ['# Simplificăm fracția', '√[{12/75}] = √[{4/25}] = {2/5}', '# Introducem întregii', '√[2{1/4}] = √[{9/4}] = {3/2}', '# Facem calculul', '√[2,5 · 10] = √25 = 5', '√[36 + 64] = √100 = 10'] },
+          { title: 'Orice număr nenegativ, ca radical', p: 'Facem drumul înapoi: ridicăm numărul **la pătrat** și punem rezultatul sub radical.', rows: ['12^2 = 144, deci 12 = √144', '0,9^2 = 0,81, deci 0,9 = √0,81', '({2/3})^2 = {4/9}, deci {2/3} = √[{4/9}]'] }
+        ],
+        pools: [['sqrtFrac', 'sqrtDec', 'sqrtDecMc', 'asRadical', 'asRadicalMc', 'sqrtPrep'], ['sqrtFrac', 'sqrtDec', 'sqrtPrep', 'asRadical', 'asRadicalMc', 'sqrtMatch', 'sqSide', 'sqrtBug'], ['sqrtFrac', 'sqrtDec', 'sqrtPrep', 'sqrtBug', 'asRadical', 'sqrtMatch', 'sqSide']] },
+      { id: 'c3', title: 'Estimare și rotunjire', icon: 'axis',
+        learn: [
+          { title: 'Când numărul nu este pătrat perfect', p: '20 nu este pătratul niciunui număr natural. Îl prindem însă între două **pătrate perfecte** vecine.', rows: ['16 < 20 < 25', '√16 < √20 < √25', '4 < √20 < 5'] },
+          { title: 'Strângem intervalul', p: 'Cât este √2, mai exact? Căutăm între ce numere se află, comparând pătratele lor cu 2, apoi mărim axa. Apasă „Mai departe”.', squeeze: { a: 2, k: 0, lo: 1, depth: 2 } },
+          { title: 'Cel mai apropiat număr natural', p: '√20 este mai aproape de 4 sau de 5? Comparăm cu mijlocul dintre ele, **4,5**. Semnul **≈** se citește „aproximativ egal”.', rows: ['4,5^2 = 20,25', '20 < 20,25, deci √20 < 4,5', '√20 ≈ 4'] },
+          { title: 'Rotunjirea la sutimi', p: 'Calculatorul arată multe cifre. La sutimi păstrăm două zecimale și ne uităm la **a treia**. Dacă este mai mică decât 5, sutimile rămân. Dacă este 5 sau mai mare, le mărim cu 1.', rows: ['# √2 = 1,41[[4]]21…', '4 < 5, deci √2 ≈ 1,41', '# √11 = 3,31[[6]]62…', '6 > 5, deci √11 ≈ 3,32'] }
+        ],
+        pools: [['betweenInt', 'squeezeInt', 'binsBetween', 'nearInt', 'roundRoot', 'squeezeDec'], ['squeezeInt', 'squeezeDec', 'binsBetween', 'nearInt', 'roundRoot', 'countNat', 'betweenInt'], ['squeezeDec', 'nearInt', 'roundRoot', 'countNat', 'binsBetween', 'betweenInt']] },
+      { id: 'c4', title: 'Compararea radicalilor', icon: 'scale',
+        learn: [
+          { title: 'Arie mai mare, latură mai mare', p: 'Dintre două pătrate, cel cu aria mai mare are și latura mai mare. La fel la radicali: comparăm **numerele de sub radical**.', rows: ['7 < 11, deci √7 < √11', '0,5 > 0,3, deci √0,5 > √0,3', '# Pe scurt', 'Dacă 0 ≤ a < b, atunci √a < √b'] },
+          { title: 'Un radical și un număr', p: 'Scriem și numărul **ca radical**, ridicându-l la pătrat. Apoi comparăm ce este sub radicali.', rows: ['# Care este mai mare, 5 sau √24?', '5 = √25', '25 > 24, deci 5 > √24', '# Care este mai mare, √50 sau 7?', '7 = √49', '50 > 49, deci √50 > 7'] },
+          { title: 'Cu zecimale și fracții', p: 'Regula este aceeași: ridicăm la pătrat numărul din afara radicalului.', rows: ['# Comparăm 1,5 și √2', '1,5 = √2,25', '2,25 > 2, deci 1,5 > √2', '# Comparăm {2/3} și √[{1/2}]', '{2/3} = √[{4/9}]', '{8/18} < {9/18}, deci {2/3} < √[{1/2}]'] },
+          { title: 'Greșeala de evitat', p: 'Când scriem un număr ca radical, îl **ridicăm la pătrat**. Nu îl dublăm.', rows: ['6 = √36', '6 ≠ √12'] },
+          { title: 'Ordonăm mai multe numere', p: 'Le scriem pe toate ca radicali, apoi le punem în ordine.', rows: ['# √10, 3 și √8', '3 = √9', '8 < 9 < 10', '√8 < 3 < √10'] }
+        ],
+        pools: [['cmpRad', 'rankRad', 'binsCmp', 'multiRad', 'cmpBug'], ['cmpRad', 'rankRad', 'binsCmp', 'multiRad', 'cmpBug', 'countNat'], ['cmpRad', 'rankRad', 'binsCmp', 'multiRad', 'cmpBug', 'countNat']] },
+      { id: 'c5', title: 'Ecuațiile x² = a și √x = a', icon: 'signs',
+        learn: [
+          { title: 'Numere opuse, același pătrat', p: 'Atinge axa și urmărește pătratul numărului ales. Punctul și **opusul** lui dau mereu același pătrat.', axis: { min: -5, max: 5, sub: 1, tap: true, mirror: true, sq: true } },
+          { title: 'Două soluții', p: 'Ecuația **x^2 = 16** întreabă ce numere au pătratul 16. Sunt două: √16 și opusul lui, −√16.', rows: ['x^2 = 16', '4^2 = 16, iar (−4)^2 = 16', 'x = 4 sau x = −4', '# La fel, cu fracții', 'x^2 = {4/25}', 'x = {2/5} sau x = −{2/5}'] },
+          { title: 'O soluție sau niciuna', p: 'Numărul din dreapta hotărăște. Dacă este **0**, soluția este una. Dacă este **negativ**, nu există soluții.', rows: ['x^2 = 0 are soluția x = 0', 'x^2 = −9 nu are soluții'] },
+          { title: 'Căutăm printre numerele raționale', p: 'Niciun număr **rațional** nu are pătratul 5. De aceea, în mulțimea ℚ, ecuația x^2 = 5 nu are soluții. În tema următoare afli ce fel de număr este √5.', rows: ['2^2 = 4, iar 3^2 = 9', '4 < 5 < 9', 'x^2 = 5 nu are soluții în ℚ'] },
+          { title: 'Când x este sub radical', p: 'La ecuația **√x = 5** ridicăm la pătrat ca să aflăm numărul de sub radical. Un radical nu poate fi egal cu un număr negativ.', rows: ['√x = 5', 'x = 5^2 = 25', '# Dar atenție', '√x = −5 nu are soluții'] }
+        ],
+        pools: [['eqTwo', 'eqCount', 'binsEq', 'rootEq', 'rootEqMc', 'eqVsRoot'], ['eqTwo', 'eqCount', 'binsEq', 'rootEq', 'rootEqMc', 'eqVsRoot'], ['eqTwo', 'eqCount', 'binsEq', 'rootEq', 'rootEqMc', 'eqVsRoot']] },
+      { id: 'c6', title: 'Periodice și pătrate', icon: 'square',
+        learn: [
+          { title: 'Un număr periodic sub radical', p: 'Din cifrele care se repetă nu vedem rădăcina. Scriem întâi numărul **ca fracție**, cum am învățat la numerele periodice.', rows: ['0,(1) = {1/9}', '√0,(1) = √[{1/9}] = {1/3}', '1,(7) = 1{7/9} = {16/9}', '√1,(7) = √[{16/9}] = {4/3}'] },
+          { title: 'Periodice mixte', p: 'La fel și aici: întâi fracția, apoi simplificarea, la sfârșit radicalul.', rows: ['0,13(4) = {134−13/900} = {121/900}', '√0,13(4) = √[{121/900}] = {11/30}'] },
+          { title: 'Un număr periodic la pătrat', p: 'Nu înmulțim zecimale fără sfârșit. Scriem numărul ca fracție și ridicăm fracția la pătrat.', rows: ['2,(3) = {7/3}', '(2,(3))^2 = ({7/3})^2 = {49/9}'] },
+          { title: 'Aria și latura pătratului', p: 'Aria este latura la pătrat, iar latura este **rădăcina pătrată a ariei**. Din latură aflăm și perimetrul.', rows: ['# O curte pătrată are aria 196 m^2', 'Latura: √196 = 14 m', 'Perimetrul: 4 · 14 = 56 m', '# O masă pătrată are perimetrul 6 m', 'Latura: 6 : 4 = 1,5 m', 'Aria: 1,5^2 = 2,25 m^2'] }
+        ],
+        pools: [['sqrtPer', 'perMatch', 'squarePer', 'areaSide', 'sideArea'], ['sqrtPer', 'perMatch', 'perSteps', 'squarePer', 'areaSide', 'sideArea', 'twoSquares'], ['sqrtPer', 'perMatch', 'perSteps', 'squarePer', 'areaSide', 'sideArea', 'twoSquares']] }
+    ]
+  };
+
+  /* temele următoare ale capitolului, în ordinea din manual, care urmează să fie scrise (apar blocate în Parcurs) */
   var UPCOMING = [
-    'Rădăcina pătrată dintr-un număr rațional nenegativ',
     'Numere iraționale. Numere reale',
+    'Modulul numărului real',
+    'Compararea și ordonarea numerelor reale',
     'Scoaterea și introducerea factorilor sub radical',
     'Operații cu radicali',
     'Ridicarea la putere a radicalilor',
-    'Ordinea operațiilor cu radicali'
+    'Ordinea operațiilor cu radicali',
+    'Operații cu mulțimi'
   ];
 
   var CLASS7 = {
     grade: 7,
     title: 'Clasa a 7-a',
-    chapters: [{ id: 'k1', n: 1, title: 'Numere și radicali', sections: [S1, S2, S3], upcoming: UPCOMING }]
+    chapters: [{ id: 'k1', n: 1, title: 'Numere și radicali', sections: [S1, S2, S3, S4], upcoming: UPCOMING }]
   };
   CLASS7.chapters.forEach(function (k, ki) {
     k.sections.forEach(function (s, si) {
@@ -218,7 +280,7 @@
   }
   /* cheia unui exercițiu: generatorul, textul și conținutul (variantele, liniile, perechile), ca să recunoaștem același exercițiu a doua oară */
   function specKey(nm, spec) {
-    return nm + '|' + (spec.q || '') + '|' + (spec.eq || '') + '|' + JSON.stringify(spec.opts || spec.tiles || spec.lines || spec.pairs || spec.a || '');
+    return nm + '|' + (spec.q || '') + '|' + (spec.eq || '') + '|' + (spec.t === 'square' ? spec.side : '') + JSON.stringify(spec.opts || spec.tiles || spec.lines || spec.pairs || spec.a || '');
   }
   /* mem (opțional): {has(key), add(key)}; cheile exercițiilor văzute de elev în ultimele lecții, ca să nu se repete și între lecții */
   function makeSet(R, pools, tiers, mem) {
@@ -241,7 +303,7 @@
   /* întoarce {kind, title, sub, learn, exercises, xpMax} pentru o lecție, test sau test de sărit */
   function build(id, R, mem) {
     R = R || PM.rng();
-    var m = /^r7\.(s\d)\.(c\d)\.l(\d)$/.exec(id), sec, circ;
+    var m = /^r7\.(s\d+)\.(c\d+)\.l(\d)$/.exec(id), sec, circ;
     if (m) {
       sec = CLASS7.chapters[0].sections.filter(function (s) { return s.id === m[1]; })[0];
       circ = sec && sec.circles.filter(function (c) { return c.id === m[2]; })[0];
@@ -250,7 +312,7 @@
       return { id: id, kind: 'lesson', n: n, title: LESSON_TITLES[n - 1], circle: circ.title, section: sec.title, grade: CLASS7.title,
         learn: n === 1 ? circ.learn : null, exercises: makeSet(R, [circ.pools], tiers, mem), xpMax: tiers.length * XP_FIRST };
     }
-    m = /^r7\.(s\d)\.(test|skip)$/.exec(id);
+    m = /^r7\.(s\d+)\.(test|skip)$/.exec(id);
     if (m) {
       sec = CLASS7.chapters[0].sections.filter(function (s) { return s.id === m[1]; })[0];
       if (!sec) return null;
@@ -283,7 +345,7 @@
           });
           (c.learn || []).forEach(function (pg, i) {
             if (!pg.p || !pg.title) errs.push(c.id_full + ' pagina ' + (i + 1) + ': lipsește textul');
-            var kinds = ['rows', 'bar', 'bars', 'axis', 'sets', 'div', 'signs', 'jump', 'area', 'col'].filter(function (x) { return pg[x]; });
+            var kinds = ['rows', 'bar', 'bars', 'axis', 'sets', 'div', 'signs', 'jump', 'area', 'col', 'square', 'sqgrid', 'squeeze'].filter(function (x) { return pg[x]; });
             if (!kinds.length) errs.push(c.id_full + ' pagina ' + (i + 1) + ': fără element vizual');
           });
         });

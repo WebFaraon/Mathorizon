@@ -95,7 +95,7 @@
       g.style.display = '';
       g.setAttribute('transform', 'translate(' + x + ',' + LY + ')');
       g.setAttribute('aria-valuenow', i);
-      if (o.readout) { var f = PM.F(i, sub); readout.hidden = false; readout.innerHTML = '<b>' + $m(PM.fmtF(f)) + '</b><span>' + $m(PM.fmtDec(f)) + '</span>'; }
+      if (o.readout) { var f = PM.F(i, sub); readout.hidden = false; readout.innerHTML = o.sq ? '<b>' + $m(PM.par(f) + '^2 = ' + PM.fmtF(PM.mul(f, f))) + '</b>' : '<b>' + $m(PM.fmtF(f)) + '</b><span>' + $m(PM.fmtDec(f)) + '</span>'; }
       if (o.mirror) mirror(i);
       if (o.onchange) o.onchange(PM.F(i, sub), user);
     }
@@ -314,5 +314,116 @@
     return { el: wrap };
   }
 
-  root.PV = { bar: bar, axis: axis, axisPick: axisPick, sets: sets, divSteps: divSteps, signs: signs, jump: jump, area: area, col: col, bars: bars, barCtl: barCtl, pop: pop, h: h };
+  /* ---------- pătratul cu latura potrivită: tragi de colț (sau apeși − și +) ----------
+     o: {side, max, unit (F, latura unui pătrățel; implicit 1), dec (scrie zecimal), live (arată și aria), onchange(n)} */
+  function square(o) {
+    var wrap = h('div', 'pv-sq'), MAX = o.max || 10, C = 24, W = MAX * C + 4, n = o.side || 1, unit = o.unit || PM.F(1), locked = false;
+    var fmt = function (f) { return o.dec ? PM.fmtDec(f) : PM.fmtF(f); };
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + W, class: 'pv-sq__svg', role: 'img', 'aria-label': 'Pătrat pe o foaie cu pătrățele; tragi de colț ca să-i schimbi latura' });
+    var i, grid = '';
+    for (i = 0; i <= MAX; i++) grid += 'M' + (2 + i * C) + ' 2V' + (2 + MAX * C) + 'M2 ' + (2 + i * C) + 'H' + (2 + MAX * C);
+    svg.appendChild(s('path', { d: grid, class: 'gr' }));
+    var box = s('rect', { x: 2, class: 'sqr', rx: 3 }), cells = s('path', { class: 'ce' }), ok = s('rect', { x: 2, class: 'okr', rx: 3 }), knob = s('circle', { r: 11, class: 'kn' });
+    ok.style.display = 'none';
+    svg.appendChild(box); svg.appendChild(cells); svg.appendChild(ok); svg.appendChild(knob);
+    var ctl = h('div', 'pv-ctls'), minus = h('button', 'pv-k', '−'), plus = h('button', 'pv-k', '+'), read = h('div', 'pv-read big');
+    minus.type = plus.type = 'button'; minus.setAttribute('aria-label', 'Latura mai mică'); plus.setAttribute('aria-label', 'Latura mai mare');
+    ctl.appendChild(h('span', 'pv-k-lb', 'latura')); ctl.appendChild(minus); ctl.appendChild(plus);
+    wrap.appendChild(svg); wrap.appendChild(ctl); wrap.appendChild(read);
+    function rectAt(el, k) { el.setAttribute('y', 2 + (MAX - k) * C); el.setAttribute('width', k * C); el.setAttribute('height', k * C); }
+    function draw(live) {
+      var y0 = 2 + (MAX - n) * C, d = '', j;
+      rectAt(box, n);
+      for (j = 1; j < n; j++) d += 'M' + (2 + j * C) + ' ' + y0 + 'V' + (2 + MAX * C) + 'M2 ' + (y0 + j * C) + 'H' + (2 + n * C);
+      cells.setAttribute('d', d);
+      knob.setAttribute('cx', 2 + n * C); knob.setAttribute('cy', y0);
+      minus.disabled = locked || n <= 1; plus.disabled = locked || n >= MAX;
+      var side = PM.mul(unit, PM.F(n)), ar = PM.mul(side, side), sd = fmt(side);
+      read.innerHTML = live ? '<span>' + $m((side.d > 1 && !o.dec ? '(' + sd + ')' : sd) + '^2') + '</span><span class="eq">=</span><b>' + $m(fmt(ar)) + '</b>' : '<span>Latura</span><b>' + $m(sd) + '</b>';
+    }
+    function set(k) { k = Math.max(1, Math.min(MAX, k)); if (locked || k === n) return; n = k; draw(o.live); if (o.onchange) o.onchange(n); }
+    minus.onclick = function () { set(n - 1); pop(read); }; plus.onclick = function () { set(n + 1); pop(read); };
+    var on = false;
+    function at(ev) { var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W, y = (r.bottom - ev.clientY) / r.height * W; set(Math.round(Math.max(x, y) / C)); }
+    svg.addEventListener('pointerdown', function (ev) { if (locked) return; on = true; try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ok */ } at(ev); ev.preventDefault(); });
+    svg.addEventListener('pointermove', function (ev) { if (on) at(ev); });
+    svg.addEventListener('pointerup', function () { on = false; }); svg.addEventListener('pointercancel', function () { on = false; });
+    draw(o.live);
+    return { el: wrap, svg: svg, get: function () { return n; }, lock: function (right, target) {
+      locked = true; wrap.classList.add('off', right ? 'ok' : 'no'); draw(true);
+      if (!right && target) { rectAt(ok, target); ok.style.display = ''; }
+    } };
+  }
+
+  /* ---------- pătratele perfecte: atingi numărul și îi vezi rădăcina ---------- */
+  function sqgrid(upTo) {
+    var wrap = h('div', 'pv-sqg');
+    for (var i = 1; i <= upTo; i++) (function (k) {
+      var b = h('button', 'pv-sqg__c', $m(String(k * k))), open = false; b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.onclick = function () { open = !open; b.classList.toggle('on', open); b.setAttribute('aria-pressed', String(open)); b.innerHTML = $m(open ? '√' + (k * k) + ' = ' + k : String(k * k)); pop(b); };
+      wrap.appendChild(b);
+    })(i);
+    return { el: wrap };
+  }
+
+  /* ---------- prindem √a între două numere, mărind axa ----------
+     Fereastra {a, k} arată numerele de la a/10^k la (a+1)/10^k, în 10 intervale; k = −1 înseamnă de la 0 la 10.
+     o: {a, k, lo, depth (de câte ori se alege un interval), guided (pagina „Învață”: butonul „Mai departe” alege singur), onchange(gata)} */
+  function squeeze(o) {
+    var A = PM.val(o.a), w = { a: o.lo || 0, k: o.k }, k0 = o.k, stack = [], sel = null, locked = false, last = o.k + o.depth - 1;
+    var name = '√' + PM.fmtDec(o.a);
+    var wrap = h('div', 'pv-sz'), top = h('div', 'pv-sz__top'), crumb = h('span'), back = h('button', 'lz-zoom__back', 'Înapoi'), shell = h('div', 'lz-zr'), inner = h('div', 'lz-zri pv-sz__ax'), read = h('div', 'pv-sz__read'), more = h('button', 'pv-more', o.guided ? 'Mai departe' : 'Mărește intervalul'), log = h('div', 'pv-sz__log');
+    back.type = more.type = 'button';
+    top.appendChild(crumb); top.appendChild(back); shell.appendChild(inner);
+    wrap.appendChild(top); wrap.appendChild(shell); wrap.appendChild(read); wrap.appendChild(more); wrap.appendChild(log);
+    var num = function (v, k) { return k < 0 ? PM.F(v * 10) : PM.F(v, Math.pow(10, k)); };
+    var fmt = function (v, k) { return PM.fmtDec(num(v, k)); };
+    var sq = function (v, k) { var f = num(v, k); return PM.fmtDec(PM.mul(f, f)); };
+    function rightBand() { for (var i = 0; i < 10; i++) if (PM.val(num(10 * w.a + i, w.k + 1)) < A2 && A2 < PM.val(num(10 * w.a + i + 1, w.k + 1))) return i; return -1; }
+    var A2 = Math.sqrt(A);
+    function draw(anim) {
+      var k1 = w.k + 1, i;
+      inner.innerHTML = '';
+      crumb.innerHTML = $m('Axa arată de la **' + fmt(w.a, w.k) + '** la **' + fmt(w.a + 1, w.k) + '**.');
+      back.hidden = o.guided || locked || !stack.length;
+      for (i = 0; i < 10; i++) {
+        var b = h('button', 'lz-zb' + (sel === i ? ' on' : '')); b.type = 'button'; b.style.left = (i * 10) + '%'; b.disabled = locked || !!o.guided;
+        b.setAttribute('aria-label', 'Intervalul de la ' + fmt(10 * w.a + i, k1) + ' la ' + fmt(10 * w.a + i + 1, k1));
+        b.onclick = (function (j) { return function () { if (locked) return; sel = j; draw(false); }; })(i);
+        inner.appendChild(b);
+      }
+      inner.appendChild(h('i', 'lz-zl-line'));
+      for (i = 0; i <= 10; i++) {
+        var tk = h('i', 'lz-zt' + (i === 0 || i === 10 ? ' mj' : '')); tk.style.left = (i * 10) + '%'; inner.appendChild(tk);
+        var lb = h('span', 'lz-zlab' + (sel === i || sel === i - 1 && sel !== null ? ' hi' : ''), fmt(10 * w.a + i, k1)); lb.style.left = (i * 10) + '%'; inner.appendChild(lb);
+      }
+      if (sel === null) read.innerHTML = '<span class="q">' + (o.guided ? $m('Unde se află ' + name + '?') : 'Atinge un interval și vezi pătratele capetelor lui.') + '</span>';
+      else {
+        var x = 10 * w.a + sel, p = function (v) { return '<span class="pl">' + $m(fmt(v, k1) + '^2 = ' + sq(v, k1)) + '</span>'; };
+        read.innerHTML = p(x) + p(x + 1);
+      }
+      if (!o.guided) more.hidden = locked || sel === null || w.k >= last;
+      if (o.onchange) o.onchange(sel !== null && w.k === last);
+      if (anim && !matchMedia('(prefers-reduced-motion: reduce)').matches) { inner.classList.remove('zin'); void inner.offsetWidth; inner.classList.add('zin'); }
+    }
+    function zoom() { stack.push({ a: w.a, k: w.k }); w = { a: 10 * w.a + sel, k: w.k + 1 }; sel = null; draw(true); }
+    back.onclick = function () { if (stack.length) { w = stack.pop(); sel = null; draw(true); } };
+    more.onclick = function () {
+      if (!o.guided) { zoom(); return; }
+      if (sel !== null) zoom();
+      sel = rightBand(); draw(stack.length > 0);
+      var x = 10 * w.a + sel, k1 = w.k + 1, ln = h('div', 'ln', $m(sq(x, k1) + ' < ' + PM.fmtDec(o.a) + ' < ' + sq(x + 1, k1) + ', deci ' + fmt(x, k1) + ' < ' + name + ' < ' + fmt(x + 1, k1)));
+      log.appendChild(ln); PM.glue(ln); pop(ln);
+      if (w.k >= last) { more.disabled = true; more.textContent = 'Gata'; }
+    };
+    draw(false);
+    return { el: wrap, ax: shell, ready: function () { return sel !== null && w.k === last; }, right: function () { return w.k === last && sel === rightBand(); },
+      lock: function (right) {
+        locked = true; draw(false);
+        var on = inner.querySelector('.lz-zb.on'); if (on) on.classList.add(right ? 'ok' : 'no');
+        if (rightBand() >= 0) { var t = h('i', 'pv-sz__pt'); t.innerHTML = '<b>' + $m(name) + '</b>'; t.style.left = ((A2 - PM.val(num(w.a, w.k))) * Math.pow(10, w.k) * 100) + '%'; inner.appendChild(t); }
+      } };
+  }
+
+  root.PV = { square: square, sqgrid: sqgrid, squeeze: squeeze, bar: bar, axis: axis, axisPick: axisPick, sets: sets, divSteps: divSteps, signs: signs, jump: jump, area: area, col: col, bars: bars, barCtl: barCtl, pop: pop, h: h };
 })(window);

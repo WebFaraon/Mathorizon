@@ -1017,3 +1017,87 @@ body.lz-ended .lz-top { visibility: hidden; }
 .lz-board .lz-row.lbl .mt, .lz-board .lz-row.lbl .fr, .lz-board .lz-row.lbl .mx { font-size: 1.08em; }
 .lz-board .lz-row.lbl:first-child { margin-top: 0; }
 .lz-bubble, .lz-learn p { overflow-wrap: break-word; }
+
+
+/* ============================================================
+   Radicalul (2026-12-30): √[..] din js/parcurs/lib.js. Semnul (.sq__s) se întinde pe înălțimea conținutului, bara e marginea de sus a lui .sq__r.
+   Linia de bază rămâne cea a numărului de sub radical, deci √25 = 5 stă drept.
+   ============================================================ */
+.sq { display: inline-block; position: relative; padding-left: 0.62em; margin: 0 0.02em 0 0.1em; white-space: nowrap; line-height: 1.15; }
+.sq__s { position: absolute; left: 0; top: 0.045em; width: 0.62em; height: calc(100% - 0.045em); overflow: visible; fill: none; stroke: currentColor; }
+.sq__s path { stroke-width: 0.09em; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sq__r { display: inline-block; border-top: 0.09em solid currentColor; padding: 0.06em 0.12em 0 0.1em; }
+.sq__r .fr { top: 0; margin-top: 0.08em; }
+.sq__r:has(sup) { padding-top: 0.26em; }
+.sq, .lz-rad { font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; font-variant-numeric: lining-nums; }
+.sq .bx { vertical-align: middle; }
+
+/* răspunsul scris sub radical (3√5) și ecuația cu două soluții */
+.lz-rad { gap: 4px; }
+.lz-rad__b { position: relative; display: inline-block; padding-left: 34px; color: var(--pm-ink); }
+.lz-rad__b svg { position: absolute; left: 0; top: 2px; width: 34px; height: calc(100% - 2px); overflow: visible; fill: none; stroke: currentColor; }
+.lz-rad__b svg path { stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.lz-rad__b::after { content: ""; position: absolute; left: 34px; right: -6px; top: 0; height: 4px; border-radius: 0 3px 3px 0; background: currentColor; }
+.lz-rad__b .lz-fin { display: block; width: min(150px, 42vw); margin-top: 12px; }
+.lz-rad__b.ok { color: var(--lz-ok-line); }
+.lz-rad__b.no { color: var(--lz-no-line); }
+.lz-two { flex-wrap: wrap; row-gap: 12px; }
+.lz-two__p { display: inline-flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: 800; }
+.lz-two__p .lz-fin { width: min(104px, 24vw); }
+.lz-two__or { font-weight: 700; color: var(--pm-ink-2); }
+
+/* pătratul cu latura potrivită */
+.pv-sq { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 12px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 18px; background: var(--pm-face); box-sizing: border-box; }
+.pv-sq__svg { width: min(270px, 70vw); height: auto; touch-action: none; cursor: pointer; overflow: visible; }
+.pv-sq .gr { fill: none; stroke: var(--pm-line); stroke-width: 1; }
+.pv-sq .sqr { fill: var(--pm-violet); fill-opacity: 0.9; stroke: var(--pm-violet-edge); stroke-width: 2.5; }
+.pv-sq .ce { fill: none; stroke: #fff; stroke-opacity: 0.32; stroke-width: 1; }
+.pv-sq .kn { fill: var(--pm-lime); stroke: var(--pm-face); stroke-width: 3; cursor: grab; }
+.pv-sq .okr { fill: none; stroke: var(--lz-ok-line); stroke-width: 3; stroke-dasharray: 7 5; }
+.pv-sq.ok .sqr { fill: var(--pm-lime); stroke: var(--pm-lime-edge); }
+.pv-sq.no .sqr { fill: #E8742A; stroke: #B85A1B; }
+.pv-sq.off .kn { display: none; }
+.pv-sq.off .pv-sq__svg { cursor: default; touch-action: auto; }
+.pv-sq .pv-k:disabled { opacity: 0.4; cursor: default; }
+
+/* pătratele perfecte de învățat */
+.pv-sqg { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; }
+.pv-sqg__c { min-height: 48px; padding: 6px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 13px; background: var(--pm-face); color: var(--pm-ink); font: inherit; font-size: 1.12rem; font-weight: 800; cursor: pointer; }
+.pv-sqg__c:hover { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+.pv-sqg__c:active { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+.pv-sqg__c.on, .pv-sqg__c.on:hover { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); color: var(--lz-ok); }
+
+/* prindem radicalul între două numere */
+.pv-sz { display: flex; flex-direction: column; gap: 10px; }
+.lz-vis > .pv-sz { padding: 14px 14px 16px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 18px; background: var(--pm-face); box-sizing: border-box; }
+.pv-sz__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; font-size: 0.9rem; font-weight: 600; color: var(--pm-ink-2); }
+.pv-sz__top b { color: var(--pm-ink); }
+.pv-sz .pv-sz__ax { height: 116px; }
+.pv-sz .lz-zb { top: 0; height: 74px; cursor: pointer; }
+.pv-sz .lz-zb:disabled { cursor: default; }
+.pv-sz .lz-zb.on, .pv-sz .lz-zb.on:hover { background: var(--pm-violet); }
+.pv-sz .lz-zb.on.ok { background: var(--pm-lime); }
+.pv-sz .lz-zb.on.no { background: #E8742A; }
+.pv-sz .lz-zl-line { top: 72px; }
+.pv-sz .lz-zt { top: 64px; }
+.pv-sz .lz-zt.mj { top: 60px; }
+.pv-sz .lz-zlab { top: 92px; }
+.pv-sz .lz-zlab.hi { color: var(--pm-key-ink); font-weight: 800; }
+.pv-sz__pt { position: absolute; top: 50px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: var(--pm-ink); font-style: normal; pointer-events: none; }
+.pv-sz__pt b { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 4px; padding: 3px 8px; border-radius: 8px; background: var(--pm-ink); color: var(--pm-face); font-size: 0.86rem; white-space: nowrap; }
+.pv-sz__read { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; min-height: 42px; align-items: center; text-align: center; font-weight: 700; color: var(--pm-ink-2); }
+.pv-sz__read .pl { padding: 6px 12px; border-radius: 11px; background: var(--pm-tint); border: 1.5px solid var(--pm-line); color: var(--pm-ink); font-size: 1.05rem; }
+.pv-sz .pv-more[hidden] { display: none; }
+.pv-sz__log { display: flex; flex-direction: column; gap: 8px; }
+.pv-sz__log:empty { display: none; }
+.pv-sz__log .ln { padding: 9px 12px; border-radius: 12px; background: var(--lz-ok-bg); border: 1.5px solid var(--lz-ok-line); color: var(--lz-ok); font-weight: 700; text-align: center; line-height: 1.5; }
+@media (max-width: 520px) {
+  .lz-vis > .pv-sz { padding: 12px 8px 14px; }
+  .pv-sz .lz-zlab { font-size: 0.66rem; }
+  .pv-sq__svg { width: 52vw; }
+  .pv-sqg { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pv-sqg__c { font-size: 0.98rem; padding: 6px 2px; }
+}
+
+/* eticheta „ÎNVAȚĂ” e un semn, nu un buton (clasa .lz-chip e folosită și de cardurile de tras) */
+.lz-meta .lz-chip { display: inline-block; min-width: 0; min-height: 0; padding: 4px 11px; border: 0; border-radius: 999px; background: var(--pm-tint); color: var(--pm-key-ink); box-shadow: none; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; cursor: default; }

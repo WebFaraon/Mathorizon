@@ -57,7 +57,7 @@
       el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
       ev.preventDefault();
     });
-    el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && o.tap && answering()) { e.preventDefault(); o.tap(); } });
+    el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && o.tap && answering()) { e.preventDefault(); e.stopPropagation(); o.tap(); } });
   }
   function chip(html, extra) {
     var c = h('button', 'lz-chip' + (extra ? ' ' + extra : ''), html); c.type = 'button'; return c;
@@ -84,7 +84,7 @@
       if (t && t.closest && t.closest('.lz-pool')) pool.classList.add('over');
     }
     function chipFor(i) {
-      var c = chip(m(items[i].t), selI === i ? 'sel' : '');
+      var c = chip('<span>' + m(items[i].t) + '</span>', selI === i ? 'sel' : '');
       drag(c, {
         /* ai ales un card și atingi unul din cutie: cardul ales trece în cutia aceea (cutia e acoperită de carduri, nu are loc liber de atins) */
         tap: function () { if (selI != null && selI !== i && where[i] >= 0) { place(selI, where[i]); return; } selI = selI === i ? null : i; draw(); pop(c); },
@@ -115,7 +115,7 @@
         order.forEach(function (i) {
           /* cardul pus bine: verde în cutia lui; pus greșit: roșu în cutia unde l-ai pus; rămas în afară (ai cerut răspunsul): verde, în cutia lui */
           var placed = where[i] >= 0, good = !placed || where[i] === items[i].b;
-          var c = chip(m(items[i].t), good ? 'ok' : 'no'); c.disabled = true;
+          var c = chip('<span>' + m(items[i].t) + '</span>', good ? 'ok' : 'no'); c.disabled = true;
           bodies[placed ? where[i] : items[i].b].appendChild(c);
         });
       },
@@ -148,7 +148,7 @@
     function draw(popPos) {
       row.innerHTML = ''; chips = [];
       ord.forEach(function (ti, pos) {
-        var c = chip('<span class="ix">' + (pos + 1) + '</span>' + m(sp.tiles[ti]), selI === pos ? 'sel' : ''); chips.push(c); row.appendChild(c);
+        var c = chip('<span class="ix">' + (pos + 1) + '</span><span>' + m(sp.tiles[ti]) + '</span>', selI === pos ? 'sel' : ''); chips.push(c); row.appendChild(c);
         drag(c, {
           tap: function () {
             if (selI == null) { selI = pos; draw(); return; }
@@ -278,6 +278,32 @@
       },
       okEl: function () { return shell; },
       answerText: function () { return sp.mode === 'between' ? '' : PM.fmtDec(sp.target); }
+    };
+  };
+
+  /* ================= square: pătratul cu aria dată ================= */
+  BUILD.square = function (sp, el) {
+    var q = PV.square({ side: 1, max: sp.max, unit: sp.unit, dec: sp.dec, onchange: function () { PLZ.setGo(true); } });
+    var box = h('div', 'lz-vis'); box.appendChild(q.el); el.appendChild(box);
+    el.appendChild(h('div', 'lz-note', 'Trage de colțul pătratului sau folosește butoanele.'));
+    return {
+      canCheck: function () { return q.get() > 1; },
+      isRight: function () { return q.get() === sp.side; },
+      mark: function (right) { q.lock(right, sp.side); },
+      okEl: function () { return q.svg; },
+      answerText: function () { var f = PM.mul(sp.unit, PM.F(sp.side)); return 'Latura ' + (sp.dec ? PM.fmtDec(f) : PM.fmtF(f)); }
+    };
+  };
+
+  /* ================= squeeze: prinde radicalul între două numere ================= */
+  BUILD.squeeze = function (sp, el) {
+    var q = PV.squeeze({ a: sp.a, k: sp.k, lo: sp.lo, depth: sp.depth, onchange: function (on) { PLZ.setGo(on); } });
+    var box = h('div', 'lz-zoom'); box.appendChild(q.el); el.appendChild(box);
+    return {
+      canCheck: q.ready, isRight: q.right,
+      mark: function (right) { q.lock(right); },
+      okEl: function () { return q.ax; },
+      answerText: function () { return sp.ans; }
     };
   };
 
