@@ -330,7 +330,12 @@
     return {
       canCheck: function () { return ans.length === n; },
       isRight: function () { return ans.every(function (v, i) { return v === i; }); },
-      mark: function () { A.querySelectorAll('.lz-tile').forEach(function (b, pos) { b.disabled = true; b.classList.add(ans[pos] === pos ? 'ok' : 'no'); }); },
+      mark: function (right) {
+        A.querySelectorAll('.lz-tile').forEach(function (b, pos) { b.disabled = true; b.classList.add(ans[pos] === pos ? 'ok' : 'no'); });
+        if (right) return;
+        var R = h('div', A.className + ' good'); sp.tiles.forEach(function (t) { var b = h('button', 'lz-tile ok', m(t)); b.type = 'button'; b.disabled = true; R.appendChild(b); });
+        B.remove(); el.insertBefore(h('div', 'lz-note', 'Ordinea corectă'), A); el.insertBefore(R, A); if (ans.length) el.insertBefore(h('div', 'lz-note', 'Ordinea ta'), A); else A.remove();
+      },
       okEl: function () { return A; }
     };
   };
@@ -571,7 +576,10 @@
     return {
       canCheck: function () { return Object.keys(matched).length === sp.pairs.length * 2; },
       isRight: function () { return mistakes === 0; },
-      mark: function () { /* perechile sunt deja colorate */ },
+      mark: function (right) {
+        if (right) return;   /* la greșeală sau „Nu știu” perechile se așază una lângă alta */
+        lb.forEach(function (b, i) { cr.appendChild(rb[i]); [b, rb[i]].forEach(function (x) { x.classList.remove('sel', 'no', 'shake'); x.classList.add('ok'); x.disabled = true; }); });
+      },
       okEl: function () { return wrap; },
       extra: function () { return mistakes ? 'Ai încercat greșit de ' + mistakes + (mistakes === 1 ? ' dată' : ' ori') + ', așa că o mai facem o dată la final.' : ''; }
     };

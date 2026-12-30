@@ -280,8 +280,8 @@
       (CLS ? '<span class="pp-pct" title="' + pr.done + ' din ' + pr.total + ' lecții și teste"><i style="--p:' + pr.pct + '%"></i><b>' + pr.pct + '%</b></span>' : '') +
       '<button class="pk sm" type="button" id="ppAll">' + svg('list') + '<span class="pp-lg">Toate secțiunile</span><span class="pp-sm">Secțiuni</span></button></div>';
     if (!CLS) {
-      var ready = C.grades(), names = ready.map(function (n) { return 'a ' + n + '-a'; }), list = names.length > 1 ? 'sunt gata clasele ' + names.slice(0, -1).join(', ') + ' și ' + names[names.length - 1] : 'este gata clasa ' + names[0];
-      h += '<div class="pp-main"><div class="pp-soonclass"><div class="owl" data-owl="idle"></div><h2>Parcursul clasei a ' + ROMAN[g] + '-a se pregătește</h2><p>Lucrăm la lecțiile pentru această clasă. Deocamdată ' + list + '. Alege una și vezi cum arată un parcurs.</p><div class="pp-soonclass__act">' + ready.map(function (n) { return '<button class="go" type="button" data-see="' + n + '">CLASA A ' + n + '-A</button>'; }).join('') + '<a class="pk sm" href="capitole.html">Exerciții</a></div></div></div>';
+      var ready = C.grades(), names = ready.map(function (n) { return 'a ' + n + '‑a'; }), list = names.length > 1 ? 'sunt gata clasele ' + names.slice(0, -1).join(', ') + ' și ' + names[names.length - 1] : 'este gata clasa ' + names[0];
+      h += '<div class="pp-main"><div class="pp-soonclass"><div class="owl" data-owl="idle"></div><h2>Parcursul clasei a ' + ROMAN[g] + '‑a se pregătește</h2><p>Lucrăm la lecțiile pentru această clasă. Deocamdată ' + list + '. Alege una și vezi cum arată un parcurs.</p><div class="pp-soonclass__act">' + ready.map(function (n) { return '<button class="go" type="button" data-see="' + n + '">CLASA A ' + n + '-A</button>'; }).join('') + '<a class="pk sm" href="capitole.html">Exerciții</a></div></div></div>';
       root.innerHTML = h; bindTop(); return;
     }
     if (ppView() === 'chapters') {

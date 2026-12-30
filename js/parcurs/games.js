@@ -1,6 +1,6 @@
 /* ============================================================
    Parcurs: exerciții în formă de joc (încărcat după engine.js și inter.js; puntea este window.PLZ).
-   Tipuri (specificațiile vin din gens9.js):
+   Tipuri (specificațiile vin din gens9.js și gens8.js):
      swipe  {items: [{t, ok}]}                       cartonașe: glisezi la dreapta dacă e adevărat, la stânga dacă e fals (o greșeală e permisă)
      maze   {n, cells: [{t, ok}], path: [indici]}    labirint: mergi din colț în colț călcând doar pe căsuțele care respectă regula
      memory {pairs: [[a, b]]}                        întorci câte două cartonașe și cauți perechile egale
@@ -10,7 +10,12 @@
      pyr    {rows: [[F]], hide: [[r, c]], op, base}  piramidă: fiecare cărămidă este suma (produsul) celor două de sub ea
      pct    {base, to, max, step, unit}              tragi eticheta până la prețul nou
      abr    {a: {a, b}, r, sg}                       răspuns de forma a + b√r, cu două casete
-   PLZ.game({k: 'pw' | 'hyp' | 'comma' | 'pct'}) = aceleași desene, libere, pentru paginile „Învață”.
+     magic  {v: [9 F], hide: [i], s, base}           pătrat magic 3 x 3 (cu base se scriu exponenții, iar produsul e magic)
+     word   {items: [în ordine], word, about}        atingi numerele în ordine, literele ascunse formează un cuvânt
+     scale  {left: [{t, v}], tiles: [{t, v}], ans}   balanța: alegi greutățile până stă dreaptă
+     pop    {items: [{t, ok}], rule}                 spargi baloanele care respectă regula (o greșeală e permisă)
+     chain  {vals: [F], ops: [{t, o, n}], hide: [i]} lanț de operații cu numere lipsă
+   PLZ.game({k: 'pw' | 'hyp' | 'comma' | 'pct' | 'drop' | 'bab'}) = aceleași desene, libere, pentru paginile „Învață”.
    ============================================================ */
 (function () {
   'use strict';
@@ -94,6 +99,7 @@
     return {
       canCheck: function () { return pos === end; }, isRight: function () { return miss === 0; },
       mark: function () { cs.forEach(function (b, i) { b.disabled = true; b.classList.remove('next'); if (sp.path.indexOf(i) >= 0) b.classList.add('way'); }); tip.remove(); },
+      fit: function () { cs.forEach(function (b) { var t = b.firstChild, w = b.clientWidth - 6; if (w <= 0 || t.scrollWidth <= w) return; b.classList.add('wr'); if (t.scrollWidth > w) t.style.fontSize = Math.max(0.7, w / t.scrollWidth) + 'em'; }); },
       key: function (k) { var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[k]; if (d && cs[pos + d]) go(pos + d); },
       okEl: function () { return g; },
       extra: function () { return miss ? 'Ai călcat pe ' + (miss === 1 ? 'o căsuță greșită' : miss + ' căsuțe greșite') + '. O mai facem o dată la final.' : ''; }
@@ -289,6 +295,109 @@
     };
   };
 
+  /* ================= magic: pătratul magic ================= */
+  BUILD.magic = function (sp, el) {
+    var g = h('div', 'gm-mg'), ins = [], msg = h('div', 'lz-msg'), show = function (f) { return sp.base ? sp.base + '^{' + PM.fmtF(f) + '}' : sp.dec ? PM.fmtDec(f) : PM.fmtF(f); };
+    sp.v.forEach(function (f, i) {
+      var c = h('div', 'gm-py__c');
+      if (sp.hide.indexOf(i) < 0) c.innerHTML = m(show(f)); else {
+        var x = PLZ.smallIn('Rândul ' + (Math.floor(i / 3) + 1) + ', coloana ' + (i % 3 + 1), sp.base ? /[^0-9-]/g : /[^0-9,\/-]/g, false); x.maxLength = 6; c.classList.add('hole');
+        if (sp.base) { c.classList.add('pw'); c.appendChild(h('span', 'mt', String(sp.base))); } c.appendChild(x); ins.push({ i: x, f: f, c: c });
+      } g.appendChild(c);
+    });
+    if (sp.s) el.appendChild(h('div', 'gm-mg__s', (sp.base ? 'Produsul magic: ' : 'Suma magică: ') + '<b>' + m(show(sp.s)) + '</b>'));
+    el.appendChild(g); el.appendChild(msg); el.appendChild(note((sp.base ? 'Produsul' : 'Suma') + ' este la fel pe fiecare rând, pe fiecare coloană și pe cele două diagonale.' + (sp.base ? ' Scrie doar exponenții.' : '')));
+    var W = PLZ.wireIns(ins.map(function (x) { return x.i; }), msg), val = function (x) { return PM.parseAnswer(x.i.value); };
+    return {
+      canCheck: W.filled, focus: W.focus,
+      isRight: function () { for (var k = 0; k < ins.length; k++) if (!val(ins[k])) return W.bad('Scrie un număr în fiecare căsuță goală.', ins[k].i); return ins.every(function (x) { return PM.eq(val(x).f, x.f); }); },
+      mark: function () { ins.forEach(function (x) { var v = val(x), ok = v && PM.eq(v.f, x.f); x.i.readOnly = true; x.c.classList.add(ok ? 'ok' : 'no'); if (!ok) x.c.innerHTML = m(show(x.f)); }); },
+      okEl: function () { return g; }
+    };
+  };
+
+  /* ================= word: numerele în ordine dau un cuvânt ================= */
+  BUILD.word = function (sp, el) {
+    var n = sp.items.length, at = 0, miss = 0, top = h('div', 'gm-wd__w'), g = h('div', 'gm-wd'), cs = [], slots = [];
+    sp.items.forEach(function () { var s = h('span', '', ''); top.appendChild(s); slots.push(s); });
+    mix(sp.items.map(function (_, i) { return i; })).forEach(function (i) { var b = btn('gm-wd__c', '<span class="tx">' + m(sp.items[i]) + '</span>'); b.onclick = function () { go(i, b); }; g.appendChild(b); cs[i] = b; });
+    el.appendChild(top); el.appendChild(g); var tip = note('Atinge numerele pe rând, ' + (sp.desc ? 'de la cel mai mare la cel mai mic' : 'de la cel mai mic la cel mai mare') + '. Fiecare număr ascunde o literă. O greșeală e permisă.'); el.appendChild(tip);
+    function open(i) { slots[i].textContent = sp.word.charAt(i); slots[i].classList.add('on'); cs[i].classList.add('ok'); cs[i].disabled = true; cs[i].insertAdjacentHTML('beforeend', '<i>' + sp.word.charAt(i) + '</i>'); }
+    function go(i, b) {
+      if (!answering() || cs[i].disabled) return;
+      if (i !== at) { miss++; shake(b); b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 700); return; }
+      open(i); pop(slots[i]); at++; if (at === n) finishSoon(650);
+    }
+    return {
+      canCheck: function () { return at === n; }, isRight: function () { return at === n && miss <= 1; },
+      mark: function () { for (var i = at; i < n; i++) open(i); tip.innerHTML = '<b>' + sp.word + '</b>: ' + m(sp.about); },
+      okEl: function () { return top; }, fit: function () { cs.forEach(function (b) { var t = b.firstChild, w = b.clientWidth - 10; if (w > 0 && t.offsetWidth > w) t.style.fontSize = Math.max(0.7, w / t.offsetWidth) + 'em'; }); },
+      extra: function () { return miss > 1 ? 'Ai atins de ' + miss + ' ori un număr nepotrivit. O mai facem o dată la final.' : ''; }
+    };
+  };
+
+  /* ================= scale: balanța ================= */
+  BUILD.scale = function (sp, el) {
+    var on = [], wrap = h('div', 'gm-sc'), beam = h('div', 'gm-sc__beam', '<i></i>'), A = h('div', 'gm-sc__pan l'), B = h('div', 'gm-sc__pan r'), bank = h('div', 'lz-bank gm-fi__bank'), say = h('div', 'pv-say'), chips = [], sum = function (L) { return L.reduce(function (a, x) { return a + x; }, 0); }, goal = sum(sp.left.map(function (x) { return x.v; }));
+    var pa = h('div', 'in'), pb = h('div', 'in'); A.appendChild(pa); B.appendChild(pb); sp.left.forEach(function (x) { pa.appendChild(h('span', 'gm-sc__w', m(x.t))); });
+    wrap.appendChild(beam); wrap.appendChild(h('div', 'gm-sc__leg')); wrap.appendChild(A); wrap.appendChild(B); el.appendChild(wrap); el.appendChild(say); el.appendChild(bank); el.appendChild(note('Atinge sau trage greutățile pe talerul din dreapta. Atinge una de pe taler ca să o iei jos.'));
+    var tot = function () { return sum(on.map(function (i) { return sp.tiles[i].v; })); }, even = function () { return on.length > 0 && Math.abs(tot() - goal) < 1e-9; };
+    function draw() {
+      var d = tot() - goal, t = even() || !on.length && !goal ? 0 : Math.max(-1, Math.min(1, d / Math.max(1, Math.abs(goal)) * 1.6)); if (t && Math.abs(t) < 0.22) t = t < 0 ? -0.22 : 0.22;
+      wrap.style.setProperty('--d', t); wrap.classList.toggle('even', even()); pb.innerHTML = '';
+      on.forEach(function (i) { var b = btn('gm-sc__w', m(sp.tiles[i].t), 'Ia jos ' + PM.plain(sp.tiles[i].t)); b.onclick = function () { if (!answering()) return; on.splice(on.indexOf(i), 1); draw(); }; pb.appendChild(b); });
+      if (!on.length) pb.appendChild(h('span', 'gm-sc__e', 'gol')); chips.forEach(function (c) { var u = on.indexOf(c.i) >= 0; c.b.classList.toggle('used', u); c.b.disabled = u || !answering(); });
+      say.textContent = !on.length ? 'Balanța nu este în echilibru.' : even() ? 'Echilibru!' : t > 0 ? 'Prea greu în dreapta.' : 'Prea ușor în dreapta.'; PLZ.setGo(on.length > 0);
+    }
+    function put(i) { if (!answering() || on.indexOf(i) >= 0) return; on.push(i); draw(); pop(pb.lastChild); }
+    var hit = function (x, y) { var r = B.getBoundingClientRect(); return x > r.left - 20 && x < r.right + 20 && y > r.top - 60 && y < r.bottom + 30; };
+    mix(sp.tiles.map(function (_, i) { return i; })).forEach(function (i) { var b = btn('lz-tile', m(sp.tiles[i].t)); bank.appendChild(b); chips.push({ i: i, b: b }); PLZ.drag(b, { tap: function () { put(i); }, move: function (x, y) { B.classList.toggle('over', hit(x, y)); }, end: function () { B.classList.remove('over'); }, drop: function (t, x, y) { if (hit(x, y)) put(i); } }); });
+    draw();
+    return {
+      canCheck: function () { return on.length > 0; }, isRight: even,
+      mark: function (ok) { wrap.classList.add(ok ? 'ok' : 'no'); chips.forEach(function (c) { c.b.disabled = true; }); }, okEl: function () { return wrap; }, answerText: function () { return sp.ans; }
+    };
+  };
+
+  /* ================= pop: sparge baloanele potrivite ================= */
+  BUILD.pop = function (sp, el) {
+    var left = sp.items.filter(function (x) { return x.ok; }).length, miss = 0, g = h('div', 'gm-bl'), bs = [], say = note('');
+    sp.items.forEach(function (x, i) { var b = btn('gm-bl__b c' + i % 3, '<span class="sk"><span class="tx">' + m(x.t) + '</span></span>'); b.style.setProperty('--t', (i * 0.37 % 2.4).toFixed(2) + 's'); b.onclick = function () { hit(i); }; g.appendChild(b); bs.push(b); });
+    el.appendChild(g); el.appendChild(say);
+    function txt() { say.textContent = left ? 'Mai ' + (left === 1 ? 'este 1 balon' : 'sunt ' + left + ' baloane') + ' de spart. O greșeală e permisă.' : 'Le-ai spart pe toate!'; }
+    function hit(i) {
+      var b = bs[i]; if (!answering() || b.disabled) return; b.disabled = true;
+      if (!sp.items[i].ok) { miss++; b.classList.add('no'); shake(b); return; }
+      b.classList.add('boom'); for (var k = 0; k < 8; k++) { var s = h('i'); s.style.setProperty('--a', k * 45 + 'deg'); b.appendChild(s); }
+      left--; txt(); if (!left) finishSoon(560);
+    }
+    txt();
+    return {
+      canCheck: function () { return !left; }, isRight: function () { return !left && miss <= 1; },
+      mark: function () { bs.forEach(function (b, i) { b.disabled = true; b.classList.remove('boom', 'no'); b.classList.add('still', sp.items[i].ok ? 'good' : 'dim'); }); say.remove(); },
+      fit: function () { bs.forEach(function (b) { var t = b.querySelector('.tx'), w = b.clientWidth - 16; if (w > 0 && t.offsetWidth > w) t.style.fontSize = Math.max(0.66, w / t.offsetWidth) + 'em'; }); },
+      okEl: function () { return g; }, extra: function () { return miss > 1 ? 'Ai atins ' + miss + ' baloane nepotrivite. O mai facem o dată la final.' : ''; }
+    };
+  };
+
+  /* ================= chain: lanțul de operații ================= */
+  BUILD.chain = function (sp, el) {
+    var g = h('div', 'gm-ch'), ins = [], msg = h('div', 'lz-msg'), show = function (f) { return sp.dec ? PM.fmtDec(f) : PM.fmtF(f); };
+    sp.vals.forEach(function (f, i) {
+      if (i) g.appendChild(h('div', 'gm-ch__o', '<span>' + m(sp.ops[i - 1].t) + '</span>'));
+      var c = h('div', 'gm-ch__v'); if (sp.hide.indexOf(i) < 0) c.innerHTML = m(show(f)); else { var x = PLZ.smallIn('Numărul ' + (i + 1) + ' din lanț', /[^0-9,\/-]/g, false); x.maxLength = 7; c.classList.add('hole'); c.appendChild(x); ins.push({ i: x, f: f, c: c }); }
+      g.appendChild(c);
+    });
+    el.appendChild(g); el.appendChild(msg);
+    var W = PLZ.wireIns(ins.map(function (x) { return x.i; }), msg), val = function (x) { return PM.parseAnswer(x.i.value); };
+    return {
+      canCheck: W.filled, focus: W.focus,
+      isRight: function () { for (var k = 0; k < ins.length; k++) if (!val(ins[k])) return W.bad('Scrie un număr în fiecare casetă goală.', ins[k].i); return ins.every(function (x) { return PM.eq(val(x).f, x.f); }); },
+      mark: function () { ins.forEach(function (x) { var v = val(x), ok = v && PM.eq(v.f, x.f); x.i.readOnly = true; x.c.classList.add(ok ? 'ok' : 'no'); if (!ok) x.c.innerHTML = m(show(x.f)); }); },
+      okEl: function () { return g; }
+    };
+  };
+
   /* ================= pentru paginile „Învață” ================= */
   /* scara puterilor: fiecare pas la stânga împarte la bază */
   function pw(o) {
@@ -301,8 +410,31 @@
     })(n);
     wrap.appendChild(row); wrap.appendChild(say); say.innerHTML = 'Atinge o treaptă.'; return { el: wrap };
   }
+  /* țurțurele: alegi înălțimea, îl lași să cadă; t = √(h/5) */
+  function drop(o) {
+    var H = o.hs, at = 0, wrap = h('div', 'gm-dr'), sky = h('div', 'gm-dr__sky', '<div class="roof"></div><div class="ice"></div><div class="gnd"></div>'), ice = sky.querySelector('.ice'), clock = h('b', 'gm-dr__t', '0 s'), row = h('div', 'gm-co__ctl'), say = h('div', 'pv-say'), bs = [], run = null, rows = h('div', 'gm-dr__in');
+    var top = Math.max.apply(null, H), lab = h('span', 'gm-dr__h'); sky.appendChild(lab); var y0 = function () { return 100 - H[at] / top * 84 - 8; };
+    H.forEach(function (x, i) { var b = btn('pv-key', '<span>' + x + ' m</span>', 'Înălțimea ' + x + ' metri'); b.onclick = function () { at = i; reset(); }; row.appendChild(b); bs.push(b); });
+    var go = btn('pv-key gm-dr__go', '<span>Lasă-l să cadă</span>'); go.onclick = fall; rows.appendChild(row); rows.appendChild(go); rows.appendChild(clock); wrap.appendChild(sky); wrap.appendChild(rows); wrap.appendChild(say);
+    function reset() { if (run) cancelAnimationFrame(run); run = null; bs.forEach(function (b, i) { b.classList.toggle('on', i === at); }); ice.style.top = y0() + '%'; lab.style.top = 'max(38px, calc(' + y0() + '% + 6px))'; lab.textContent = H[at] + ' m'; clock.textContent = '0 s'; say.innerHTML = 'Cât timp crezi că va cădea?'; }
+    function fall() {
+      if (run) return; var T = Math.sqrt(H[at] / 5), s = null, a = y0(), done = function () { run = null; ice.style.top = '92%'; clock.textContent = T + ' s'; say.innerHTML = m('√[' + H[at] + ' : 5] = √' + H[at] / 5 + ' = ' + T + '. A căzut în ' + PM.pl(T, 'secundă', 'secunde') + '.'); pop(clock); };
+      if (reduce()) return done();
+      var tick = function (now) { if (s === null) s = now; var t = (now - s) / 1000; if (!wrap.isConnected) { run = null; return; } if (t >= T) return done(); ice.style.top = a + (92 - a) * t * t / (T * T) + '%'; clock.textContent = t.toFixed(1).replace('.', ',') + ' s'; run = requestAnimationFrame(tick); }; run = requestAnimationFrame(tick);
+    }
+    reset(); return { el: wrap };
+  }
+  /* dreptunghiul de arie N ale cărui laturi se apropie una de alta până devine pătrat (metoda babiloniană) */
+  function bab(o) {
+    var N = o.n, a, k, wrap = h('div', 'gm-bb'), box = h('div', 'gm-bb__box', '<div class="r"><span></span></div><em class="w"></em><em class="h"></em>'), say = h('div', 'pv-say'), row = h('div', 'gm-co__ctl'), r = box.querySelector('.r'), go = btn('pv-key', '<span>Media laturilor</span>'), re = btn('pv-key', '<span>De la început</span>'), d = function (x) { return String(Math.round(x * 10000) / 10000).replace('.', ','); };
+    row.appendChild(go); row.appendChild(re); wrap.appendChild(box); wrap.appendChild(say); wrap.appendChild(row);
+    function draw() { var b = N / a, U = 150 / Math.max(o.a, N / o.a); r.style.width = a * U + 'px'; r.style.height = b * U + 'px'; box.querySelector('span').textContent = 'aria ' + N; var ew = box.querySelector('.w'), eh = box.querySelector('.h'); ew.textContent = d(a); ew.style.top = 'calc(50% + ' + (b * U / 2 + 5) + 'px)'; eh.textContent = d(b); eh.style.left = 'calc(50% + ' + (a * U / 2 + 9) + 'px)'; var same = Math.abs(a - b) < 0.0005; go.disabled = same; say.innerHTML = same ? m('Laturile sunt aproape egale, deci √' + N + ' ≈ ' + d(a) + '. Au fost de ajuns ' + PM.pl(k, 'pas', 'pași') + '!') : k ? 'Laturile s-au apropiat. Aria a rămas ' + N + '.' : 'Aria este ' + N + ', dar laturile sunt diferite.'; }
+    go.onclick = function () { a = (a + N / a) / 2; k++; draw(); }; re.onclick = function () { a = o.a; k = 0; draw(); }; a = o.a; k = 0; draw(); return { el: wrap };
+  }
   PLZ.game = function (o) {
     if (o.k === 'pw') return pw(o);
+    if (o.k === 'drop') return drop(o);
+    if (o.k === 'bab') return bab(o);
     if (o.k === 'hyp') return hyp({ live: true, w: o.w, h: o.h, a: o.a, b: o.b });
     if (o.k === 'comma') return comma({ live: true, free: true, digits: o.digits, p0: o.p0 });
     if (o.k === 'pct') return pct({ live: true, base: o.base, max: o.max, step: o.step, unit: o.unit });

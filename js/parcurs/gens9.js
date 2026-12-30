@@ -61,6 +61,7 @@
     if (k === 2) return R.pick([fs(frac(R, 9, 9)), '−' + fs(frac(R, 9, 7)), '0,(' + R.int(1, 8) + ')', R.int(1, 9) + ',' + R.int(1, 9), '√' + fr(c * c, 49 + 72 * (c % 7 === 0 ? 1 : 0))].slice(0, lvl ? 5 : 4));
     return R.pick(['√' + nonSq(R, 2, 60), '−√' + nonSq(R, 2, 60), 'π', R.int(2, 5) + '√' + R.pick([2, 3, 5, 7])]);
   }
+  H.numOfType = numOfType;
   G.setSwipe = function (R, lvl) {
     var T = [], W = [], i;
     for (i = 0; i < 14; i++) { var k = R.int(0, 3), s = R.int(0, 3), x = numOfType(R, k, lvl), inn = k <= s, neg = R.bool(0.35); (inn !== neg ? T : W).push({ t: x + (neg ? ' ∉ ' : ' ∈ ') + SETS[s] }); }
