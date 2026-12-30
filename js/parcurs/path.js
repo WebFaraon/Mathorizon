@@ -214,9 +214,11 @@
         h += '<article class="ch ch--done"><div class="ch__tx"><h3>Capitolul ' + ch.n + '</h3><span class="ch__ok">' + svg('check') + 'FINALIZAT!</span></div><button type="button" class="pk ch__rev" data-chapter="' + ch.n + '">RECAPITULARE</button></article>';
       } else if (!gotCur) {
         gotCur = true;
-        var firstOpen = true, rows = ch.sections.map(function (s, i) {
-          var done = totalsOf(s).testDone, cls = done ? ' is-done' : (firstOpen ? ' is-cur' : '');
-          if (!done) firstOpen = false;
+        /* doar tema curentă și următoarele două; lista întreagă se deschide din tasta de sub ele */
+        var n = ch.sections.length, curI = 0;
+        while (curI < n - 1 && totalsOf(ch.sections[curI]).testDone) curI++;
+        var from = Math.max(0, Math.min(curI, n - 3)), rows = ch.sections.slice(from, from + 3).map(function (s, k) {
+          var i = from + k, done = totalsOf(s).testDone, cls = done ? ' is-done' : (i === curI ? ' is-cur' : '');
           return '<li class="' + cls.trim() + '"><i>' + (done ? svg('check') : (i + 1)) + '</i><span>' + esc(PM.plain(s.short)) + '</span></li>';
         }).join('');
         var up = ch.upcoming && ch.upcoming.length ? ch.upcoming.length : 0;
@@ -224,7 +226,7 @@
         h += '<article class="ch ch--cur">' + chArt() + '<div class="ch__tx"><small>CAPITOLUL ' + ch.n + ' · ' + st.count + ' SECȚIUNI</small><h3>' + esc(ch.title) + '</h3>' +
           '<div class="ch__barrow"><div class="ch__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + st.pct + '"><i style="width:' + st.pct + '%"></i></div><b>' + st.pct + '%</b></div>' +
           '<button type="button" class="go ch__go" data-chapter="' + ch.n + '">' + (st.pct > 0 ? 'CONTINUĂ' : 'ÎNCEPE') + '</button></div>' +
-          '<div class="ch__side"><div class="owl ch__owl" data-owl="idle" data-owl-theme="dark"></div><div class="ch__topics"><small>TEME</small><ol>' + rows + '</ol>' + more + '</div></div></article>';
+          '<div class="ch__side"><div class="owl ch__owl" data-owl="idle" data-owl-theme="dark"></div><div class="ch__topics"><small>' + (from === curI ? 'URMEAZĂ' : 'ULTIMELE TEME') + '</small><ol>' + rows + '</ol>' + more + (n > 3 ? '<button type="button" class="ch__all" data-all>Vezi toate temele</button>' : '') + '</div></div></article>';
       }
     });
     SOON_CHAPTERS.forEach(function (n) {
@@ -233,6 +235,7 @@
     return h + '<p class="pp-note">Un capitol se deschide după ce îl termini pe cel dinainte.</p></div>';
   }
   function bindChapters() {
+    root.querySelectorAll('[data-all]').forEach(function (b) { b.onclick = openAll; });
     root.querySelectorAll('[data-chapter]').forEach(function (b) {
       b.onclick = function () {
         setPPView('path'); render(); celebrate();
