@@ -20,24 +20,11 @@ function readSnapshot(grade: number): Omit<CapitoleData, 'ready'> | null {
   const categories = bm?.categoriesForGrade ? bm.categoriesForGrade(grade) : bm?.CATEGORIES;
   const allExercises = bm?.EXERCISES;
   if (!storage || !categories || !allExercises) return null;
-  /* Only this class's exercises count (totals, progress, last worked), so the two banks never mix. */
+  /* Only this class's exercises count (totals, progress), so the two banks never mix. */
   const catIds = new Set(categories.map((c) => c.id));
   const exercises = allExercises.filter((ex) => catIds.has(ex.categoryId));
 
   const solved = storage.getSolved();
-
-  // Chapter of the most recently solved exercise — the key that gets the
-  // "ultima dată aici" flag. Null for a student who hasn't solved anything.
-  let lastCategoryId: string | null = null;
-  let lastTs = -Infinity;
-  const byId = new Map(exercises.map((ex) => [ex.id, ex]));
-  for (const [id, ts] of Object.entries(solved)) {
-    const ex = byId.get(id);
-    if (ex && ts > lastTs) {
-      lastTs = ts;
-      lastCategoryId = ex.categoryId;
-    }
-  }
 
   const chapters: ChapterView[] = categories.map((category) => {
     const progress = storage.getProgressForCategory(category.id, exercises);
@@ -57,8 +44,7 @@ function readSnapshot(grade: number): Omit<CapitoleData, 'ready'> | null {
       category,
       progress,
       locked: progress.total === 0,
-      subs,
-      lastWorked: category.id === lastCategoryId
+      subs
     };
   });
 

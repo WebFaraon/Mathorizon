@@ -613,7 +613,6 @@ a.cap-key__face:focus-visible {
   height: 13px;
   flex-shrink: 0;
 }
-.cap-key__mark--last { color: var(--k-blue); }
 .cap-key__mark--done { color: var(--k-green); }
 
 .cap-key__percent {
@@ -653,14 +652,12 @@ a.cap-key__face:focus-visible {
   color: var(--k-ink-3);
 }
 
-/* Narrow key: tighter face, flag without its words (the title attribute
-   keeps them), description one step smaller. */
+/* Narrow key: tighter face, description one step smaller. */
 @container (max-width: 300px) {
   .cap-key__face { padding: 14px 14px 12px; gap: 12px; }
   .cap-key__main { gap: 10px; }
   .cap-key__symbol { font-size: 1.9rem; }
   .cap-key__desc { font-size: 0.76rem; }
-  .cap-key__mark-text { display: none; }
 }
 
 @keyframes cap-fade-in {

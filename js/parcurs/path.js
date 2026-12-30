@@ -27,7 +27,6 @@
     divide: '<circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="18" r="1.3"/><path d="M5 12h14"/>',
     order: '<path d="M4 7h16M4 12h10M4 17h6"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
     list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
     bolt: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
@@ -35,6 +34,8 @@
     back: '<path d="M15 5l-7 7 7 7"/>'
   };
   var svg = function (n, cls) { return '<svg viewBox="0 0 24 24" class="' + (cls || 'ic') + '" aria-hidden="true">' + (ICON[n] || ICON.book) + '</svg>'; };
+  /* lacătul ilustrat, același peste tot unde ceva e blocat */
+  var lockImg = function (px, cls) { return '<img class="' + (cls || 'lkimg') + '" src="assets/images/path/lacat.svg" alt="" width="' + px + '" height="' + px + '">'; };
   var ZIG = [0, 70, 108, 70, 0, -70, -108, -70];
 
   /* ---------- clasa elevului ---------- */
@@ -134,7 +135,7 @@
     h += '<div class="unit ' + (state === 'lock' ? 'dim' : '') + '"><div class="unit__tx"><small>CAPITOLUL ' + sec.chapter.n + ', SECȚIUNEA ' + sec.n + '</small><h2>' + esc(PM.plain(sec.title)) + '</h2><div class="pr" aria-hidden="true">' + pips + '</div></div>';
     if (state === 'cur' && !anyDone) h += '<button class="unit__key" type="button" data-skip="' + sec.id + '">' + svg('bolt') + 'SARI PESTE</button>';
     else if (state === 'done') h += '<span class="unit__tag">' + svg('check') + 'TERMINATĂ</span>';
-    else if (state === 'lock') h += '<span class="unit__tag">' + svg('lock') + 'BLOCATĂ</span>';
+    else if (state === 'lock') h += '<span class="unit__tag">' + lockImg(24) + 'BLOCATĂ</span>';
     h += '</div><div class="path">';
     var idx = 0;
     sec.circles.forEach(function (c) {
@@ -151,7 +152,7 @@
 
   function upcomingHTML() {
     var ch = CLS.chapters[0];
-    var rows = ch.upcoming.map(function (t, i) { return '<li><span class="sn">' + (ch.sections.length + i + 1) + '</span><b>' + esc(t) + '</b>' + svg('lock', 'ic lk') + '</li>'; }).join('');
+    var rows = ch.upcoming.map(function (t, i) { return '<li><span class="sn">' + (ch.sections.length + i + 1) + '</span><b>' + esc(t) + '</b>' + lockImg(26) + '</li>'; }).join('');
     return '<section class="pp-soon"><div class="pp-soon__h"><small>URMEAZĂ ÎN CAPITOLUL ' + ch.n + '</small><h3>Se pregătesc încă ' + ch.upcoming.length + ' secțiuni</h3></div><ol>' + rows + '</ol></section>';
   }
 
@@ -369,9 +370,9 @@
     ch.sections.forEach(function (s) {
       var t = totalsOf(s), pct = Math.round((t.done + (t.testDone ? 1 : 0)) / (t.lessons + 1) * 100);
       var st = t.testDone ? 'done' : (cur && ((cur.circle && cur.circle.section === s) || cur.test === s)) ? 'cur' : 'lock';
-      h += '<button type="button" class="ur ' + st + '" data-goto="' + s.id + '"><span class="st">' + (st === 'done' ? svg('check') : st === 'cur' ? svg('bolt') : svg('lock')) + '</span><span class="tx"><b>' + esc(PM.plain(s.title)) + '</b><small>' + s.circles.length + ' cerculețe + test</small></span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="pc">' + pct + '%</span></button>';
+      h += '<button type="button" class="ur ' + st + '" data-goto="' + s.id + '"><span class="st">' + (st === 'done' ? svg('check') : st === 'cur' ? svg('bolt') : lockImg(24)) + '</span><span class="tx"><b>' + esc(PM.plain(s.title)) + '</b><small>' + s.circles.length + ' cerculețe + test</small></span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="pc">' + pct + '%</span></button>';
     });
-    ch.upcoming.forEach(function (t, i) { h += '<div class="ur lock static"><span class="st">' + svg('lock') + '</span><span class="tx"><b>' + esc(t) + '</b><small>În pregătire</small></span></div>'; });
+    ch.upcoming.forEach(function (t, i) { h += '<div class="ur lock static"><span class="st">' + lockImg(24) + '</span><span class="tx"><b>' + esc(t) + '</b><small>În pregătire</small></span></div>'; });
     h += '</div>';
     var d = dialog(h, 'wide');
     d.querySelector('[data-x]').onclick = closeDlg;

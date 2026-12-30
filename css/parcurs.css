@@ -44,7 +44,6 @@
 .unit.dim small, .unit.dim h2 { color: var(--pm-ink-2); }
 .unit.dim .pr i { background: var(--pm-line); }
 .unit.dim .unit__tag { border-color: var(--pm-line); color: var(--pm-ink-2); }
-.unit.dim .ic { stroke: var(--pm-ink-2); }
 
 /* drumul */
 .path { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 0 22px; }
@@ -138,7 +137,10 @@
 .pp-soon li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1.5px solid var(--pm-line); border-bottom-width: 3px; border-radius: 12px; background: var(--pm-paper); color: var(--pm-ink-2); }
 .pp-soon li b { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
 .pp-soon .sn { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--pm-track); color: var(--pm-ink-2); font-size: 14px; font-weight: 800; }
-.pp-soon .lk { margin-left: auto; flex: none; width: 18px; height: 18px; fill: none; stroke: #A79DBF; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+/* the illustrated padlock (assets/images/path/lacat.svg) wherever something is locked */
+.lkimg { flex: none; display: block; }
+.pp-soon .lkimg { margin-left: auto; }
+.unit__tag .lkimg { margin: -2px 0 0 -4px; }
 .pp-note { margin: 18px 0 0; text-align: center; font-size: 0.82rem; font-weight: 600; color: var(--pm-ink-2); }
 
 /* procentul de lângă clasă */

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useInView } from 'framer-motion';
-import { CircleCheck, Flag } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import type { ChapterView, Readout, SubProgress } from '../hooks/useCapitoleData';
 import { useFittedTags } from '../hooks/useFittedTags';
 import { categoryHref } from '../lib/navigate';
@@ -76,7 +76,7 @@ function BankStrip({
  * and follows the link.
  */
 export function ChapterCard({ chapter, index, onReadout }: ChapterCardProps) {
-  const { category, progress, locked, lastWorked } = chapter;
+  const { category, progress, locked } = chapter;
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.3 });
 
@@ -141,11 +141,6 @@ export function ChapterCard({ chapter, index, onReadout }: ChapterCardProps) {
           )}
         </span>
         <span className="cap-key__marks">
-          {lastWorked && !locked && (
-            <span className="cap-key__mark cap-key__mark--last" title="Ultima dată aici">
-              <Flag aria-hidden="true" /> <span className="cap-key__mark-text">Ultima dată aici</span>
-            </span>
-          )}
           {done && (
             <span className="cap-key__mark cap-key__mark--done">
               <CircleCheck aria-hidden="true" /> La zi

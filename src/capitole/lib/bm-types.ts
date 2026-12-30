@@ -193,6 +193,4 @@ export interface ChapterView {
    * subcategory is listed on its chapter.
    */
   subs: SubProgress[];
-  /** The chapter holding this user's most recently solved exercise. */
-  lastWorked: boolean;
 }
