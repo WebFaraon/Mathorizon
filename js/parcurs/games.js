@@ -111,7 +111,7 @@
     var L = [], open = [], done = 0, moves = 0, lock = false, g = h('div', 'gm-me' + (sp.pairs.length > 4 ? ' six' : '')), say = note('');
     sp.pairs.forEach(function (p, i) { L.push({ t: p[0], p: i }); L.push({ t: p[1], p: i }); }); L = mix(L);
     L.forEach(function (c, i) {
-      c.b = btn('gm-me__c', '<span class="in"><span class="bk"><img src="assets/images/teorema-owl.svg" alt=""></span><span class="fc"><span class="tx">' + m(c.t) + '</span></span></span>', 'Cartonașul ' + (i + 1));
+      c.b = btn('gm-me__c', '<span class="in"><span class="bk"><img src="assets/images/teorema-owl.svg" alt=""></span><span class="fc"><span class="tx' + (/^[\d+−·:() ]{9,}$/.test(c.t) ? ' w' : '') + '">' + m(c.t) + '</span></span></span>', 'Cartonașul ' + (i + 1));
       c.b.onclick = function () { flip(c); }; g.appendChild(c.b);
     });
     function txt() { say.textContent = done === sp.pairs.length ? 'Toate perechile, din ' + moves + ' încercări!' : moves ? 'Perechi găsite: ' + done + ' din ' + sp.pairs.length + '. Încercări: ' + moves + '.' : 'Întoarce câte două cartonașe. Caută perechile și ține minte unde sunt.'; }

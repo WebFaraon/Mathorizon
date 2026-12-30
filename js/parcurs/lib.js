@@ -108,26 +108,29 @@
   var NUM = '\\d+(?:,(?:\\d+(?:\\(\\d+\\))?|\\(\\d+\\)))?';
   var ATOM = '(?:' + NUM + '(?:\\/' + NUM + ')?|(?<![\\p{L}\\d])[xyznkA-FMPQ](?![\\p{L}])|[=+−×÷·≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
   var RUN = null;
-  try { RUN = new RegExp(ATOM + '(?:[ \\u00a0]?' + ATOM + ')*', 'gu'); } catch (e) { RUN = null; }
+  try { RUN = new RegExp(ATOM + '(?:(?:[ \\u00a0]?| : )' + ATOM + ')*', 'gu');   /* „ : ” (cu spații în ambele părți) e semnul împărțirii */ } catch (e) { RUN = null; }
   function mathify(s) {
     if (!RUN) return s;
     return s.split(/(<[^>]*>)/).map(function (seg) {
       if (seg.charAt(0) === '<') return seg;
       /* I = mulțimea numerelor iraționale: cu serife, ca să nu semene cu o bară */
-      return seg.split(/((?<![\p{L}\d])I(?![\p{L}\d]))/u).map(function (part) { return part === 'I' ? '<span class="si">I</span>' : part.replace(RUN, function (r) {
+      return seg.split(/((?<![\p{L}\d])I(?![\p{L}\d-]))/u).map(function (part) { return part === 'I' ? '<span class="si">I</span>' : part.replace(RUN, function (r) {
         if (!/[\d=+−×÷·≤≥≈≠xyznk∪∩⊂∈∉∞\\]|&lt;|&gt;/.test(r)) return r;
         /* un calcul lung se poate rupe înaintea semnului „=” (nu în mijlocul unui termen) */
         if (r.replace(/&\w+;/g, '.').length <= 13) return '<span class="mt">' + r + '</span>';   /* o relație scurtă („0 < x < 4”) rămâne întreagă */
-        return r.split(/ (?=(?:=|≈|≠|&lt;|&gt;|≤|≥) )/).map(function (x) { return '<span class="mt">' + x + '</span>'; }).join(' ');
+        return r.split(/ (?=(?:=|≈|≠|&lt;|&gt;|≤|≥) )/).map(function (x) {
+          /* o sumă foarte lungă se poate rupe și înaintea lui „+” sau „−” */
+          return (x.length > 24 ? x.split(/ (?=[+−] )/) : [x]).map(function (y) { return '<span class="mt">' + y + '</span>'; }).join(' ');
+        }).join(' ');
       }); }).join('');
-    }).join('');
+    }).join('').split(/(<[^>]*>)/).map(function (seg) { return seg.charAt(0) === '<' ? seg : seg.replace(/\p{L}+-\p{L}+/gu, '<span class="nw">$&</span>'); }).join('');   /* „m-am”, „s-ar” nu se rup la cratimă */
   }
   /* 1 pas, 5 pași, 20 de pași: „de” apare de la 20 în sus (și la 100, 200...), nu la 101 sau 115 */
   function pl(n, one, many) {
     n = Math.round(n);
     if (n === 1) return '1 ' + one;
     var r = Math.abs(n) % 100;
-    return n + (r === 0 || r >= 20 ? ' de ' : ' ') + many;
+    return n + (n && (r === 0 || r >= 20) ? ' de ' : ' ') + many;
   }
   /* radicalul: semnul e un desen care se întinde pe înălțimea a ceea ce acoperă (număr, fracție, calcul), bara e marginea de sus */
   var SQ_SIGN = '<svg class="sq__s" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.2L2.7 10.8L5.6 19L10 0"/></svg>';
@@ -258,7 +261,9 @@
     }
   }
 
-  var PM = { pl: pl, glue: glue, fit: fit, gcd: gcd, lcm: lcm, F: F, add: add, sub: sub, mul: mul, div: div, neg: neg, abs: abs, eq: eq, cmp: cmp, val: val, sqrtF: sqrtF,
+  /* numere mari pe clase: 43 800, 3 185 202 (spațiu care nu se rupe); sub 10 000 rămân legate */
+  function gs(n) { var s = String(n); return n >= 10000 ? s.replace(/\B(?=(\d{3})+$)/g, '\u00a0') : s; }
+  var PM = { pl: pl, gs: gs, glue: glue, fit: fit, gcd: gcd, lcm: lcm, F: F, add: add, sub: sub, mul: mul, div: div, neg: neg, abs: abs, eq: eq, cmp: cmp, val: val, sqrtF: sqrtF,
     decInfo: decInfo, fmtDec: fmtDec, isFiniteDec: isFinite_, fmtF: fmtF, fmtRaw: fmtRaw, par: par, parseAnswer: parseAnswer, m: m, plain: plain, esc: esc, rng: rng };
   root.PM = PM;
   if (typeof module !== 'undefined' && module.exports) module.exports = PM;

@@ -29,6 +29,7 @@ require('../js/parcurs/gens7.js');   /* mulțimi */
 require('../js/parcurs/gens6.js');   /* factori, operații, puteri, ordinea operațiilor */
 require('../js/parcurs/gens9b.js');   /* clasa a 9-a (cu gens9.js) */
 require('../js/parcurs/gens8b.js');   /* clasa a 8-a (cu gens8.js) */
+require('../js/parcurs/gens5b.js');   /* clasa a 5-a (cu gens5a.js) */
 require('../js/parcurs/gens3.js');   /* exercițiile interactive */   /* generatoarele pentru secțiunea 1, adăugate în același G */
 let content = null;
 try { content = require('../js/parcurs/content7.js'); } catch (e) { /* conținutul poate lipsi la început */ }
@@ -81,7 +82,7 @@ function evalExpr(src, O = EXACT) {
   function num() { let v = base(); while (s[i] === '^') { let e; if (s[i + 1] === '{') { const j = s.indexOf('}', i); e = evalExpr(s.slice(i + 2, j).replace(/-/g, '−'), FLOAT); i = j + 1; } else { const m = /^\^(-?\d)/.exec(s.slice(i)); if (!m) throw new Error('exponent'); e = +m[1]; i += m[0].length; } if (!Number.isInteger(e) || Math.abs(e) > 400) throw new Error('exponent'); let r = O.one; for (let k = 0; k < Math.abs(e); k++) r = O.mul(r, v); v = e < 0 ? O.div(O.one, r) : r; } return v; }
   function base() {
     if (s[i] === '√') { i++; if (s[i] !== '[') return O.sqrt(base()); let d = 0, j = i; do { if (s[j] === '[') d++; if (s[j] === ']') d--; j++; } while (d > 0 && j < s.length); const inner = s.slice(i + 1, j - 1); i = j; return O.sqrt(evalExpr(inner.replace(/-/g, '−'), O)); }
-    if (s[i] === '(' || s[i] === '[') { const e = s[i] === '(' ? ')' : ']'; i++; const v = add(); if (s[i] !== e) throw new Error('paranteză'); i++; return v; }
+    if (s[i] === '(' || s[i] === '[' || s[i] === '⟨') { const e = { '(': ')', '[': ']', '⟨': '⟩' }[s[i]]; i++; const v = add(); if (s[i] !== e) throw new Error('paranteză'); i++; return v; }
     if (s[i] === '|') { i++; const v = add(); if (s[i] !== '|') throw new Error('modul'); i++; return O.abs(v); }
     if (s[i] === '{') {
       const [a, b] = braces(); const ev = (t) => evalExpr(t, O);
@@ -142,6 +143,11 @@ const stmt = (t) => {
   m = /^(.+) ([∈∉]) ([ℕℤℚℝ]\S+)$/.exec(t); if (m) return subHas(m[3], m[1]) === (m[2] === '∈');
   m = /^(Opusul|Inversul) lui (.+) este (.+)$/.exec(t); if (m) { const a = numOf(m[2]), b = numOf(m[3]); return a === null || b === null ? null : m[1] === 'Opusul' ? near(a + b, 0) : near(a * b, 1); }
   m = /^Pentru x = (\S+), √\[(.+)\] are sens$/.exec(t); if (m) return sat(m[2] + ' ≥ 0', PM.parseAnswer(m[1]).f);
+  /* clasa a 5-a */
+  m = /^([\d\u00a0]+)\n([a-zăâîșț ]+)$/.exec(t); if (m) return readW(m[2]) === nq(m[1]);
+  m = /^(Succesorul|Predecesorul) lui ([\d\u00a0]+) este ([\d\u00a0]+)$/.exec(t); if (m) return nq(m[3]) === nq(m[2]) + (m[1] === 'Succesorul' ? 1 : -1);
+  m = /^A\((\d+)\) este la (stânga|dreapta) lui B\((\d+)\)$/.exec(t); if (m) return m[2] === 'stânga' ? +m[1] < +m[3] : +m[1] > +m[3];
+  m = /^([\d\u00a0]+) = (\d+) · (\d+) \+ (\d+)\nrestul este (\d+)$/.exec(t); if (m) return nq(m[1]) === m[2] * m[3] + +m[4] && m[4] === m[5] && +m[4] < +m[2];
   return sat(t);
 };
 function subHas(set, t) { const m = /^([ℕℤℚℝ])(_\+|_−)?(\^\{\*\})?$/.exec(set), v = numOf(t === 'π' ? '3,14' : t === '−π' ? '−3,14' : t); if (!m || v === null) throw new Error('submulțime ' + set + ' ' + t); return (/π/.test(t) ? 3 : typeOf(t)) <= SETI.indexOf(m[1]) && !(m[2] === '_+' && v < -1e-9) && !(m[2] === '_−' && v > 1e-9) && !(m[3] && near(v, 0)); }
@@ -152,6 +158,82 @@ const law = (t) => ABC.every((v) => sat(put(t, v)) === true);
 const arrange = (T, k) => { const o = []; (function go(L, u) { if (L.length === k) return o.push(L); T.forEach((x, i) => { if (!u.includes(i)) go([...L, x], [...u, i]); }); })([], []); return o; };
 const MAZE = { irr: (t) => !ratT(t), rat: ratT, neg: (t) => numOf(t) < -1e-9, eq: (t, r) => near(numOf(t), numOf(r.v)), gt: (t, r) => numOf(t) > numOf(r.v) + 1e-9, lt: (t, r) => numOf(t) < numOf(r.v) - 1e-9, free: (t, r) => freeOf(t) === r.r,
   sub: (t, r) => subHas(r.s, t), modlt: (t, r) => Math.abs(numOf(t)) < r.v - 1e-9, modgt: (t, r) => Math.abs(numOf(t)) > r.v + 1e-9, pos: (t) => numOf(t) > 1e-9, nat: (t) => typeOf(t) === 0, sense: (t) => numOf(t) !== null, sci: (t) => { const m = /^(\d+(?:,\d+)?) · 10\^(?:\d|\{−?\d+\})$/.exec(t); return !!m && numOf(m[1]) >= 1 && numOf(m[1]) < 10; } };
+/* ---------- clasa a 5-a: numere naturale ---------- */
+const nq = (t) => +String(t).replace(/\u00a0/g, ''), NQ = '(\\d[\\d\\u00a0]*)', dgt = (n, p) => Math.floor(n / 10 ** p) % 10;
+/* citește un număr scris în cuvinte, fără să se uite la generator */
+const WV = { zero: 0, un: 1, o: 1, unu: 1, una: 1, doi: 2, două: 2, trei: 3, patru: 4, cinci: 5, șase: 6, șapte: 7, opt: 8, nouă: 9, zece: 10, unsprezece: 11, doisprezece: 12, douăsprezece: 12, treisprezece: 13, paisprezece: 14, cincisprezece: 15, șaisprezece: 16, șaptesprezece: 17, optsprezece: 18, nouăsprezece: 19, douăzeci: 20, treizeci: 30, patruzeci: 40, cincizeci: 50, șaizeci: 60, șaptezeci: 70, optzeci: 80, nouăzeci: 90 };
+const readW = (t) => { let c = 0, s = 0; for (const w of t.split(' ')) { if (w === 'și' || w === 'de') continue; if (w === 'sută' || w === 'sute') c *= 100; else if (w === 'mie' || w === 'mii') { s += c * 1e3; c = 0; } else if (w === 'milion' || w === 'milioane') { s += c * 1e6; c = 0; } else if (WV[w] === undefined) return null; else c += WV[w]; } return s + c; };
+const ORDQ = { unități: 0, unităților: 0, zeci: 1, zecilor: 1, sute: 2, sutelor: 2, mii: 3, miilor: 3, 'zeci de mii': 4, 'zecilor de mii': 4, 'sute de mii': 5, 'sutelor de mii': 5, milioane: 6, milioanelor: 6 };
+const rndTo = (n, p) => { const lo = n - n % p; return n - lo < lo + p - n ? lo : lo + p; };
+/* indiciile seifului, citite din text */
+const clueOf = (t) => { let m; const O = (w) => ORDQ[w];
+  if ((m = /^Cifra (\S+) este (\d)\.$/.exec(t))) return (x) => dgt(x, O(m[1])) === +m[2];
+  if ((m = /^Suma cifrelor este (\d+)\.$/.exec(t))) return (x) => [...String(x)].reduce((a, c) => a + +c, 0) === +m[1];
+  if ((m = /^Numărul este (im)?par\.$/.exec(t))) return (x) => x % 2 === (m[1] ? 1 : 0);
+  if ((m = /^Cifra (\S+) este cu (\d) mai mare decât cifra (\S+)\.$/.exec(t))) return (x) => dgt(x, O(m[1])) === dgt(x, O(m[3])) + +m[2];
+  if ((m = /^Cifra (\S+) este egală cu cifra (\S+)\.$/.exec(t))) return (x) => dgt(x, O(m[1])) === dgt(x, O(m[2]));
+  if ((m = /^Cifra (\S+) este de două ori mai mare decât cifra (\S+)\.$/.exec(t))) return (x) => dgt(x, O(m[1])) === 2 * dgt(x, O(m[2])); return null; };
+/* calcul pas cu pas doar cu numere naturale (fără paranteze), pentru jocul cu paranteze */
+const natFlat = (L) => { L = L.slice(); for (const ops of ['·:', '+−']) for (let i = 1; i < L.length;) { if (!ops.includes(L[i])) { i += 2; continue; } const a = L[i - 1], b = L[i + 1], v = L[i] === '·' ? a * b : L[i] === ':' ? a / b : L[i] === '+' ? a + b : a - b; if (!Number.isInteger(v) || v < 0) return null; L.splice(i - 1, 3, v); } return L[0]; };
+const reach = (L, g, ops) => L.includes(g) || L.some((a, i) => L.some((b, j) => i !== j && ops.some((o) => { const v = o === '+' ? a + b : o === '−' ? a - b : o === '·' ? a * b : a / b; return Number.isInteger(v) && v >= 0 && reach(L.filter((_, k) => k !== i && k !== j).concat(v), g, ops); })));
+const minNotes = (sum, notes) => { const best = [0]; for (let s = 1; s <= sum; s++) best[s] = Math.min(...notes.filter((x) => x <= s).map((x) => best[s - x] + 1)); return best[sum]; };
+Object.assign(MAZE, { dig: (t, r) => nq(t) >= 10 ** r.p && dgt(nq(t), r.p) === r.v, rnd: (t, r) => rndTo(nq(t), r.p) === nq(r.v), mod: (t, r) => nq(t) % r.v === r.r, sqr: (t) => Number.isInteger(Math.sqrt(nq(t))), cub: (t) => Math.round(Math.cbrt(nq(t))) ** 3 === nq(t) });
+function check5(sp, tag) {
+  const k = sp.kind, q = sp.q, M = (re) => { const m = new RegExp(re.replace(/#/g, NQ)).exec(q); check(m, tag + ' textul nu se potrivește: ' + q); return m || []; }, A = sp.a && sp.a.n, is = (v, t) => check(v, tag + ' ' + (t || k) + ' ' + q);
+  if (sp.t === 'num') {
+    let m;
+    if (k === 'digat') { m = M('ordinul \\*\\*(.+?)\\*\\* în numărul #\\?'); is(dgt(nq(m[2]), ORDQ[m[1]]) === A); }
+    if (k === 'words') { m = M('\\*\\*(.+)\\*\\*'); is(readW(m[1]) === A); }
+    if (k === 'next') { m = M('(succesorul|predecesorul|pe) ?(?:\\*\\* numărului )?#(.*)$'); is(A === nq(m[2]) + (m[1] === 'succesorul' || /mare/.test(m[3]) ? 1 : -1)); }
+    if (k === 'ext') { m = M('\\*\\*(mare|mic)\\*\\* număr natural (par )?de (\\d) cifre( diferite)?\\?'); let v = null; for (let n = 10 ** (m[3] - 1); n < 10 ** m[3]; n++) if ((!m[2] || n % 2 === 0) && (!m[4] || new Set(String(n)).size === +m[3])) { if (m[1] === 'mare' || v === null) v = n; } is(v === A); }
+    if (k === 'perm') { m = M('\\*\\*(mare|mic)\\*\\* număr cu cifrele ([\\d, ]+)\\.'); const L = arrange(m[2].split(', '), m[2].split(', ').length).filter((x) => x[0] !== '0').map((x) => +x.join('')); is(A === (m[1] === 'mare' ? Math.max(...L) : Math.min(...L))); }
+    if (k === 'ncount') { let c = 0; for (let x = 0; x <= 400; x++) if (sat(sp.cond, PM.F(x))) c++; is(c === A && q.includes(sp.cond)); }
+    if (k === 'digmax') { const L = [...'0123456789'].filter((d) => sat(sp.eq.replace('▢', d)) === true); is(L.length && +L[/mare/.test(q) ? L.length - 1 : 0] === A); }
+    if (k === 'roundn') { m = M('numărul # la \\*\\*(.+)\\*\\*'); is(rndTo(nq(m[1]), 10 ** ORDQ[m[2]]) === A); }
+    if (k === 'rndback') { m = M('\\*\\*(mare|mic)\\*\\*.* la (zeci|sute|mii), dă #\\?'); const pp = 10 ** ORDQ[m[2]], v = nq(m[3]); let L = []; for (let n = Math.max(0, v - pp); n <= v + pp; n++) if (rndTo(n, pp) === v) L.push(n); is(A === (m[1] === 'mare' ? L[L.length - 1] : L[0])); }
+    if (k === 'gauss') { const L = /suma (\d) \+ (\d) \+ (\d) \+ … \+ (\d+)\./.exec(q).slice(1).map(Number); let s = 0; for (let x = L[0]; x <= L[3]; x += L[1] - L[0]) s += x; is(s === A && L[2] - L[1] === L[1] - L[0]); }
+    if (k === 'think') { const c = []; for (let x = 0; x <= 2500; x++) if (sat(sp.eqh.replace('x', '(' + x + ')')) === true) c.push(x); is(c.length === 1 && c[0] === A && sp.eqh.match(/\d+/g).every((n) => q.includes(n) || n === '2')); }
+    if (k === 'sqnear') { m = M('\\*\\*(mare|mic)\\*\\* pătrat perfect .* decât #\\?'); const n = nq(m[2]), L = Array.from({ length: 40 }, (_, i) => i * i); is(A === (m[1] === 'mare' ? Math.max(...L.filter((x) => x < n)) : Math.min(...L.filter((x) => x > n)))); }
+    if (k === 'rback') { m = M('la # dă câtul #(?: și restul #)?|împărțit la #, dă câtul #\\?'); const b = +(m[1] || m[4]), c = +(m[2] || m[5]); is(Math.floor(A / b) === c && A % b === (m[3] === undefined ? b - 1 : +m[3])); }
+    if (k === 'qdig') { m = M('împărțirii # : (\\d+)\\?'); is(String(Math.floor(nq(m[1]) / m[2])).length === A); }
+    if (k === 'ceil' || k === 'floor') { const L = q.match(/\d+/g).map(Number); is(L.length === 2 && L[0] % L[1] > 0 && A === Math[k](L[0] / L[1])); }
+  } else if (sp.t === 'mc') {
+    let m;
+    if (k === 'digwhere') { m = M('cifra \\*\\*(\\d)\\*\\* în numărul #\\?'); check(only(sp, (o) => dgt(nq(m[2]), ORDQ[o]) === +m[1]), tag + ' ordinul'); }
+    if (k === 'read') { m = M('numărul #\\?'); check(only(sp, (o) => readW(o) === nq(m[1])), tag + ' citirea ' + sp.opts.join(' | ')); }
+    if (k === 'est') { const v = numOf(sp.eq2), D = sp.opts.map((o) => Math.abs(numOf(o) - v)); check(sp.opts.length === 4 && D.every((d, i) => i === sp.a || d > 4 * D[sp.a]) && sp.eq2.match(/\d+/g).every((n) => nq(q.replace(/[^\d\u00a0 ]/g, '').trim().split(/ +/).find((x) => nq(x) === +n)) === +n), tag + ' estimare ' + q + sp.opts.join(' | ')); }
+    if (k === 'first') { const T = sp.eq.replace(/\^\{?(\d+)\}?/g, '^$1').split(' '), pi = T.findIndex((x) => x.includes('^')); let f; if (pi >= 0) f = T[pi]; else { const i = T.findIndex((x) => x === '·' || x === ':'), z = i > 0 ? i : 1; f = T.slice(z - 1, z + 2).join(' '); } check(sp.opts[sp.a].replace(/[{}]/g, '') === f, tag + ' prima operație ' + sp.eq + ' : ' + sp.opts[sp.a]); }
+    if (k === 'phrase') { m = /\*\*(suma|diferența|produsul) (numerelor|dintre) (\d+) și (?:(\d+), (?:(înmulțită) cu|(mărit) cu) (\d+)|produsul numerelor (\d+) și (\d+))\*\*/.exec(q); check(m, tag + ' fraza ' + q); if (m) { const s = m[1] === 'suma' ? '+' : m[1] === 'diferența' ? '−' : '·', e = m[8] ? `${m[3]} + (${m[8]} · ${m[9]})` : `(${m[3]} ${s} ${m[4]}) ${m[5] ? '·' : '+'} ${m[7]}`; check(sp.opts.length === 4 && only(sp, (o) => near(numOf(o), numOf(e))), tag + ' fraza ' + q + sp.opts.join(' | ')); } }
+    if (k === 'offer') { const L = q.match(/\d+/g).map(Number), d = L[1] / L[0] - L[3] / L[2]; check(L.length === 4 && sp.a === (d < 0 ? 0 : d > 0 ? 1 : 2), tag + ' oferta ' + q); }
+  } else if (sp.t === 'order' && k === 'inv') {
+    /* fiecare calcul pornește de la rezultatul celui dinainte; ultimul pas scrie rezultatul final */
+    const T = sp.tiles.map((t) => ({ t, m: /^(\d+) [+−·:] \d+ = (\d+)$/.exec(t) })), E = T.filter((x) => x.m), last = T[T.length - 1];
+    check(E.length >= 2 && !last.m && !E.some((x, i) => i && x.m[1] !== E[i - 1].m[2]) && (last.t.match(/\d+/g) || []).includes(E[E.length - 1].m[2]), tag + ' ordinea pașilor ' + sp.tiles.join(' ; '));
+    if (/…/.test(sp.tiles[0])) { const L = q.match(/\d+/g), r = (t) => t.match(/\d+/g).join(), [x, y, z] = L; check(L.length === 3 && T.length === 5 && r(T[0].t) === x + ',' + y && r(T[2].t) === '1,' + y / x && r(T[4].t) === z + ',' + (y / x) * z, tag + ' pașii poveștii ' + q); } else check(q.includes('= ' + E[0].m[1] + ')'), tag + ' pornește de la rezultat ' + q);
+  } else if (sp.t === 'match') {
+    if (k === 'place') { const n = nq(M('numărul #\\?')[1]); sp.pairs.forEach((p) => { const d = +p[0].slice(-1), v = nq(p[1]); check(/^cifra \d$/.test(p[0]) && String(n).split(String(d)).length === 2 && v === d * 10 ** (String(n).length - 1 - String(n).indexOf(d)), tag + ' valoarea ' + p.join(' : ')); }); }
+    if (k === 'words') sp.pairs.forEach((p) => check(readW(p[1]) === nq(p[0]), tag + ' citirea ' + p.join(' : ')));
+    if (k === 'round') { const pp = 10 ** ORDQ[M('la (zeci|sute|mii) ')[1]]; sp.pairs.forEach((p) => check(rndTo(nq(p[0]), pp) === nq(p[1].slice(2)), tag + ' rotunjire ' + p.join(' : '))); }
+    if (k === 'eqsol') sp.pairs.forEach((p, i) => sp.pairs.forEach((r, j) => check((sat(p[0].replace('x', r[1].slice(4))) === true) === (i === j), tag + ' soluția ' + p[0] + ' ; ' + r[1])));
+    if (k === 'qr') sp.pairs.forEach((p) => { const [n, b] = p[0].split(' : ').map(nq), [, c, r] = /^cât (\d+), rest (\d+)$/.exec(p[1]).map(Number); check(n === b * c + r && r < b, tag + ' cât și rest ' + p.join(' = ')); });
+  } else if (sp.t === 'multi' && k === 'rests') { const b = nq(M('la #\\?')[1]); sp.opts.forEach((o, i) => check(sp.ans.includes(i) === (+o < b), tag + ' rest ' + o)); }
+  else if (sp.t === 'bug' && k === 'eqbug') { const t = sp.lines.slice(1).map((l) => sat(sp.eq.replace('x', '(' + l.slice(4) + ')'))); check(sp.lines[0] === sp.eq && t[sp.bad - 1] === false && t.slice(0, sp.bad - 1).every((x) => x === true), tag + ' greșeala din ecuație ' + sp.lines.join(' ; ')); }
+  else if (sp.t === 'order' && k === 'inv') sp.tiles.forEach((t) => { const [l, r] = t.split(' = ').map(numOf); if (/ = /.test(t) && !/x/.test(t)) check(l !== null && near(l, r), tag + ' pasul ' + t); });
+}
+const TYPES5 = {
+  abac(sp, tag) { const n = sp.n, m = /\*\*(.+)\*\*/.exec(sp.q); check(n > 0 && String(n).length === sp.k && sp.k <= 6 && m, tag + ' abac'); const v = sp.kind === 'words' ? readW(m[1]) : sp.kind === 'units' ? m[1].split(/, | și /).reduce((a, t) => a + +t[0] * 10 ** ORDQ[t.slice(2)], 0) : numOf(m[1]); check(v === n, tag + ' abac ' + sp.q + ' ' + n); },
+  safe(sp, tag) { const k = sp.code.length, F5 = sp.clues.map(clueOf), L = []; check(F5.every(Boolean) && sp.q.includes(k + ' cifre'), tag + ' indicii ' + sp.clues.join(' ')); if (F5.every(Boolean)) for (let x = 10 ** (k - 1); x < 10 ** k; x++) if (F5.every((f) => f(x))) L.push(x); check(L.length === 1 && String(L[0]) === sp.code, tag + ' seif cu ' + L.length + ' soluții'); },
+  hilo(sp, tag) { check(sp.n > sp.lo && sp.n < sp.hi && 2 ** sp.tries > sp.hi - sp.lo - 1 && sp.q.includes('între ' + sp.lo + ' și ' + sp.hi) && sp.q.includes(' ' + sp.tries + ' '), tag + ' numărul ascuns'); },
+  pay(sp, tag) { check(sp.notes.includes(1) && sp.sum > 0 && minNotes(sp.sum, sp.notes) <= 18 && G && globalNotes(sp.sum, sp.notes) === minNotes(sp.sum, sp.notes) && (sp.eq2 ? near(numOf(sp.eq2), sp.sum) && sp.eq2.match(/\d+/g).every((n) => sp.q.includes(n) || sp.q.includes('Un ')) : sp.q.includes(' ' + sp.sum + ' ')), tag + ' plata ' + sp.q + sp.sum); },
+  share(sp, tag) { const L = sp.q.match(/\d[\d\u00a0]*/g).map(nq); check(sp.n >= sp.box && sp.box > 1 && L[0] === sp.n && L[1] === sp.box && (sp.plain || (sp.n <= 48 && sp.btn)), tag + ' împărțire'); },
+  target(sp, tag) { const L = sp.sol.match(/\d+/g).map(Number), C = sp.cards.slice(); check(near(numOf(sp.sol), sp.goal) && L.every((x) => { const i = C.indexOf(x); if (i >= 0) C.splice(i, 1); return i >= 0; }) && !sp.cards.includes(sp.goal) && sp.cards.length <= 4 && reach(sp.cards, sp.goal, sp.ops), tag + ' ținta ' + sp.cards + ' -> ' + sp.goal + ' ' + sp.sol); },
+  paren(sp, tag) { const T = sp.toks, ok5 = []; for (let i = 0; i < T.length; i += 2) for (let j = i + 2; j < T.length; j += 2) { const v = natFlat(T.slice(i, j + 1)); if (v !== null && natFlat([...T.slice(0, i), v, ...T.slice(j + 1)]) === sp.goal && j - i < T.length - 1) ok5.push(i + ',' + j); } check(ok5.length > 0 && natFlat(T) !== sp.goal && near(numOf(sp.ans), sp.goal) && sp.ans.replace(/[()]/g, '') === T.join(' ') && sp.q.includes(' ' + sp.goal + '.'), tag + ' paranteze ' + T.join(' ') + ' = ' + sp.goal); },
+  cols(sp, tag) { const f = (a, b) => (sp.op === '+' ? a + b : sp.op === '−' ? a - b : a * b), r = f(sp.a, sp.b), L = [sp.a, sp.b, r].map((x) => [...String(x)]), n = sp.hide.length; check(r > 0 && n >= 2 && n <= 5 && sp.hide.every(([i, c]) => c < L[i].length) && (sp.op !== '·' || sp.b < 10), tag + ' coloană'); const V = [sp.a, sp.b, r].map((x, i) => sp.hide.reduce((a, [z, p]) => (z === i ? a - dgt(x, p) * 10 ** p : a), x)), min = L.map((d) => 10 ** (d.length - 1)), W = sp.hide.map(([i, p]) => [i, 10 ** p]); let c = 0; for (let k = 0; k < 10 ** n; k++) { let x = V[0], y = V[1], w = V[2], z = k; for (const [i, q] of W) { const d = z % 10; z = (z - d) / 10; if (i === 0) x += d * q; else if (i === 1) y += d * q; else w += d * q; } if (f(x, y) === w && x >= min[0] && y >= min[1] && w >= min[2]) c++; } check(c === 1, tag + ' coloana are ' + c + ' soluții ' + sp.a + sp.op + sp.b + ' ' + JSON.stringify(sp.hide)); },
+  flag(sp, tag) { const v = sp.lo + sp.step * sp.at; check(sp.lab.length === 2 && sp.lab[0] < sp.lab[1] && sp.lab[1] <= sp.k && !sp.lab.includes(sp.at) && sp.at >= 0 && sp.at <= sp.k && sp.k <= 10, tag + ' axă'); if (sp.kind === 'hop') { const [s, n, d] = sp.q.match(/\d+/g).map(Number); check(v === s + (/dreapta/.test(sp.q) ? 1 : -1) * n * d && near(numOf(sp.eq2), v), tag + ' salturi ' + sp.q); } else if (!sp.read) check(sp.q.includes('**' + v + '**'), tag + ' steag ' + sp.q); },
+  bulbs(sp, tag) { check(sp.n > 0 && sp.n < 2 ** sp.k && sp.q.includes(' ' + sp.n + '.') && sp.why.includes(sp.n.toString(2)), tag + ' becuri'); },
+  table(sp, tag) { const p = sp.rows[0][1] / sp.rows[0][0], hid = (r, c) => sp.hide.some((x) => x[0] === r && x[1] === c); check(sp.rows.every((r) => r.length === 2 && r.every(Number.isInteger) && near(r[1] / r[0], p)) && sp.rows.some((_, i) => !hid(i, 0) && !hid(i, 1)) && sp.rows.every((_, i) => !hid(i, 0) || !hid(i, 1)) && sp.hide.length > 0 && new Set(sp.rows.map((r) => r[0])).size === sp.rows.length, tag + ' tabel'); }
+};
+const globalNotes = (sum, notes) => PG5.notes(sum, notes).length, PG5 = require('../js/parcurs/gens.js').h5;
 const LINES3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const FACTS = new Set();   /* cuvintele jocului „word”, numărate o singură dată */
 const only = (sp, f) => sp.opts.every((o, i) => f(o) === (i === sp.a));
@@ -163,7 +245,7 @@ function truths(text, tag) {
     const ps = bit.trim().split(/\s*([=<>≠≈≤≥])\s*/); if (ps.length < 3) return;
     for (let k = 0; k + 2 < ps.length; k += 2) {
       const l = numOf(ps[k]), rr = numOf(ps[k + 2]), op = ps[k + 1]; if (l === null || rr === null) continue; facts++;
-      check(op === '=' ? near(l, rr) : op === '≠' ? !near(l, rr) : op === '≈' ? Math.abs(l - rr) <= 0.5 : op === '≤' ? l <= rr + 1e-12 : op === '≥' ? l >= rr - 1e-12 : op === '<' ? l < rr - 1e-12 : l > rr + 1e-12, tag + ' fals în explicație: ' + bit);
+      check(op === '=' ? near(l, rr) : op === '≠' ? !near(l, rr) : op === '≈' ? Math.abs(l - rr) <= 0.5 || [10, 100, 1000].some((p) => rr % p === 0 && rndTo(l, p) === rr) : op === '≤' ? l <= rr + 1e-12 : op === '≥' ? l >= rr - 1e-12 : op === '<' ? l < rr - 1e-12 : l > rr + 1e-12, tag + ' fals în explicație: ' + bit);
     }
   });
 }
@@ -177,7 +259,8 @@ function validate(name, lvl, seed, sp) {
   check(sp && typeof sp.q === 'string' && sp.q.length > 3, tag + ' q');
   check(typeof sp.why === 'string' && sp.why.length > 8, tag + ' why');
   truths(sp.why, tag); if (sp.hint) truths(sp.hint, tag);
-  strs(sp).forEach((s) => { check(!/NaN|undefined|\[object|Infinity/.test(s), tag + ' text: ' + s); const h = PM.m(s); check(!/[{}|⟨⟩]/.test(h.replace(/<span class="br">.<\/span>/g, '').replace(/<[^>]+>/g, '')), tag + ' acolade: ' + s); });
+  strs(sp).forEach((s) => { check(!/NaN|undefined|\[object|Infinity/.test(s), tag + ' text: ' + s); const h = PM.m(s); check(!/class=|="|">/.test(h.replace(/<[^<>]*>/g, '')), tag + ' cod rămas în text: ' + s); check(!/[{}|⟨⟩]/.test(h.replace(/<span class="br">.<\/span>/g, '').replace(/<[^>]+>/g, '')), tag + ' acolade: ' + s); });
+  if (/^c5|^r5\./.test(name)) { check5(sp, tag); if (TYPES5[sp.t]) { TYPES5[sp.t](sp, tag); return; } }
   if (sp.t === 'mc') {
     check(sp.opts.length >= 2 && sp.opts.length <= 4 && (sp.fixed || sp.opts.length >= 3), tag + ' nr opțiuni ' + sp.opts.length);
     check(new Set(sp.opts).size === sp.opts.length, tag + ' opțiuni duplicate');
@@ -354,7 +437,7 @@ function validate(name, lvl, seed, sp) {
     if (sp.kind === 'law') check(sp.pairs.every((p) => law(p.join(' = '))) && sp.pairs.every((p, i) => sp.pairs.every((q, j) => i === j || !law(p[0] + ' = ' + q[1]))), tag + ' pereche cu litere ' + sp.pairs.join(' | '));
     if (sp.kind === 'subset') sp.pairs.forEach((p) => { const L = p[1].slice(1, -1).split(', '); for (let x = -2; x <= 2; x++) check(subHas(p[0], PM.fmtF(PM.F(x))) === L.includes(PM.fmtF(PM.F(x))), tag + ' submulțime ' + p.join(' : ')); });
     if (sp.kind === 'ivpair') sp.pairs.forEach((p) => { const L = ivParse(p[1]); check(ivOk(L) && GRID.every((x) => satT(p[0], x) === ivHas(L, numOf(x))), tag + ' pereche ' + p.join(' : ')); });
-    if (sp.kind === 'prop') sp.pairs.forEach((p) => { const [l, r] = p[0].split(' = '), P = /\(.*\)/; check(sat(p[0]) === true, tag + ' proprietate ' + p[0]); const w = r === '0' ? 'număr opus' : r === '1' ? 'număr invers' : / \+ 0$/.test(l) ? 'element neutru' : P.test(l) && P.test(r) ? 'asociativitate' : P.test(l) ? 'distributivitate' : 'comutativitate'; check(w === p[1], tag + ' numele proprietății ' + p.join(' : ')); });
+    if (sp.kind === 'prop') sp.pairs.forEach((p) => { const [l, r] = p[0].split(' = '), P = /\(.*\)/; check(sat(p[0]) === true, tag + ' proprietate ' + p[0]); const w = r === '0' ? 'număr opus' : r === '1' ? 'număr invers' : / (\+ 0|· 1)$/.test(l) ? 'element neutru' : P.test(l) && P.test(r) ? 'asociativitate' : P.test(l) ? 'distributivitate' : 'comutativitate'; check(w === p[1], tag + ' numele proprietății ' + p.join(' : ')); });
   } else if (sp.t === 'axis') {
     check(sp.target.n * sp.sub % sp.target.d === 0 && PM.val(sp.target) >= sp.min && PM.val(sp.target) <= sp.max, tag + ' axis');
     if (sp.start) check(PM.val(sp.start) >= sp.min && PM.val(sp.start) <= sp.max, tag + ' axis start');
@@ -366,6 +449,7 @@ function validate(name, lvl, seed, sp) {
     check(sp.items.every((i) => Number.isInteger(i.b) && i.b >= 0 && i.b < sp.bins.length), tag + ' bins index');
     check(new Set(sp.items.map((i) => i.b)).size >= 2, tag + ' bins: toate cardurile într-o singură cutie');
     if (sp.kind === 'where') { setQ(sp, tag); const r = sp.bins.map((b) => setEval(b.l, sp.sets)); check(sp.items.length === r.flat().length && sp.items.every((i) => r.every((L, k) => L.includes(i.t) === (k === i.b))), tag + ' unde merge'); return; }
+    if (sp.kind === 'round') { const pp = 10 ** ORDQ[/la (zeci|sute|mii) /.exec(sp.q)[1]]; sp.items.forEach((i) => check(rndTo(nq(i.t), pp) === nq(sp.bins[i.b].l), tag + ' bins rotunjire ' + i.t)); return; }
     if (sp.kind === 'between' || sp.kind === 'cmp') { sp.items.forEach((i) => { const v = numOf(i.t); check(sp.kind === 'cmp' ? i.b === (near(v, sp.n) ? 1 : v < sp.n ? 0 : 2) : v > sp.lo + i.b && v < sp.lo + i.b + 1, tag + ' bins radical ' + i.t); }); return; }
     const own = { simbin: (t) => sp.rs.indexOf(freeOf(t)), dec3: (t) => (ratT(t) ? (PM.decInfo(valOf(t)).per ? 1 : 0) : 2), root3: (t) => [0, 1, 1, 2][typeOf(t)], real: (t) => [0, 0, 1, 2][typeOf(t)], sign: (t) => { const v = numOf(t); return near(v, 0) ? 1 : v < 0 ? 0 : 2; },
       eqmod: (t) => { let c = 0; for (let x = -40; x <= 40; x++) if (sat(t, PM.F(x))) c++; return [2, 1, 0][c]; } }[sp.kind];
@@ -422,7 +506,7 @@ if (content && content.build) {
     L.exercises.forEach((sp, i) => validate(id + '#' + i, sp.rar, seed, sp)); built++;
   }
 }
-if (content) for (const g of content.grades()) content.CLASSES[g].chapters.forEach((k) => k.sections.forEach((s) => s.circles.forEach((c) => c.learn.forEach((pg, i) => { truths(pg.p, c.id_full + ' pagina ' + (i + 1)); (pg.rows || []).forEach((x) => { truths(x, c.id_full + ' pagina ' + (i + 1)); check(!/[{}|⟨⟩]/.test(PM.m(x).replace(/<span class="br">.<\/span>/g, '').replace(/<[^>]+>/g, '')), c.id_full + ' acolade ' + x); }); }))));
+if (content) for (const g of content.grades()) content.CLASSES[g].chapters.forEach((k) => k.sections.forEach((s) => s.circles.forEach((c) => c.learn.forEach((pg, i) => { truths(pg.p, c.id_full + ' pagina ' + (i + 1)); [pg.title, pg.p].concat(pg.rows || []).forEach((x) => check(!/class=|="|">/.test(PM.m(x || '').replace(/<[^<>]*>/g, '')), c.id_full + ' cod rămas în text: ' + x)); (pg.rows || []).forEach((x) => { truths(x, c.id_full + ' pagina ' + (i + 1)); check(!/[{}|⟨⟩]/.test(PM.m(x).replace(/<span class="br">.<\/span>/g, '').replace(/<[^>]+>/g, '')), c.id_full + ' acolade ' + x); }); }))));
 if (content && content.validate) { const errs = content.validate(); errs.forEach((e) => check(false, 'conținut: ' + e)); check(errs.length === 0, 'conținut valid'); }
 
 console.log('@@' + JSON.stringify({ ok, bad, count, built, facts, gens: Object.keys(G).length, fails }));

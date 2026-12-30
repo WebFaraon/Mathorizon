@@ -526,7 +526,7 @@
       mark: function (right) { inp.readOnly = true; inp.classList.add(right ? 'ok' : 'no'); keys.classList.add('off'); },
       focus: function () { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } },
       okEl: function () { return inp; },
-      answerText: function () { var a = sp.a, f = sp.form; return f === 'dec' || f === 'per' ? PM.fmtDec(a) : PM.fmtF(a); }
+      answerText: function () { var a = sp.a, f = sp.form; return f === 'dec' || f === 'per' ? PM.fmtDec(a) : a.d === 1 && a.n >= 10000 ? PM.gs(a.n) : PM.fmtF(a); }
     };
   };
 

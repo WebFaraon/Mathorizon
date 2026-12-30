@@ -1,6 +1,6 @@
 /* ============================================================
    Parcurs, clasa a 7-a (programa Republicii Moldova, 2026-2027): capitolul 1, temele 1 - 4 (5 - 12 sunt în content7b.js) (ordinea din manual).
-   Tot aici se adună clasele care au lecții (CLASSES): clasele a 8-a și a 9-a vin din content8.js și content9.js; o clasă nouă = un fișier ca acela și un rând în lista ALL.
+   Tot aici se adună clasele care au lecții (CLASSES): clasele a 5-a, a 8-a și a 9-a vin din content5.js, content8.js și content9.js; o clasă nouă = un fișier ca acela și un rând în lista ALL.
    Id-uri: r<clasa>.s1.c1.l1 (lecție), r<clasa>.s1.test, r<clasa>.s1.skip; de la capitolul 2 încolo secțiunile trebuie să aibă id-uri noi (s13...), nu să reînceapă de la s1.
    Structură: Capitol > Secțiune (o temă din tabel) > cerculeț (o subtemă) > 4 lecții (Învață, Exersează, Aplică, Provocare).
    Sfârșitul fiecărei secțiuni: un test (cufărul). Exercițiile se generează din js/parcurs/gens.js, deci la fiecare lecție sunt altele.
@@ -9,8 +9,9 @@
 (function (root) {
   'use strict';
   var PM = (typeof module !== 'undefined' && module.exports) ? require('./lib.js') : root.PM;
-  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens6.js'), require('./gens7.js'), require('./gens9b.js'), require('./gens8b.js'), require('./gens.js')) : root.PG;
+  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens6.js'), require('./gens7.js'), require('./gens9b.js'), require('./gens8b.js'), require('./gens5b.js'), require('./gens.js')) : root.PG;
   var MORE = (typeof module !== 'undefined' && module.exports) ? require('./content7b.js') : root.PCONTENT7B;   /* temele 5 - 12 */
+  var C5 = (typeof module !== 'undefined' && module.exports) ? require('./content5.js') : root.PCONTENT5;
   var C8 = (typeof module !== 'undefined' && module.exports) ? require('./content8.js') : root.PCONTENT8;
   var C9 = (typeof module !== 'undefined' && module.exports) ? require('./content9.js') : root.PCONTENT9;
   var G = PG.G;
@@ -241,7 +242,7 @@
     title: 'Clasa a 7-a', soon: ['Calcul algebric', 'Funcții', 'Ecuații și inecuații'],
     chapters: [{ id: 'k1', n: 1, title: 'Numere și radicali', sections: [S1, S2, S3, S4].concat(MORE), upcoming: UPCOMING }]
   };
-  var CLASSES = {}, ALL = [CLASS7, C8, C9].filter(Boolean);
+  var CLASSES = {}, ALL = [C5, CLASS7, C8, C9].filter(Boolean);
   ALL.forEach(function (cls) { CLASSES[cls.grade] = cls; var r = 'r' + cls.grade + '.'; cls.chapters.forEach(function (k, ki) {
     k.sections.forEach(function (s, si) {
       s.n = si + 1; s.chapter = k;
