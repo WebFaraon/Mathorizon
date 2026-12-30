@@ -656,8 +656,8 @@
       if (ctl.extra && ctl.extra()) html += '<span class="lz-fb__why"><span class="ln">' + m(ctl.extra()) + '</span></span>';
     }
     /* explicația, o frază pe rând; un rând care e doar calcul (începe cu o fracție sau o cifră) se vede mai mare */
-    var parts = txt.split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim(); });
-    if (parts.length) html += '<span class="lz-fb__why">' + parts.map(function (x) { var calc = /^[{\d−-]/.test(x); return '<span class="ln' + (calc ? ' calc' : '') + '">' + m(calc ? x.replace(/\.$/, '') : x) + '</span>'; }).join('') + '</span>';
+    var parts = txt.split(/(?<=[.!?])(?<!\.[a-z]\.)\s+/).filter(function (x) { return x.trim(); });
+    if (parts.length) html += '<span class="lz-fb__why">' + parts.map(function (x) { var calc = /^[{\d−-]/.test(x) && !/^[^=]*\p{L}{3}/u.test(x); return '<span class="ln' + (calc ? ' calc' : '') + '">' + m(calc ? x.replace(/\.$/, '') : x) + '</span>'; }).join('') + '</span>';
     if (!right && !L.noRetry && !(ctl.extra && ctl.extra())) html += '<span class="lz-fb__again">O mai încercăm la final.</span>';
     fbX.innerHTML = html; PM.glue(fbX);
     var host = $('#lzFbOwl'); host.innerHTML = '';

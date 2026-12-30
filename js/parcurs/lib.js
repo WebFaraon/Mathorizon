@@ -106,7 +106,7 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* tot ce e matematică (numere, zecimale, 0,(3), 3/4, x, =, +, −, ×, ÷, paranteze) primește <span class="mt">, ca să se scrie cu fontul formulelor din capitole (Space Grotesk) */
   var NUM = '\\d+(?:,(?:\\d+(?:\\(\\d+\\))?|\\(\\d+\\)))?';
-  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + ')?|(?<![\\p{L}\\d])[xyznkA-FMPQ](?![\\p{L}])|[=+−×÷·≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
+  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + '|[xyzn](?![\\p{L}]))?|(?<![\\p{L}\\d])[xyznkA-FMPQ](?![\\p{L}])|[=+−×÷·⋮≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
   var RUN = null;
   try { RUN = new RegExp(ATOM + '(?:(?:[ \\u00a0]?| : )' + ATOM + ')*', 'gu');   /* „ : ” (cu spații în ambele părți) e semnul împărțirii */ } catch (e) { RUN = null; }
   function mathify(s) {

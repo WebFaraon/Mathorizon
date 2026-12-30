@@ -6,7 +6,7 @@
      hilo   {lo, hi, n, tries, steps}             numărul ascuns: încerci și afli dacă e mai mare sau mai mic
      pay    {sum, notes: [valori], min, show}     plătești exact o sumă (min = cu cât mai puține bancnote, show = totalul se vede)
      share  {n, box, what, btn, plain}            umpli cofraje: câtul și restul (plain = fără desen)
-     target {cards: [n], goal, sol, ops}          combini cardurile cu operații până ajungi la țintă
+     target {cards: [n], goal, sol, ops, base}    combini cardurile cu operații până ajungi la țintă (base = cardurile sunt puteri ale lui base)
      paren  {toks: [n, op, n ...], goal, ans}     pui o pereche de paranteze ca egalitatea să fie adevărată
      cols   {a, b, op, hide: [[rând, coloană]]}   calcul în coloană cu cifre lipsă (coloana 0 = unitățile)
      flag   {lo, step, k, lab: [i, j], at, read}  steagul pe axă: îl înfigi la un număr sau citești unde este
@@ -150,25 +150,25 @@
 
   /* ================= target: numărul țintă ================= */
   BUILD.target = function (sp, el) {
-    var hist = [], cur = sp.cards.map(function (x) { return { v: x }; }), a = -1, op = null, done = false, off = false;
-    var wrap = h('div', 'g5-tg'), goal = h('div', 'g5-tg__g', '<small>Ținta</small><b>' + m(String(sp.goal)) + '</b>'), cards = h('div', 'g5-tg__c'), ops = h('div', 'g5-tg__o'), log = h('div', 'g5-tg__l'), say = h('div', 'pv-say'), row = h('div', 'gm-co__ctl'), un = btn('pv-key', '<span>Înapoi</span>'), re = btn('pv-key', '<span>De la început</span>');
-    var OB = sp.ops.map(function (o) { var b = btn('g5-k', o, { '+': 'plus', '−': 'minus', '·': 'ori', ':': 'împărțit la' }[o]); b.onclick = function () { if (off || done) return; if (a < 0) { say.textContent = 'Atinge întâi un număr.'; return; } op = o; draw(); }; ops.appendChild(b); return { o: o, b: b }; });
+    var fc = function (v) { return sp.base ? sp.base + '^{' + v + '}' : String(v); }, hist = [], cur = sp.cards.map(function (x) { return { v: x }; }), a = -1, op = null, done = false, off = false;
+    var wrap = h('div', 'g5-tg'), goal = h('div', 'g5-tg__g', '<small>Ținta</small><b>' + m(fc(sp.goal)) + '</b>'), cards = h('div', 'g5-tg__c'), ops = h('div', 'g5-tg__o'), log = h('div', 'g5-tg__l'), say = h('div', 'pv-say'), row = h('div', 'gm-co__ctl'), un = btn('pv-key', '<span>Înapoi</span>'), re = btn('pv-key', '<span>De la început</span>');
+    var OB = sp.ops.map(function (o) { var b = btn('g5-k', o, { '+': 'plus', '−': 'minus', '·': 'ori', ':': 'împărțit la' }[o]); b.onclick = function () { if (off || done) return; if (a < 0) { say.textContent = 'Atinge întâi un card.'; return; } op = o; draw(); }; ops.appendChild(b); return { o: o, b: b }; });
     row.appendChild(un); row.appendChild(re); [goal, cards, ops, say, log, row].forEach(function (x) { wrap.appendChild(x); }); el.appendChild(wrap);
     function draw(t) {
-      cards.innerHTML = ''; cur.forEach(function (c, i) { var b = btn('g5-tg__k' + (i === a ? ' on' : '') + (c.r ? ' nw' : '') + (done && c.v === sp.goal ? ' win' : ''), m(String(c.v))); b.onclick = function () { tap(i, b); }; b.disabled = off; cards.appendChild(b); });
+      cards.innerHTML = ''; cur.forEach(function (c, i) { var b = btn('g5-tg__k' + (i === a ? ' on' : '') + (c.r ? ' nw' : '') + (done && c.v === sp.goal ? ' win' : ''), m(fc(c.v))); b.onclick = function () { tap(i, b); }; b.disabled = off; cards.appendChild(b); });
       OB.forEach(function (x) { x.b.classList.toggle('on', x.o === op); x.b.disabled = off; }); un.disabled = re.disabled = off || done || !hist.length;
-      log.innerHTML = hist.map(function (x) { return '<span>' + m(x.t) + '</span>'; }).join(''); say.textContent = t || (done ? 'Ai ajuns la țintă!' : a < 0 ? 'Atinge un număr, apoi o operație, apoi al doilea număr.' : op ? 'Acum atinge al doilea număr.' : 'Alege operația.');
+      log.innerHTML = hist.map(function (x) { return '<span>' + m(x.t) + '</span>'; }).join(''); say.textContent = t || (done ? 'Ai ajuns la țintă!' : a < 0 ? 'Atinge un card, apoi o operație, apoi al doilea card.' : op ? 'Acum atinge al doilea card.' : 'Alege operația.');
     }
     function tap(i, b) {
       if (off || done) return; if (a < 0 || !op) { a = a === i ? -1 : i; draw(); return; } if (i === a) { a = -1; op = null; draw(); return; }
-      var x = cur[a].v, y = cur[i].v, r = op === '+' ? x + y : op === '−' ? x - y : op === '·' ? x * y : y ? x / y : NaN;
-      if (r < 0 || r !== Math.floor(r) || r > 99999) { shake(b); var bad = op === '−' ? 'Nu putem scădea un număr mai mare din unul mai mic.' : r > 99999 ? 'Iese un număr prea mare.' : 'Împărțirea nu se face exact.'; op = null; draw(bad); return; }
-      hist.push({ cur: cur, t: x + ' ' + op + ' ' + y + ' = ' + r }); cur = cur.filter(function (_, k) { return k !== a && k !== i; }).concat([{ v: r, r: 1 }]); a = -1; op = null;
+      var x = cur[a].v, y = cur[i].v, r = sp.base ? (op === '·' ? x + y : x - y) : op === '+' ? x + y : op === '−' ? x - y : op === '·' ? x * y : y ? x / y : NaN;
+      if (r < 0 || r !== Math.floor(r) || r > 99999) { shake(b); var bad = sp.base ? 'Al doilea exponent este mai mare, deci împărțirea nu dă un număr natural.' : op === '−' ? 'Nu putem scădea un număr mai mare din unul mai mic.' : r > 99999 ? 'Iese un număr prea mare.' : 'Împărțirea nu se face exact.'; op = null; draw(bad); return; }
+      hist.push({ cur: cur, t: fc(x) + ' ' + op + ' ' + fc(y) + ' = ' + fc(r) }); cur = cur.filter(function (_, k) { return k !== a && k !== i; }).concat([{ v: r, r: 1 }]); a = -1; op = null;
       if (r === sp.goal) { done = true; draw(); finishSoon(750); return; } draw(cur.length === 1 ? 'Nu a ieșit ținta. Dă înapoi și încearcă altfel.' : '');
     }
     un.onclick = function () { if (hist.length) { cur = hist.pop().cur; a = -1; op = null; draw(); } }; re.onclick = function () { if (hist.length) { cur = hist[0].cur; hist = []; a = -1; op = null; draw(); } };
     draw();
-    return { canCheck: function () { return done; }, isRight: function () { return done; }, mark: function (ok) { off = true; draw(ok ? '' : ' '); wrap.classList.add(ok ? 'ok' : 'no'); }, okEl: function () { return goal; }, answerText: function () { return sp.sol + ' = ' + sp.goal; } };
+    return { canCheck: function () { return done; }, isRight: function () { return done; }, mark: function (ok) { off = true; draw(ok ? '' : ' '); wrap.classList.add(ok ? 'ok' : 'no'); }, okEl: function () { return goal; }, answerText: function () { return sp.sol + ' = ' + fc(sp.goal); } };
   };
 
   /* ================= paren: pune parantezele ================= */

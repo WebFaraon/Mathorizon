@@ -2,7 +2,7 @@
    The Teorema owl on the pages (2026-11-11), see js/owl.js
    ========================================================================== */
 
-:root {
+:root, .owl-night {
   --ow-line: var(--pm-line-2, var(--bx-line, #C9BFE0));
   --ow-edge: var(--pm-edge, var(--bx-edge, #CFC6E3));
   --ow-face: var(--pm-face, var(--ax-panel, #FFFFFF));
