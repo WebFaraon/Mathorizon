@@ -33,7 +33,7 @@
   var params = new URLSearchParams(location.search), lessonId = params.get('l') || '';
 
   function currentId() {
-    var f = C.flat(), i;
+    var cls = C.classOf(lessonId), f = cls ? C.flat(cls.grade) : [], i;
     for (i = 0; i < f.length; i++) if (!Prog.isDone(f[i].id)) return f[i].id;
     return null;
   }
@@ -145,6 +145,7 @@
     if (pg.area) return PV.area(pg.area);
     if (pg.col) return PV.col(pg.col);
     if (pg.square) return PV.square({ side: pg.square.side, max: pg.square.max, unit: pg.square.unit && PM.F(pg.square.unit[0], pg.square.unit[1]), live: true });
+    if (pg.game) return window.PLZ.game(pg.game);
     if (pg.sqgrid) return PV.sqgrid(pg.sqgrid);
     if (pg.squeeze) return PV.squeeze({ a: PM.F(pg.squeeze.a), k: pg.squeeze.k, lo: pg.squeeze.lo, depth: pg.squeeze.depth, guided: true });
     return null;
@@ -209,7 +210,7 @@
   }
   function lookFor(t) {
     if (t === 'learn') return { book: true, glasses: true };
-    if (t === 'num' || t === 'mixed' || t === 'order' || t === 'match' || t === 'axis' || t === 'bar' || t === 'slice' || t === 'rem' || t === 'rad' || t === 'two' || t === 'square') return { pencil: true };
+    if (t === 'num' || t === 'mixed' || t === 'order' || t === 'match' || t === 'axis' || t === 'bar' || t === 'slice' || t === 'rem' || t === 'rad' || t === 'two' || t === 'square' || t === 'pyr' || t === 'abr' || t === 'fill') return { pencil: true };
     return { glasses: true };
   }
   function head(sp) {
@@ -238,12 +239,12 @@
       var v = visOf(sp); if (v) { var vb = h('div', 'lz-vis'); vb.appendChild(v); el.appendChild(vb); }
       if (sp.eq) { var eq = h('div', 'lz-eq', m(sp.eq)); eq.id = 'lzEq'; el.appendChild(eq); }
       ctl = BUILD[sp.t](sp, el);
-    }, function () { owl($('#lzQ'), step.rar === 2 ? 'think' : 'idle', lookFor(step.t)); setGo(ctl && ctl.canCheck()); if (ctl && ctl.focus) setTimeout(ctl.focus, 420); });
+    }, function () { owl($('#lzQ'), step.rar === 2 ? 'think' : 'idle', lookFor(step.t)); setGo(ctl && ctl.canCheck()); if (ctl && ctl.fit) ctl.fit(); if (ctl && ctl.focus) setTimeout(ctl.focus, 420); });
   }
 
   var BUILD = {};
   /* puntea spre exercițiile interactive din js/parcurs/inter.js (încărcat după acest fișier) */
-  window.PLZ = { BUILD: BUILD, phase: function () { return phase; }, setGo: function (on) { setGo(on); } };
+  window.PLZ = { BUILD: BUILD, phase: function () { return phase; }, setGo: function (on) { setGo(on); }, finish: function () { if (phase === 'answer' && !go.disabled) go.click(); }, smallIn: smallIn, wireIns: wireIns };
 
   BUILD.mc = function (sp, el) {
     var sel = null, box = h('div', 'lz-opts' + (sp.big ? ' big' : '')), btns = [];
@@ -836,5 +837,6 @@
   /* pentru verificări automate în browser: citește starea, nu o schimbă */
   window.__plz = { state: function () { return { step: step, phase: phase, ctl: ctl, L: L, queue: queue, xp: xp }; } };
 
-  boot();
+  /* inter.js și games.js (tipurile de exerciții care se trag) se încarcă după acest fișier: lecția pornește când sunt toate aici */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 })();

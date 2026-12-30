@@ -1,5 +1,7 @@
 /* ============================================================
    Parcurs, clasa a 7-a (programa Republicii Moldova, 2026-2027): capitolul 1, temele 1 - 4 (5 - 12 sunt în content7b.js) (ordinea din manual).
+   Tot aici se adună clasele care au lecții (CLASSES): clasa a 9-a vine din content9.js; o clasă nouă = un fișier ca acela și un rând în lista ALL.
+   Id-uri: r<clasa>.s1.c1.l1 (lecție), r<clasa>.s1.test, r<clasa>.s1.skip; de la capitolul 2 încolo secțiunile trebuie să aibă id-uri noi (s13...), nu să reînceapă de la s1.
    Structură: Capitol > Secțiune (o temă din tabel) > cerculeț (o subtemă) > 4 lecții (Învață, Exersează, Aplică, Provocare).
    Sfârșitul fiecărei secțiuni: un test (cufărul). Exercițiile se generează din js/parcurs/gens.js, deci la fiecare lecție sunt altele.
    CONȚINUT DE VALIDAT: textele explicative sunt scrise de AI și trebuie citite de fondator înainte să ajungă la elevi.
@@ -7,8 +9,9 @@
 (function (root) {
   'use strict';
   var PM = (typeof module !== 'undefined' && module.exports) ? require('./lib.js') : root.PM;
-  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens6.js'), require('./gens7.js'), require('./gens.js')) : root.PG;
+  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens6.js'), require('./gens7.js'), require('./gens9b.js'), require('./gens.js')) : root.PG;
   var MORE = (typeof module !== 'undefined' && module.exports) ? require('./content7b.js') : root.PCONTENT7B;   /* temele 5 - 12 */
+  var C9 = (typeof module !== 'undefined' && module.exports) ? require('./content9.js') : root.PCONTENT9;
   var G = PG.G;
 
   var LESSON_TITLES = ['Învață', 'Exersează', 'Aplică', 'Provocare'];
@@ -234,26 +237,32 @@
 
   var CLASS7 = {
     grade: 7,
-    title: 'Clasa a 7-a',
+    title: 'Clasa a 7-a', soon: ['Calcul algebric', 'Funcții', 'Ecuații și inecuații'],
     chapters: [{ id: 'k1', n: 1, title: 'Numere și radicali', sections: [S1, S2, S3, S4].concat(MORE), upcoming: UPCOMING }]
   };
-  CLASS7.chapters.forEach(function (k, ki) {
+  var CLASSES = {}, ALL = [CLASS7, C9].filter(Boolean);
+  ALL.forEach(function (cls) { CLASSES[cls.grade] = cls; var r = 'r' + cls.grade + '.'; cls.chapters.forEach(function (k, ki) {
     k.sections.forEach(function (s, si) {
       s.n = si + 1; s.chapter = k;
       s.circles.forEach(function (c, ci) {
         c.n = ci + 1; c.section = s; c.lessons = [];
-        for (var l = 1; l <= 4; l++) c.lessons.push({ id: 'r7.' + s.id + '.' + c.id + '.l' + l, n: l, title: LESSON_TITLES[l - 1], circle: c });
-        c.id_full = 'r7.' + s.id + '.' + c.id;
+        for (var l = 1; l <= 4; l++) c.lessons.push({ id: r + s.id + '.' + c.id + '.l' + l, n: l, title: LESSON_TITLES[l - 1], circle: c });
+        c.id_full = r + s.id + '.' + c.id;
       });
-      s.testId = 'r7.' + s.id + '.test';
-      s.skipId = 'r7.' + s.id + '.skip';
+      s.testId = r + s.id + '.test';
+      s.skipId = r + s.id + '.skip';
     });
-  });
+  }); });
+
+  /* clasele care au lecții, în ordine; clasa unei lecții după id */
+  function grades() { return ALL.map(function (c) { return c.grade; }); }
+  function classOf(id) { var m = /^r(\d+)\./.exec(id || ''); return m ? CLASSES[m[1]] || null : null; }
+  function secOf(cls, sid) { var out = null; cls.chapters.forEach(function (k) { k.sections.forEach(function (s) { if (s.id === sid) out = s; }); }); return out; }
 
   /* ordinea liniară a nodurilor din parcurs: lecții de cerculeț, apoi testul secțiunii */
-  function flat() {
-    var out = [];
-    CLASS7.chapters.forEach(function (k) {
+  function flat(grade) {
+    var out = [], cls = CLASSES[grade]; if (!cls) return out;
+    cls.chapters.forEach(function (k) {
       k.sections.forEach(function (s) {
         s.circles.forEach(function (c) { c.lessons.forEach(function (l) { out.push({ kind: 'lesson', id: l.id, lesson: l, circle: c, section: s }); }); });
         out.push({ kind: 'test', id: s.testId, section: s });
@@ -261,7 +270,7 @@
     });
     return out;
   }
-  function findNode(id) { return flat().filter(function (n) { return n.id === id; })[0] || null; }
+  function findNode(id) { var c = classOf(id); return !c ? null : flat(c.grade).filter(function (n) { return n.id === id; })[0] || null; }
 
   /* ---------- construirea unei lecții ---------- */
   function pickFrom(R, names, used, last) {
@@ -295,18 +304,18 @@
   /* întoarce {kind, title, sub, learn, exercises, xpMax} pentru o lecție, test sau test de sărit */
   function build(id, R, mem) {
     R = R || PM.rng();
-    var m = /^r7\.(s\d+)\.(c\d+)\.l(\d)$/.exec(id), sec, circ;
+    var CLS = classOf(id), m = /^r\d+\.(s\d+)\.(c\d+)\.l(\d)$/.exec(id), sec, circ; if (!CLS) return null;
     if (m) {
-      sec = CLASS7.chapters[0].sections.filter(function (s) { return s.id === m[1]; })[0];
+      sec = secOf(CLS, m[1]);
       circ = sec && sec.circles.filter(function (c) { return c.id === m[2]; })[0];
       if (!circ) return null;
       var n = +m[3], tiers = PLAN[n];
-      return { id: id, kind: 'lesson', n: n, title: LESSON_TITLES[n - 1], circle: circ.title, section: sec.title, grade: CLASS7.title,
+      return { id: id, kind: 'lesson', n: n, title: LESSON_TITLES[n - 1], circle: circ.title, section: sec.title, grade: CLS.title,
         learn: n === 1 ? circ.learn : null, exercises: makeSet(R, [circ.pools], tiers, mem), xpMax: tiers.length * XP_FIRST };
     }
-    m = /^r7\.(s\d+)\.(test|skip)$/.exec(id);
+    m = /^r\d+\.(s\d+)\.(test|skip)$/.exec(id);
     if (m) {
-      sec = CLASS7.chapters[0].sections.filter(function (s) { return s.id === m[1]; })[0];
+      sec = secOf(CLS, m[1]);
       if (!sec) return null;
       var pools = sec.circles.map(function (c) { return c.pools; });
       /* un cerculeț pe rând: exercițiul i vine din cerculețul i mod nr. cerculețe */
@@ -317,7 +326,7 @@
         seen[key] = 1; if (mem) mem.add(key);
         used[nm] = (used[nm] || 0) + 1; last = nm; spec.rar = t; spec.gen = nm; exs.push(spec);
       });
-      return { id: id, kind: m[2], n: 0, title: m[2] === 'test' ? 'Testul secțiunii' : 'Test de nivel', circle: sec.short, section: sec.title, grade: CLASS7.title, learn: null,
+      return { id: id, kind: m[2], n: 0, title: m[2] === 'test' ? 'Testul secțiunii' : 'Test de nivel', circle: sec.short, section: sec.title, grade: CLS.title, learn: null,
         exercises: exs, xpMax: m[2] === 'test' ? TEST_TIERS.length * XP_FIRST : 0, noRetry: m[2] === 'skip', passAt: m[2] === 'skip' ? 8 : 0 };
     }
     return null;
@@ -325,9 +334,10 @@
 
   /* verificări folosite de scripts/check-parcurs.mjs */
   function validate() {
-    var errs = [];
-    CLASS7.chapters.forEach(function (k) {
+    var errs = [], ids = {};
+    ALL.forEach(function (cls) { cls.chapters.forEach(function (k) {
       k.sections.forEach(function (s) {
+        if (ids[s.testId]) errs.push(s.testId + ': id de secțiune repetat'); ids[s.testId] = 1;
         s.circles.forEach(function (c) {
           if (!c.learn || c.learn.length < 3) errs.push(c.id_full + ': pagini „Învață” prea puține');
           if (c.pools.length !== 3) errs.push(c.id_full + ': trebuie 3 niveluri');
@@ -337,22 +347,22 @@
           });
           (c.learn || []).forEach(function (pg, i) {
             if (!pg.p || !pg.title) errs.push(c.id_full + ' pagina ' + (i + 1) + ': lipsește textul');
-            var kinds = ['rows', 'bar', 'bars', 'axis', 'sets', 'div', 'signs', 'jump', 'area', 'col', 'square', 'sqgrid', 'squeeze', 'reals', 'mod', 'iv', 'venn', 'cart', 'pull'].filter(function (x) { return pg[x]; });
+            var kinds = ['rows', 'bar', 'bars', 'axis', 'sets', 'div', 'signs', 'jump', 'area', 'col', 'square', 'sqgrid', 'squeeze', 'reals', 'mod', 'iv', 'venn', 'cart', 'pull', 'game'].filter(function (x) { return pg[x]; });
             if (!kinds.length) errs.push(c.id_full + ' pagina ' + (i + 1) + ': fără element vizual');
           });
         });
       });
-    });
+    }); });
     return errs;
   }
   /* toate identificatoarele de lecții, pentru verificări */
   function allIds() {
     var out = [];
-    flat().forEach(function (n) { out.push(n.id); if (n.kind === 'test') out.push(n.section.skipId); });
+    grades().forEach(function (g) { flat(g).forEach(function (n) { out.push(n.id); if (n.kind === 'test') out.push(n.section.skipId); }); });
     return out;
   }
 
-  var API = { CLASS7: CLASS7, build: build, flat: flat, findNode: findNode, validate: validate, allIds: allIds, XP_FIRST: XP_FIRST, LESSON_TITLES: LESSON_TITLES };
+  var API = { CLASSES: CLASSES, grades: grades, classOf: classOf, build: build, flat: flat, findNode: findNode, validate: validate, allIds: allIds, XP_FIRST: XP_FIRST, LESSON_TITLES: LESSON_TITLES };
   root.PCONTENT = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

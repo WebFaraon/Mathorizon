@@ -576,7 +576,7 @@
     return { t: 'num', q: who.s + ' ' + PM.pl(N, who.one, who.many) + '. ' + fr(a, b) + ' ' + who.part + '. ' + who.ask, a: F(a * k), form: 'int', why: fr(a, b) + ' din ' + N + ' = ' + N + ' : ' + b + ' · ' + a + ' = ' + k + ' · ' + a + ' = ' + (a * k) + '.', hint: 'Fracția dintr-un număr: împarte la numitor, înmulțește cu numărătorul.' };
   };
   G.bugMul = function (R) {
-    var a = R.int(1, 4), b = R.int(2, 6), c = R.int(1, 4), d = R.int(2, 6);
+    var a = R.int(1, 4), b = R.int(2, 6), c = R.int(1, 4), d; do { d = R.int(2, 6); } while (b === 2 && d === 2);
     return { t: 'bug', q: 'Care linie conține greșeala?', lines: [fr(a, b) + ' · ' + fr(c, d), '= {' + a + '·' + c + '/' + b + '+' + d + '}', '= ' + raw(a * c, b + d)], bad: 1, why: 'La înmulțire, numitorii se înmulțesc, nu se adună: {' + a + '·' + c + '/' + b + '·' + d + '} = ' + raw(a * c, b * d) + '.', hint: 'Înmulțirea cere înmulțire și sus, și jos.' };
   };
 

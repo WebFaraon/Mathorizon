@@ -2,13 +2,13 @@
    Parcurs: pagina cu drumul lecțiilor (parcurs.html).
    Capitol > secțiune (o temă din tabelul fondatorului) > cerculețe (subteme, câte 4 lecții) > testul secțiunii.
    Un cerculeț se deschide după ce termini pe cel dinainte; inelul din jurul lui arată câte lecții din cele 4 sunt făcute.
-   Clasa vine din contul elevului (wizardul de la conectare). Deocamdată există conținut doar pentru clasa a 7-a.
+   Clasa vine din contul elevului (wizardul de la conectare). Clasele care au lecții sunt în C.CLASSES (js/parcurs/content7.js).
    ============================================================ */
 (function () {
   'use strict';
   var PM = window.PM, C = window.PCONTENT, Prog = window.Parcurs;
   var root = null;   /* #ppRoot: îl pune insula React (coloana din mijloc), deci îl căutăm după ce apare */
-  var CLS = C.CLASS7;
+  var CLS = C.CLASSES[7];   /* clasa desenată acum (se alege la fiecare randare, pickClass); null = clasa nu are încă lecții */
   var ROMAN = { 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X', 11: 'XI', 12: 'XII' };
   var reduce = function () { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var esc = PM.esc;
@@ -57,6 +57,15 @@
   function viewOf() { try { var g = parseInt(localStorage.getItem('bm_grade_view') || '', 10); if (g >= 5 && g <= 12) return g; } catch (e) { /* ignore */ } return 0; }
   function setView(n) { try { if (n) localStorage.setItem('bm_grade_view', String(n)); else localStorage.removeItem('bm_grade_view'); } catch (e) { /* ignore */ } if (window.BMGrade) window.BMGrade.paint(); }
 
+  function pickClass() { var g = viewOf() || grade() || 7; CLS = C.CLASSES[g] || null; return g; }
+  /* capitolul deschis: cel ales din ecranul „Capitole”, altfel primul neterminat */
+  function CH() {
+    var pick = 0, L = CLS.chapters, i; try { var p = (sessionStorage.getItem('bm_pp_ch') || '').split(':'); if (+p[0] === CLS.grade) pick = +p[1]; } catch (e) { /* ignore */ }
+    for (i = 0; i < L.length; i++) if (L[i].n === pick) return L[i];
+    for (i = 0; i < L.length; i++) if (!chapterStats(L[i]).finished) return L[i];
+    return L[L.length - 1];
+  }
+
   /* derulare doar pe containerul care deruleaza pe verticala: scrollIntoView muta si containerele taiate (overflow) ale paginii, de aici decalajele */
   function scrollerOf(el) {
     for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
@@ -87,7 +96,7 @@
   function circleDone(c) { return c.lessons.every(function (l) { return Prog.isDone(l.id); }); }
   function circleCount(c) { return c.lessons.filter(function (l) { return Prog.isDone(l.id); }).length; }
   function currentNodeId() {
-    var f = C.flat(), i;
+    var f = CLS ? C.flat(CLS.grade) : [], i;
     for (i = 0; i < f.length; i++) if (!Prog.isDone(f[i].id)) return f[i].id;
     return null;
   }
@@ -159,7 +168,7 @@
   }
 
   function upcomingHTML() {
-    var ch = CLS.chapters[0];
+    var ch = CH();
     if (!ch.upcoming || !ch.upcoming.length) return '';
     var rows = ch.upcoming.map(function (t, i) { return '<li><span class="sn">' + (ch.sections.length + i + 1) + '</span><b>' + esc(t) + '</b>' + lockImg(26) + '</li>'; }).join('');
     return '<section class="pp-soon"><div class="pp-soon__h"><small>URMEAZĂ ÎN CAPITOLUL ' + ch.n + '</small><h3>Se pregătesc încă ' + ch.upcoming.length + ' secțiuni</h3></div><ol>' + rows + '</ol></section>';
@@ -181,7 +190,6 @@
   /* ---------- capitolele (ecranul „Capitole”, ca în Duolingo) ----------
      Un capitol întreg e un drum care trece prin toate secțiunile lui; de la un capitol la altul nu se trece pe același drum.
      Doar capitolul curent (primul neterminat) se poate deschide; cele terminate se pot recapitula; celelalte sunt blocate. */
-  var SOON_CHAPTERS = [2, 3];   /* capitole care urmează, încă fără conținut (apar blocate) */
   function ppView() {
     try { if (sessionStorage.getItem('parcurs_celebrate')) return 'path'; return sessionStorage.getItem('bm_pp_view') === 'chapters' ? 'chapters' : 'path'; } catch (e) { return 'path'; }
   }
@@ -207,7 +215,7 @@
   }
 
   function chaptersHTML() {
-    var h = '<div class="pp-main pp-chaps"><div class="pp-chaps__h"><h2>Capitole</h2><p>Clasa a 7-a</p></div>', gotCur = false;
+    var h = '<div class="pp-main pp-chaps"><div class="pp-chaps__h"><h2>Capitole</h2><p>' + esc(CLS.title) + '</p></div>', gotCur = false;
     CLS.chapters.forEach(function (ch) {
       var st = chapterStats(ch);
       if (st.finished) {
@@ -229,8 +237,9 @@
           '<div class="ch__side"><div class="owl ch__owl" data-owl="idle" data-owl-theme="dark"></div><div class="ch__topics"><small>' + (from === curI ? 'URMEAZĂ' : 'ULTIMELE TEME') + '</small><ol>' + rows + '</ol>' + more + (n > 3 ? '<button type="button" class="ch__all" data-all>Vezi toate temele</button>' : '') + '</div></div></article>';
       }
     });
-    SOON_CHAPTERS.forEach(function (n) {
-      h += '<article class="ch ch--lock"><div class="ch__tx"><h3>Capitolul ' + n + '</h3><span class="ch__lk">Se pregătește</span></div><img class="ch__padlock" src="assets/images/path/lacat.svg" alt="" width="60" height="60"></article>';
+    /* capitolele care urmează în manual, încă fără lecții */
+    (CLS.soon || []).forEach(function (t, i) {
+      h += '<article class="ch ch--lock"><div class="ch__tx"><small>CAPITOLUL ' + (CLS.chapters.length + i + 1) + '</small><h3>' + esc(t) + '</h3><span class="ch__lk">Se pregătește</span></div><img class="ch__padlock" src="assets/images/path/lacat.svg" alt="" width="60" height="60"></article>';
     });
     return h + '<p class="pp-note">Un capitol se deschide după ce îl termini pe cel dinainte.</p></div>';
   }
@@ -238,6 +247,7 @@
     root.querySelectorAll('[data-all]').forEach(function (b) { b.onclick = openAll; });
     root.querySelectorAll('[data-chapter]').forEach(function (b) {
       b.onclick = function () {
+        try { sessionStorage.setItem('bm_pp_ch', CLS.grade + ':' + b.dataset.chapter); } catch (e) { /* ignore */ }
         setPPView('path'); render(); celebrate();
         var top = root.closest('.cap-col-middle'); if (top) top.scrollTop = 0;
       };
@@ -249,7 +259,7 @@
     var de = document.documentElement;
     de.setAttribute('data-pp', '1');
     try {
-      if (g === 7) {
+      if (CLS) {
         de.setAttribute('data-pp-pct', String(pr.pct)); de.style.setProperty('--pp-deg', Math.round(pr.pct * 3.6) + 'deg');
         localStorage.setItem('bm_pp_pct', String(pr.pct));
       } else { de.removeAttribute('data-pp-pct'); localStorage.removeItem('bm_pp_pct'); }
@@ -261,16 +271,17 @@
   /* ---------- randare ---------- */
   function render() {
     if (!root) return;
-    var g = viewOf() || grade() || 7;
+    var g = pickClass();
     var cur = curCircleOrTest();
-    var pr = progressPct();
+    var pr = CLS ? progressPct() : { pct: 0 };
     var canPick = true;
     publishTop(g, pr);
     var h = '<div class="pp-top"><button class="pk' + (canPick ? '' : ' static') + '" type="button" id="ppClass"' + (canPick ? '' : ' tabindex="-1"') + '>' + 'Clasa a ' + ROMAN[g] + '-a' + (canPick ? svg('chev') : '') + '</button>' +
-      (g === 7 ? '<span class="pp-pct" title="' + pr.done + ' din ' + pr.total + ' lecții și teste"><i style="--p:' + pr.pct + '%"></i><b>' + pr.pct + '%</b></span>' : '') +
+      (CLS ? '<span class="pp-pct" title="' + pr.done + ' din ' + pr.total + ' lecții și teste"><i style="--p:' + pr.pct + '%"></i><b>' + pr.pct + '%</b></span>' : '') +
       '<button class="pk sm" type="button" id="ppAll">' + svg('list') + '<span class="pp-lg">Toate secțiunile</span><span class="pp-sm">Secțiuni</span></button></div>';
-    if (g !== 7) {
-      h += '<div class="pp-main"><div class="pp-soonclass"><div class="owl" data-owl="idle"></div><h2>Parcursul clasei a ' + ROMAN[g] + '-a se pregătește</h2><p>Lucrăm la lecțiile pentru această clasă. Deocamdată este gata clasa a 7-a, ca să vezi cum arată un parcurs.</p><div class="pp-soonclass__act"><button class="go" type="button" id="ppSee7">VEZI CLASA A 7-A</button><a class="pk sm" href="capitole.html">Exerciții</a></div></div></div>';
+    if (!CLS) {
+      var ready = C.grades(), names = ready.map(function (n) { return 'a ' + n + '-a'; }), list = names.length > 1 ? 'sunt gata clasele ' + names.slice(0, -1).join(', ') + ' și ' + names[names.length - 1] : 'este gata clasa ' + names[0];
+      h += '<div class="pp-main"><div class="pp-soonclass"><div class="owl" data-owl="idle"></div><h2>Parcursul clasei a ' + ROMAN[g] + '-a se pregătește</h2><p>Lucrăm la lecțiile pentru această clasă. Deocamdată ' + list + '. Alege una și vezi cum arată un parcurs.</p><div class="pp-soonclass__act">' + ready.map(function (n) { return '<button class="go" type="button" data-see="' + n + '">CLASA A ' + n + '-A</button>'; }).join('') + '<a class="pk sm" href="capitole.html">Exerciții</a></div></div></div>';
       root.innerHTML = h; bindTop(); return;
     }
     if (ppView() === 'chapters') {
@@ -280,9 +291,9 @@
     }
     h += '<div class="pp-main">';
     h += '<div class="pp-backrow"><button type="button" class="pk sm pp-back" id="ppBack">' + svg('back') + 'Capitole</button></div>';
-    h += '<div class="pp-chap"><span>CAPITOLUL 1 · ' + esc(CLS.chapters[0].title.toUpperCase()) + '</span></div>';
+    h += '<div class="pp-chap"><span>CAPITOLUL ' + CH().n + ' · ' + esc(CH().title.toUpperCase()) + '</span></div>';
     if (window.PMScenes) window.PMScenes.reset();
-    CLS.chapters[0].sections.forEach(function (s, i) { h += sectionHTML(s, i, cur); });
+    CH().sections.forEach(function (s, i) { h += sectionHTML(s, i, cur); });
     h += upcomingHTML();
     h += '<p class="pp-note">Conținut în verificare: textele și exercițiile sunt validate de echipă înainte să fie definitive.</p>';
     h += '</div>';
@@ -312,7 +323,7 @@
       if (cnt > 0) { h += '<div class="pp-pop__ls small">'; c.lessons.forEach(function (l) { if (Prog.isDone(l.id)) h += '<a class="ls done" href="lectie.html?l=' + l.id + '"><span class="st">' + svg('check') + '</span><b>' + l.n + '. ' + esc(l.title) + '</b><em>Repetă</em></a>'; }); h += '</div>'; }
       return h;
     }
-    var sec = CLS.chapters[0].sections.filter(function (s) { return s.testId === id; })[0];
+    var sec = n && n.kind === 'test' ? n.section : null;
     if (sec) {
       var ts = Prog.isDone(sec.testId) ? 'done' : (currentNodeId() === sec.testId ? 'cur' : 'lock');
       if (ts === 'lock') return '<small>BLOCAT</small><h3>Testul secțiunii</h3><p class="pp-pop__p">Se deschide după ce termini toate cerculețele secțiunii.</p>';
@@ -354,7 +365,7 @@
       classAsk();
     };
     var all = document.getElementById('ppAll'); if (all) all.onclick = openAll;
-    var see = document.getElementById('ppSee7'); if (see) see.onclick = function () { setView(7); render(); };
+    root.querySelectorAll('[data-see]').forEach(function (b) { b.onclick = function () { setView(+b.dataset.see); render(); }; });
   }
   function bindPath() {
     root.querySelectorAll('.nd').forEach(function (b) {
@@ -378,7 +389,8 @@
     return dlg;
   }
   function openAll() {
-    var ch = CLS.chapters[0], cur = curCircleOrTest(), h = '<div class="pp-dlg__h"><h2>Toate secțiunile</h2><button class="pk sm x" type="button" data-x aria-label="Închide">' + svg('close') + '</button></div><p class="pp-dlg__sub">Clasa a 7-a · Capitolul ' + ch.n + ': ' + esc(ch.title) + '</p><div class="pp-all">';
+    if (!CLS) return;
+    var ch = CH(), cur = curCircleOrTest(), h = '<div class="pp-dlg__h"><h2>Toate secțiunile</h2><button class="pk sm x" type="button" data-x aria-label="Închide">' + svg('close') + '</button></div><p class="pp-dlg__sub">' + esc(CLS.title) + ' · Capitolul ' + ch.n + ': ' + esc(ch.title) + '</p><div class="pp-all">';
     ch.sections.forEach(function (s) {
       var t = totalsOf(s), pct = Math.round((t.done + (t.testDone ? 1 : 0)) / (t.lessons + 1) * 100);
       var st = t.testDone ? 'done' : (cur && ((cur.circle && cur.circle.section === s) || cur.test === s)) ? 'cur' : 'lock';
@@ -410,7 +422,7 @@
     });
   }
   function skipAsk(secId) {
-    var sec = CLS.chapters[0].sections.filter(function (s) { return s.id === secId; })[0]; if (!sec) return;
+    var sec = CH().sections.filter(function (s) { return s.id === secId; })[0]; if (!sec) return;
     var d = dialog('<div class="owl" data-owl="idle"></div><h2>Test de nivel</h2><p>Știi deja „' + esc(PM.plain(sec.short)) + '”? Rezolvă <b>10 exerciții</b> și, dacă ai cel puțin <b>8 corecte</b>, secțiunea se marchează ca terminată și treci mai departe.</p><p class="pp-dlg__small">Greșelile nu se repetă la final. Dacă nu ieși, mergi normal prin cerculețe.</p><div class="pp-dlg__act"><a class="go" href="lectie.html?l=' + sec.skipId + '">ÎNCEPE TESTUL</a><button class="pk" type="button" data-x>Nu acum</button></div>', 'small');
     d.querySelector('[data-x]').onclick = closeDlg;
     if (window.OwlSite && window.OwlSite.scan) { try { window.OwlSite.scan(d); } catch (e) { /* ignore */ } }

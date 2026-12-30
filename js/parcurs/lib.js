@@ -106,7 +106,7 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* tot ce e matematică (numere, zecimale, 0,(3), 3/4, x, =, +, −, ×, ÷, paranteze) primește <span class="mt">, ca să se scrie cu fontul formulelor din capitole (Space Grotesk) */
   var NUM = '\\d+(?:,(?:\\d+(?:\\(\\d+\\))?|\\(\\d+\\)))?';
-  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + ')?|(?<![\\p{L}\\d])[xyznkA-FMPQ](?![\\p{L}])|[=+−×÷·≤≥≈≠()\\[\\]∪∩⊂∈∉∅\\\\]|&lt;|&gt;)';
+  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + ')?|(?<![\\p{L}\\d])[xyznkA-FMPQ](?![\\p{L}])|[=+−×÷·≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
   var RUN = null;
   try { RUN = new RegExp(ATOM + '(?:[ \\u00a0]?' + ATOM + ')*', 'gu'); } catch (e) { RUN = null; }
   function mathify(s) {
@@ -115,8 +115,9 @@
       if (seg.charAt(0) === '<') return seg;
       /* I = mulțimea numerelor iraționale: cu serife, ca să nu semene cu o bară */
       return seg.split(/((?<![\p{L}\d])I(?![\p{L}\d]))/u).map(function (part) { return part === 'I' ? '<span class="si">I</span>' : part.replace(RUN, function (r) {
-        if (!/[\d=+−×÷·≤≥≈≠xyznk∪∩⊂∈∉\\]|&lt;|&gt;/.test(r)) return r;
+        if (!/[\d=+−×÷·≤≥≈≠xyznk∪∩⊂∈∉∞\\]|&lt;|&gt;/.test(r)) return r;
         /* un calcul lung se poate rupe înaintea semnului „=” (nu în mijlocul unui termen) */
+        if (r.replace(/&\w+;/g, '.').length <= 13) return '<span class="mt">' + r + '</span>';   /* o relație scurtă („0 < x < 4”) rămâne întreagă */
         return r.split(/ (?=(?:=|≈|≠|&lt;|&gt;|≤|≥) )/).map(function (x) { return '<span class="mt">' + x + '</span>'; }).join(' ');
       }); }).join('');
     }).join('');
@@ -161,6 +162,8 @@
     s = s.replace(/▢/g, '<span class="bx" aria-label="loc gol"></span>');
     /* o mulțime scurtă rămâne pe un singur rând, cu tot cu numele ei („B = ⟨1, 2⟩”) */
     s = s.replace(/((?:^|[^\p{L}])(?=[A-Z] ))?((?:[A-Z](?: [∪∩\\] [A-Z])? = )?⟨[^⟨⟩]*⟩)/gu, function (_, p, x) { return (p || '') + (x.replace(/<[^>]*>/g, '').length <= (x.charAt(0) === '⟨' ? 24 : 28) ? '<span class="nwg set">' + x + '</span>' : x); });
+    /* un interval („[−3; 5)”, „(2; +∞)”) nu se rupe la capăt de rând */
+    s = s.replace(/[\[(]([^\[\]();]{1,400}); ([^\[\]();]{1,400})[\])]/g, function (x, a, b) { return (a + b).replace(/<[^>]*>/g, '').length <= 14 ? '<span class="nwg ivl">' + x + '</span>' : x; });
     return mathify(s).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>').replace(/\uE002/g, '<span class="bp">(</span>').replace(/\uE003/g, '<span class="bp">)</span>');
   }
   /* aceeași scriere fără HTML, pentru titluri și aria */

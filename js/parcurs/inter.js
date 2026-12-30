@@ -59,6 +59,7 @@
     });
     el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && o.tap && answering()) { e.preventDefault(); e.stopPropagation(); o.tap(); } });
   }
+  PLZ.drag = drag;   /* folosit și de js/parcurs/games.js */
   function chip(html, extra) {
     var c = h('button', 'lz-chip' + (extra ? ' ' + extra : ''), html); c.type = 'button'; return c;
   }
