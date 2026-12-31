@@ -451,7 +451,7 @@
   /* răspuns cu radical: se scrie direct sub semnul radicalului; cu coef, și o casetă în fața lui (3√5). a: {r, c?} */
   BUILD.rad = function (sp, el) {
     var wrap = h('div', 'lz-num lz-frac'), row = h('div', 'lz-mrow lz-rad'), msg = h('div', 'lz-msg'), ins = [];
-    var under = smallIn('Numărul de sub radical', /[^0-9,]/g, true), box = h('span', 'lz-rad__b', '<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.2L2.7 10.8L5.6 19L10 0"/></svg>');
+    var K = sp.ord || 2, under = smallIn('Numărul de sub radical', /[^0-9,]/g, true), box = h('span', 'lz-rad__b' + (K > 2 ? ' n' : ''), (K > 2 ? '<b class="lz-rad__o">' + K + '</b>' : '') + '<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.2L2.7 10.8L5.6 19L10 0"/></svg>');
     if (sp.coef) { var c = smallIn('Numărul din fața radicalului', /[^0-9,-]/g, false); c.classList.add('lz-fwhole'); row.appendChild(c); ins.push(c); }
     box.appendChild(under); row.appendChild(box); ins.push(under);
     wrap.appendChild(row); wrap.appendChild(msg); el.appendChild(wrap);
@@ -462,13 +462,13 @@
         var r = PM.parseAnswer(under.value), c = sp.coef ? PM.parseAnswer(ins[0].value) : { f: PM.F(1) }, A = sp.a.c || PM.F(1);
         if (!c) return W.bad('Scrie un număr în fața radicalului.', ins[0]);
         if (!r) return W.bad('Scrie un număr sub radical.', under);
-        var sq = function (x, y) { return PM.mul(PM.mul(x, x), y); }, same = PM.eq(sq(c.f, r.f), sq(A, sp.a.r)) && (c.f.n < 0) === (A.n < 0);
+        var sq = function (x, y) { for (var i = 0; i < K; i++) y = PM.mul(x, y); return y; }, same = PM.eq(sq(c.f, r.f), sq(A, sp.a.r)) && (c.f.n < 0) === (A.n < 0);
         if (same && !PM.eq(r.f, sp.a.r)) return W.bad('Valoarea e bună, dar mai poți scoate un factor de sub radical.', under);
         return same;
       },
       mark: function (right) { W.mark(right); box.classList.add(right ? 'ok' : 'no'); },
       focus: W.focus, okEl: function () { return row; },
-      answerText: function () { return (sp.a.c ? PM.fmtF(sp.a.c) : '') + '√[' + PM.fmtDec(sp.a.r) + ']'; }
+      answerText: function () { return (sp.a.c ? PM.fmtF(sp.a.c) : '') + (K > 2 ? '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(K) : '') + '√[' + PM.fmtDec(sp.a.r) + ']'; }
     };
   };
 

@@ -468,7 +468,7 @@ body.lz {
    ============================================================ */
 /* fracții scrise pe verticală și căsuța goală */
 .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; position: relative; top: -0.07em; margin: 0 0.12em; line-height: 1.15; font-size: 0.92em; }
-.fr > i { font-style: normal; padding: 0 0.22em; text-align: center; }
+.fr > i { align-self: stretch; font-style: normal; padding: 0 0.22em; text-align: center; white-space: nowrap; }   /* linia fracției acoperă și numitorul mai lung */
 .fr > i:first-child { border-bottom: 0.09em solid currentColor; padding-bottom: 0.06em; }
 .fr > i:last-child { padding-top: 0.06em; }
 .bx { display: inline-block; width: 1.05em; height: 1.2em; margin: 0 0.1em; vertical-align: -0.2em; border: 2px dashed var(--pm-violet); border-radius: 7px; background: var(--pm-tint); text-align: center; line-height: 1.05; font-size: 0.92em; }
@@ -738,6 +738,7 @@ button.pc:active { transform: translateY(2px); border-bottom-width: 2px; }
 .lz-foot .lz-go:active:not(:disabled) { filter: none; }
 .lz-foot .lz-go:disabled { opacity: 0.85; }
 @media (max-width: 520px) { .lz-foot .lz-hint, .lz-foot .lz-skip { padding: 0 14px; } .lz-foot .lz-go { padding: 0 18px; } }
+@media (max-width: 384px) { .lz-foot__in { gap: 7px; padding: 12px 10px; } .lz-foot .lz-hint, .lz-foot .lz-skip { padding: 0 9px; letter-spacing: 0; font-size: 0.8rem; } .lz-foot .lz-hint { gap: 4px; } .lz-foot .lz-go { padding: 0 13px; letter-spacing: 0; font-size: 0.9rem; } }
 
 /* ---- răspuns ca fracție: două casete (sus și jos) cu linia de fracție între ele ---- */
 .lz-frac { align-items: center; gap: 12px; }
@@ -787,7 +788,7 @@ button.pc:active { transform: translateY(2px); border-bottom-width: 2px; }
 .lz-fb__why { display: flex !important; flex-direction: column; gap: 5px; }
 .lz-fb__why .ln { display: block; }
 .lz-fb__why .ln.calc { font-size: 1.12rem; font-weight: 800; padding: 3px 0; }
-.lz-fb__why .ln .fr { font-size: 0.95em; }
+.lz-fb__why .ln .fr { font-size: 0.95em; } .lz-fb__why .ln b { display: inline; margin: 0; font-size: 1em; }
 .lz-fb__again { display: block !important; margin-top: 6px; font-weight: 800; opacity: 0.85; }
 @media (max-width: 520px) {
   .lz-fb__tx > span { font-size: 0.9rem; }
@@ -1238,8 +1239,8 @@ sub { font-size: 0.68em; line-height: 0; }
 .gm-mz__c.here { box-shadow: 0 4px 0 var(--lz-ok-line), 0 0 0 3px var(--pm-violet); }
 .gm-mz__c.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); color: var(--lz-no); }
 .gm-mz__c:disabled { cursor: default; } .gm-mz__c > span { display: block; } .gm-mz__c.wr .mt { white-space: normal; }
-.gm-mz__owl { position: absolute; left: -7px; top: -11px; width: 34px; height: 34px; border-radius: 10px; }
-.gm-mz__gift { position: absolute; right: -6px; top: -12px; width: 32px; height: 32px; }
+.gm-mz__owl { position: absolute; left: -9px; top: -19px; width: 32px; height: 32px; border-radius: 10px; }
+.gm-mz__gift { position: absolute; right: -9px; top: -20px; width: 30px; height: 30px; }
 
 /* memorie */
 .gm-me { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(560px, 100%); margin: 0 auto; }
@@ -1587,3 +1588,70 @@ button.g6-sv__c { cursor: pointer; } button.g6-sv__c:hover:not(:disabled):not(.o
 .g6-cy__q ~ .lz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .g6-cy__q ~ .lz-opts .lz-op { padding: 12px 10px; gap: 9px; }
 @media (max-width: 360px) { .g6-st { gap: 6px; } .g6-st > .g5-k { width: 46px; min-width: 40px; } .g6-st__v { min-width: 60px; } .g6-st .g5-go { padding: 0 12px; } }
 .g6-st:has(> .g5-go) { flex-wrap: wrap; }
+
+
+/* ============================================================
+   Clasa a 10-a (2026-12-31): radicalul de ordin n (³√8), exponentul fracție (8^{2/3}) și logaritmul (log_2 8)
+   ============================================================ */
+.sq--n { padding-left: 0.86em; } .sq--n .sq__s { left: 0.24em; }
+.sq--nn { padding-left: 1.1em; } .sq--nn .sq__s { left: 0.48em; }
+.sq__i { position: absolute; left: 0.02em; bottom: 46%; font-size: 0.56em; line-height: 1; }
+.sq--n + sup { top: -0.75em; }
+.fr.fx { font-size: 0.98em; vertical-align: middle; top: 0; line-height: 1.05; }
+sup > .fr.fx { top: -0.42em; } sub > .fr.fx { top: 0.16em; }
+sub { font-size: 0.66em; line-height: 0; }
+sub, .lgx { font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; }
+sup, sub, .lgx, .gm-mz__c.wr .lgx, .gm-mz__c.wr .lgx .mt { white-space: nowrap; } .fr > i:last-child:has(> sup > .fx) { padding-top: 0.5em; } .lgx sub { position: relative; bottom: -0.22em; vertical-align: baseline; }
+/* rândul de răspuns cu radical de ordin n */
+.lz-rad__o { position: absolute; left: 1px; top: 4px; font-size: 1rem; line-height: 1; } .lz-rad__b.n { margin-left: 6px; }
+
+/* jocurile clasei a 10-a (js/parcurs/games10.js) */
+.g10-p { box-sizing: border-box; border: 2px solid var(--pm-line); border-radius: 20px; background: var(--pm-face); transition: border-color 0.2s ease, background-color 0.2s ease; } .g10-p svg { display: block; width: 100%; height: auto; }
+.g10-p.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); } .g10-p.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); }
+/* colonia */
+.g10-gr { width: min(250px, 74%); padding: 10px; } .g10-gr .ds { fill: var(--pm-tint); stroke: var(--pm-line); stroke-width: 4; } .g10-gr circle:not(.ds) { fill: #7CB800; stroke: #547D00; stroke-width: 1; }
+.g10-gr .nw { animation: g10-in 0.35s ease backwards; } @keyframes g10-in { from { opacity: 0; } }
+/* banca */
+.g10-bk { width: min(520px, 100%); padding: 12px 10px 8px; } .g10-bk__g { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 5px; }
+.g10-bk__c { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 4px 0 5px; border: 2px solid transparent; border-radius: 12px; background: none; color: var(--pm-ink); font: inherit; } button.g10-bk__c { cursor: pointer; } button.g10-bk__c:hover:not(:disabled):not(.on) { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+.g10-bk__c small { font: 700 0.78rem/1.2 'Space Grotesk', system-ui, sans-serif; color: var(--pm-ink-2); } .g10-bk__c > b { font: 800 1.05rem/1.2 'Space Grotesk', system-ui, sans-serif; }
+.g10-bk__b { position: relative; display: flex; align-items: flex-end; width: 100%; height: 150px; } .g10-bk__b i { display: block; width: calc(100% - 10px); height: 26%; margin: 0 auto; box-sizing: border-box; border: 2px dashed var(--pm-line); border-radius: 8px 8px 3px 3px; background: var(--pm-tint); transition: height 0.5s cubic-bezier(0.3, 0.9, 0.4, 1); }
+.g10-bk__c.sh i { border: 0; background: var(--pm-violet); } .g10-bk__c.on { border-color: var(--pm-violet); background: var(--pm-tint); } .g10-bk__c:disabled { cursor: default; }
+.g10-bk__c.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); } .g10-bk__c.ok i { background: #7CB800; } .g10-bk__c.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); } .g10-bk__c.no i { background: #F3914F; }
+.g10-bk__z { position: absolute; left: 0; right: 0; top: 27px; height: 150px; pointer-events: none; } .g10-bk__l { position: absolute; left: 0; right: 0; border-top: 3px dashed var(--lz-orange); } .g10-bk__l span { position: absolute; left: 0; bottom: 5px; padding: 2px 9px; border-radius: 99px; background: var(--lz-orange); color: #331200; font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
+.g10-bk__x { text-align: center; color: var(--pm-ink-2); font-size: 0.85rem; font-weight: 700; }
+/* cubul */
+.g10-cb { width: min(250px, 72%); padding: 8px; } .g10-cb path { stroke: #1F0F3A; stroke-width: 1.2; stroke-linejoin: round; } .g10-cb .t { fill: #A6E22E; } .g10-cb .l { fill: #6A4BA3; } .g10-cb .r { fill: #4B2C82; }
+/* graficul */
+.g10-cv { width: min(500px, 100%); padding: 6px; } .g10-cv svg { touch-action: pan-y; cursor: grab; border-radius: 14px; outline-offset: 2px; user-select: none; -webkit-user-select: none; } .g10-cv svg:active { cursor: grabbing; } .g10-cv svg:focus { outline: none; } .g10-cv:has(svg:focus-visible) { border-color: var(--pm-violet); }
+.g10-cv path { fill: none; } .g10-cv .gr { stroke: var(--pm-line); stroke-width: 1; } .g10-cv .ax { stroke: var(--pm-ink-2); stroke-width: 2; } .g10-cv .cu { stroke: var(--pm-violet); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .g10-cv .pr { stroke: var(--lz-orange); stroke-width: 2.5; stroke-dasharray: 5 5; } .g10-cv .tg { stroke: var(--lz-ok-line); stroke-width: 2.5; }
+.g10-cv text { fill: var(--pm-ink); font: 700 13px 'Space Grotesk', system-ui, sans-serif; text-anchor: middle; } .g10-cv .ly { text-anchor: end; } .g10-cv .hl { fill: #7CB800; opacity: 0.25; } .g10-cv .pt { fill: #7CB800; stroke: #547D00; stroke-width: 2.5; }
+.g10-cv__x { min-width: 116px; min-height: 50px; display: grid; place-items: center; font-size: 1.3rem; font-weight: 800; white-space: nowrap; }
+/* domino */
+.g10-dm { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; } .g10-dm--t { gap: 12px; padding-top: 14px; border-top: 2px solid var(--pm-line); }
+.g10-dm__p { display: inline-grid; grid-template-columns: minmax(56px, auto) 2px minmax(56px, auto); align-items: center; min-height: 58px; padding: 0; box-sizing: border-box; border: 2px solid var(--pm-line); border-bottom-width: 5px; border-radius: 14px; background: var(--pm-face); color: var(--pm-ink); font: inherit; font-size: 1.1rem; font-weight: 700; }
+.g10-dm__p > span { padding: 5px 11px; text-align: center; white-space: nowrap; } .g10-dm__p > i { align-self: stretch; margin: 8px 0; border-radius: 2px; background: var(--pm-line); }
+button.g10-dm__p { cursor: pointer; } button.g10-dm__p:hover { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); } button.g10-dm__p:active { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+.g10-dm:not(.g10-dm--t) .g10-dm__p { background: var(--pm-tint); border-color: var(--pm-violet); } .g10-dm .g10-dm__p.free > span:last-child { margin: 4px; padding: 6px 9px; border-radius: 9px; background: #7CB800; color: #1F3000; }
+.g10-dm .g10-dm__p.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); } .g10-dm .g10-dm__p.miss { border-color: var(--lz-ok-line); border-style: dashed; background: var(--pm-face); }
+/* duelul */
+.g10-du { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: center; gap: 10px; width: min(480px, 100%); }
+.g10-du__c { display: grid; place-items: center; min-width: 0; min-height: 124px; padding: 10px 6px; box-sizing: border-box; border: 2px solid var(--pm-line); border-bottom-width: 6px; border-radius: 20px; background: var(--pm-face); color: var(--pm-ink); font: inherit; font-size: 1.55rem; font-weight: 800; cursor: pointer; }
+.g10-du__c:hover { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); } .g10-du__c:active { transform: translateY(4px); border-bottom-width: 2px; margin-bottom: 4px; } .g10-du__c .t { max-width: 100%; }
+.g10-du__c.ok, .g10-du__c.ok:hover { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); color: var(--lz-ok); } .g10-du__c.no, .g10-du__c.no:hover { border-color: var(--lz-no-line); background: var(--lz-no-bg); color: var(--lz-no); }
+.g10-du__v { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--pm-violet); box-shadow: 0 4px 0 var(--pm-violet-edge); color: #fff; font: normal 800 1.4rem/1 'Space Grotesk', system-ui, sans-serif; }
+/* roțile */
+.g10-wh__e { min-height: 64px; display: grid; place-items: center; padding: 8px 20px; box-sizing: border-box; border: 2px solid var(--pm-line); border-radius: 18px; background: var(--pm-face); font-size: 1.6rem; font-weight: 800; white-space: nowrap; } .g10-wh__e.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); } .g10-wh__e.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); }
+.g10-wh { display: flex; justify-content: center; gap: 12px; width: 100%; } .g10-wh__c { display: flex; flex: 0 1 112px; flex-direction: column; align-items: center; gap: 7px; min-width: 0; } .g10-wh__c > .g5-k { width: 100%; height: 40px; font-size: 0.95rem; } .g10-wh__c > small { color: var(--pm-ink-2); font-size: 0.82rem; font-weight: 700; }
+.g10-wh__v { display: grid; grid-template-rows: 1fr 1.5fr 1fr; place-items: center; width: 100%; height: 146px; overflow: hidden; box-sizing: border-box; border: 2px solid var(--pm-line); border-radius: 16px; background: linear-gradient(var(--pm-tint), var(--pm-face) 34% 66%, var(--pm-tint)); font: 700 1.05rem/1 'Space Grotesk', system-ui, sans-serif; } .g10-wh__v > i { font-style: normal; opacity: 0.42; } .g10-wh__v > b { font-size: 1.6rem; font-weight: 800; }
+.g10-wh__v > b.dn { animation: g10-dn 0.18s ease backwards; } .g10-wh__v > b.up { animation: g10-up 0.18s ease backwards; } @keyframes g10-dn { from { transform: translateY(26px); opacity: 0.3; } } @keyframes g10-up { from { transform: translateY(-26px); opacity: 0.3; } }
+/* amestecul */
+.g10-mx { width: min(500px, 100%); padding: 20px 16px 14px; } .g10-mx__b { position: relative; display: flex; height: 66px; border-radius: 16px; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; } .g10-mx__b > i { height: 100%; } .g10-mx__b > .a { border-radius: 16px 0 0 16px; background: #7CB800; } .g10-mx__b > .b { border-radius: 0 16px 16px 0; background: #F3914F; }
+.g10-mx__h { position: absolute; top: -8px; bottom: -8px; width: 20px; margin-left: -10px; box-sizing: border-box; border: 3px solid var(--pm-face); border-radius: 10px; background: var(--pm-violet); }
+.g10-mx__t { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; } .g10-mx__t span { display: flex; flex-direction: column; color: var(--pm-ink-2); font-size: 0.95rem; font-weight: 700; } .g10-mx__t .b { text-align: right; } .g10-mx__t b { color: var(--pm-ink); font: 800 1.35rem/1.2 'Space Grotesk', system-ui, sans-serif; }
+@media (max-width: 420px) {
+  .g10-dm__p { grid-template-columns: minmax(46px, auto) 2px minmax(46px, auto); font-size: 1rem; } .g10-dm__p > span { padding: 5px 8px; } .g10-dm--t { gap: 10px; }
+  .g10-du { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); gap: 7px; } .g10-du__v { width: 36px; height: 36px; font-size: 1.15rem; } .g10-du__c { min-height: 108px; font-size: 1.3rem; }
+  .g10-bk { padding: 10px 5px 6px; } .g10-bk__g { gap: 2px; } .g10-bk__c small { font-size: 0.7rem; } .g10-bk__b i { width: calc(100% - 6px); } .g10-wh { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .g10-gr .nw, .g10-wh__v > b { animation: none !important; } .g10-bk__b i { transition: none; } }
