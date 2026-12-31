@@ -1637,7 +1637,7 @@ button.g10-dm__p { cursor: pointer; } button.g10-dm__p:hover { background: color
 /* duelul */
 .g10-du { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: center; gap: 10px; width: min(480px, 100%); }
 .g10-du__c { display: grid; place-items: center; min-width: 0; min-height: 124px; padding: 10px 6px; box-sizing: border-box; border: 2px solid var(--pm-line); border-bottom-width: 6px; border-radius: 20px; background: var(--pm-face); color: var(--pm-ink); font: inherit; font-size: 1.55rem; font-weight: 800; cursor: pointer; }
-.g10-du__c:hover { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); } .g10-du__c:active { transform: translateY(4px); border-bottom-width: 2px; margin-bottom: 4px; } .g10-du__c .t { max-width: 100%; }
+.g10-du__c:hover { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); } .g10-du__c:active { transform: translateY(4px); border-bottom-width: 2px; margin-bottom: 4px; } .g10-du__c .t { max-width: 100%; } .g10-du__c.wr { font-size: 1.25rem; line-height: 1.4; } .g10-du__c.wr .t, .g10-du__c.wr .mt { white-space: normal; text-wrap: balance; }
 .g10-du__c.ok, .g10-du__c.ok:hover { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); color: var(--lz-ok); } .g10-du__c.no, .g10-du__c.no:hover { border-color: var(--lz-no-line); background: var(--lz-no-bg); color: var(--lz-no); }
 .g10-du__v { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--pm-violet); box-shadow: 0 4px 0 var(--pm-violet-edge); color: #fff; font: normal 800 1.4rem/1 'Space Grotesk', system-ui, sans-serif; }
 /* roțile */
@@ -1655,3 +1655,59 @@ button.g10-dm__p { cursor: pointer; } button.g10-dm__p:hover { background: color
   .g10-bk { padding: 10px 5px 6px; } .g10-bk__g { gap: 2px; } .g10-bk__c small { font-size: 0.7rem; } .g10-bk__b i { width: calc(100% - 6px); } .g10-wh { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .g10-gr .nw, .g10-wh__v > b { animation: none !important; } .g10-bk__b i { transition: none; } }
+
+/* ============================================================
+   Clasa a 11-a: șiruri și progresii (js/parcurs/games11.js). Indicii (.sv), limita (.lim) și jocurile g11-*
+   ============================================================ */
+.sv { white-space: nowrap; font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; } .sv > sub { font-size: 0.68em; line-height: 1; margin-left: 0.03em; }
+.lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; position: relative; top: 0.2em; line-height: 1; font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; white-space: nowrap; }
+.lim > small { margin-top: 0.12em; font-size: max(0.5em, 9px); line-height: 1; font-weight: 700; letter-spacing: -0.01em; }
+.fr .fr { font-size: 0.86em; margin: 0.1em 0.08em; top: 0; }
+/* scara termenilor */
+.g11-sr { width: min(500px, 100%); padding: 10px 10px 6px; } .g11-sr__g { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.g11-sr__c { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 240px; min-width: 0; border-radius: 12px; box-sizing: border-box; outline-offset: 2px; } .g11-sr__c > b { font: 800 1.12rem/22px 'Space Grotesk', system-ui, sans-serif; }
+.g11-sr__c > i { display: block; width: 100%; box-sizing: border-box; border-radius: 9px 9px 3px 3px; background: var(--pm-violet); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.22); } .g11-sr__c > small { font: 700 0.82rem/25px 'Space Grotesk', system-ui, sans-serif; color: var(--pm-ink-2); }
+.g11-sr__c.hd { touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; background: var(--pm-tint); } .g11-sr__c.hd > i { background: #7CB800; border-top: 5px solid #A6E22E; } .g11-sr__c.hd.on { box-shadow: 0 0 0 2px var(--pm-violet); }
+.g11-sr__c.no { background: var(--lz-no-bg); } .g11-sr__c.no > b { color: var(--lz-no); } .g11-sr__c.ok { background: var(--lz-ok-bg); cursor: default; } .g11-sr.no .g11-sr__c.hd, .g11-sr.ok .g11-sr__c.hd { cursor: default; }
+/* perechile lui Gauss */
+.g11-ga { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; width: min(470px, 100%); } .g11-ga__c, .g11-in__c { min-width: 62px; min-height: 54px; padding: 4px 10px; box-sizing: border-box; border: 2px solid var(--pm-line); border-bottom-width: 5px; border-radius: 15px; background: var(--pm-face); color: var(--pm-ink); font: 800 1.25rem/1.2 'Space Grotesk', system-ui, sans-serif; cursor: pointer; }
+.g11-ga__c:hover:not(:disabled):not(.on), .g11-in__c:hover:not(:disabled):not(.on), .g11-rv__s:hover:not(:disabled), .g11-tr__k:hover:not(.ok):not(.no), .g11-lk__k:hover:not(.on) { background: color-mix(in srgb, var(--pm-tint) 45%, var(--pm-face)); }
+.g11-ga__c:active:not(:disabled), .g11-in__c:active:not(:disabled), .g11-tr__k:active, .g11-lk__k:active { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+.g11-ga__c.on, .g11-in__c.on { border-color: var(--pm-violet); background: var(--pm-violet); color: #fff; } .g11-ga__c.gone { opacity: 0.22; cursor: default; border-bottom-width: 2px; margin-bottom: 3px; }
+.g11-ga__d { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 40px; } .g11-ga__d span:not(.mt) { padding: 7px 12px; border: 2px solid var(--lz-ok-line); border-radius: 12px; background: var(--lz-ok-bg); white-space: nowrap; }
+.g11-ga__d span.mt { padding: 0; border: 0; background: none; }
+/* râul */
+.g11-rv__p { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .g11-rv__p > span { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 3px 13px; box-sizing: border-box; border: 2px solid var(--pm-line); border-radius: 14px; background: var(--pm-face); font-size: 1.1rem; font-weight: 800; }
+.g11-rv__p > span.me { border-color: var(--pm-violet); background: var(--pm-tint); padding-left: 5px; } .g11-rv__p > span.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); } .g11-rv__p img { border-radius: 9px; }
+.g11-rv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: min(470px, 100%); padding: 24px 18px; box-sizing: border-box; border-radius: 22px; background: repeating-radial-gradient(ellipse 60px 11px at 50% 0, transparent 0 9px, rgba(255, 255, 255, 0.3) 9px 11px) 0 0 / 120px 34px, #8CB4E8; box-shadow: inset 0 0 0 2px #6B97D2; }
+:root[data-theme="dark"] .g11-rv { background-color: #2C4770; background-image: repeating-radial-gradient(ellipse 60px 11px at 50% 0, transparent 0 9px, rgba(255, 255, 255, 0.1) 9px 11px); box-shadow: inset 0 0 0 2px #41639A; }
+.g11-rv__s { min-height: 78px; padding: 4px; box-sizing: border-box; border: 2px solid #A79CBD; border-bottom: 8px solid #7F739A; border-radius: 46% 54% 48% 52% / 56% 52% 48% 44%; background: var(--pm-face); color: var(--pm-ink); font: 800 1.3rem/1.2 'Space Grotesk', system-ui, sans-serif; cursor: pointer; transition: opacity 0.4s ease, transform 0.4s ease; }
+.g11-rv__s:active:not(:disabled) { transform: translateY(5px); } .g11-rv__s.sink { opacity: 0.3; transform: translateY(12px) scale(0.9); cursor: default; }
+/* grafice cu puncte */
+.g11-gr, .g11-bd { width: min(470px, 100%); padding: 8px 10px; } .g11-gr path, .g11-bd path, .g11-tr__l path { fill: none; stroke: var(--pm-line); stroke-width: 2; } .g11-gr .ax, .g11-bd .ax, .g11-tr__l .ax { stroke: var(--pm-ink-2); } .g11-gr .lm, .g11-bd .lm { stroke: #7CB800; stroke-width: 3; stroke-dasharray: 8 6; }
+.g11-gr .pt, .g11-bd .pt, .g11-tr__l .pt { fill: var(--pm-violet); stroke: var(--pm-face); stroke-width: 1.5; } .g11-gr text, .g11-bd text { fill: var(--pm-ink-2); font: 700 12px 'Space Grotesk', system-ui, sans-serif; text-anchor: middle; }
+.g11-tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(470px, 100%); } .g11-tr__k { min-height: 56px; padding: 6px 7px; box-sizing: border-box; border: 2px solid var(--pm-line); border-bottom-width: 5px; border-radius: 15px; background: var(--pm-face); color: var(--pm-ink); font: inherit; font-size: 0.98rem; font-weight: 800; line-height: 1.2; cursor: pointer; }
+.g11-tr__k.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); color: var(--lz-ok); } .g11-tr__k.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); color: var(--lz-no); }
+.g11-tr__l { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .g11-tr__l > div { width: 138px; padding: 7px; box-sizing: border-box; border: 2px solid var(--lz-ok-line); border-radius: 15px; background: var(--lz-ok-bg); text-align: center; font-size: 0.88rem; font-weight: 800; line-height: 1.2; } .g11-tr__l > div.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); } .g11-tr__l svg { display: block; width: 100%; height: auto; margin-bottom: 4px; }
+/* banda din jurul limitei */
+.g11-bd { touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; outline-offset: 3px; } .g11-bd .bd { fill: #7CB800; opacity: 0.2; } .g11-bd .cut { stroke: var(--pm-violet); stroke-width: 3; } .g11-bd .hd { fill: var(--pm-violet); stroke: var(--pm-face); stroke-width: 2; }
+.g11-bd .pt.old { opacity: 0.35; } .g11-bd .pt.in { fill: #547D00; } .g11-bd .pt.out { fill: #E07328; } :root[data-theme="dark"] .g11-bd .pt.in { fill: #A6E22E; } .g11-bd.ok, .g11-bd.no { cursor: default; }
+/* tabla de șah */
+.g11-ch { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(400px, 100%); padding: 6px; box-sizing: border-box; border: 2px solid var(--pm-violet-edge, #1F0F3A); border-radius: 14px; background: var(--pm-violet); } .g11-ch__c { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; background: #F1EBFA; color: #1F0F3A; cursor: pointer; font: 700 0.86rem/1 'Space Grotesk', system-ui, sans-serif; }
+.g11-ch__c.d { background: #C9BAE4; } .g11-ch__c:hover:not(:disabled):not(.on) { filter: brightness(0.94); } .g11-ch__c.f { background: #F6D98A; } .g11-ch__c.f.d { background: #EBC560; } .g11-ch__c.on { background: #7CB800; box-shadow: inset 0 0 0 3px #3F236E; } .g11-ch__c.ok { background: #7CB800; } .g11-ch__c.no { background: #F3914F; } .g11-ch__c:disabled { cursor: default; }
+.g11-ch__n { color: var(--pm-ink); font: 700 1rem/1.5 'Space Grotesk', system-ui, sans-serif; white-space: nowrap; }
+/* intrusul */
+.g11-in { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: min(520px, 100%); } .g11-in__c.ok { border-color: var(--lz-ok-line); background: var(--lz-ok-bg); } .g11-in__c.no { border-color: var(--lz-no-line); background: var(--lz-no-bg); } .g11-in__c:disabled { cursor: default; }
+.g11-in__c s { opacity: 0.6; font-size: 0.8em; } .g11-in__c b { display: block; }
+/* amfiteatrul și pătratul */
+.g11-se { width: min(380px, 100%); padding: 8px; } .g11-se .sc { fill: var(--pm-violet); } .g11-se .o { fill: #7CB800; } .g11-se .e { fill: #6A4BA3; } :root[data-theme="dark"] .g11-se .e { fill: #A78BE0; } :root[data-theme="dark"] .g11-se .sc { fill: #6A4BA3; }
+.g11-hv { width: min(270px, 78%); padding: 9px; } .g11-hv .bg { fill: #fff; stroke: #3F236E; stroke-width: 3; } .g11-hv rect:not(.bg) { stroke: #fff; stroke-width: 1.5; } .g11-hv text { fill: #fff; font: 800 15px 'Space Grotesk', system-ui, sans-serif; text-anchor: middle; } .g11-hv text.l { fill: #1F0F3A; }
+.g11-se .nw, .g11-hv .nw { animation: g10-in 0.4s ease backwards; }
+/* desenele din „Învață” */
+.g11-lk { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; } .g11-lk__k { min-height: 46px; padding: 4px 12px; border: 2px solid var(--pm-line); border-bottom-width: 4px; border-radius: 13px; background: var(--pm-face); color: var(--pm-ink); font: inherit; font-size: 0.98rem; font-weight: 700; cursor: pointer; } .g11-lk__k.on { border-color: var(--pm-violet); background: var(--pm-tint); }
+.g11-two { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; }
+.g11-eu { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; width: min(460px, 100%); padding: 10px 9px 6px; } .g11-eu__c { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; } .g11-eu__c > div { display: flex; align-items: flex-end; width: 100%; height: 140px; border-radius: 9px; background: var(--pm-tint); } .g11-eu__c > div > i { display: block; width: 100%; border-radius: 9px; background: var(--pm-violet); }
+.g11-eu__c small { min-height: 1.1em; font: 700 0.78rem/1.1 'Space Grotesk', system-ui, sans-serif; color: var(--pm-ink-2); } .g11-eu__c > b { font: 800 0.92rem/1.2 'Space Grotesk', system-ui, sans-serif; }
+@media (max-width: 420px) { .g11-sr__g { gap: 4px; } .g11-sr__c > b { font-size: 1rem; } .g11-rv { gap: 9px; padding: 20px 10px; } .g11-tr { gap: 7px; } .g11-tr__k { font-size: 0.86rem; padding: 5px 3px; } .g11-ch__c { font-size: 0.72rem; } .g11-eu { gap: 3px; padding: 8px 5px 5px; } .g11-eu__c small { font-size: 0.68rem; } .g11-eu__c > b { font-size: 0.78rem; } .g11-ga__c, .g11-in__c { min-width: 56px; } }
+@media (max-width: 340px) { .g11-ch__n { font-size: 0.86rem; } .g11-tr__k { font-size: 0.79rem; letter-spacing: -0.02em; } }
+@media (prefers-reduced-motion: reduce) { .g11-se .nw, .g11-hv .nw { animation: none !important; } .g11-rv__s { transition: none; } }

@@ -188,7 +188,7 @@
     Q.forEach(function () { dots.appendChild(h('i')); }); var bad = function () { return got.filter(function (x) { return x === false; }).length; };
     function deal() {
       ar.innerHTML = ''; say.textContent = 'Care este mai mare?'; [].forEach.call(dots.children, function (d, i) { d.className = got[i] === undefined ? (i === at ? 'cur' : '') : got[i] ? 'ok' : 'no'; });
-      var q = Q[at], P = [q.a, q.b].map(function (t, i) { var b = btn('g10-du__c', '<span class="t">' + m(t) + '</span>'); b.onclick = function () { pick(i); }; return b; }), v = h('i', 'g10-du__v', '?'); add(ar, P[0], v, P[1]); PM.glue(ar);
+      var q = Q[at], P = [q.a, q.b].map(function (t, i) { var b = btn('g10-du__c' + (/ \+ .+ \+ /.test(t) ? ' wr' : ''), '<span class="t">' + m(t) + '</span>'); b.onclick = function () { pick(i); }; return b; }), v = h('i', 'g10-du__v', '?'); add(ar, P[0], v, P[1]); PM.glue(ar);
       function pick(i) {
         if (busy || !answering()) return; busy = true; var ok = i === q.w; got[at] = ok; P[q.w].classList.add('ok'); if (!ok) { P[i].classList.add('no'); shake(P[i]); } else pop(P[i]);
         v.textContent = q.w ? '<' : '>'; say.textContent = ok ? 'Corect!' : 'Era invers.'; dots.children[at].className = ok ? 'ok' : 'no';

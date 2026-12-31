@@ -113,7 +113,7 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* tot ce e matematică (numere, zecimale, 0,(3), 3/4, x, =, +, −, ×, ÷, paranteze) primește <span class="mt">, ca să se scrie cu fontul formulelor din capitole (Space Grotesk) */
   var NUM = '\\d+(?:,(?:\\d+(?:\\(\\d+\\))?|\\(\\d+\\)))?';
-  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + '|[xyzn](?![\\p{L}]))?|(?<![\\p{L}\\d])(?:[xyznkA-FMPQ]|log|lg|ln)(?![\\p{L}])|[=+−×÷·⋮≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
+  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + '|[xyzn](?![\\p{L}]))?|(?<![\\p{L}\\d])(?:[xyznkqrSεA-FMPQ]|log|lg|ln)(?![\\p{L}])|[=+−×÷·⋮≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
   var RUN = null;
   try { RUN = new RegExp(ATOM + '(?:(?:[ \\u00a0]?| : )' + ATOM + ')*', 'gu');   /* „ : ” (cu spații în ambele părți) e semnul împărțirii */ } catch (e) { RUN = null; }
   function mathify(s) {
@@ -122,7 +122,7 @@
       if (seg.charAt(0) === '<') return seg;
       /* I = mulțimea numerelor iraționale: cu serife, ca să nu semene cu o bară */
       return seg.split(/((?<![\p{L}\d])I(?![\p{L}\d-]))/u).map(function (part) { return part === 'I' ? '<span class="si">I</span>' : part.replace(RUN, function (r) {
-        if (!/[\d=+−×÷·≤≥≈≠xyznk∪∩⊂∈∉∞\\]|&lt;|&gt;|log|lg|ln/.test(r)) return r;
+        if (!/[\d=+−×÷·≤≥≈≠xyznkqrSε∪∩⊂∈∉∞\\]|&lt;|&gt;|log|lg|ln/.test(r)) return r;
         /* un calcul lung se poate rupe înaintea semnului „=” (nu în mijlocul unui termen) */
         if (r.replace(/&\w+;/g, '.').length <= 13) return '<span class="mt">' + r + '</span>';   /* o relație scurtă („0 < x < 4”) rămâne întreagă */
         return r.split(/ (?=(?:=|≈|≠|&lt;|&gt;|≤|≥) )/).map(function (x) {
@@ -179,20 +179,25 @@
     }
     return o + s.slice(i);
   }
+  var LIM = '<span class="lim" role="img" aria-label="limita, când n tinde la infinit, din"><span>lim</span><small>n→∞</small></span>\u00a0';
   function m(src) {
     var s = esc(src == null ? '' : src).replace(/√(\{[^{}\/]+\/[^{}]+\})/g, '√[$1]');
     s = s.replace(/_\{([^{}]+)\}/g, function (_, x) { return '\uE007' + tiny(x) + '\uE008'; });
     s = s.replace(/\^\{([^{}]+)\}/g, function (_, x) { return '\uE000' + tiny(x) + '\uE001'; }).replace(/\^(−?\w)/g, '\uE000$1\uE001');   /* exponenții întâi, ca să meargă și în fracții */
     if (/log[_\uE007]|lg |ln /.test(s)) s = logs(s);
+    s = s.replace(/(^|[^\p{L}])lim /gu, '$1\uE00D');   /* „lim x_n”: sub lim se scrie n → ∞ */
     /* fără spațiu înaintea semnelor de punctuație: „1/2 ?” devine „1/2?”, „3 + 4 .” devine „3 + 4.” */
     s = s.replace(/\s+([?!])/g, '$1').replace(/\s+\.(?=\s|$)/g, '.');
     /* o fracție singură în paranteză: parantezele sunt înalte cât ea */
-    s = s.replace(/\((−?\{[^{}\/]+\/[^{}]+\})\)/g, '\uE002$1\uE003');
+    s = s.replace(/\(((?:−|\d+ [+−] )?\{[^{}\/]+\/[^{}]+\})\)/g, '\uE002$1\uE003');
     /* număr mixt (8{3/4}): întregul și fracția formează o singură unitate, care nu se rupe la capăt de rând */
-    s = s.replace(/(\d+)\{([^{}\/]+)\/([^{}]+)\}/g, function (_, w, a, b) { return '<span class="mx">' + w + '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span></span>'; });
-    s = s.replace(/\{([^{}\/]+)\/([^{}]+)\}/g, function (_, a, b) { return '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span>'; });
+    for (var lv = 0; lv < 3 && /\{[^{}]*\/[^{}]*\}/.test(s); lv++) {   /* fracția din fracție: întâi cea din interior */
+      s = s.replace(/(\d+)\{([^{}\/]+)\/([^{}]+)\}/g, '\uE010$1\uE011$2\uE012$3\uE013\uE014').replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '\uE011$1\uE012$2\uE013');
+    }
+    s = s.replace(/\uE010/g, '<span class="mx">').replace(/\uE011/g, '<span class="fr"><i>').replace(/\uE012/g, '</i><i>').replace(/\uE013/g, '</i></span>').replace(/\uE014/g, '</span>');
     s = s.replace(/\uE004/g, '<span class="fr fx"><i>').replace(/\uE005/g, '</i><i>').replace(/\uE006/g, '</i></span>').replace(/[\uE007\uE00B]/g, '<sub>').replace(/[\uE008\uE00C]/g, '</sub>').replace(/\uE009/g, '<span class="lgx">').replace(/\uE00A/g, '</span>');
     s = s.replace(/\uE000/g, '<sup>').replace(/\uE001/g, '</sup>').replace(/_([+−\d]|[a-z]\b)/g, '<sub>$1</sub>');
+    s = s.replace(/(^|[^\p{L}<\/&])([a-zA-Z])(<sub>[^]*?<\/sub>)/gu, '$1<span class="sv">$2$3</span>');   /* x_n, a_{12}: litera cu indicele ei */
     s = s.replace(/\|([^|]+)\|/g, function (_, x) { return modHTML(x); });
     s = roots(s);
     s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[\[([^\]]+)\]\]/g, '<mark>$1</mark>');
@@ -201,11 +206,11 @@
     s = s.replace(/((?:^|[^\p{L}])(?=[A-Z] ))?((?:[A-Z](?: [∪∩\\] [A-Z])? = )?⟨[^⟨⟩]*⟩)/gu, function (_, p, x) { return (p || '') + (x.replace(/<[^>]*>/g, '').length <= (x.charAt(0) === '⟨' ? 24 : 28) ? '<span class="nwg set">' + x + '</span>' : x); });
     /* un interval („[−3; 5)”, „(2; +∞)”) nu se rupe la capăt de rând */
     s = s.replace(/[\[(]([^\[\]();]{1,400}); ([^\[\]();]{1,400})[\])]/g, function (x, a, b) { return (a + b).replace(/<[^>]*>/g, '').length <= 14 ? '<span class="nwg ivl">' + x + '</span>' : x; });
-    return mathify(s).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>').replace(/\uE002/g, '<span class="bp">(</span>').replace(/\uE003/g, '<span class="bp">)</span>');
+    return mathify(s).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>').replace(/\uE00D/g, LIM).replace(/(<span class="sv">[^]*?<\/sub><\/span>) (<span class="mt">[=<>≤≥≠≈][^<]{1,14}<\/span>)/g, '<span class="nwg">$1 $2</span>').replace(/\uE002/g, '<span class="bp">(</span>').replace(/\uE003/g, '<span class="bp">)</span>');
   }
   /* aceeași scriere fără HTML, pentru titluri și aria */
   function plain(src) {
-    return String(src == null ? '' : src).replace(/√\[([^\[\]]*)\]/g, function (_, x) { return /^[\d,()]+$/.test(x) ? '√' + x : '√(' + x + ')'; }).replace(/([\^_])\{([^{}\/]+\/[^{}]+)\}/g, '$1($2)').replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '$1/$2').replace(/\^\{([^{}]+)\}/g, '^$1').replace(/\*\*|\[\[|\]\]/g, '').replace(/⟨/g, '{').replace(/⟩/g, '}').replace(/∣/g, '|').replace(/_/g, '');
+    return String(src == null ? '' : src).replace(/√\[([^\[\]]*)\]/g, function (_, x) { return /^[\d,()]+$/.test(x) ? '√' + x : '√(' + x + ')'; }).replace(/([\^_])\{([^{}\/]+\/[^{}]+)\}/g, '$1($2)').replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '$1/$2').replace(/([\^_])\{([^{}]+)\}/g, '$1$2').replace(/\*\*|\[\[|\]\]/g, '').replace(/⟨/g, '{').replace(/⟩/g, '}').replace(/∣/g, '|').replace(/_/g, '');
   }
 
   /* ---- hazard (se poate semăna, pentru verificări) ---- */

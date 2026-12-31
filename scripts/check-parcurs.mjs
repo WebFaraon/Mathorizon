@@ -7,7 +7,7 @@ import os from 'node:os';
 /* Verificările se împart în bucăți independente, rulate în paralel (aceleași verificări, mai repede). O bucată: CHECK_PART=0/4 node scripts/check-parcurs.mjs */
 const [PART, PARTS] = (process.env.CHECK_PART || '').split('/').map(Number);
 if (!PARTS) {
-  const n = Math.max(1, Math.min(10, os.cpus().length - 2)), self = fileURLToPath(import.meta.url);
+  const n = Math.max(1, Math.min(12, os.cpus().length - 4)), self = fileURLToPath(import.meta.url);
   const outs = await Promise.all(Array.from({ length: n }, (_, i) => new Promise((done) => {
     const c = spawn(process.execPath, [self], { env: { ...process.env, CHECK_PART: i + '/' + n } }); let t = '';
     c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; }); c.on('close', (code) => done({ t, code }));
@@ -31,6 +31,7 @@ require('../js/parcurs/gens9b.js');   /* clasa a 9-a (cu gens9.js) */
 require('../js/parcurs/gens8b.js');   /* clasa a 8-a (cu gens8.js) */
 require('../js/parcurs/gens5b.js');   /* clasa a 5-a (cu gens5a.js) */
 require('../js/parcurs/gens6b.js');   /* clasa a 6-a (cu gens6a.js) */
+require('../js/parcurs/gens11b.js');   /* clasa a 11-a (cu gens11a.js) */
 require('../js/parcurs/gens10b.js');   /* clasa a 10-a (cu gens10a.js) */
 require('../js/parcurs/gens3.js');   /* exercițiile interactive */   /* generatoarele pentru secțiunea 1, adăugate în același G */
 let content = null;
@@ -112,7 +113,7 @@ function evalExpr(src, O = EXACT) {
 }
 const expT = (t) => t.replace(/-/g, '−').replace(/^([^{}\/]+)\/([^{}]+)$/, (_, a, b) => (/[+*·−]/.test(a.slice(1)) ? '(' + a + ')' : a) + ':' + (/[+*·−]/.test(b) ? '(' + b + ')' : b)).replace(/\*/g, '·');   /* 2/3 într-un exponent sau într-o bază */
 const valOf = (t) => { try { return evalExpr(t); } catch (e) { return null; } };
-const numOf = (t) => { try { return evalExpr(t, FLOAT); } catch (e) { return null; } };
+const numOf = (t) => { if (/^\s*lim /.test(t)) return limNum(t); try { return evalExpr(t, FLOAT); } catch (e) { return null; } };
 const near = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(a));
 
 /* rațional = se scrie ca fracție cu numitorul cel mult 1000 (radicalii din exerciții sunt mult mai departe de orice astfel de fracție) */
@@ -143,6 +144,7 @@ const satT = (cond, x) => sat(cond.replace(/(\d)x/g, '$1 · x').replace(/x/g, '(
 const GRID = []; for (let k = -36; k <= 36; k++) GRID.push(PM.fmtDec(PM.F(k, 2)));
 const ends = (L) => L.flatMap((s) => [s.at, s.bt]).filter((t) => !/∞/.test(t));
 /* o afirmație: apartenență la o mulțime de numere sau la un interval, incluziune, egalitate, inegalitate */
+let stmt11 = () => undefined;   /* clasa a 11-a, mai jos */
 let stmt6 = () => undefined;   /* clasa a 6-a, mai jos */
 const SETI = ['ℕ', 'ℤ', 'ℚ', 'ℝ'];
 const stmt = (t) => {
@@ -158,7 +160,7 @@ const stmt = (t) => {
   m = /^(Succesorul|Predecesorul) lui ([\d\u00a0]+) este ([\d\u00a0]+)$/.exec(t); if (m) return nq(m[3]) === nq(m[2]) + (m[1] === 'Succesorul' ? 1 : -1);
   m = /^A\((\d+)\) este la (stânga|dreapta) lui B\((\d+)\)$/.exec(t); if (m) return m[2] === 'stânga' ? +m[1] < +m[3] : +m[1] > +m[3];
   m = /^([\d\u00a0]+) = (\d+) · (\d+) \+ (\d+)\nrestul este (\d+)$/.exec(t); if (m) return nq(m[1]) === m[2] * m[3] + +m[4] && m[4] === m[5] && +m[4] < +m[2];
-  const s6 = stmt6(t); if (s6 !== undefined) return s6;
+  const s6 = stmt6(t); if (s6 !== undefined) return s6; const s11 = stmt11(t); if (s11 !== undefined) return s11;
   return sat(t);
 };
 function subHas(set, t) { const m = /^([ℕℤℚℝ])(_\+|_−)?(\^\{\*\})?$/.exec(set), v = numOf(t === 'π' ? '3,14' : t === '−π' ? '−3,14' : t); if (!m || v === null) throw new Error('submulțime ' + set + ' ' + t); return (/π/.test(t) ? 3 : typeOf(t)) <= SETI.indexOf(m[1]) && !(m[2] === '_+' && v < -1e-9) && !(m[2] === '_−' && v > 1e-9) && !(m[3] && near(v, 0)); }
@@ -385,6 +387,166 @@ const TYPES10 = {
   curve(sp, tag) { check(near(sp.b ** (sp.at / sp.k), numOf(sp.v)) && sp.lo <= sp.at && sp.at <= sp.hi && sp.eq === sp.b + '^x = ' + sp.v && sp.q.includes('lui ' + sp.b + '^x.'), tag + ' curbă ' + sp.q); },
   grow(sp, tag) { const w = { 'se dublează': 2, 'se triplează': 3, 'crește de 4 ori': 4, 'crește de 5 ori': 5 }, m = Object.keys(w).filter((t) => sp.q.includes(t)); check(m.length === 1 && w[m[0]] === sp.b && sp.b ** sp.n === sp.goal && sp.n < sp.max + 1 && sp.q.includes('**' + sp.goal + '**'), tag + ' colonia ' + sp.q); }
 };
+/* ---------- clasa a 11-a: șiruri, progresii, limite (recalculate fără PG.h11) ---------- */
+/* transformă o formulă cu n, x sau termeni (x_n, y_n) într-o funcție; null dacă textul nu este o formulă */
+const FNC = new Map();
+function fnOf(text) {
+  if (FNC.has(text)) return FNC.get(text);
+  let s = String(text).replace(/[\s\u00a0]+/g, '').replace(/−/g, '-'), i = 0, f = null;
+  const cut = (o, c) => { let d = 0, j = i, sl = -1; do { if (s[j] === o) d++; if (s[j] === c) d--; if (s[j] === '/' && d === 1 && sl < 0) sl = j; j++; } while (d > 0 && j < s.length); if (d) throw 0; const r = [i + 1, sl, j - 1]; i = j; return r; };
+  const part = (a, b) => { const g = fnOf(s.slice(a, b)); if (!g) throw 0; return g; };
+  const atom = () => {
+    let m = /^[a-z]_(\d|n|\{[^}]*\})/.exec(s.slice(i)); if (m) { i += m[0].length; return (n, e) => (e && m[0] in e ? e[m[0]] : NaN); }
+    m = /^\d+(,\d+)?/.exec(s.slice(i)); if (m) { i += m[0].length; const v = +m[0].replace(',', '.'); return () => v; }
+    if (s[i] === 'n' || s[i] === 'x') { i++; return (n) => n; } if (s[i] === 'e') { i++; return () => Math.E; }
+    if (s[i] === '(') { const [a, , b] = cut('(', ')'); return part(a, b); } if (s[i] === '[') { const [a, , b] = cut('[', ']'); return part(a, b); }
+    if (s[i] === '{') { const [a, k, b] = cut('{', '}'); if (k < 0) throw 0; const p = part(a, k), q = part(k + 1, b); return (n, e) => p(n, e) / q(n, e); }
+    if (s[i] === '√') { i++; const g = atom(); return (n, e) => Math.sqrt(g(n, e)); }
+    throw 0;
+  };
+  const pow = () => { const a = atom(); if (s[i] !== '^') return a; i++; let x; if (s[i] === '{') { const [p, k, b] = cut('{', '}'); if (k < 0) x = part(p, b); else { const u = part(p, k), v = part(k + 1, b); x = (n, e) => u(n, e) / v(n, e); } } else x = atom(); return (n, e) => Math.pow(a(n, e), x(n, e)); };
+  const mul = () => { let v = pow(); while (i < s.length && !/[+\-)\]}\/]/.test(s[i])) { let o = '·'; if (s[i] === '·' || s[i] === ':') o = s[i++]; const a = v, sg = s[i] === '-' ? (i++, -1) : 1, b = pow(); v = o === '·' ? (n, e) => sg * a(n, e) * b(n, e) : (n, e) => a(n, e) / (sg * b(n, e)); } return v; };
+  try { let sg = 1; if (s[i] === '-') { sg = -1; i++; } const a = mul(); f = sg < 0 ? (n, e) => -a(n, e) : a; while (s[i] === '+' || s[i] === '-') { const g = f, o = s[i++], b = mul(); f = o === '+' ? (n, e) => g(n, e) + b(n, e) : (n, e) => g(n, e) - b(n, e); } if (i !== s.length || !s.length) f = null; } catch (x) { if (x !== 0) throw x; f = null; }
+  FNC.set(text, f); return f;
+}
+/* limita când n crește: un număr, ±Infinity, „none” sau null (nu se poate citi). Valori la ranguri mari, apropiate prin extrapolare */
+const LIMC = new Map();
+function limOf(t) {
+  if (LIMC.has(t)) return LIMC.get(t); const r = limRaw(t); LIMC.set(t, r); return r;
+}
+const snap = (v) => { for (let q = 1; q <= 60; q++) if (Math.abs(v * q - Math.round(v * q)) < 2e-6 * q * Math.max(1, Math.abs(v))) return Math.round(v * q) / q; return v; };
+function limRaw(t) {
+  if (/_/.test(t)) return null; const f = fnOf(t); if (!f) return null; const u = t.replace(/\s/g, '');
+  const pw = /^\((.*n.*)\)\^(\{.*n.*\}|n)$/.exec(u); if (pw && u.indexOf(')^') === u.lastIndexOf(')^')) { const B = pw[1], E = pw[2].replace(/^\{(.*)\}$/, '$1'), b = limOf(B); if (b === 1) { const k = limOf('(' + E + ') · (' + B + ' − 1)'); return typeof k === 'number' ? Math.exp(k) : null; } }
+  const ex = /\^(n|\{[^}]*n)/.test(u.replace(/\(−1\)\^(n|\{[^}]*\})/g, '')), N = ex ? [80, 160, 160] : [250000, 1000000, 4000000], v = N.map((n) => f(n)), o = f(N[2] + 1); if (![...v, o].every((x) => !Number.isNaN(x))) return null;
+  const big = (x) => Math.abs(x) > (ex ? 1e3 : 30); if (big(v[2]) && (Math.abs(v[2]) > 1.3 * Math.abs(v[0]) || !Number.isFinite(v[2]))) return Math.sign(o) === Math.sign(v[2]) && big(o) ? Math.sign(o) * Infinity : 'none';
+  if (Math.abs(o - v[2]) > 0.02 * Math.max(1, Math.abs(o))) return 'none';
+  if (ex) return snap(v[2]); const r1 = 2 * v[1] - v[0], r2 = 2 * v[2] - v[1]; return snap((4 * r2 - r1) / 3);
+}
+const limNum = (t) => { const m = /^lim (.+)$/.exec(t.trim()); if (!m) return null; let s = m[1]; if (/^\(.*\)$/.test(s) && fnOf(s.slice(1, -1)) && !/^\([^()]*\).*\(/.test(s)) s = s.slice(1, -1); const v = limOf(s); return typeof v === 'number' && Number.isFinite(v) ? v : null; };
+const wNum = (t) => numOf(String(t).replace(/\u00a0/g, '')), listOf = (t) => t.replace(/,? …$/, '').split(', ').map(wNum);
+const isAP = (L) => L.every((v) => v !== null) && L.length > 2 && L.every((v, i) => i < 2 || near(v - L[i - 1], L[1] - L[0])), isGP = (L) => L.every((v) => v !== null && v !== 0) && L.length > 2 && L.every((v, i) => i < 2 || near(v / L[i - 1], L[1] / L[0]));
+/* termenii unei sume scrise cu puncte: „2 + 4 + 6 + … + 90” (last = valoarea lui x, dacă ultimul termen este x) */
+function dotsOf(t, last) { const p = t.split(' + '), k = p.indexOf('…'); if (k < 2) return null; const H = p.slice(0, k).map(wNum), z = p[k + 1] === 'x' ? last : wNum(p[k + 1]), g = H.length > 2 && !isAP(H) && isGP(H), d = g ? H[1] / H[0] : H[1] - H[0], L = H.slice(); if (H.length > 2 && !g && !isAP(H)) return null; while (L.length < 400 && !near(L[L.length - 1], z)) L.push(g ? L[L.length - 1] * d : L[L.length - 1] + d); return near(L[L.length - 1], z) ? L : null; }
+const sumL = (L) => L.reduce((a, b) => a + b, 0), ivTxt = (t) => { const m = /([[(])([^;()[\]]+); ([^;()[\]]+)([\])])/.exec(t); return { ca: m[1] === '[', a: wNum(m[2]), b: wNum(m[3]), cb: m[4] === ']' }; }, inIvT = (z, v) => (near(v, z.a) ? z.ca : v > z.a) && (near(v, z.b) ? z.cb : v < z.b);
+const seqV = (t, m) => { const f = fnOf(t), L = []; if (!f) return null; for (let n = 1; n <= m; n++) L.push(f(n)); return L; };
+const monoOf = (t) => { const L = seqV(t, 40), d = L.slice(1).map((v, i) => v - L[i]); return d.every((x) => x > 0) ? 0 : d.every((x) => x < 0) ? 1 : 2; };
+/* 0 mărginit, 1 crește oricât, 2 scade oricât, 3 nici așa, nici așa */
+const bndOf = (t) => { const a = seqV(t, 60), b = seqV(t, 240), up = Math.max(...b) > Math.max(...a) + 5, dn = Math.min(...b) < Math.min(...a) - 5; return up && dn ? 3 : up ? 1 : dn ? 2 : 0; };
+/* recurența „x_1 = 3 și x_{n+1} = 2x_n − 1”: primii termeni */
+const recOf = (t, m) => { const p = /([a-z])_1 = (.+?) și \1_\{n\+1\} = (.+?)$/.exec(t); if (!p) return null; return recF(wNum(p[2]), p[3], p[1], m); };
+const recF = (x1, rhs, c, m) => { const f = fnOf(rhs), L = [x1]; if (!f) return null; while (L.length < m) L.push(f(0, { [c + '_n']: L[L.length - 1] })); return L; };
+const EV = '(−?(?:\\{[^}]*\\}|[\\d\\u00a0]+(?:,\\d+)?))', IX = '(?:\\{(\\d+)\\}|(\\d))';
+stmt11 = (t) => {
+  let m;
+  if ((m = /^x_n = (.+)\n(este crescător|este descrescător|nu este monoton)$/.exec(t))) return monoOf(m[1]) === ['este crescător', 'este descrescător', 'nu este monoton'].indexOf(m[2]);
+  if ((m = /^x_n = (.+)\n(nu )?este mărginit$/.exec(t))) return (bndOf(m[1]) === 0) === !m[2];
+  if ((m = /^x_n = (.+)\neste (convergent|divergent)$/.exec(t))) { const l = limOf(m[1]); return l === null ? null : Number.isFinite(l) === (m[2] === 'convergent'); }
+  if ((m = new RegExp('^x_n = (.+)\\nx_' + IX + ' = (.+)$').exec(t))) return near(fnOf(m[1])(+(m[2] || m[3])), wNum(m[4]));
+  if ((m = new RegExp('^a_1 = ' + EV + ', r = ' + EV + '\\na_' + IX + ' = (.+)$').exec(t))) return near(wNum(m[1]) + ((m[3] || m[4]) - 1) * wNum(m[2]), wNum(m[5]));
+  if ((m = new RegExp('^b_1 = ' + EV + ', q = ' + EV + '\\nb_' + IX + ' = (.+)$').exec(t))) return near(wNum(m[1]) * wNum(m[2]) ** ((m[3] || m[4]) - 1), wNum(m[5]));
+  if ((m = /^(.+)\neste progresie (aritmetică|geometrică)$/.exec(t))) return (m[2] === 'aritmetică' ? isAP : isGP)(listOf(m[1]));
+  if ((m = /^([^\n]+ \+ … \+ [^\n]+) = (.+)$/.exec(t))) { const L = dotsOf(m[1]); return L && near(sumL(L), wNum(m[2])); }
+  if ((m = /^lim (.+) = (.+)$/.exec(t))) { const v = limNum('lim ' + m[1]); return v === null ? (typeof limOf(m[1]) === 'string' || Math.abs(limOf(m[1])) === Infinity ? false : null) : near(v, wNum(m[2])); }
+  return undefined;
+};
+Object.assign(MAZE, { inseq: (t, r) => { const k = (wNum(t) - r.c) / r.a; return Number.isInteger(k) && k >= 1; }, aptri: (t) => isAP(listOf(t)), gptri: (t) => isGP(listOf(t)), conv: (t, r) => Number.isFinite(limOf(t)) === r.want, qlt: (t) => Math.abs(numOf(t)) < 1 - 1e-9, limeq: (t, r) => near(limOf(t), +r.v) });
+const LIMV = (o) => (o === '+∞' ? Infinity : o === '−∞' ? -Infinity : /^(nu are|Nu există)/.test(o) ? 'none' : wNum(o));
+function check11(sp, tag) {
+  const k = sp.kind || '', q = sp.q, A = sp.a && sp.a.d ? sp.a.n / sp.a.d : null, is = (v, t) => check(!!v, tag + ' ' + (t || k) + ' ' + q + ' ' + (sp.eq || '')), all = (n) => Array.from({ length: n }, (_, i) => i + 1);
+  const one = (f) => check(only(sp, f), tag + ' ' + k + ' ' + q + ' ' + (sp.eq || '') + ' ' + sp.opts.join(' | ')), term = (c) => { const o = {}; for (const m of q.matchAll(new RegExp(c + '_' + IX + ' = ' + EV, 'g'))) o[m[1] || m[2]] = wNum(m[3]); return o; }, par = (c) => { const m = new RegExp('(?:^|[ ,])' + c + ' = ' + EV).exec(q); return m && wNum(m[1]); }, ask = (c) => { const m = new RegExp('(?:Cât este|termenul) ' + c + '_' + IX).exec(q); return m && +(m[1] || m[2]); };
+  const N = (q.match(/\d+(?:,\d+)?/g) || []).map((x) => +x.replace(',', '.')), F1 = (m) => m && fnOf(m[1]), S = (a, r, n) => n * (2 * a + (n - 1) * r) / 2, GS = (a, r, n) => { let s = 0, x = a; for (let i = 0; i < n; i++) { s += x; x *= r; } return s; }, firstN = (f, m = 4000) => { for (let n = 1; n <= m; n++) if (f(n)) return n; return null; };
+  if (sp.t === 'num') {
+    const R = {
+      yterm: () => { const m = new RegExp('x_n = (.+)\\. Cât este x_' + IX).exec(q); return near(fnOf(m[1])(+(m[2] || m[3])), A); },
+      yrank: () => { const m = /a_n = (.+)\. Ce rang .*\*\*(.+)\*\*/.exec(q), f = fnOf(m[1]), L = all(200).filter((n) => near(f(n), wNum(m[2]))); return L.length === 1 && L[0] === A; },
+      yrec: () => { const m = /prin (.+)\. Cât este/.exec(q), n = ask('x'); return near(recOf(m[1], n)[n - 1], A); },
+      yfib: () => { const L = sp.eq.split(', ').map((x) => (x === '▢' ? A : wNum(x))); return /suma celor/.test(q) && L.length > 4 && L.every((v, i) => i < 2 || v === L[i - 1] + L[i - 2]); },
+      ydiff: () => { const f = F1(/x_n = (.+)\. Cât/.exec(q)); return all(9).every((n) => near(f(n + 1) - f(n), A)); }, yratio: () => { const f = F1(/șirului x_n = (.+) sunt pozitivi/.exec(q)); return all(9).every((n) => f(n) > 0 && near(f(n + 1) / f(n), A)); },
+      ysup: () => { const m = /x_n = (.+) formează/.exec(q), L = seqV(m[1], 400).concat(limOf(m[1])), up = /\(sup\)/.test(q); return up !== /\(inf\)/.test(q) && bndOf(m[1]) === 0 && near(up ? Math.max(...L) : Math.min(...L), A); },
+      yover: () => { const m = /x_n = (.+) nu este.* mai mare decât ([\d\u00a0]+)\?/.exec(q), f = F1(m); return firstN((n) => f(n) > wNum(m[2]) + 1e-9) === A; },
+      yapr: () => { const L = listOf(/aritmetice (.+)\?/.exec(q)[1]); return isAP(L) && near(L[1] - L[0], A); }, ygpq: () => { const L = listOf(/geometrice (.+)\?/.exec(q)[1]); return isGP(L) && near(L[1] / L[0], A); },
+      yapn: () => near(term('a')[1] + (ask('a') - 1) * par('r'), A), yapa: () => { const [[i, v]] = Object.entries(term('a')); return ask('a') === 1 && near(v - (i - 1) * par('r'), A); },
+      yapk: () => { const m = /aritmetice (.+) este egal cu \*\*(.+)\*\*/.exec(q), L = listOf(m[1]); return isAP(L) && near(L[0] + (A - 1) * (L[1] - L[0]), wNum(m[2])); }, ygpk: () => { const m = /geometrice (.+) este egal cu \*\*(.+)\*\*/.exec(q), L = listOf(m[1]); return isGP(L) && near(L[0] * (L[1] / L[0]) ** (A - 1), wNum(m[2])); },
+      yaptwor: () => { const E = Object.entries(term('a')); return E.length === 2 && near((E[1][1] - E[0][1]) / (E[1][0] - E[0][0]), A); }, yaptwoa: () => { const E = Object.entries(term('a')), r = (E[1][1] - E[0][1]) / (E[1][0] - E[0][0]); return ask('a') === 1 && near(E[0][1] - (E[0][0] - 1) * r, A); },
+      ygptwo: () => { const E = Object.entries(term('b')), d = E[1][0] - E[0][0], v = E[1][1] / E[0][1]; return near(A ** d, v) && (d % 2 === 1 || /pozitiv/.test(q)); },
+      ywt: () => N.length === 3 && !/mai puțin/.test(q) && A === N[0] + (N[2] - 1) * N[1], ytemp: () => N.length === 4 && near(N[0] - N[3] / N[1] * N[2], A) && /scade/.test(q),
+      ymean: () => isAP(sp.eq.split(', ').map((x) => (x === '▢' ? A : wNum(x)))), ygmean: () => isGP(sp.eq.split(', ').map((x) => (x === '▢' ? A : wNum(x)))) && A > 0 && /pozitive/.test(q),
+      yapx: () => { const f = sp.eq.split('; ').map(fnOf); return isAP(f.map((g) => g(A))) && !isAP(f.map((g) => g(A + 1))); }, ygpx: () => { const f = sp.eq.split('; ').map(fnOf), L = all(300).filter((x) => isGP(f.map((g) => g(x)))); return A > 0 && L.length === 1 && L[0] === A; },
+      ypair: () => { const g = q.replace(/\u00a0/g, ''), m = new RegExp('([ab])_' + IX + ' ([+·]) [ab]_' + IX + ' = (−?\\d+)\\. Cât este (.+)\\?').exec(g); if (!m) return false; const s = +(m[2] || m[3]) + +(m[5] || m[6]), v = +m[7].replace('−', '-'), z = new RegExp('^[ab]_' + IX + ' ([+·]) [ab]_' + IX + '$').exec(m[8]), w = new RegExp('^[ab]_' + IX + '$').exec(m[8]); return (m[1] === 'a') === (m[4] === '+') && (z ? z[3] === m[4] && +(z[1] || z[2]) + +(z[4] || z[5]) === s && A === v : w && 2 * (w[1] || w[2]) === s && (m[4] === '+' ? near(2 * A, v) : near(A * A, v) && A > 0)); },
+      ysum: () => near(sumL(dotsOf(sp.eq)), A), ygsum: () => near(sumL(dotsOf(sp.eq)), A), ycount: () => dotsOf(sp.eq).length === A, ysx: () => { const [l, r] = sp.eq.split(' = '); return near(sumL(dotsOf(l, A)), wNum(r)); },
+      ys1: () => { const t = term('a'), n = Object.keys(t)[1]; return q.includes('primilor ' + n + ' ') && near((t[1] + t[n]) * n / 2, A); }, ys2: () => { const n = +/primilor (\d+)/.exec(q)[1]; return new RegExp('S_' + (n > 9 ? '\\{' + n + '\\}' : n) + ',').test(q) && near(S(term('a')[1], par('r'), n), A); },
+      yfroms: () => { const f = F1(/S_n = (.+)\. Cât/.exec(q)), n = ask('a'); return near(f(n) - (n > 1 ? f(n - 1) : 0), A); }, yws: () => N.length === 3 && near(S(...N), A), ywn: () => N.length === 3 && near(S(N[0], N[1], A), N[2]),
+      ymult: () => { const m = /numerelor de (două|trei) cifre care (?:se împart exact la|dau restul (\d+) la împărțirea cu) (\d+)\?/.exec(q); let s = 0; const lo = m[1] === 'două' ? 10 : 100; for (let x = lo; x < 10 * lo; x++) if (x % m[3] === +(m[2] || 0)) s += x; return s === A; },
+      ygpn: () => near(term('b')[1] * par('q') ** (ask('b') - 1), A), ygpb: () => { const [[i, v]] = Object.entries(term('b')); return ask('b') === 1 && near(v / par('q') ** (i - 1), A); },
+      ypiano: () => { const n = N.map(Number); return near(n[1] * n[2] ** (A - n[0]), n[3]); }, ywg: () => near(/dublează/.test(q) ? N[0] * 2 ** N[1] : /la jumătate/.test(q) ? N[0] / 2 ** N[1] : N[0] * N[1] ** (N[2] - 1), A),
+      ygps: () => { const n = +/primilor (\d+)/.exec(q)[1]; return near(GS(term('b')[1], par('q'), n), A); }, ygpsn: () => near(GS(term('b')[1], par('q'), A), wNum(/obținem ([\d\u00a0]+)/.exec(q)[1])), ygpsb: () => { const [[n, v]] = Object.entries(term('S')); return near(GS(A, par('q'), +n), v); },
+      ywgs: () => { const [a, r, n] = sp.of; return near(GS(a, r, n), A) && N.includes(r) && N.includes(n) && (a === 1 || N.includes(a)); }, yinf: () => { const r = par('q'); return Math.abs(r) < 1 && near(term('b')[1] / (1 - r), A); }, yinfq: () => Math.abs(A) < 1 && near(term('b')[1] / (1 - A), par('S')),
+      yinfsum: () => { const p = sp.eq.replace(/ − /g, ' + −').split(' + ').filter((x) => !/…/.test(x)).map(wNum); return isGP(p) && Math.abs(p[1] / p[0]) < 1 && near(p[0] / (1 - p[1] / p[0]), A); }, yinfper: () => near(PM.val(PM.parseAnswer(/Avem (\S+) =/.exec(q)[1]).f), A),
+      yball: () => { const m = /de la (\d+) m\..*la (\{\d+\/\d+\}|jumătate) din/.exec(q), r = m[2] === 'jumătate' ? 0.5 : numOf(m[2]); return near(+m[1] + 2 * m[1] * r / (1 - r), A); }, ymix: () => { const [b, a] = N; return near((2 * b - a + A) * a, b * b) && A > 0; },
+      yrace: () => firstN((n) => N[2] * N[3] ** (n - 1) > N[0] + (n - 1) * N[1]) === A, ylim: () => limNum(sp.eq) !== null && near(limNum(sp.eq), A),
+      yout: () => { const m = /x_n = (.+) se află/.exec(q), z = ivTxt(/vecinătății (.+) a limitei/.exec(q)[1]), f = F1(m); return near((z.a + z.b) / 2, limOf(m[1])) && all(3000).filter((n) => !inIvT(z, f(n))).length === A; },
+      yeps: () => { const m = /șirului x_n = (.+) este (−?\d+)\. .*\|x_n (?:([−+]) (\d+))?\| < ([\d,]+)\?/.exec(q); if (!m) { const w = /șirului x_n = (.+) este 0\. .*\|x_n\| < ([\d,]+)\?/.exec(q), g = F1(w), z = wNum(w[2]) - 1e-12; return limOf(w[1]) === 0 && lastOut((n) => Math.abs(g(n)) < z) === A; } const f = F1(m), L = wNum(m[2]), z = wNum(m[5]) - 1e-12; return near(limOf(m[1]), L) && L === (m[3] === '+' ? -m[4] : +m[4]) && lastOut((n) => Math.abs(f(n) - L) < z) === A; },
+      ylaw: () => { const g = {}; for (const m of q.matchAll(/lim ([xy]_n) = (−?\d+)/g)) g[m[1]] = wNum(m[2]); return near(fnOf(sp.eq.replace(/^lim /, ''))(0, g), A); }, ygeolim: () => { const p = /\((.+) \+ … \+/.exec(sp.eq)[1].split(' + ').map(wNum), z = /… \+ (.+)\)$/.exec(sp.eq)[1]; return limOf(z) === 0 && near(fnOf(z)(1), p[1]) && near(p[0] / (1 - p[1] / p[0]), A); },
+      yebox: () => { const [l, r] = sp.eq.split(' = '); return /^e\^\{▢\}$/.test(r) && near(Math.log(limNum(l)), A); }
+    }[k];
+    let v = false; try { v = R ? R() : false; } catch (e) { v = false; } is(v, R ? k : 'regulă lipsă ' + k);
+  }
+  function lastOut(f) { let n = 1; for (let i = 1; i <= 30000; i++) if (!f(i)) n = i + 1; return n; }
+  if (sp.t === 'mc') {
+    const nf = (o) => fnOf(o.replace(/^[a-z]_n = /, '')), L = k === 'yform' || k === 'yrecf' ? listOf(/(?:șirului|geometrică|începe cu) (.+?…)/.exec(q)[1]) : null, g = sp.of && typeof sp.of === 'string' ? fnOf(sp.of) : null; if (typeof sp.of === 'string') is(q.includes(sp.of), 'formula din text');
+    const R = { yfirst: () => one((o) => listOf(o).every((v, i) => near(v, g(i + 1)))), yform: () => one((o) => L.every((v, i) => near(nf(o)(i + 1), v))), ypick: () => { is(q.includes(['este **crescător**', 'este **descrescător**', '**nu** este monoton'][sp.want])); one((o) => monoOf(o.replace('x_n = ', '')) === sp.want); },
+      ynext: () => one((o) => all(6).every((n) => near(fnOf(o)(n), g(n + 1)))), ydif2: () => one((o) => all(6).every((n) => near(fnOf(o)(n), g(n + 1) - g(n)))), yconc: () => { const [l, r] = sp.eq.split(' = '), f = fnOf(r), b = /^\{/.test(l) ? 1 : 0; is(sp.a === (all(20).every((n) => f(n) > b) ? 0 : all(20).every((n) => f(n) < b) ? 1 : 9)); },
+      yframe: () => one((o) => all(500).every((n) => inIvT(ivTxt(o), g(n)))), yrecf: () => one((o) => { const M = recF(L[0], o.replace('x_{n+1} = ', ''), 'x', L.length); return M.every((v, i) => near(v, L[i])); }),
+      ygpm: () => { const ty = (b, r) => (r === 1 ? 'constantă' : r < 0 ? 'nu este monotonă' : (r > 1) === (b > 0) ? 'strict crescătoare' : 'strict descrescătoare'); if (/[<>]/.test(sp.eq)) { const C = sp.eq.split(' și '), ok = (b, r) => C.every((c) => { const z = c.split(/ ([<>]) /).map((x) => (x === 'q' ? r : x === 'b_1' ? b : /[<>]/.test(x) ? x : wNum(x))); return (z[1] === '<' ? z[0] < z[2] : z[0] > z[2]) && (z.length < 5 || (z[3] === '<' ? z[2] < z[4] : z[2] > z[4])); }), M = [-3, 5].flatMap((b) => [-2, -0.5, 0.25, 0.8, 1.5, 3].filter((r) => ok(b, r)).map((r) => ty(b, r))); is(M.length && new Set(M).size === 1); return one((o) => o === M[0]); } const [b, r] = sp.of.map((x) => (x && x.d ? x.n / x.d : x)), E = sp.eq.split(', ').map((x) => x.split(' = ')); is(E.every(([n, v]) => near(wNum(v), n === 'q' ? r : b))); one((o) => o === ty(b, r)); is(E.length === 2 || r === 1 || r < 0, 'lipsesc date'); },
+      ygpick: () => { const [a, r, n] = sp.of; is(q.includes('b_1 = ' + a + ' ') && q.includes('q = ' + r + '.') && q.includes('primilor ' + n + ' ')); one((o) => near(fnOf(o)(0) / GS(a, r, n), 1)); }, yinflim: () => { const l = limOf(sp.of); one((o) => LIMV(o) === l || (typeof l === 'number' && typeof LIMV(o) === 'number' && near(LIMV(o), l))); },
+      ysub: () => one((o) => { const p = o.split(' și ').map(wNum); return [0, 1].every((d) => near(p[d], snap(2 * g(8000 + d) - g(4000 + d)))); }), ye: () => one((o) => { const v = limOf(sp.eq.replace(/^lim /, '')); return LIMV(o) === v || (Number.isFinite(v) && Number.isFinite(LIMV(o)) && near(LIMV(o), v)); }) }[k];
+    if (R) try { R(); } catch (e) { is(false, k + ' ' + e.message); } else if (/^y/.test(k) || (/^y[A-Z]/.test(tag))) is(false, 'regulă lipsă ' + k);
+  }
+  if (k === 'yis') { const f = fnOf(sp.of); is(q.includes(sp.of)); sp.opts.forEach((o, i) => is(sp.ans.includes(i) === all(200).some((n) => near(f(n), wNum(o))), 'termen ' + o)); }
+  if (k === 'ynbh') { const [a, d] = sp.of; is(q.includes('lui ' + PM.fmtF(PM.F(a)) + ' ') && q.includes('ε = ' + PM.fmtDec(PM.F(1, d)))); sp.opts.forEach((o, i) => is(sp.ans.includes(i) === (Math.abs(wNum(o) - a) < 1 / d - 1e-12), 'vecinătate ' + o)); }
+  if (sp.t === 'bins' && /^y/.test(k)) {
+    const lc = (t) => { const l = limOf(t); return l === 'none' ? 2 : l === null ? 9 : Number.isFinite(l) ? 0 : 1; };
+    const own = { ymono: monoOf, ybnd: bndOf, yapbin: (t) => { const L = listOf(t); return !isAP(L) ? 2 : L[1] > L[0] ? 0 : 1; }, yapgp: (t) => { const L = listOf(t); return isAP(L) ? (isGP(L) ? 9 : 0) : isGP(L) ? 1 : 2; }, yconv: lc, yratb: (t) => { const l = limOf(t); return l === 0 ? 0 : l === Infinity ? 2 : Number.isFinite(l) ? 1 : 9; }, yqn: (t) => { const l = limOf(t); return l === 0 ? 0 : l === Infinity ? 1 : l === 'none' ? 2 : 9; }, yelim: (t) => { const l = limOf(t); return l === Infinity ? 2 : near(l, 1) ? 0 : near(l, Math.E) ? 1 : 9; },
+      ywk: (t) => (/total|toat|tot /.test(t) ? 1 : /^(Pe ce|În ce|În a câta)/.test(t) ? 2 : 0), ywp: (t) => (/ori |dublează|%|altor 3/.test(t) ? 1 : / cu \d+ |în plus/.test(t) ? 0 : 2) }[k];
+    is(own, 'regulă lipsă ' + k); if (own) sp.items.forEach((i) => is(own(i.t) === i.b, 'cutia greșită ' + i.t));
+  }
+  if (k === 'yseqm' || k === 'yrecm') { const V = sp.pairs.map((p) => { const f = fnOf((k === 'yseqm' ? p[0] : p[1]).replace('x_n = ', '')), L = k === 'yseqm' ? listOf(p[1]) : recOf(p[0], 5); return [f, L]; }); V.forEach((a, i) => V.forEach((b, j) => is(b[1].every((v, n) => near(v, a[0](n + 1))) === (i === j), 'pereche ' + sp.pairs[i][0] + ' / ' + sp.pairs[j][1]))); }
+  if (k === 'yem') sp.pairs.forEach((p) => is(near(limNum(p[0]) / wNum(p[1]), 1), 'pereche ' + p.join(' : ')));
+  if (sp.t === 'order') {
+    const T = sp.tiles, eq = (t) => t.replace(/^.*? = |^= /, '');
+    if (k === 'ysteps') { const f = F1(/x_n = (.+) este crescător/.exec(q)), D = T.slice(0, 3).map((t) => fnOf(eq(t))); is(all(9).every((n) => D.every((g) => near(g(n), f(n + 1) - f(n))) && D[2](n) > 0) && T.length === 5); }
+    else if (/^Știm că a_/.test(q)) { const E = Object.entries(term('a')), r = (E[1][1] - E[0][1]) / (E[1][0] - E[0][0]), a = E[0][1] - (E[0][0] - 1) * r; is(T[0].includes(' ' + (E[1][0] - E[0][0]) + ' pași') && T[1].startsWith((E[1][0] - E[0][0]) + 'r = ') && T[1].includes(PM.fmtF(PM.F(E[0][1]))) && near(numOf(eq(T[1])), E[1][1] - E[0][1]) && near(wNum(eq(T[2])), r) && near(numOf(eq(T[3])), a) && near(wNum(eq(T[4])), a), 'pașii'); }
+    else if (/^Calculăm suma/.test(q)) { const L = dotsOf(/suma (.+?)\. Pune/.exec(q)[1]), s = sumL(L), n = L.length; T.forEach((t) => truths(t, tag)); is(near(wNum(/^Suma este (\d+)$/.exec(T[4])[1]), s) && near(fnOf(/^Suma este (.+)$/.exec(T[3])[1])(0), s) && T[2].includes(isAP(L) ? '= ' + n : 'Sunt ' + n + ' '), 'pașii sumei'); }
+    else if (/limit/.test(q)) is(numOf(T[0]) !== null && T.slice(1).every((t) => numOf(t.replace(/^= /, '')) !== null), 'pașii limitei'); else if (/^y[A-Z]/.test(tag)) is(false, 'ordine fără regulă');
+  }
+  if (sp.t === 'bug' && /^y/.test(k)) {
+    let ok = null; const L = sp.lines;
+    if (k === 'ybug') { const f = fnOf(sp.of); is(q && L[0] === 'x_n = ' + sp.of); ok = L.map((t) => { if (/crescător$/.test(t)) return monoOf(sp.of) === 0; const g = fnOf(eqR(t)), w = /^x_n =/.test(t) ? f : /^x_\{n\+1\} =/.test(t) ? (n) => f(n + 1) : (n) => f(n + 1) - f(n); return all(6).every((n) => near(g(n), w(n))); }); }
+    if (k === 'ysbug' || k === 'ygbug') { const [a, r, n] = sp.of, an = a + (n - 1) * r, s = k === 'ysbug' ? S(a, r, n) : GS(a, r, n); is(L[0].includes('= ' + a + ' ') && L[0].endsWith('= ' + r)); ok = L.map((t, i) => { if (!i) return true; const w = /^a_/.test(t) ? an : s; return t.split(' = ').slice(1).every((x) => near(fnOf(x)(0), w)); }); }
+    if (k === 'ylbug') return; is(ok && ok.slice(0, sp.bad).every(Boolean) && !ok[sp.bad], 'greșeala nu e la linia ' + sp.bad + ': ' + L.join(' ; '));
+  }
+}
+const eqR = (t) => t.replace(/^.*? = /, '');
+const FILL11 = {
+  yfill: (sp, s) => { const f = fnOf(s.replace(/^[ax]_n = /, '')); return sp.seq.every((v, i) => near(f(i + 1), v)); }, yident: (sp, s) => { const p = s.split(' = ').map(fnOf); return [1, 2, 3, 5, 8, 13].every((n) => near(p[0](n), p[1](n))); }, yapins: (sp, s) => isAP(listOf(s)), ygins: (sp, s) => isGP(listOf(s)), yfree: (sp, s) => { const [l, r] = s.split(' = ').map((t) => fnOf(t)(0)); return near(l, r); }
+};
+const fib = (L) => L.every((v, i) => i < 2 || v === L[i - 1] + L[i - 2]), dif = (L) => L.slice(1).map((v, i) => v - L[i]);
+/* o regulă simplă care explică toate valorile: progresie, polinom de grad 2 sau putere plus un număr */
+const ruled = (L) => { const d = dif(L); return isAP(L) || isGP(L) || new Set(dif(d)).size === 1 || isGP(d); };
+const TYPES11 = {
+  stairs(sp, tag) { const V = sp.vals, K = V.filter((_, i) => !sp.hide.includes(i)); check(sp.kind === 'ystep' && V.length >= 4 && V.length <= 7 && V.every((v) => Number.isInteger(v) && v >= 1 && v <= sp.top) && sp.top <= 200 && sp.hide.length >= 1 && K.length >= 2 && ruled(V) && (!/geometric/.test(sp.q) || isGP(V)) && (!/aritmetic/.test(sp.q) || isAP(V)), tag + ' trepte ' + V.join(', ')); },
+  gauss(sp, tag) { const V = sp.vals, n = V.length, f = (a, b) => (sp.prod ? a * b : a + b); check(n % 2 === 0 && n >= 6 && n <= 10 && (sp.prod ? isGP(V) : isAP(V)) && new Set(V).size === n && V.every((v, i) => f(v, V[n - 1 - i]) === sp.s) && V.every((v) => V.filter((w) => w !== v && f(v, w) === sp.s).length === 1) && sp.q.includes(sp.prod ? 'produs' : 'sumă'), tag + ' perechi ' + V.join(', ')); },
+  river(sp, tag) { const L = [wNum(sp.first)].concat(sp.rows.map((r) => wNum(r.o[r.k]))); let W; const m = /progresia (aritmetică|geometrică) cu rația \*\*(.+)\*\*/.exec(sp.q); if (m) { const r = wNum(m[2]); W = L.map((_, i) => (m[1] === 'aritmetică' ? L[0] + i * r : L[0] * r ** i)); } else W = recOf(/șirului cu (.+)\.$/.exec(sp.q)[1], L.length); check(L.length >= 4 && W && L.every((v, i) => near(v, W[i])) && sp.rows.every((r) => r.o.length === 3 && new Set(r.o).size === 3), tag + ' râu ' + L.join(', ')); },
+  band(sp, tag) { const ok = sp.v.map((v) => Math.abs(v - sp.a) < sp.eps - 1e-9); let n = 1; ok.forEach((x, i) => { if (!x) n = i + 2; }); const z = ivTxt(/banda (.+)\.$/.exec(sp.q)[1]); check(sp.v.length === 20 && n === sp.n && n > 1 && n < 20 && near(z.a, sp.a - sp.eps) && near(z.b, sp.a + sp.eps) && sp.q.includes('este ' + PM.fmtF(PM.F(sp.a)) + '.') && sp.v.every((v) => Math.abs(Math.abs(v - sp.a) - sp.eps) > 2e-3 || Math.abs(v - sp.a) === sp.eps), tag + ' bandă ' + n + ' ' + sp.q); },
+  chess(sp, tag) { check(sp.n >= 5 && sp.n <= 64 && sp.goal === (sp.sum ? 2 ** sp.n - 1 : 2 ** (sp.n - 1)) && sp.q.replace(/\u00a0/g, '').includes(String(sp.goal)) && /total|până la/.test(sp.q) === !!sp.sum, tag + ' șah ' + sp.q); },
+  trend(sp, tag) { check(sp.rounds.length === 5 && sp.labels.length === 3 && sp.rounds.every((r) => { const V = r.v, d = dif(V), m = d.length; if (sp.kind === 'ytr') return r.k === (d.every((x) => x > 0) ? 0 : d.every((x) => x < 0) ? 1 : 2); const w = V.slice(-6), osc = !d.every((x) => x >= 0) && !d.every((x) => x <= 0) && Math.max(...w) - Math.min(...w) > 0.7 * (Math.max(...V) - Math.min(...V)); return r.k === (osc ? 2 : Math.abs(d[m - 1]) < 0.3 * Math.max(...d.map(Math.abs)) ? 0 : 1); }), tag + ' grafice ' + JSON.stringify(sp.rounds)); },
+  intr(sp, tag) { const L = sp.vals.map(wNum), R = L.slice(), ok = { ypoly: ruled, yfibi: fib, ygeo: isGP }[sp.kind]; R[sp.bad] = wNum(sp.right); const alt = L.filter((_, i) => { if (i === sp.bad) return false; for (let d = -60; d <= 60; d++) { const Z = L.slice(); Z[i] += d; if (d && ok(Z)) return true; } return false; }); check(ok && L.length >= 6 && ok(R) && !ok(L) && !alt.length && (!/geometric/.test(sp.q) || isGP(R)) && (!/aritmetic/.test(sp.q) || isAP(R)), tag + ' intrus ' + sp.vals.join(', ') + ' alt ' + alt.join()); },
+  seats(sp, tag) { const s = sp.n * (2 * sp.a + (sp.n - 1) * sp.r) / 2, N = sp.q.match(/\d+/g).map(Number); check(s === sp.goal && sp.n > 1 && sp.n <= sp.max && N[0] === sp.a && N[1] === sp.r && sp.q.includes('**' + sp.goal + ' '), tag + ' amfiteatru ' + sp.q); },
+  halves(sp, tag) { const v = sp.goal[0] / sp.goal[1]; check(sp.n >= 1 && sp.n <= sp.max && near(v, sp.rest ? 0.5 ** sp.n : 1 - 0.5 ** sp.n) && sp.q.includes('{' + sp.goal.join('/') + '}') && /rămâne|rămas alb \{|mai este alb/.test(sp.q) === !!sp.rest, tag + ' jumătăți ' + sp.q); }
+};
+/* propoziții teoretice, cu valoarea lor de adevăr scrisă aici a doua oară */
+const TF11 = { 'Un șir crescător și mărginit superior este convergent': true, 'Un șir descrescător și mărginit inferior este convergent': true, 'Un șir are cel mult o limită': true, 'Orice șir convergent este mărginit': true, 'Șirul constant 5, 5, 5, … este convergent': true, 'Două subșiruri cu limite diferite arată că șirul nu are limită': true, 'Orice șir mărginit este convergent': false, 'Orice șir crescător este convergent': false, 'Orice șir convergent este monoton': false, 'Un șir poate avea două limite': false, 'Limita unui șir este mereu unul dintre termenii lui': false, 'Un șir cu limita +∞ este convergent': false };
 /* răspunsul se poate scrie cu cartonașele date? (3x = 3 · x) */
 const arrangeFits = (T, ans) => { const tok = (t) => t.replace(/([()])/g, ' $1 ').trim().split(/\s+/); const use = (L) => { const c = T.slice(); return L.every((t) => { const i = c.indexOf(t); if (i >= 0) c.splice(i, 1); return i >= 0; }); }; return use(tok(ans)) || use(tok(ans.replace(/^(\d+)x$/, '$1 · x'))); };
 const LINES3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
@@ -407,15 +569,17 @@ function truths(text, tag) {
 const bank = [];
 function strs(o, out = []) { if (typeof o === 'string') out.push(o); else if (Array.isArray(o)) o.forEach((x) => strs(x, out)); else if (o && typeof o === 'object') Object.keys(o).forEach((k) => { if (k !== 'a' || typeof o.a === 'string') strs(o[k], out); }); return out; }
 const inIv = (s, v) => (s.a === null || (s.ca ? v >= s.a : v > s.a)) && (s.b === null || (s.cb ? v <= s.b : v < s.b));
+const TXT = new Set();   /* texte verificate deja: același text dă același rezultat */
 function validate(name, lvl, seed, sp) {
   const tag = name + ':' + lvl + ':' + seed;
   check(sp && typeof sp.q === 'string' && sp.q.length > 3, tag + ' q');
   check(typeof sp.why === 'string' && sp.why.length > 8, tag + ' why');
   truths(sp.why, tag); if (sp.hint) truths(sp.hint, tag);
-  strs(sp).forEach((s) => { check(!/NaN|undefined|\[object|Infinity/.test(s), tag + ' text: ' + s); const h = PM.m(s); check(!/class=|="|">/.test(h.replace(/<[^<>]*>/g, '')), tag + ' cod rămas în text: ' + s); check(!/[{}|⟨⟩]/.test(h.replace(/<span class="br">.<\/span>/g, '').replace(/<[^>]+>/g, '')), tag + ' acolade: ' + s); });
+  strs(sp).forEach((s) => { if (TXT.has(s)) { ok += 3; return; } const b0 = bad; check(!/NaN|undefined|\[object|Infinity/.test(s), tag + ' text: ' + s); const h = PM.m(s); check(!/class=|="|">/.test(h.replace(/<[^<>]*>/g, '')), tag + ' cod rămas în text: ' + s); check(!/[{}|⟨⟩]/.test(h.replace(/<span class="br">.<\/span>/g, '').replace(/<[^>]+>/g, '')), tag + ' acolade: ' + s); if (bad === b0) TXT.add(s); });
   if (sp.t === 'target' && sp.base) { const E = sp.sol.split(/ [·:] /), O = sp.sol.match(/ [·:] /g).map((o) => o.trim()), e = E.map((t) => +/^(\d+)\^\{(\d+)\}$/.exec(t)[2]), C = sp.cards.slice(); check(E.every((t) => t.startsWith(sp.base + '^')) && e.every((x) => { const i = C.indexOf(x); if (i >= 0) C.splice(i, 1); return i >= 0; }) && near(numOf(sp.sol) / sp.base ** sp.goal, 1) && !sp.cards.includes(sp.goal) && O.every((o) => sp.ops.includes(o)), tag + ' puteri combinate ' + sp.sol); return; }
   if (/^c[56]|^r[56]\./.test(name)) { check5(sp, tag); if (TYPES5[sp.t]) { TYPES5[sp.t](sp, tag); return; } }
   if (/^c6|^r6\./.test(name)) { check6(sp, tag); if (TYPES6[sp.t]) { TYPES6[sp.t](sp, tag); if (sp.t !== 'mach') return; sp = Object.assign({}, sp, { t: 'mc' }); } }
+  if (/^y[A-Z]|^r11\./.test(name)) { check11(sp, tag); if (TYPES11[sp.t]) { TYPES11[sp.t](sp, tag); return; } if (sp.t === 'bins' && /^y/.test(sp.kind || '')) { check(sp.bins.length === 3 && sp.items.length >= 5 && sp.items.length <= 8 && new Set(sp.items.map((i) => i.t)).size === sp.items.length && new Set(sp.items.map((i) => i.b)).size >= 2, tag + ' bins structură'); return; } }
   check10(sp, tag); if (TYPES10[sp.t]) { TYPES10[sp.t](sp, tag); return; }
   if (sp.t === 'mc') {
     check(sp.opts.length >= 2 && sp.opts.length <= 4 && (sp.fixed || sp.opts.length >= 3), tag + ' nr opțiuni ' + sp.opts.length);
@@ -463,7 +627,7 @@ function validate(name, lvl, seed, sp) {
     const A = sp.ans.split(' + '); check(near(numOf(sp.ans), g) && sp.tiles.length >= 4 && sp.tiles.every((x) => !near(x.v, g)) && sp.tiles.filter((x) => sp.ans.includes(x.t)).length >= 2 && A.length >= 2, tag + ' balanța ' + sp.ans + ' nu dă ' + g);
   } else if (sp.t === 'pop') {
     const T = sp.items.filter((x) => x.ok).length; check(sp.items.length === 9 && T >= 3 && T <= 6 && new Set(sp.items.map((x) => x.t)).size === 9, tag + ' baloane ' + sp.items.map((x) => x.t).join(' | '));
-    sp.items.forEach((x) => { check(/^(sense|cop|root)$/.test(sp.rule.k) || numOf(x.t) !== null || /π/.test(x.t), tag + ' balon text ' + x.t); check(MAZE[sp.rule.k](x.t, sp.rule) === x.ok, tag + ' balon ' + sp.rule.k + ' ' + x.t + ' marcat ' + x.ok); }); if (sp.rule.v) check(sp.q.includes(String(sp.rule.v)), tag + ' regula din text'); if (sp.rule.s) check(sp.q.includes(sp.rule.s + '.'), tag + ' mulțimea din text');
+    sp.items.forEach((x) => { check(/^(sense|cop|root|limeq)$/.test(sp.rule.k) || numOf(x.t) !== null || /π/.test(x.t), tag + ' balon text ' + x.t); check(MAZE[sp.rule.k](x.t, sp.rule) === x.ok, tag + ' balon ' + sp.rule.k + ' ' + x.t + ' marcat ' + x.ok); }); if (sp.rule.v) check(sp.q.includes(String(sp.rule.v)), tag + ' regula din text'); if (sp.rule.s) check(sp.q.includes(sp.rule.s + '.'), tag + ' mulțimea din text');
   } else if (sp.t === 'chain') {
     check(sp.vals.length === sp.ops.length + 1 && sp.hide.length >= 2 && sp.hide.length < sp.vals.length && sp.vals.every((f) => f && f.d > 0 && String(sp.dec ? PM.fmtDec(f) : PM.fmtF(f)).length <= 9), tag + ' lanț');
     sp.ops.forEach((z, i) => { const a = PM.val(sp.vals[i]), at = '(' + PM.fmtF(sp.vals[i]) + ')', t = z.t === '√x' ? '√[' + at + ']' : z.t === 'x^2' ? at + '^2' : at + ' ' + z.t; check(numOf(t) !== null && near(numOf(t), PM.val(sp.vals[i + 1])), tag + ' lanț pasul ' + i + ' ' + a + ' ' + z.t); });
@@ -502,14 +666,14 @@ function validate(name, lvl, seed, sp) {
   } else if (sp.t === 'swipe') {
     const T = sp.items.filter((x) => x.ok).length; check(sp.items.length === 6 && T >= 2 && T <= 4 && new Set(sp.items.map((x) => x.t)).size === 6, tag + ' swipe structură ' + T);
     sp.items.forEach((x) => {
-      let v; if (x.idx) v = idx(...x.t.split(' = ')); else if (x.law) v = law(x.t); else if (x.sol) v = sat(x.sol.eq, PM.F(x.sol.x)) && x.t === x.sol.eq + '\n' + 'x = ' + PM.fmtDec(PM.F(x.sol.x)) || (sat(x.sol.eq, PM.F(x.sol.x)) === null ? null : false);
+      let v; if (x.idx) v = idx(...x.t.split(' = ')); else if (x.tf !== undefined) v = TF11[x.t]; else if (x.law) v = law(x.t); else if (x.sol) v = sat(x.sol.eq, PM.F(x.sol.x)) && x.t === x.sol.eq + '\n' + 'x = ' + PM.fmtDec(PM.F(x.sol.x)) || (sat(x.sol.eq, PM.F(x.sol.x)) === null ? null : false);
       else if (x.imp) { let all = true, n = 0; for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) if (sat(put(x.imp[0], [a, b, 1]))) { n++; if (sat(put(x.imp[1], [a, b, 1])) !== true) all = false; } v = n > 10 ? all : null; } else v = stmt(x.t);
       check(v === !!x.ok, tag + ' swipe ' + x.t + ' marcat ' + x.ok + ', calculat ' + v);
     });
   } else if (sp.t === 'maze') {
     const n = sp.n, P = sp.path, f = MAZE[sp.rule.k]; check(sp.cells.length === n * n && P[0] === 0 && P[P.length - 1] === n * n - 1 && new Set(P).size === P.length && new Set(sp.cells.map((c) => c.t)).size === n * n, tag + ' maze structură ' + sp.cells.map((c) => c.t).join(' | '));
     check(P.every((c, i) => !i || Math.abs(c % n - P[i - 1] % n) + Math.abs(Math.floor(c / n) - Math.floor(P[i - 1] / n)) === 1), tag + ' maze drum');
-    sp.cells.forEach((c, i) => { check(c.ok === P.includes(i), tag + ' maze căsuță'); check(numOf(c.t) !== null || c.t === 'π', tag + ' maze text ' + c.t); check(f(c.t, sp.rule) === c.ok, tag + ' maze ' + sp.rule.k + ' ' + c.t + ' marcat ' + c.ok); }); if (sp.rule.v || sp.rule.r) check(sp.q.includes(String(sp.rule.v || '√' + sp.rule.r)), tag + ' maze regula din text');
+    sp.cells.forEach((c, i) => { check(c.ok === P.includes(i), tag + ' maze căsuță'); check(numOf(c.t) !== null || c.t === 'π' || /^(aptri|gptri|conv)$/.test(sp.rule.k), tag + ' maze text ' + c.t); check(f(c.t, sp.rule) === c.ok, tag + ' maze ' + sp.rule.k + ' ' + c.t + ' marcat ' + c.ok); }); if (sp.rule.v || sp.rule.r) check(sp.q.includes(String(sp.rule.v || '√' + sp.rule.r)), tag + ' maze regula din text');
   } else if (sp.t === 'memory') {
     const all = sp.pairs.flat(); check((sp.pairs.length === 4 || sp.pairs.length === 6) && new Set(all).size === all.length, tag + ' memory structură ' + all.join(' | '));
     const v = sp.pairs.map((p) => p.map((t) => numOf(t.replace(/^(\d+)%$/, '{$1/100}'))));
@@ -518,7 +682,7 @@ function validate(name, lvl, seed, sp) {
     else { check(v.every((p) => p[0] !== null && p[1] !== null && near(p[0], p[1])), tag + ' memory perechi ' + sp.pairs.join(' | ')); check(new Set(v.map((p) => p[0].toFixed(9))).size === v.length, tag + ' memory valori repetate ' + sp.pairs.join(' | ')); }
   } else if (sp.t === 'fill') {
     const slots = sp.eqs.join('').split('▢').length - 1, good = new Set();
-    arrange(sp.tiles, slots).forEach((L) => { let k = 0; const ok = sp.eqs.every((e) => { const s = e.replace(/log_▢/g, () => 'log_{' + L[k++] + '}').replace(/▢/g, () => L[k++]); if (sp.kind === 'zifill') return near(numOf(s.split(' = ')[1]), numOf(s.split(' = ')[1].split(' · ')[0]) * (1 + sp.v[0] / 100) ** sp.v[1]) && sp.q.includes(Math.abs(sp.v[0]) + '%') && sp.q.includes('timp de ' + sp.v[1] + ' ani') && /scad cu/.test(sp.q) === sp.v[0] < 0; return sat(s) === true; }); if (ok) good.add(L.join('|')); });
+    arrange(sp.tiles, slots).forEach((L) => { let k = 0; const ok = sp.eqs.every((e) => { const s = e.replace(/log_▢/g, () => 'log_{' + L[k++] + '}').replace(/▢/g, () => L[k++]); if (sp.kind === 'zifill') return near(numOf(s.split(' = ')[1]), numOf(s.split(' = ')[1].split(' · ')[0]) * (1 + sp.v[0] / 100) ** sp.v[1]) && sp.q.includes(Math.abs(sp.v[0]) + '%') && sp.q.includes('timp de ' + sp.v[1] + ' ani') && /scad cu/.test(sp.q) === sp.v[0] < 0; return FILL11[sp.kind] ? FILL11[sp.kind](sp, s) : sat(s) === true; }); if (ok) good.add(L.join('|')); });
     const mineS = new Set(sp.sols.map((s) => s.join('|'))); check(sp.tiles.length >= slots && sp.tiles.length <= 7 && good.size > 0 && good.size === mineS.size && [...good].every((x) => mineS.has(x)), tag + ' fill ' + sp.eqs.join(' ; ') + ' carduri ' + sp.tiles.join(',') + ' bune ' + [...good].join(' / ') + ' date ' + [...mineS].join(' / '));
   } else if (sp.t === 'comma') {
     const at = (p) => { const a = sp.digits.slice(0, p) || '0', b = sp.digits.slice(p); return Number(a + (b ? '.' + b : '')); }, a = at(sp.p), x = at(sp.p0);
@@ -582,7 +746,7 @@ function validate(name, lvl, seed, sp) {
     check(sp.tiles.length >= 3 && new Set(sp.tiles).size === sp.tiles.length, tag + ' tiles');
     const vs = sp.tiles.map(valOf);
     if (vs.every((v) => v)) for (let i = 1; i < vs.length; i++) check(PM.cmp(vs[i - 1], vs[i]) < 0, tag + ' ordinea crescătoare: ' + sp.tiles.join(' , '));
-    if (sp.tiles.some((x) => /^= /.test(x))) check(sp.tiles.every((x, i) => /^= /.test(x) === i > 0), tag + ' primul pas nu e expresia din enunț');
+    if (sp.kind !== 'ysteps' && sp.tiles.some((x) => /^= /.test(x))) check(sp.tiles.every((x, i) => /^= /.test(x) === i > 0), tag + ' primul pas nu e expresia din enunț');
     if (sp.tiles.slice(1).every((x) => /^= /.test(x))) { const f = sp.tiles.map((x) => x.replace(/^= /, '').split(' = ').map(numOf)).flat(); check(f.every((v) => v !== null && near(v, f[0])), tag + ' pașii nu sunt egali: ' + sp.tiles.join(' ; ')); }
   } else if (sp.t === 'bug') {
     check(Number.isInteger(sp.bad) && sp.bad > 0 && sp.bad < sp.lines.length, tag + ' bug');
