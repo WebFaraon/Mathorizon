@@ -1,0 +1,769 @@
+// Clasa a 9-a: cei 12 itemi ai examenului. Exercitiile noi se adauga DOAR la sfarsitul unui item (id-ul e pozitia).
+clasa 9
+## ex1
+* C | Fracție, număr negativ și pătrat
+Calculați valoarea expresiei:
+$$\left(-3\right)^2 - 8 \cdot \frac{3}{4}$$
+> 1 | Calcularea puterii
+Un număr negativ la pătrat devine pozitiv:
+$$(-3)^2 = (-3) \cdot (-3) = 9$$
+> 2 | Calcularea produsului și a valorii expresiei
+Înmulțim, apoi scădem:
+$$8 \cdot \frac{3}{4} = \frac{24}{4} = 6$$
+$$9 - 6 = 3$$
+= 3
+? (-3)**2 - 8*3/4
+* C | Diferența a două fracții împărțită la un întreg
+Calculați valoarea expresiei:
+$$\left(\frac{5}{6} - \frac{1}{3}\right) : 2$$
+> 2 | Calcularea diferenței din paranteză
+Aducem fracțiile la numitorul comun $6$:
+$$\frac{5}{6} - \frac{1}{3} = \frac{5}{6} - \frac{2}{6} = \frac{1}{2}$$
+> 1 | Împărțirea și obținerea valorii expresiei
+Împărțirea la $2$ înseamnă înmulțire cu inversul lui:
+$$\frac{1}{2} : 2 = \frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4}$$
+= \dfrac{1}{4}
+? (5/6-1/3)/2
+* R | Numere zecimale și o putere cu exponent negativ
+Calculați valoarea expresiei:
+$$2^{-2} + 0{,}6 \cdot 1{,}25$$
+> 1 | Calcularea puterii cu exponent negativ
+Aplicăm formula pentru exponent negativ:
+$$2^{-2} = \frac{1}{2^2} = \frac{1}{4}$$
+> 2 | Calcularea produsului și a sumei
+Scriem rezultatele ca numere zecimale:
+$$0{,}6 \cdot 1{,}25 = 0{,}75$$
+$$0{,}25 + 0{,}75 = 1$$
+= 1
+? 2**-2 + 0.6*1.25
+* R | Puteri cu aceeași bază
+Calculați valoarea expresiei:
+$$\frac{3^{7} \cdot 3^{-2}}{9^2}$$
+> 2 | Scrierea expresiei ca putere a lui $3$
+La înmulțire adunăm exponenții, iar $9 = 3^2$:
+$$\begin{aligned} 3^7 \cdot 3^{-2} &= 3^5 \\ 9^2 &= 3^4 \end{aligned}$$
+> 1 | Obținerea valorii expresiei
+La împărțire scădem exponenții:
+$$3^5 : 3^4 = 3^1 = 3$$
+= 3
+? 3**7*3**-2/81
+* E | Fracție periodică și pătratul unei diferențe
+Calculați valoarea expresiei:
+$$\left(0{,}(3) - \frac{5}{6}\right)^2 \cdot 12$$
+> 1 | Transformarea fracției periodice în fracție ordinară
+Perioada are o singură cifră, deci o scriem peste $9$:
+$$0{,}(3) = \frac{3}{9}$$
+Simplificăm și obținem o treime.
+> 1 | Calcularea diferenței din paranteză
+Folosim numitorul comun $6$:
+$$\frac{1}{3} - \frac{5}{6} = \frac{2}{6} - \frac{5}{6} = -\frac{1}{2}$$
+> 1 | Ridicarea la pătrat și obținerea valorii expresiei
+Pătratul este pozitiv:
+$$\left(-\frac{1}{2}\right)^2 \cdot 12 = \frac{1}{4} \cdot 12 = 3$$
+= 3
+? (1/3-5/6)**2*12
+## ex2
+* C | Unghi ascuțit în triunghiul dreptunghic
+Un unghi ascuțit al unui triunghi dreptunghic are măsura de $37^\circ$. Aflați măsura, în grade, a celuilalt unghi ascuțit.
+! A(0,0) B(5,0) C(0,3.77) AB BC CA ^BAC <ABC=37°
+> 1 | Folosirea proprietății unghiurilor ascuțite
+Unghiurile ascuțite ale unui triunghi dreptunghic au împreună $90^\circ$.
+> 1 | Calcularea măsurii cerute
+Scădem unghiul cunoscut:
+$$90^\circ - 37^\circ = 53^\circ$$
+= 53
+? 180-90-37
+* C | Perimetrul unui romb
+Latura unui romb are $6{,}5$ cm. Calculați perimetrul rombului, în centimetri.
+! A(0,0) B(3.9,0) C(6,3.28) D(2.1,3.28) AB BC CD DA AB=6,5
+> 1 | Folosirea proprietății laturilor rombului
+Rombul are toate cele patru laturi egale, deci $P = 4a$.
+> 1 | Calcularea perimetrului
+Înlocuim latura:
+$$P = 4 \cdot 6{,}5 = 26$$
+= 26
+? 6.5*4
+* C | Lungimea medianei din unghiul drept
+Ipotenuza unui triunghi dreptunghic are $14$ cm. Aflați lungimea, în centimetri, a medianei duse din vârful unghiului drept.
+! A(0,0) B(8,0) C(0,6) M(4,3) AB BC CA AM ^BAC
+> 1 | Folosirea proprietății medianei
+Într-un triunghi dreptunghic, mediana dusă la ipotenuză este jumătate din ipotenuză.
+> 1 | Calcularea lungimii medianei
+Împărțim ipotenuza la $2$:
+$$m = 14 : 2 = 7$$
+= 7
+? dist([0,0],[14*0.8/2,14*0.6/2])
+* R | Unghi înscris în cerc
+Punctele $A$, $B$ și $C$ aparțin unui cerc cu centrul $O$. Unghiul la centru $AOB$ are măsura de $124^\circ$, iar $C$ este pe arcul mare $AB$. Aflați măsura, în grade, a unghiului $ACB$.
+! O(0,0) A(-4.41,-2.35) B(4.41,-2.35) C(1.3,4.83) @O=5 OA OB CA CB <AOB=124°
+> 1 | Folosirea legăturii dintre unghiul înscris și unghiul la centru
+Ambele unghiuri cuprind același arc $AB$. Unghiul înscris este jumătate din unghiul la centru.
+> 1 | Calcularea măsurii cerute
+Împărțim la $2$:
+$$124^\circ : 2 = 62^\circ$$
+= 62
+? 124/2
+* R | Unghiurile unui paralelogram
+Un unghi al unui paralelogram este cu $40^\circ$ mai mare decât altul. Aflați măsura, în grade, a unghiului ascuțit.
+! A(0,0) B(6,0) C(7.4,3.85) D(1.4,3.85) AB BC CD DA
+> 1 | Scrierea ecuației cu unghiurile alăturate
+Unghiurile diferite sunt alăturate, deci au suma $180^\circ$. Notăm cu $x$ unghiul ascuțit:
+$$x + (x + 40) = 180$$
+> 1 | Rezolvarea ecuației
+Obținem:
+$$2x = 140$$
+$$x = 70$$
+= 70
+? one(1,89,x=>x+x+40===180)
+## ex3
+* C | Ecuație de gradul al doilea cu două soluții întregi
+Rezolvați în $\mathbb{R}$ ecuația:
+$$x^2 - 7x + 10 = 0$$
+> 1 | Calcularea discriminantului
+Avem $a = 1$, $b = -7$, $c = 10$:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= 49 - 40 \\ &= 9 \end{aligned}$$
+> 2 | Aflarea soluțiilor
+Aplicăm formula soluțiilor:
+$$\begin{aligned} x_1 &= \frac{7 - 3}{2} = 2 \\ x_2 &= \frac{7 + 3}{2} = 5 \end{aligned}$$
+= \{2; 5\}
+? all(-50,50,x=>x*x-7*x+10===0)
+* C | Ecuație incompletă cu factor comun
+Aflați suma soluțiilor ecuației:
+$$3x^2 - 12x = 0$$
+> 2 | Rezolvarea ecuației prin factor comun
+Scoatem factorul comun $3x$:
+$$3x(x - 4) = 0$$
+Un produs este zero când un factor este zero, deci $x = 0$ sau $x = 4$.
+> 1 | Calcularea sumei soluțiilor
+Adunăm soluțiile:
+$$0 + 4 = 4$$
+= 4
+? all(-50,50,x=>3*x*x-12*x===0).reduce((a,b)=>a+b)
+* R | Soluția pozitivă a unei ecuații de gradul al doilea
+Aflați soluția pozitivă a ecuației:
+$$2x^2 + 3x - 5 = 0$$
+> 1 | Calcularea discriminantului
+Avem $a = 2$, $b = 3$, $c = -5$:
+$$\begin{aligned} \Delta &= 3^2 - 4 \cdot 2 \cdot (-5) \\ &= 9 + 40 \\ &= 49 \end{aligned}$$
+> 2 | Aflarea soluțiilor și alegerea celei pozitive
+Calculăm ambele soluții:
+$$\begin{aligned} x_1 &= \frac{-3 - 7}{4} = -\frac{5}{2} \\ x_2 &= \frac{-3 + 7}{4} = 1 \end{aligned}$$
+Soluția pozitivă este $1$.
+= 1
+? root(x=>2*x*x+3*x-5,0,10)
+* R | Produs de paranteze egal cu un număr
+Aflați cea mai mare soluție a ecuației:
+$$(x - 1)(x + 4) = 6$$
+> 1 | Aducerea ecuației la forma generală
+Desfacem parantezele și trecem $6$ în stânga:
+$$x^2 + 3x - 4 - 6 = 0$$
+$$x^2 + 3x - 10 = 0$$
+> 2 | Rezolvarea ecuației și alegerea soluției
+Discriminantul este $9 + 40 = 49$:
+$$\begin{aligned} x_1 &= \frac{-3 - 7}{2} = -5 \\ x_2 &= \frac{-3 + 7}{2} = 2 \end{aligned}$$
+Cea mai mare este $2$.
+= 2
+? Math.max(...all(-50,50,x=>(x-1)*(x+4)===6))
+* E | Suma pătratelor soluțiilor cu relațiile lui Viète
+Fie $x_1$ și $x_2$ soluțiile ecuației $x^2 - 6x + 4 = 0$. Calculați $x_1^2 + x_2^2$.
+> 1 | Aflarea sumei și a produsului soluțiilor
+Din relațiile lui Viète avem:
+$$\begin{aligned} x_1 + x_2 &= 6 \\ x_1 \cdot x_2 &= 4 \end{aligned}$$
+> 2 | Exprimarea sumei pătratelor și calculul ei
+Pătratul sumei conține și dublul produsului, pe care îl scădem. Cu $S = 6$ și $P = 4$:
+$$S^2 - 2P = 36 - 8 = 28$$
+= 28
+? (3+sq(5))**2+(3-sq(5))**2
+## ex4
+* C | Ieftinirea unei perechi de adidași
+O pereche de adidași costa $1200$ de lei. După o reducere, prețul a devenit $900$ de lei. Cu câte procente s-a redus prețul?
+> 2 | Aflarea reducerii în lei
+Scădem prețul nou din cel vechi:
+$$1200 - 900 = 300$$
+> 3 | Aflarea procentului de reducere
+Raportăm reducerea la prețul inițial:
+$$\frac{300}{1200} = \frac{1}{4} = 25\%$$
+= 25
+? (1200-900)/1200*100
+* C | Împărțirea unei sume în raport dat
+Doi frați își împart $840$ de lei în raportul $3 : 4$. Câți lei primește fratele care ia mai mult?
+> 2 | Notarea părților și scrierea ecuației
+Notăm cu $x$ o parte. Frații primesc $3x$ și $4x$:
+$$3x + 4x = 840$$
+> 3 | Rezolvarea ecuației și aflarea sumei cerute
+Aflăm o parte, apoi partea mai mare:
+$$x = 840 : 7 = 120$$
+$$4 \cdot 120 = 480$$
+= 480
+? one(1,840,b=>b*3===(840-b)*4)
+* R | Scumpire urmată de ieftinire
+Prețul unei biciclete s-a mărit cu $20\%$, apoi s-a micșorat cu $15\%$. Acum bicicleta costă $4080$ de lei. Aflați prețul inițial, în lei.
+> 2 | Exprimarea prețului final prin cel inițial
+După scumpire rămân $120\%$ din preț, iar după ieftinire $85\%$ din noul preț:
+$$x \cdot 1{,}2 \cdot 0{,}85 = 4080$$
+> 3 | Rezolvarea ecuației
+Înmulțim coeficienții, apoi împărțim:
+$$1{,}2 \cdot 0{,}85 = 1{,}02$$
+$$x = 4080 : 1{,}02 = 4000$$
+= 4000
+? root(x=>x*1.2*0.85-4080,0,10000)
+* R | Soluție de sare diluată cu apă
+Într-un vas sunt $300$ g de soluție de sare de concentrația $12\%$. Câte grame de apă trebuie adăugate pentru a obține o soluție de concentrația $8\%$?
+> 2 | Aflarea masei de sare
+Calculăm $12\%$ din $300$:
+$$300 \cdot 0{,}12 = 36$$
+> 3 | Aflarea masei noii soluții și a apei adăugate
+Sarea rămâne aceeași, dar acum este $8\%$ din soluție:
+$$m = 36 : 0{,}08 = 450$$
+$$450 - 300 = 150$$
+= 150
+? root(w=>36/(300+w)-0.08,0,1000)
+* E | Băieți și fete într-o tabără
+La o tabără raportul dintre numărul băieților și cel al fetelor era $5 : 3$. După ce au mai venit $12$ fete, raportul a devenit $5 : 4$. Câți copii sunt acum în tabără?
+> 2 | Scrierea ecuației după noua situație
+Erau $5x$ băieți și $3x$ fete. Numărul băieților nu s-a schimbat:
+$$\frac{5x}{3x + 12} = \frac{5}{4}$$
+> 2 | Rezolvarea ecuației
+Din proporție obținem:
+$$20x = 15x + 60$$
+$$x = 12$$
+> 1 | Aflarea numărului de copii
+Sunt $60$ de băieți și $48$ de fete:
+$$60 + 48 = 108$$
+= 108
+? 8*one(1,500,x=>4*5*x===5*(3*x+12))+12
+## ex5
+* C | Valoarea unei funcții de gradul întâi
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -2x + 9$. Calculați $f(4)$.
+> 2 | Înlocuirea argumentului și calculul valorii
+Punem $4$ în locul lui $x$:
+$$\begin{aligned} f(4) &= -2 \cdot 4 + 9 \\ &= -8 + 9 \\ &= 1 \end{aligned}$$
+= 1
+? (x=>-2*x+9)(4)
+* C | Zeroul unei funcții de gradul întâi
+Aflați zeroul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = 5x - 20$.
+> 1 | Scrierea condiției pentru zeroul funcției
+În zeroul funcției valoarea ei este $0$:
+$$5x - 20 = 0$$
+> 1 | Rezolvarea ecuației
+Obținem:
+$$x = 20 : 5 = 4$$
+= 4
+? root(x=>5*x-20,-100,100)
+* R | Punct de pe graficul unei funcții
+Punctul $A(3; m)$ aparține graficului funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2 - 5x + 2$. Aflați $m$.
+> 1 | Folosirea condiției ca punctul să fie pe grafic
+Ordonata punctului este valoarea funcției, deci $m = f(3)$.
+> 1 | Calcularea valorii
+Înlocuim:
+$$\begin{aligned} m &= 3^2 - 5 \cdot 3 + 2 \\ &= 9 - 15 + 2 \\ &= -4 \end{aligned}$$
+= -4
+? 9-15+2
+* R | Abscisa vârfului parabolei
+Aflați abscisa vârfului parabolei care reprezintă graficul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = 2x^2 - 12x + 7$.
+> 1 | Scrierea formulei abscisei vârfului
+Pentru $a = 2$ și $b = -12$ folosim:
+$$x_V = -\frac{b}{2a}$$
+> 1 | Calcularea abscisei
+Înlocuim:
+$$-\frac{-12}{2 \cdot 2} = \frac{12}{4} = 3$$
+= 3
+? root(x=>der(t=>2*t*t-12*t+7,x),-50,50)
+* E | Cea mai mică valoare a unei funcții
+Aflați cea mai mică valoare a funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2 + 4x - 1$.
+> 1 | Scrierea funcției cu un pătrat perfect
+Completăm până la pătratul lui $x + 2$:
+$$x^2 + 4x - 1 = (x + 2)^2 - 5$$
+> 1 | Aflarea valorii minime
+Pătratul este cel puțin $0$, iar egalitatea are loc pentru $x = -2$:
+$$f(-2) = -5$$
+= -5
+? min(x=>x*x+4*x-1,-20,20)
+## ex6
+* C | Cea mai mare soluție întreagă a unei inecuații
+Aflați cel mai mare număr întreg care verifică inecuația:
+$$5x - 7 \le 2x + 10$$
+> 2 | Gruparea termenilor
+Trecem termenii cu $x$ în stânga și numerele în dreapta:
+$$5x - 2x \le 10 + 7$$
+$$3x \le 17$$
+> 2 | Rezolvarea inecuației și alegerea numărului
+Împărțim la $3$, care este pozitiv:
+$$x \le 5\frac{2}{3}$$
+Cel mai mare număr întreg este $5$.
+= 5
+? Math.max(...all(-100,100,x=>5*x-7<=2*x+10))
+* C | Inecuație cu coeficient negativ
+Aflați cel mai mic număr întreg care verifică inecuația:
+$$4 - 3x < 19$$
+> 2 | Izolarea termenului cu necunoscuta
+Scădem $4$ din ambii membri:
+$$-3x < 15$$
+> 2 | Împărțirea la un număr negativ și alegerea numărului
+Împărțim la $-3$, deci schimbăm sensul:
+$$x > -5$$
+Cel mai mic număr întreg este $-4$.
+= -4
+? Math.min(...all(-100,100,x=>4-3*x<19))
+* R | Inecuație cu paranteze
+Câte numere naturale verifică inecuația?
+$$3(x - 2) - 2(2x - 5) \ge -4$$
+> 2 | Desfacerea parantezelor și reducerea termenilor
+Atenție la semnul minus din fața parantezei:
+$$3x - 6 - 4x + 10 \ge -4$$
+$$-x + 4 \ge -4$$
+> 1 | Rezolvarea inecuației
+Înmulțim cu $-1$ și schimbăm sensul:
+$$x \le 8$$
+> 1 | Numărarea numerelor naturale
+Soluțiile naturale sunt de la $0$ la $8$, deci sunt $9$ numere.
+= 9
+? cnt(0,1000,x=>3*(x-2)-2*(2*x-5)>=-4)
+* R | Inecuație cu fracții
+Aflați cel mai mare număr întreg care verifică inecuația:
+$$\frac{x + 1}{2} - \frac{x - 2}{3} < 3$$
+> 2 | Eliminarea numitorilor
+Înmulțim ambii membri cu $6$:
+$$3(x + 1) - 2(x - 2) < 18$$
+> 2 | Rezolvarea inecuației și alegerea numărului
+Desfacem parantezele:
+$$3x + 3 - 2x + 4 < 18$$
+$$x < 11$$
+Cel mai mare număr întreg este $10$.
+= 10
+? Math.max(...all(-100,100,x=>3*(x+1)-2*(x-2)<18))
+* E | Sistem de două inecuații
+Calculați suma numerelor întregi care verifică ambele inecuații:
+$$2x + 5 > -1 \quad \text{și} \quad 3 - x \ge 1$$
+> 1 | Rezolvarea primei inecuații
+Scădem $5$, apoi împărțim la $2$:
+$$2x > -6$$
+$$x > -3$$
+> 1 | Rezolvarea celei de-a doua inecuații
+Scădem $3$, apoi schimbăm semnul și sensul:
+$$-x \ge -2$$
+$$x \le 2$$
+> 2 | Intersectarea soluțiilor și calculul sumei
+Numerele întregi sunt $-2, -1, 0, 1, 2$:
+$$-2 - 1 + 0 + 1 + 2 = 0$$
+= 0
+? all(-100,100,x=>2*x+5>-1&&3-x>=1).reduce((a,b)=>a+b)
+## ex7
+* C | Produsul sumei cu diferența a doi radicali
+Calculați valoarea expresiei:
+$$\left(\sqrt{11} - \sqrt{5}\right)\left(\sqrt{11} + \sqrt{5}\right) + \sqrt{16}$$
+> 3 | Aplicarea formulei diferenței de pătrate
+Folosim $(a-b)(a+b)=a^2-b^2$:
+$$\left(\sqrt{11}\right)^2 - \left(\sqrt{5}\right)^2 = 11 - 5 = 6$$
+> 1 | Calcularea radicalului
+Extragem rădăcina:
+$$\sqrt{16} = 4$$
+> 2 | Obținerea valorii expresiei
+Adunăm:
+$$6 + 4 = 10$$
+= 10
+? (sq(11)-sq(5))*(sq(11)+sq(5))+4
+* R | Scoaterea factorilor de sub radical
+Calculați valoarea expresiei:
+$$\frac{\sqrt{75} + \sqrt{27} - \sqrt{12}}{\sqrt{3}}$$
+> 3 | Scoaterea factorilor de sub radicali
+Căutăm pătrate perfecte:
+$$\begin{aligned} \sqrt{75} &= 5\sqrt{3} \\ \sqrt{27} &= 3\sqrt{3} \\ \sqrt{12} &= 2\sqrt{3} \end{aligned}$$
+> 2 | Reducerea termenilor asemenea
+Adunăm coeficienții:
+$$5\sqrt{3} + 3\sqrt{3} - 2\sqrt{3} = 6\sqrt{3}$$
+> 1 | Împărțirea și obținerea valorii expresiei
+Simplificăm cu radicalul:
+$$\frac{6\sqrt{3}}{\sqrt{3}} = 6$$
+= 6
+? (sq(75)+sq(27)-sq(12))/sq(3)
+* R | Raționalizarea numitorului
+Calculați valoarea expresiei:
+$$\frac{4}{\sqrt{5} - 1} - \sqrt{5}$$
+> 2 | Amplificarea fracției cu expresia conjugată
+Amplificăm cu suma, ca să dispară radicalul de la numitor:
+$$\frac{4}{\sqrt{5} - 1} = \frac{4(\sqrt{5} + 1)}{(\sqrt{5} - 1)(\sqrt{5} + 1)}$$
+> 2 | Calcularea numitorului și simplificarea
+Numitorul devine $5 - 1 = 4$:
+$$\frac{4(\sqrt{5} + 1)}{4} = \sqrt{5} + 1$$
+> 2 | Obținerea valorii expresiei
+Radicalii se reduc:
+$$\sqrt{5} + 1 - \sqrt{5} = 1$$
+= 1
+? 4/(sq(5)-1)-sq(5)
+* E | Modulul unei diferențe cu radical
+Calculați valoarea expresiei:
+$$\sqrt{\left(2 - \sqrt{7}\right)^2} + \frac{3}{\sqrt{7} + 2}$$
+> 2 | Calcularea radicalului dintr-un pătrat
+Rădăcina unui pătrat este modulul. Cum radicalul din $7$ este mai mare decât $2$:
+$$|2 - \sqrt{7}| = \sqrt{7} - 2$$
+> 3 | Raționalizarea fracției
+Amplificăm cu expresia conjugată, iar numitorul devine $7 - 4 = 3$:
+$$\frac{3(\sqrt{7} - 2)}{3} = \sqrt{7} - 2$$
+> 1 | Obținerea valorii expresiei
+Adunăm cele două rezultate egale:
+$$2(\sqrt{7} - 2) = 2\sqrt{7} - 4$$
+= 2\sqrt{7} - 4
+? sq((2-sq(7))**2)+3/(sq(7)+2)
+* E | Pătratul unei sume cu radicali
+Calculați valoarea expresiei:
+$$\left(\sqrt{6} + \sqrt{2}\right)^2 - \frac{12}{\sqrt{3}}$$
+> 3 | Ridicarea la pătrat a sumei
+Aplicăm $(a+b)^2$ și nu uităm dublul produsului:
+$$6 + 2\sqrt{12} + 2 = 8 + 2\sqrt{12}$$
+Cum $12 = 4 \cdot 3$, avem:
+$$2\sqrt{12} = 4\sqrt{3}$$
+> 2 | Raționalizarea fracției
+Amplificăm cu radicalul de la numitor:
+$$\frac{12}{\sqrt{3}} = \frac{12\sqrt{3}}{3} = 4\sqrt{3}$$
+> 1 | Obținerea valorii expresiei
+Radicalii se reduc:
+$$8 + 4\sqrt{3} - 4\sqrt{3} = 8$$
+= 8
+? (sq(6)+sq(2))**2-12/sq(3)
+## ex8
+* C | Aria triunghiului dreptunghic cu ipotenuza cunoscută
+În triunghiul dreptunghic $ABC$ cu unghiul drept $A$ se știe că $AB = 9$ cm și $BC = 15$ cm. Calculați aria triunghiului, în centimetri pătrați.
+! A(0,0) B(9,0) C(0,12) AB BC CA ^BAC AB=9 BC=15
+> 3 | Aflarea catetei necunoscute
+Aplicăm teorema lui Pitagora:
+$$\begin{aligned} AC^2 &= BC^2 - AB^2 \\ &= 225 - 81 \\ &= 144 \end{aligned}$$
+Deci $AC = 12$ cm.
+> 2 | Calcularea ariei
+Aria este jumătate din produsul catetelor:
+$$\frac{9 \cdot 12}{2} = 54$$
+= 54
+? area([0,0],[9,0],[0,sq(15**2-9**2)])
+* R | Înălțimea unui triunghi isoscel
+Triunghiul isoscel $ABC$ are $AB = AC = 13$ cm și baza $BC = 10$ cm. Calculați lungimea înălțimii duse din $B$ pe latura $AC$. Scrieți răspunsul ca fracție ireductibilă, în centimetri.
+! B(0,0) C(10,0) A(5,12) H(8.52,3.55) AB BC CA BH ^BHA AB=13
+> 2 | Aflarea înălțimii duse din vârful $A$
+Înălțimea din $A$ cade la mijlocul bazei:
+$$\begin{aligned} h^2 &= 13^2 - 5^2 \\ &= 144 \end{aligned}$$
+Deci $h = 12$ cm.
+> 1 | Calcularea ariei triunghiului
+Folosim baza și înălțimea:
+$$\frac{10 \cdot 12}{2} = 60$$
+> 2 | Aflarea înălțimii cerute din aceeași arie
+Aria se scrie și cu latura $AC$:
+$$\frac{13 \cdot BH}{2} = 60$$
+$$BH = \frac{120}{13}$$
+= \dfrac{120}{13}
+? 2*area([0,0],[10,0],[5,12])/13
+* R | Trapez dreptunghic cu unghi de 45 de grade
+În trapezul dreptunghic $ABCD$ cu bazele $AB$ și $CD$ se știe că $AD \perp AB$, $AB = 11$ cm, $CD = 7$ cm, iar unghiul $B$ are măsura de $45^\circ$. Calculați aria trapezului, în centimetri pătrați.
+! A(0,0) B(11,0) C(7,4) D(0,4) E(7,0) AB BC CD DA ~CE ^DAB <ABC=45° CD=7
+> 3 | Aflarea înălțimii trapezului
+Ducem înălțimea $CE$. Atunci:
+$$EB = 11 - 7 = 4$$
+Triunghiul dreptunghic $CEB$ are un unghi de $45^\circ$, deci catetele sunt egale și $CE = 4$ cm.
+> 2 | Calcularea ariei
+Aria este semisuma bazelor înmulțită cu înălțimea:
+$$\frac{11 + 7}{2} \cdot 4 = 9 \cdot 4 = 36$$
+= 36
+? area([0,0],[11,0],[7,4],[0,4])
+* E | Paralela la bază în triunghi
+În triunghiul $ABC$, punctul $M$ este pe latura $AB$, iar $N$ pe latura $AC$, astfel încât $MN \parallel BC$. Se știe că $AM = 4$ cm, $MB = 6$ cm, iar aria triunghiului $ABC$ este $75$ cm². Calculați aria patrulaterului $MBCN$, în centimetri pătrați.
+! B(0,0) C(10,0) A(3,9) M(1.8,5.4) N(5.8,5.4) AB BC CA MN AM=4 MB=6
+> 2 | Aflarea raportului de asemănare
+Din $MN \parallel BC$ triunghiurile $AMN$ și $ABC$ sunt asemenea:
+$$k = \frac{4}{4 + 6} = \frac{2}{5}$$
+> 2 | Aflarea ariei triunghiului mic
+Raportul ariilor este pătratul raportului de asemănare:
+$$\frac{4}{25} \cdot 75 = 12$$
+> 1 | Calcularea ariei patrulaterului
+Scădem aria triunghiului mic:
+$$75 - 12 = 63$$
+= 63
+? 75-75*(4/10)**2
+* E | Coarda și distanța până la centru
+Într-un cerc cu raza de $10$ cm, coarda $AB$ se află la distanța de $6$ cm de centrul $O$. Calculați aria triunghiului $AOB$, în centimetri pătrați.
+! O(0,0) A(-8,-6) B(8,-6) M(0,-6) @O=10 OA OB AB ~OM ^OMB OA=10
+> 2 | Folosirea proprietății perpendicularei din centru
+Notăm cu $M$ piciorul perpendicularei din $O$ pe coardă. El este mijlocul coardei, deci $AB = 2 \cdot AM$.
+> 2 | Aflarea lungimii coardei
+În triunghiul dreptunghic $OMA$:
+$$\begin{aligned} AM^2 &= 10^2 - 6^2 \\ &= 64 \end{aligned}$$
+Deci $AM = 8$ cm și $AB = 16$ cm.
+> 1 | Calcularea ariei
+Baza este coarda, iar înălțimea este $OM$:
+$$\frac{16 \cdot 6}{2} = 48$$
+= 48
+? area([0,0],[-sq(64),-6],[sq(64),-6])
+## ex9
+* C | Sistem rezolvat prin adunare
+Fie $(x; y)$ soluția sistemului:
+$$\begin{cases} 2x + y = 11 \\ 3x - y = 9 \end{cases}$$
+Calculați $x + y$.
+> 2 | Adunarea ecuațiilor
+Termenii cu $y$ se reduc:
+$$5x = 20$$
+$$x = 4$$
+> 2 | Aflarea celei de-a doua necunoscute
+Înlocuim în prima ecuație:
+$$y = 11 - 2 \cdot 4 = 3$$
+> 1 | Calcularea sumei
+Adunăm valorile:
+$$4 + 3 = 7$$
+= 7
+? (()=>{for(let x=-50;x<51;x++)for(let y=-50;y<51;y++)if(2*x+y===11&&3*x-y===9)return x+y})()
+* C | Sistem rezolvat prin substituție
+Fie $(x; y)$ soluția sistemului:
+$$\begin{cases} x - 2y = 1 \\ 3x + 4y = 23 \end{cases}$$
+Calculați $x \cdot y$.
+> 1 | Exprimarea unei necunoscute
+Din prima ecuație:
+$$x = 2y + 1$$
+> 3 | Înlocuirea și aflarea necunoscutelor
+Punem expresia în a doua ecuație:
+$$3(2y + 1) + 4y = 23$$
+$$10y = 20$$
+Deci $y = 2$ și $x = 5$.
+> 1 | Calcularea produsului
+Înmulțim valorile:
+$$5 \cdot 2 = 10$$
+= 10
+? (()=>{for(let x=-50;x<51;x++)for(let y=-50;y<51;y++)if(x-2*y===1&&3*x+4*y===23)return x*y})()
+* R | Bilete la teatru
+Pentru $3$ bilete de adult și $2$ bilete de copil s-au plătit $480$ de lei. Pentru $2$ bilete de adult și $5$ bilete de copil s-au plătit $540$ de lei. Cât costă, în lei, un bilet de adult?
+> 2 | Scrierea sistemului
+Notăm cu $a$ prețul pentru adult și cu $c$ prețul pentru copil:
+$$\begin{cases} 3a + 2c = 480 \\ 2a + 5c = 540 \end{cases}$$
+> 3 | Rezolvarea sistemului
+Înmulțim prima ecuație cu $5$, a doua cu $2$ și scădem:
+$$15a - 4a = 2400 - 1080$$
+$$11a = 1320$$
+$$a = 120$$
+= 120
+? (()=>{for(let a=1;a<300;a++)for(let c=1;c<300;c++)if(3*a+2*c===480&&2*a+5*c===540)return a})()
+* R | Sistem cu fracții
+Fie $(x; y)$ soluția sistemului:
+$$\begin{cases} \dfrac{x}{2} + \dfrac{y}{3} = 4 \\ x - y = 3 \end{cases}$$
+Calculați $2x + y$.
+> 1 | Eliminarea numitorilor
+Înmulțim prima ecuație cu $6$:
+$$3x + 2y = 24$$
+> 3 | Rezolvarea sistemului
+Înlocuim $x = y + 3$:
+$$3(y + 3) + 2y = 24$$
+$$5y = 15$$
+Deci $y = 3$ și $x = 6$.
+> 1 | Calcularea valorii cerute
+Înlocuim valorile:
+$$2 \cdot 6 + 3 = 15$$
+= 15
+? (()=>{for(let x=-50;x<51;x++)for(let y=-50;y<51;y++)if(3*x+2*y===24&&x-y===3)return 2*x+y})()
+* E | Sistem cu o ecuație de gradul al doilea
+Aflați cea mai mare valoare a lui $x$ dintre soluțiile sistemului:
+$$\begin{cases} x + y = 7 \\ x \cdot y = 12 \end{cases}$$
+> 1 | Exprimarea unei necunoscute
+Din prima ecuație:
+$$y = 7 - x$$
+> 2 | Obținerea ecuației de gradul al doilea
+Înlocuim în a doua ecuație:
+$$x(7 - x) = 12$$
+$$x^2 - 7x + 12 = 0$$
+> 2 | Rezolvarea ecuației și alegerea valorii
+Discriminantul este $49 - 48 = 1$:
+$$\begin{aligned} x_1 &= \frac{7 - 1}{2} = 3 \\ x_2 &= \frac{7 + 1}{2} = 4 \end{aligned}$$
+Cea mai mare valoare este $4$.
+= 4
+? Math.max(...all(-50,50,x=>x*(7-x)===12))
+## ex10
+* C | Volumul unui paralelipiped dreptunghic
+Un acvariu are forma unui paralelipiped dreptunghic cu dimensiunile de $50$ cm, $30$ cm și $40$ cm. Câți litri de apă încap în acvariu?
+! A(0,0) B(5,0) C(6.6,1.3) D(1.6,1.3) E(0,4) F(5,4) G(6.6,5.3) H(1.6,5.3) AB BC ~CD ~DA EF FG GH HE AE BF CG ~DH AB=50 AE=40
+> 3 | Calcularea volumului în centimetri cubi
+Înmulțim cele trei dimensiuni:
+$$50 \cdot 30 \cdot 40 = 60\,000$$
+> 2 | Transformarea în litri
+Un litru are $1000$ de centimetri cubi:
+$$60\,000 : 1000 = 60$$
+= 60
+? 5*3*4
+* C | Volumul cilindrului
+Un cilindru circular drept are raza bazei de $5$ cm și înălțimea de $12$ cm. Calculați volumul cilindrului, în centimetri cubi.
+! .O(0,0) .P(0,5) .A(-3,0) .B(3,0) .C(-3,5) .D(3,5) eO=3,0.8 eP=3,0.8f AC BD ~OP ~OB OB=5 BD=12
+> 2 | Calcularea ariei bazei
+Baza este un disc:
+$$\pi \cdot 5^2 = 25\pi$$
+> 3 | Calcularea volumului
+Înmulțim aria bazei cu înălțimea:
+$$25\pi \cdot 12 = 300\pi$$
+= 300\pi
+? PI*25*12
+* R | Aria laterală a conului
+Un con circular drept are raza bazei de $6$ cm și înălțimea de $8$ cm. Calculați aria laterală a conului, în centimetri pătrați.
+! O(0,0) V(0,6) .A(-4,0) B(4,0) eO=4,1 VA VB ~VO ~OB ^VOB OB=6 VO=8
+> 2 | Aflarea generatoarei
+Raza, înălțimea și generatoarea formează un triunghi dreptunghic:
+$$\begin{aligned} G^2 &= 6^2 + 8^2 \\ &= 100 \end{aligned}$$
+Deci $G = 10$ cm.
+> 3 | Calcularea ariei laterale
+Aplicăm formula $A = \pi R G$:
+$$\pi \cdot 6 \cdot 10 = 60\pi$$
+= 60\pi
+? PI*6*dist([0,0],[6,8])
+* R | Piramida patrulateră regulată
+Piramida patrulateră regulată $VABCD$ are latura bazei de $12$ cm și apotema de $10$ cm. Calculați volumul piramidei, în centimetri cubi.
+! A(0,0) B(6,0) C(8.4,2.2) D(2.4,2.2) O(4.2,1.1) V(4.2,7) M(7.2,1.1) AB BC ~CD ~DA VA VB VC ~VD ~VO ~OM VM ^VOM AB=12
+> 2 | Aflarea înălțimii piramidei
+Apotema bazei este jumătate din latură, adică $6$ cm:
+$$\begin{aligned} h^2 &= 10^2 - 6^2 \\ &= 64 \end{aligned}$$
+Deci $h = 8$ cm.
+> 3 | Calcularea volumului
+Volumul este o treime din produsul dintre aria bazei și înălțime:
+$$\frac{12^2 \cdot 8}{3} = \frac{1152}{3} = 384$$
+= 384
+? 144*sq(100-36)/3
+* E | Bilă topită și turnată în cilindru
+O bilă de metal cu raza de $6$ cm se topește și se toarnă într-un cilindru cu raza bazei de $4$ cm. Aflați înălțimea cilindrului obținut, în centimetri.
+> 2 | Calcularea volumului bilei
+Aplicăm formula volumului sferei:
+$$\frac{4}{3} \cdot \pi \cdot 6^3 = 288\pi$$
+> 2 | Scrierea egalității volumelor
+Volumul metalului nu se schimbă:
+$$\pi \cdot 4^2 \cdot h = 288\pi$$
+> 1 | Aflarea înălțimii
+Împărțim:
+$$h = \frac{288}{16} = 18$$
+= 18
+? (4/3*PI*216)/(PI*16)
+## ex11
+* R | Simplificarea unei sume de rapoarte algebrice
+Calculați valoarea expresiei pentru $x = 8$, după ce o aduceți la forma cea mai simplă:
+$$\frac{x}{x - 3} - \frac{9}{x^2 - 3x}$$
+> 1 | Aflarea domeniului de valori admisibile
+Numitorii nu pot fi zero:
+$$x \ne 0 \quad \text{și} \quad x \ne 3$$
+> 4 | Aducerea la forma cea mai simplă
+Numitorul comun este $x(x-3)$:
+$$\frac{x^2 - 9}{x(x - 3)} = \frac{(x - 3)(x + 3)}{x(x - 3)}$$
+$$\frac{(x - 3)(x + 3)}{x(x - 3)} = \frac{x + 3}{x}$$
+> 1 | Calcularea valorii
+Pentru $x = 8$:
+$$\frac{8 + 3}{8} = \frac{11}{8}$$
+= \dfrac{11}{8}
+? (x=>x/(x-3)-9/(x*x-3*x))(8)
+* R | Ecuație cu necunoscuta la numitor
+Rezolvați ecuația și scrieți soluția:
+$$\frac{x^2 - 5x}{x - 2} = \frac{-6}{x - 2}$$
+> 1 | Aflarea domeniului de valori admisibile
+Numitorul nu poate fi zero:
+$$x \ne 2$$
+> 3 | Rezolvarea ecuației obținute
+Numitorii sunt egali, deci și numărătorii:
+$$x^2 - 5x + 6 = 0$$
+Discriminantul este $25 - 24 = 1$, deci soluțiile sunt $2$ și $3$.
+> 2 | Verificarea soluțiilor în domeniu
+Numărul $2$ nu este în domeniu, deci îl eliminăm. Rămâne doar $3$.
+= 3
+? one(-50,50,x=>x!==2&&x*x-5*x===-6)
+* E | Ecuație cu două fracții
+Aflați soluția pozitivă a ecuației:
+$$\frac{6}{x} + \frac{6}{x + 1} = 5$$
+> 1 | Aflarea domeniului de valori admisibile
+Numitorii nu pot fi zero:
+$$x \ne 0 \quad \text{și} \quad x \ne -1$$
+> 2 | Eliminarea numitorilor
+Înmulțim cu $x(x + 1)$:
+$$6(x + 1) + 6x = 5x(x + 1)$$
+$$5x^2 - 7x - 6 = 0$$
+> 3 | Rezolvarea ecuației și alegerea soluției
+Calculăm discriminantul:
+$$\begin{aligned} \Delta &= 49 + 120 \\ &= 169 \end{aligned}$$
+$$\begin{aligned} x_1 &= \frac{7 - 13}{10} = -\frac{3}{5} \\ x_2 &= \frac{7 + 13}{10} = 2 \end{aligned}$$
+Soluția pozitivă este $2$.
+= 2
+? root(x=>6/x+6/(x+1)-5,0.1,50)
+* E | Produsul și câtul unor rapoarte algebrice
+Aduceți expresia la forma cea mai simplă, apoi calculați valoarea ei pentru $x = 7$:
+$$\frac{x^2 - 4}{x^2 + 2x} : \frac{x^2 - 4x + 4}{2x}$$
+> 1 | Aflarea domeniului de valori admisibile
+Numitorii și împărțitorul nu pot fi zero:
+$$x \ne 0, \quad x \ne -2, \quad x \ne 2$$
+> 4 | Descompunerea în factori și simplificarea
+Înmulțim cu inversul celei de-a doua fracții:
+$$\frac{(x - 2)(x + 2)}{x(x + 2)} \cdot \frac{2x}{(x - 2)^2}$$
+Simplificăm factorii comuni și rămâne:
+$$\frac{2}{x - 2}$$
+> 1 | Calcularea valorii
+Pentru $x = 7$:
+$$\frac{2}{7 - 2} = \frac{2}{5}$$
+= \dfrac{2}{5}
+? (x=>((x*x-4)/(x*x+2*x))/((x*x-4*x+4)/(2*x)))(7)
+* L | Viteza unei bărci pe râu
+O barcă a mers $24$ km în sensul curentului și s-a întors, tot drumul durând $5$ ore. Viteza curentului este de $2$ km pe oră. Aflați viteza proprie a bărcii, în kilometri pe oră.
+> 2 | Scrierea ecuației timpului
+Notăm cu $v$ viteza bărcii, $v > 2$. La dus viteza este $v + 2$, iar la întors $v - 2$:
+$$\frac{24}{v + 2} + \frac{24}{v - 2} = 5$$
+> 2 | Obținerea ecuației de gradul al doilea
+Înmulțim cu $(v+2)(v-2)$:
+$$48v = 5(v^2 - 4)$$
+$$5v^2 - 48v - 20 = 0$$
+> 2 | Rezolvarea ecuației și alegerea soluției
+Calculăm discriminantul:
+$$\begin{aligned} \Delta &= 48^2 + 400 \\ &= 2704 \\ &= 52^2 \end{aligned}$$
+$$v = \frac{48 + 52}{10} = 10$$
+Cealaltă soluție este negativă, deci nu convine.
+= 10
+? root(v=>24/(v+2)+24/(v-2)-5,2.5,100)
+## ex12
+* C | Parametru aflat dintr-un punct al graficului
+Graficul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = mx - 7$, trece prin punctul $A(3; 5)$. Aflați valoarea parametrului $m$.
+> 2 | Scrierea condiției pentru punct
+Punctul este pe grafic dacă $f(3) = 5$:
+$$3m - 7 = 5$$
+> 2 | Rezolvarea ecuației
+Obținem:
+$$3m = 12$$
+$$m = 4$$
+= 4
+? one(-100,100,m=>3*m-7===5)
+* R | Parametru pentru care funcția este descrescătoare
+Aflați cel mai mare număr întreg $m$ pentru care funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = (2m - 9)x + 4$, este strict descrescătoare.
+> 2 | Scrierea condiției pentru monotonie
+O funcție de gradul întâi este strict descrescătoare când panta este negativă:
+$$2m - 9 < 0$$
+> 2 | Rezolvarea inecuației și alegerea numărului
+Obținem:
+$$m < 4{,}5$$
+Cel mai mare număr întreg este $4$.
+= 4
+? Math.max(...all(-100,100,m=>2*m-9<0))
+* R | Parabolă care trece printr-un punct
+Aflați valoarea parametrului $m$ pentru care $-2$ este zerou al funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2 + mx - 10$.
+> 2 | Scrierea condiției pentru zerou
+Valoarea funcției în $-2$ trebuie să fie $0$:
+$$(-2)^2 - 2m - 10 = 0$$
+> 2 | Rezolvarea ecuației
+Obținem:
+$$-2m = 6$$
+$$m = -3$$
+= -3
+? one(-100,100,m=>4-2*m-10===0)
+* E | Parabolă tangentă la axa absciselor
+Aflați valoarea pozitivă a parametrului $m$ pentru care graficul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2 - 2mx + 9$, are un singur punct comun cu axa $Ox$.
+> 2 | Scrierea condiției pentru un singur punct comun
+Ecuația $f(x) = 0$ are o singură soluție când discriminantul este zero:
+$$4m^2 - 36 = 0$$
+> 2 | Rezolvarea ecuației și alegerea valorii
+Obținem:
+$$m^2 = 9$$
+Deci $m = 3$ sau $m = -3$. Valoarea pozitivă este $3$.
+= 3
+? root(m=>4*m*m-36,0,50)
+* L | Parabolă situată deasupra axei absciselor
+Câte numere întregi $m$ au proprietatea că graficul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2 + mx + m + 3$, este situat în întregime deasupra axei $Ox$?
+> 1 | Scrierea condiției pentru discriminant
+Parabola are ramurile în sus, deci este deasupra axei când $\Delta < 0$:
+$$m^2 - 4(m + 3) < 0$$
+> 2 | Rezolvarea inecuației
+Descompunem în factori:
+$$m^2 - 4m - 12 = (m - 6)(m + 2)$$
+Produsul este negativ între rădăcini:
+$$-2 < m < 6$$
+> 1 | Numărarea valorilor întregi
+Numerele sunt de la $-1$ la $5$, deci sunt $7$.
+= 7
+? cnt(-100,100,m=>m*m-4*(m+3)<0)

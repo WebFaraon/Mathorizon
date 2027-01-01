@@ -1,0 +1,424 @@
+// Clasa a 10-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
+clasa 10
+# c10-log | Puteri, radicali și logaritmi | log | algebra | Radicali de ordin n, puteri cu exponent rațional, logaritmi
+## c10-log-puteri | Radicali și puteri | ⁿ√ | Radicali de ordin n și exponenți raționali
+* C | Radicali de ordin superior
+Calculați:
+$$\sqrt[3]{125} + \sqrt[4]{16} - \sqrt[5]{-32}$$
+> 2 | Calcularea radicalilor
+Căutăm numerele cu puterile date:
+$$\sqrt[3]{125} = 5$$
+$$\sqrt[4]{16} = 2$$
+$$\sqrt[5]{-32} = -2$$
+> 1 | Obținerea rezultatului
+Calculăm:
+$$5 + 2 - (-2) = 9$$
+= 9
+? 5+2+2
+* R | Puteri cu exponent rațional
+Calculați:
+$$27^{\frac{2}{3}} + 16^{\frac{3}{4}} - 25^{\frac{1}{2}}$$
+> 2 | Calcularea puterilor
+Extragem radicalul, apoi ridicăm la putere:
+$$27^{\frac{2}{3}} = 3^2 = 9$$
+$$16^{\frac{3}{4}} = 2^3 = 8$$
+$$25^{\frac{1}{2}} = 5$$
+> 1 | Obținerea rezultatului
+Calculăm:
+$$9 + 8 - 5 = 12$$
+= 12
+? 27**(2/3)+16**0.75-5
+* E | Exponent necunoscut dintr-un radical
+Aflați numărul $x$ pentru care:
+$$3^x = \frac{\sqrt[4]{27}}{\sqrt{3}}$$
+> 2 | Scrierea cu baza $3$
+Cum $27 = 3^3$, avem:
+$$\sqrt[4]{27} = 3^{\frac{3}{4}}$$
+$$\sqrt{3} = 3^{\frac{1}{2}}$$
+> 1 | Aflarea exponentului
+La împărțire scădem exponenții:
+$$x = \frac{3}{4} - \frac{1}{2} = \frac{1}{4}$$
+= \dfrac{1}{4}
+? Math.log(27**0.25/3**0.5)/Math.log(3)
+## c10-log-logaritmi | Logaritmi | log | Definiție, proprietăți, schimbarea bazei
+* C | Logaritmi din definiție
+Calculați:
+$$\log_2 32 + \log_3 \frac{1}{9} + \lg 1000$$
+> 2 | Calcularea logaritmilor
+Căutăm exponenții:
+$$\log_2 32 = 5$$
+$$\log_3 \frac{1}{9} = -2$$
+$$\lg 1000 = 3$$
+> 1 | Obținerea rezultatului
+Adunăm:
+$$5 - 2 + 3 = 6$$
+= 6
+? Math.log2(32)+Math.log(1/9)/Math.log(3)+Math.log10(1000)
+* R | Suma și diferența logaritmilor
+Calculați:
+$$\log_6 12 + \log_6 9 - \log_6 3$$
+> 2 | Scrierea ca un singur logaritm
+Suma trece în produs, iar diferența în cât:
+$$\frac{12 \cdot 9}{3} = 36$$
+> 1 | Calcularea logaritmului
+Cum $6^2 = 36$:
+$$\log_6 36 = 2$$
+= 2
+? Math.log(36)/Math.log(6)
+* R | Exponent cu logaritm
+Calculați:
+$$5^{2 + \log_5 3}$$
+> 1 | Separarea puterii
+Suma de la exponent dă un produs:
+$$5^2 \cdot 5^{\log_5 3}$$
+> 1 | Calcularea rezultatului
+Din identitatea logaritmică fundamentală, al doilea factor este $3$:
+$$25 \cdot 3 = 75$$
+= 75
+? 5**(2+Math.log(3)/Math.log(5))
+* E | Produs de logaritmi cu baze diferite
+Calculați:
+$$\log_2 9 \cdot \log_3 8$$
+> 2 | Scoaterea exponenților în față
+Avem $9 = 3^2$ și $8 = 2^3$:
+$$2\log_2 3 \cdot 3\log_3 2$$
+> 1 | Obținerea rezultatului
+Numerele $\log_2 3$ și $\log_3 2$ sunt inverse, deci produsul lor este $1$:
+$$2 \cdot 3 \cdot 1 = 6$$
+= 6
+? Math.log2(9)*Math.log(8)/Math.log(3)
+# c10-mul | Logică și mulțimi | ∪ | algebra | Operații cu mulțimi, intervale, numărul de elemente
+## c10-mul-operatii | Operații cu mulțimi | ∩ | Reuniune, intersecție, diferență
+* C | Numere întregi dintr-o intersecție
+Câte numere întregi conține mulțimea $A \cap B$, dacă $A = [-3; 5)$ și $B = (0; 9]$?
+> 1 | Aflarea intersecției
+Partea comună este:
+$$A \cap B = (0; 5)$$
+> 1 | Numărarea numerelor întregi
+Sunt numerele $1, 2, 3, 4$, adică $4$ numere.
+= 4
+? cnt(-50,50,x=>x>=-3&&x<5&&x>0&&x<=9)
+* R | Engleză și franceză
+Într-o grupă de $30$ de elevi, $21$ învață engleza, $14$ învață franceza, iar $3$ nu învață nicio limbă dintre acestea. Câți elevi învață ambele limbi?
+> 1 | Aflarea numărului de elevi din reuniune
+Scădem elevii care nu învață nicio limbă:
+$$30 - 3 = 27$$
+> 1 | Aflarea intersecției
+Elevii care învață ambele limbi sunt numărați de două ori:
+$$21 + 14 - 27 = 8$$
+= 8
+? one(0,14,x=>21+14-x+3===30)
+* R | Numărul submulțimilor
+Se dă mulțimea $A = \{x \in \mathbb{Z} \mid |x| \le 2\}$. Câte submulțimi are mulțimea $A$?
+> 1 | Aflarea elementelor mulțimii
+Elementele sunt $-2, -1, 0, 1, 2$, deci mulțimea are $5$ elemente.
+> 1 | Calcularea numărului de submulțimi
+O mulțime cu $n$ elemente are $2^n$ submulțimi:
+$$2^5 = 32$$
+= 32
+? 2**cnt(-50,50,x=>abs(x)<=2)
+# c10-cerc | Triunghiuri și cercul | ◯ | geometrie | Cerc, unghiuri înscrise, tangente, triunghi înscris
+## c10-cerc-unghiuri | Cercul și triunghiul | ◯ | Unghi înscris, tangentă, coardă, raze
+* C | Unghi înscris și unghi la centru
+Punctele $A$, $B$ și $C$ sunt pe un cerc cu centrul $O$, iar unghiul la centru $BOC$ are $104^\circ$. Aflați măsura unghiului înscris $BAC$, în grade.
+! O(0,0) A(0,5) B(-3.94,-3.08) C(3.94,-3.08) @O=5 AB AC OB OC <BOC=104°
+> 2 | Aplicarea proprietății unghiului înscris
+Unghiul înscris este jumătate din unghiul la centru care cuprinde același arc:
+$$104^\circ : 2 = 52^\circ$$
+= 52
+? 104/2
+* R | Distanța de la centru la o coardă
+Într-un cerc cu raza de $13$ cm, o coardă are lungimea de $24$ cm. Aflați distanța de la centrul cercului la coardă, în centimetri.
+! O(0,0) A(-12,-5) B(12,-5) M(0,-5) @O=13 AB OA ~OM ^OMB OA=13
+> 1 | Folosirea perpendicularei din centru
+Perpendiculara din centru împarte coarda în două părți de câte $12$ cm.
+> 2 | Aplicarea teoremei lui Pitagora
+În triunghiul dreptunghic $OMA$:
+$$\sqrt{13^2 - 12^2} = \sqrt{25} = 5$$
+= 5
+? sq(169-144)
+* R | Tangente duse dintr-un punct exterior
+Din punctul $P$ se duc tangentele $PA$ și $PB$ la un cerc cu centrul $O$ și raza de $8$ cm. Dacă $OP = 17$ cm, aflați perimetrul patrulaterului $OAPB$, în centimetri.
+! O(0,0) P(17,0) A(3.76,7.06) B(3.76,-7.06) @O=8 OA OB PA PB ~OP ^OAP ^OBP OA=8
+> 2 | Aflarea lungimii tangentei
+Raza dusă în punctul de tangență este perpendiculară pe tangentă:
+$$\sqrt{17^2 - 8^2} = \sqrt{225} = 15$$
+> 1 | Calcularea perimetrului
+Tangentele duse din același punct sunt egale:
+$$2 \cdot 8 + 2 \cdot 15 = 46$$
+= 46
+? 16+2*sq(289-64)
+* E | Raza cercului înscris și raza cercului circumscris
+Un triunghi are laturile de $13$ cm, $14$ cm și $15$ cm. Aflați suma dintre raza cercului înscris și raza cercului circumscris, în centimetri.
+! B(0,0) C(14,0) A(5,12) D(5,0) AB BC CA ~AD ^ADC AB=13 BC=14 CA=15
+> 2 | Calcularea ariei
+Semiperimetrul este $21$, iar din formula lui Heron:
+$$\sqrt{21 \cdot 8 \cdot 7 \cdot 6} = \sqrt{7056} = 84$$
+> 2 | Calcularea razelor
+Aplicăm formulele razelor:
+$$r = \frac{84}{21} = 4$$
+$$R = \frac{13 \cdot 14 \cdot 15}{4 \cdot 84} = \frac{65}{8}$$
+> 1 | Obținerea sumei
+Adunăm:
+$$4 + \frac{65}{8} = \frac{97}{8}$$
+= \dfrac{97}{8}
+? (S=>S/21+13*14*15/(4*S))(area([0,0],[14,0],[5,12]))
+# c10-pol | Polinoame și fracții algebrice | P(X) | algebra | Împărțirea polinoamelor, rădăcini, rapoarte
+## c10-pol-impartire | Polinoame | P(X) | Rest, rădăcini, descompunere, rapoarte algebrice
+* C | Restul împărțirii la un binom
+Aflați restul împărțirii polinomului $P(X) = X^3 - 2X^2 + 5X - 1$ la binomul $X - 2$.
+> 1 | Folosirea teoremei restului
+Restul este valoarea polinomului în $2$.
+> 1 | Calcularea restului
+Înlocuim:
+$$8 - 8 + 10 - 1 = 9$$
+= 9
+? (x=>x**3-2*x*x+5*x-1)(2)
+* R | Coeficient aflat din divizibilitate
+Aflați numărul $a$ pentru care polinomul $P(X) = X^3 + aX^2 - 4X + 3$ se divide cu $X + 3$.
+> 1 | Scrierea condiției de divizibilitate
+Valoarea polinomului în $-3$ trebuie să fie zero:
+$$-27 + 9a + 12 + 3 = 0$$
+> 1 | Aflarea coeficientului
+Obținem:
+$$9a = 12$$
+$$a = \frac{4}{3}$$
+= \dfrac{4}{3}
+? root(a=>-27+9*a+12+3,-50,50)
+* R | Raport algebric simplificat
+Simplificați raportul, apoi calculați valoarea lui pentru $x = 7$:
+$$\frac{x^2 - 5x + 6}{x^2 - 9}$$
+> 2 | Descompunerea în factori și simplificarea
+Numărătorul are rădăcinile $2$ și $3$:
+$$\frac{(x - 2)(x - 3)}{(x - 3)(x + 3)} = \frac{x - 2}{x + 3}$$
+> 1 | Calcularea valorii
+Pentru $x = 7$:
+$$\frac{7 - 2}{7 + 3} = \frac{1}{2}$$
+= \dfrac{1}{2}
+? (49-35+6)/(49-9)
+* E | Suma pătratelor rădăcinilor
+Polinomul $P(X) = X^3 - 6X^2 + 11X - 6$ are rădăcina $1$. Aflați suma pătratelor tuturor rădăcinilor lui.
+> 2 | Descompunerea polinomului
+Împărțim la $X - 1$:
+$$P(X) = (X - 1)(X^2 - 5X + 6)$$
+> 1 | Aflarea celorlalte rădăcini
+Trinomul are rădăcinile $2$ și $3$.
+> 1 | Calcularea sumei
+Ridicăm la pătrat și adunăm:
+$$1 + 4 + 9 = 14$$
+= 14
+? all(-50,50,x=>x**3-6*x*x+11*x-6===0).reduce((s,x)=>s+x*x,0)
+# c10-fun | Funcții | f(x) | analiza | Domeniu, funcția de gradul al doilea, compunere
+## c10-fun-proprietati | Proprietățile funcțiilor | f∘g | Domeniu, compunere, funcția de gradul al doilea
+* C | Domeniul unei funcții cu radical
+Câte numere întregi sunt în domeniul maxim de definiție al funcției?
+$$f(x) = \sqrt{10 - 2x} + \sqrt{x + 1}$$
+> 1 | Scrierea condițiilor de existență
+Expresiile de sub radicali sunt cel puțin zero:
+$$10 - 2x \ge 0$$
+$$x + 1 \ge 0$$
+> 1 | Numărarea numerelor întregi
+Domeniul este $[-1; 5]$ și conține $7$ numere întregi.
+= 7
+? cnt(-100,100,x=>10-2*x>=0&&x+1>=0)
+* R | Compunerea a două funcții
+Se dau funcțiile $f(x) = 2x + 1$ și $g(x) = x^2 - 3$. Calculați $(f \circ g)(4) - (g \circ f)(1)$.
+> 2 | Calcularea valorilor compuse
+Lucrăm de la interior spre exterior:
+$$f(g(4)) = f(13) = 27$$
+$$g(f(1)) = g(3) = 6$$
+> 1 | Calcularea diferenței
+Scădem:
+$$27 - 6 = 21$$
+= 21
+? (2*(16-3)+1)-((2+1)**2-3)
+* R | Vârful unei parabole
+Aflați valoarea maximă a funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -x^2 + 6x + 1$.
+> 1 | Aflarea abscisei vârfului
+Coeficientul lui $x^2$ este negativ, deci vârful este punct de maxim:
+$$x = \frac{-6}{-2} = 3$$
+> 1 | Calcularea valorii maxime
+Înlocuim:
+$$-9 + 18 + 1 = 10$$
+= 10
+? Math.max(...Array.from({length:2001},(_,i)=>(x=>-x*x+6*x+1)((i-1000)/100)))
+* E | Parabola cu condiție de tangență
+Pentru ce valoare pozitivă a lui $m$ graficul funcției $f(x) = x^2 - mx + 9$ este tangent axei $Ox$?
+> 1 | Scrierea condiției de tangență
+Ecuația $f(x) = 0$ are o singură soluție, deci discriminantul este zero:
+$$m^2 - 36 = 0$$
+> 1 | Aflarea parametrului
+Alegem valoarea pozitivă:
+$$m = 6$$
+= 6
+? one(1,100,m=>m*m-4*9===0)
+# c10-ec | Ecuații și inecuații | x=? | algebra | Ecuații iraționale, exponențiale, logaritmice
+## c10-ec-ecuatii | Ecuații | 2ˣ | Iraționale, exponențiale și logaritmice
+* C | Ecuație exponențială cu aceeași bază
+Rezolvați ecuația:
+$$2^{3x - 1} = 32$$
+> 1 | Scrierea cu aceeași bază
+Folosim $32 = 2^5$:
+$$3x - 1 = 5$$
+> 1 | Rezolvarea ecuației
+Obținem:
+$$x = 2$$
+= 2
+? one(-50,50,x=>2**(3*x-1)===32)
+* R | Ecuație irațională
+Rezolvați ecuația:
+$$\sqrt{2x + 3} = x$$
+> 1 | Ridicarea la pătrat
+Pentru $x \ge 0$ avem:
+$$2x + 3 = x^2$$
+$$x^2 - 2x - 3 = 0$$
+> 2 | Alegerea soluției
+Soluțiile sunt $-1$ și $3$. Membrul drept nu poate fi negativ, deci rămâne $3$.
+= 3
+? one(-50,50,x=>2*x+3>=0&&sq(2*x+3)===x)
+* R | Ecuație logaritmică
+Rezolvați ecuația:
+$$\log_3 (x - 2) + \log_3 x = 1$$
+> 1 | Scrierea ca un singur logaritm
+Pentru $x > 2$ avem:
+$$x(x - 2) = 3$$
+> 2 | Rezolvarea și verificarea condiției
+Rezolvăm ecuația:
+$$x^2 - 2x - 3 = 0$$
+Soluțiile sunt $-1$ și $3$. Condiția o respectă doar $3$.
+= 3
+? root(x=>Math.log(x-2)+Math.log(x)-Math.log(3),2.001,50)
+* E | Ecuație exponențială cu substituție
+Aflați suma soluțiilor ecuației:
+$$4^x - 10 \cdot 2^x + 16 = 0$$
+> 1 | Introducerea unei necunoscute noi
+Notăm $t = 2^x$, cu $t > 0$:
+$$t^2 - 10t + 16 = 0$$
+> 2 | Rezolvarea ecuațiilor
+Obținem $t = 2$ sau $t = 8$, deci $x = 1$ sau $x = 3$.
+> 1 | Calcularea sumei
+Adunăm:
+$$1 + 3 = 4$$
+= 4
+? all(-20,20,x=>4**x-10*2**x+16===0).reduce((a,b)=>a+b)
+## c10-ec-inecuatii | Inecuații | ≥0 | Gradul al doilea, raționale, logaritmice
+* C | Inecuație de gradul al doilea
+Câte numere întregi verifică inecuația?
+$$x^2 - 3x - 10 < 0$$
+> 1 | Aflarea rădăcinilor
+Rădăcinile trinomului sunt $-2$ și $5$.
+> 1 | Numărarea soluțiilor
+Trinomul este negativ între rădăcini, deci $-2 < x < 5$. Sunt $6$ numere întregi.
+= 6
+? cnt(-100,100,x=>x*x-3*x-10<0)
+* R | Inecuație logaritmică
+Câte numere întregi verifică inecuația?
+$$\log_2 (x - 1) \le 3$$
+> 1 | Condiția de existență
+Argumentul trebuie să fie pozitiv, deci $x > 1$.
+> 1 | Rezolvarea inecuației
+Baza este mai mare decât $1$, sensul se păstrează:
+$$x - 1 \le 8$$
+Deci $1 < x \le 9$, adică $8$ numere întregi.
+= 8
+? cnt(-100,100,x=>x>1&&x-1<=8)
+* E | Inecuație rațională
+Aflați suma numerelor întregi care verifică inecuația:
+$$\frac{x - 4}{x + 2} \le 0$$
+> 2 | Stabilirea semnului raportului
+Raportul se anulează în $4$ și nu există în $-2$. El este negativ între aceste numere:
+$$-2 < x \le 4$$
+> 1 | Calcularea sumei
+Adunăm numerele de la $-1$ la $4$:
+$$-1 + 0 + 1 + 2 + 3 + 4 = 9$$
+= 9
+? all(-100,100,x=>x!==-2&&(x-4)/(x+2)<=0).reduce((a,b)=>a+b)
+# c10-trig | Trigonometrie | sin | geometrie | Valori, identități, teorema sinusurilor și a cosinusului
+## c10-trig-formule | Formule trigonometrice | sin²+cos² | Cercul trigonometric, identități, ecuații
+* C | Valori trigonometrice cunoscute
+Calculați:
+$$2\sin 30^\circ + \operatorname{tg} 45^\circ - \cos 180^\circ$$
+> 1 | Scrierea valorilor
+Folosim valorile din tabel:
+$$\sin 30^\circ = \frac{1}{2}$$
+Tangenta de $45^\circ$ este $1$, iar cosinusul de $180^\circ$ este $-1$.
+> 1 | Obținerea rezultatului
+Calculăm:
+$$1 + 1 + 1 = 3$$
+= 3
+? 2*sin(30)+1-cos(180)
+* R | Cosinusul aflat din sinus
+Se știe că $\sin \alpha = \dfrac{3}{5}$ și $90^\circ < \alpha < 180^\circ$. Calculați $\cos \alpha$.
+> 1 | Folosirea identității fundamentale
+Aflăm pătratul cosinusului:
+$$\cos^2 \alpha = 1 - \frac{9}{25} = \frac{16}{25}$$
+> 1 | Alegerea semnului
+În cadranul al doilea cosinusul este negativ:
+$$\cos \alpha = -\frac{4}{5}$$
+= -\dfrac{4}{5}
+? -sq(1-9/25)
+* E | Formula unghiului dublu
+Se știe că $\sin \alpha + \cos \alpha = \dfrac{1}{2}$. Calculați $\sin 2\alpha$.
+> 2 | Ridicarea la pătrat
+Suma pătratelor sinusului și cosinusului este $1$:
+$$1 + 2\sin \alpha \cos \alpha = \frac{1}{4}$$
+> 1 | Aflarea valorii
+Dublul produsului este chiar sinusul unghiului dublu:
+$$\sin 2\alpha = \frac{1}{4} - 1 = -\frac{3}{4}$$
+= -\dfrac{3}{4}
+? (a=>sin(2*a))(root(a=>sin(a)+cos(a)-0.5,45,180))
+## c10-trig-triunghi | Teorema cosinusului și a sinusurilor | a²= | Laturi și unghiuri într-un triunghi oarecare
+* C | Latura aflată cu teorema cosinusului
+În triunghiul $ABC$ se cunosc $AB = 5$ cm, $AC = 8$ cm și unghiul $A$ de $60^\circ$. Aflați lungimea laturii $BC$, în centimetri.
+! A(0,0) C(8,0) B(2.5,4.33) AB BC CA <CAB=60° AB=5 CA=8
+> 1 | Scrierea teoremei cosinusului
+Cosinusul de $60^\circ$ este o jumătate:
+$$BC^2 = 25 + 64 - 5 \cdot 8$$
+> 1 | Aflarea laturii
+Obținem:
+$$BC = \sqrt{49} = 7$$
+= 7
+? dist([8,0],[5*cos(60),5*sin(60)])
+* R | Raza cercului circumscris
+În triunghiul $ABC$, latura $BC$ are $12$ cm, iar unghiul $A$ are $30^\circ$. Aflați raza cercului circumscris triunghiului, în centimetri.
+> 1 | Scrierea teoremei sinusurilor
+Raportul dintre latură și sinusul unghiului opus este dublul razei:
+$$2R = \frac{12}{\sin 30^\circ}$$
+> 1 | Aflarea razei
+Sinusul este o jumătate, deci $2R = 24$:
+$$R = 24 : 2 = 12$$
+= 12
+? 12/sin(30)/2
+# c10-pat | Patrulatere și poligoane | ⬡ | geometrie | Patrulatere înscrise, poligoane regulate, arii
+## c10-pat-poligoane | Poligoane și arii | ⬡ | Poligoane regulate, patrulatere înscrise și circumscrise
+* C | Unghiul unui poligon regulat
+Aflați măsura unui unghi interior al unui poligon regulat cu $12$ laturi, în grade.
+> 1 | Calcularea unghiului exterior
+Suma unghiurilor exterioare este $360^\circ$:
+$$360^\circ : 12 = 30^\circ$$
+> 1 | Aflarea unghiului interior
+Scădem din $180^\circ$:
+$$180^\circ - 30^\circ = 150^\circ$$
+= 150
+? 180*10/12
+* R | Patrulater circumscris unui cerc
+Patrulaterul $ABCD$ este circumscris unui cerc cu raza de $4$ cm. Se știe că $AB = 7$ cm și $CD = 11$ cm. Calculați aria patrulaterului, în centimetri pătrați.
+> 2 | Aflarea perimetrului
+Sumele laturilor opuse sunt egale, deci $BC + AD = 18$:
+$$7 + 11 + 18 = 36$$
+> 1 | Calcularea ariei
+Aria este semiperimetrul înmulțit cu raza:
+$$\frac{36}{2} \cdot 4 = 72$$
+= 72
+? 2*(7+11)/2*4
+* E | Hexagon regulat înscris în cerc
+Un hexagon regulat este înscris într-un cerc cu raza de $6$ cm. Calculați aria hexagonului, în centimetri pătrați.
+! O(0,0) A(6,0) B(3,5.2) C(-3,5.2) D(-6,0) E(-3,-5.2) F(3,-5.2) @O=6 AB BC CD DE EF FA ~OA ~OB OA=6
+> 2 | Calcularea ariei unui triunghi
+Hexagonul are $6$ triunghiuri echilaterale cu latura de $6$ cm:
+$$\frac{6^2 \cdot \sqrt{3}}{4} = 9\sqrt{3}$$
+> 1 | Calcularea ariei hexagonului
+Înmulțim:
+$$6 \cdot 9\sqrt{3} = 54\sqrt{3}$$
+= 54\sqrt{3}
+? 6*area([0,0],[6,0],[3,6*sin(60)])

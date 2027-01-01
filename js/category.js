@@ -27,6 +27,9 @@
     'ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6', 'ex7', 'ex8', 'ex9', 'ex10', 'ex11', 'ex12'   // clasa a 9-a: itemii examenului
   ]);
 
+  /* tipurile din js/banca.js (clasele 5-8, 10, 11) au id-uri c<clasa>-... și sunt mereu pe carduri */
+  const isRaritySub = id => RARITY_SUBCATS.has(id) || /^c\d+-/.test(id || '');
+
   /* ---- Fav / solved action-button icons: the illustrated heart and tick of the site, each with a quiet "not yet" version ---- */
   const actIcon = name => `<img src="assets/images/gamification/${name}.svg" alt="" width="26" height="26" draggable="false">`;
   const iconHeart = filled => actIcon(filled ? 'inima' : 'inima-gol');
@@ -390,7 +393,7 @@
   function renderFilterBar() {
     const bar = document.getElementById('filterBar');
     if (!bar) return;
-    const isRarityPage = RARITY_SUBCATS.has(currentSubcat);
+    const isRarityPage = isRaritySub(currentSubcat);
     bar.classList.toggle('filter-bar--rarity', isRarityPage);
     const diffLabel = isRarityPage ? 'Raritate' : 'Dificultate';
 
@@ -677,7 +680,9 @@
       const isSolved  = !!solved[ex.id];
       const isFav     = favs.includes(ex.id);
       const hasFigure = !!ex.figureSvg;
-      const formula   = getMathPreview(ex.statement) || BM.trustedNl2br(ex.statement);
+      /* o problemă în cuvinte din js/banca.js (fără formulă pe rând separat) își arată începutul textului, nu un număr scos din context */
+      const asText    = /^(c\d+-|ex\d+-\d)/.test(ex.id) && !/\$\$/.test(ex.statement);
+      const formula   = (!asText && getMathPreview(ex.statement)) || BM.trustedNl2br(ex.statement);
 
       /* Geometry cards carry a figure (drawn separately in the Geometry
          Figure Editor) — the single-formula preview that works for
@@ -691,7 +696,7 @@
         ? `<div class="rarity-card__statement">
              <div class="rarity-card__figure-thumb">${BM.sanitizeSvg(ex.figureSvg)}</div>
            </div>`
-        : `<div class="rarity-card__statement">
+        : `<div class="rarity-card__statement${asText ? ' rarity-card__statement--text' : ''}">
              <div class="rarity-card__statement-inner">
                <div class="rarity-card__statement-formula math-content math-pending">${formula}</div>
              </div>
@@ -821,7 +826,7 @@
     const items = [];
     boxes.forEach(box => {
       const formula = box.querySelector('.rarity-card__statement-formula');
-      if (!formula) return;
+      if (!formula || box.classList.contains('rarity-card__statement--text')) return;
       formula.style.transform = '';
       items.push({ box, formula });
     });
@@ -1129,7 +1134,7 @@
       return;
     }
 
-    const isRarityPage = RARITY_SUBCATS.has(currentSubcat);
+    const isRarityPage = isRaritySub(currentSubcat);
     container.classList.toggle('exercises-container--rarity', isRarityPage);
     if (isRarityPage) { renderRarityCards(container); return; }
 

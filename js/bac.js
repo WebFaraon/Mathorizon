@@ -409,7 +409,7 @@
   }
 
   /* Evaluarea Națională: banca itemilor se completează pe parcurs, deci elevul vede de la început
-     la câți din cei 12 iteme sunt exerciții acum (un item fără exerciții se sare). */
+     la câți din cele 12 iteme sunt exerciții acum (un item fără exerciții se sare). */
   function updateNatlAvail() {
     const el = document.getElementById('natlAvail');
     if (!el) return;
@@ -417,8 +417,8 @@
     const n = slots.filter(slot => BM.EXERCISES.some(e => e.subcategoryId === slot.pools[0].subcat)).length;
     const pts = slots.reduce((sum, slot) => sum + (BM.EXERCISES.some(e => e.subcategoryId === slot.pools[0].subcat) ? slot.points : 0), 0);
     el.textContent = n >= slots.length
-      ? 'Toți cei 12 iteme au exerciții.'
-      : `Acum sunt exerciții la ${n} din cei 12 iteme (${pts} din 50 de puncte). Restul se adaugă pe parcurs și nota se calculează doar din itemii primiți.`;
+      ? 'Toate cele 12 iteme au exerciții.'
+      : `Acum sunt exerciții la ${n} din cele 12 iteme (${pts} din 50 de puncte). Restul se adaugă pe parcurs și nota se calculează doar din itemii primiți.`;
     el.hidden = false;
   }
 
@@ -618,8 +618,8 @@
   }
 
   function _buildLectiePool(grade) {
-    /* itemii clasei a 9-a (ex1 ... ex12) au banca lor: nu intră în examenul de lecție, care ia din capitolele BAC */
-    const all = (BM.EXERCISES || []).filter(e => !(BM.isGrade9Category && BM.isGrade9Category(e.categoryId)));
+    /* examenul de lecție ia din capitolele BAC; celelalte clase au banca lor (js/banca.js) */
+    const all = (BM.EXERCISES || []).filter(e => BM.gradeOfCategory(e.categoryId) === 12);
     const easy   = all.filter(e => e.difficulty === 'usor');
     const medium = all.filter(e => e.difficulty === 'mediu');
     const hard   = all.filter(e => e.difficulty === 'dificil');

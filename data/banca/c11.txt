@@ -1,0 +1,367 @@
+// Clasa a 11-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
+clasa 11
+# c11-sir | Șiruri de numere reale | xₙ | analiza | Progresii și limite de șiruri
+## c11-sir-progresii | Progresii | +r ·q | Aritmetice și geometrice
+* C | Termen al unei progresii aritmetice
+Într-o progresie aritmetică $a_1 = 7$ și rația este $r = 4$. Calculați $a_{15}$.
+> 1 | Scrierea formulei termenului general
+De la primul termen până la al $15$-lea sunt $14$ pași.
+> 1 | Calcularea termenului
+Adunăm rația de $14$ ori:
+$$7 + 14 \cdot 4 = 63$$
+= 63
+? Array.from({length:14}).reduce(a=>a+4,7)
+* R | Suma numerelor impare de două cifre
+Calculați suma tuturor numerelor impare de două cifre.
+> 1 | Recunoașterea progresiei
+Numerele sunt $11, 13, \ldots, 99$, cu rația $2$:
+$$\frac{99 - 11}{2} + 1 = 45$$
+> 1 | Calcularea sumei
+Aplicăm formula sumei:
+$$\frac{(11 + 99) \cdot 45}{2} = 2475$$
+= 2475
+? all(10,99,x=>x%2===1).reduce((a,b)=>a+b)
+* R | Rația unei progresii geometrice
+Într-o progresie geometrică cu termeni pozitivi, $b_2 = 6$ și $b_4 = 54$. Calculați $b_5$.
+> 1 | Aflarea rației
+Între cei doi termeni sunt doi pași:
+$$q^2 = \frac{54}{6} = 9$$
+$$q = 3$$
+> 1 | Calcularea termenului
+Înmulțim cu rația:
+$$54 \cdot 3 = 162$$
+= 162
+? 54*sq(54/6)
+* E | Numere în progresie geometrică
+Aflați numărul pozitiv $x$ pentru care numerele $x - 2$, $x + 1$ și $x + 7$ sunt, în această ordine, termeni consecutivi ai unei progresii geometrice.
+> 2 | Scrierea condiției
+Pătratul termenului din mijloc este produsul vecinilor:
+$$(x + 1)^2 = (x - 2)(x + 7)$$
+> 1 | Rezolvarea ecuației
+Desfacem parantezele:
+$$x^2 + 2x + 1 = x^2 + 5x - 14$$
+$$3x = 15$$
+$$x = 5$$
+= 5
+? one(1,100,x=>x!==2&&(x+1)**2===(x-2)*(x+7))
+* R | Economii care cresc în fiecare lună
+Andrei pune deoparte $50$ de lei în prima lună, iar în fiecare lună următoare cu $20$ de lei mai mult decât în luna dinainte. Câți lei strânge în $12$ luni?
+> 1 | Aflarea sumei din ultima lună
+Sumele formează o progresie aritmetică:
+$$50 + 11 \cdot 20 = 270$$
+> 1 | Calcularea sumei totale
+Aplicăm formula sumei:
+$$\frac{(50 + 270) \cdot 12}{2} = 1920$$
+= 1920
+? S(0,11,i=>50+20*i)
+## c11-sir-limite | Limite de șiruri | n→∞ | Șiruri raționale, diferențe cu radicali
+* C | Limita unui raport de polinoame
+Calculați:
+$$\lim_{n \to \infty} \frac{6n^2 - 5n + 1}{2n^2 + 7}$$
+> 1 | Împărțirea la puterea cea mai mare
+Împărțim numărătorul și numitorul la $n^2$:
+$$\lim_{n \to \infty} \frac{6 - \frac{5}{n} + \frac{1}{n^2}}{2 + \frac{7}{n^2}}$$
+> 1 | Obținerea limitei
+Fracțiile mici tind la zero:
+$$\frac{6}{2} = 3$$
+= 3
+? (n=>Math.round((6*n*n-5*n+1)/(2*n*n+7)*1e5)/1e5)(1e7)
+* E | Diferență cu radical
+Calculați:
+$$\lim_{n \to \infty} \left(\sqrt{n^2 + 8n} - n\right)$$
+> 2 | Înmulțirea cu expresia conjugată
+Obținem:
+$$\lim_{n \to \infty} \frac{8n}{\sqrt{n^2 + 8n} + n}$$
+> 1 | Obținerea limitei
+Împărțim la $n$:
+$$\frac{8}{1 + 1} = 4$$
+= 4
+? (n=>Math.round((sq(n*n+8*n)-n)*1e3)/1e3)(1e6)
+* R | Limită cu puteri
+Calculați:
+$$\lim_{n \to \infty} \frac{5 \cdot 3^n + 2^n}{3^{n + 1} - 2^n}$$
+> 1 | Împărțirea la puterea cea mai mare
+Împărțim numărătorul și numitorul la $3^n$, iar raportul celorlalte puteri tinde la zero.
+> 1 | Obținerea limitei
+Rămân coeficienții puterii mai mari: $5$ sus și $3$ jos.
+= \dfrac{5}{3}
+? (n=>(5*3**n+2**n)/(3**(n+1)-2**n))(60)
+# c11-lim | Limite și continuitate | lim | analiza | Limite de funcții, funcții continue
+## c11-lim-functii | Limite de funcții | x→a | Nedeterminări, limite remarcabile, continuitate
+* C | Nedeterminare înlăturată prin simplificare
+Calculați:
+$$\lim_{x \to 3} \frac{x^2 - 9}{x - 3}$$
+> 1 | Simplificarea raportului
+Descompunem numărătorul:
+$$\frac{(x - 3)(x + 3)}{x - 3} = x + 3$$
+> 1 | Calcularea limitei
+Înlocuim $x = 3$:
+$$3 + 3 = 6$$
+= 6
+? (x=>Math.round((x*x-9)/(x-3)*1e4)/1e4)(3+1e-6)
+* R | Limită remarcabilă cu sinus
+Calculați:
+$$\lim_{x \to 0} \frac{\sin 5x}{2x}$$
+> 1 | Aducerea la limita remarcabilă
+Scoatem factorul constant:
+$$\lim_{x \to 0} \frac{5}{2} \cdot \frac{\sin 5x}{5x}$$
+> 1 | Obținerea limitei
+Al doilea factor tinde la $1$, deci limita este $5$ supra $2$.
+= \dfrac{5}{2}
+? (x=>Math.round(Math.sin(5*x)/(2*x)*1e6)/1e6)(1e-5)
+* R | Parametru pentru o funcție continuă
+Aflați numărul $a$ pentru care funcția este continuă pe $\mathbb{R}$:
+$$f(x) = \begin{cases} x^2 + a, & x \le 2 \\ 5x - 3, & x > 2 \end{cases}$$
+> 1 | Scrierea condiției de continuitate
+Limitele laterale în $2$ trebuie să fie egale:
+$$4 + a = 7$$
+> 1 | Aflarea parametrului
+Scădem:
+$$a = 3$$
+= 3
+? one(-50,50,a=>4+a===5*2-3)
+* E | Nedeterminare cu radical
+Calculați:
+$$\lim_{x \to 4} \frac{x - 4}{\sqrt{x + 5} - 3}$$
+> 2 | Înmulțirea cu expresia conjugată
+Numitorul devine $x + 5 - 9 = x - 4$:
+$$\frac{(x - 4)(\sqrt{x + 5} + 3)}{x - 4} = \sqrt{x + 5} + 3$$
+> 1 | Calcularea limitei
+Înlocuim $x = 4$:
+$$\sqrt{9} + 3 = 6$$
+= 6
+? (x=>Math.round((x-4)/(sq(x+5)-3)*1e4)/1e4)(4+1e-5)
+# c11-der | Derivate și aplicații | f′ | analiza | Reguli de derivare, tangentă, monotonie, extreme
+## c11-der-reguli | Calculul derivatei | f′ | Reguli de derivare, tangenta la grafic
+* C | Derivata unui polinom într-un punct
+Se dă funcția $f(x) = x^3 - 4x^2 + 7$. Calculați $f'(3)$.
+> 1 | Calcularea derivatei
+Derivăm termen cu termen:
+$$f'(x) = 3x^2 - 8x$$
+> 1 | Calcularea valorii
+Înlocuim $x = 3$:
+$$27 - 24 = 3$$
+= 3
+? der(x=>x**3-4*x*x+7,3)
+* R | Derivata unui cât
+Se dă funcția $f(x) = \dfrac{2x + 1}{x - 1}$. Calculați $f'(2)$.
+> 2 | Aplicarea regulii de derivare a câtului
+Obținem:
+$$f'(x) = \frac{2(x - 1) - (2x + 1)}{(x - 1)^2}$$
+> 1 | Calcularea valorii
+Înlocuim $x = 2$:
+$$\frac{2 - 5}{1} = -3$$
+= -3
+? der(x=>(2*x+1)/(x-1),2)
+* R | Panta tangentei la grafic
+Aflați ordonata punctului în care tangenta la graficul funcției $f(x) = x^2 - 3x + 4$, dusă în punctul cu abscisa $3$, taie axa $Oy$.
+> 2 | Scrierea ecuației tangentei
+Avem $f(3) = 4$, $f'(x) = 2x - 3$ și $f'(3) = 3$:
+$$y = 3(x - 3) + 4$$
+> 1 | Aflarea ordonatei
+Punem $x = 0$:
+$$y = -9 + 4 = -5$$
+= -5
+? 4-3*der(x=>x*x-3*x+4,3)
+* E | Derivata unei funcții compuse
+Se dă funcția $f(x) = \sqrt{3x^2 + 4}$. Calculați $f'(2)$.
+> 2 | Derivarea funcției compuse
+Derivăm radicalul, apoi expresia de sub el:
+$$f'(x) = \frac{6x}{2\sqrt{3x^2 + 4}}$$
+> 1 | Calcularea valorii
+Înlocuim $x = 2$:
+$$\frac{12}{2 \cdot 4} = \frac{3}{2}$$
+= \dfrac{3}{2}
+? der(x=>sq(3*x*x+4),2)
+## c11-der-aplicatii | Aplicații ale derivatei | ↗↘ | Monotonie, extreme, probleme de optim
+* C | Punctul de maxim local
+Aflați punctul de maxim local al funcției $f(x) = x^3 - 12x + 5$.
+> 1 | Aflarea punctelor critice
+Derivata este $3x^2 - 12$, iar ea se anulează în $-2$ și $2$.
+> 1 | Stabilirea punctului de maxim
+Derivata trece de la plus la minus în $-2$, deci acesta este punctul de maxim local.
+= -2
+? one(-50,50,x=>(f=>f(x)>f(x-0.01)&&f(x)>f(x+0.01))(t=>t**3-12*t+5))
+* R | Cea mai mare valoare pe un interval
+Aflați cea mai mare valoare a funcției $f(x) = 2x^3 - 9x^2 + 12x$ pe intervalul $[0; 3]$.
+> 2 | Aflarea punctelor critice
+Derivata este:
+$$f'(x) = 6x^2 - 18x + 12$$
+Ea se anulează în $1$ și $2$.
+> 1 | Compararea valorilor
+Calculăm valorile:
+$$\begin{aligned} f(0) &= 0 \\ f(1) &= 5 \\ f(2) &= 4 \\ f(3) &= 9 \end{aligned}$$
+= 9
+? Math.max(...Array.from({length:3001},(_,i)=>(x=>2*x**3-9*x*x+12*x)(i/1000)))
+* E | Cutie cu volum maxim
+Dintr-o foaie pătrată cu latura de $18$ cm se taie la colțuri patru pătrate egale și se îndoaie marginile, ca să iasă o cutie fără capac. Aflați volumul cel mai mare al cutiei, în centimetri cubi.
+! A(0,0) B(6,0) C(6,6) D(0,6) .E(1,0) .F(1,6) .G(5,0) .H(5,6) .I(0,1) .J(6,1) .K(0,5) .L(6,5) AB BC CD DA ~EF ~GH ~IJ ~KL
+> 2 | Scrierea volumului și a derivatei
+Notăm cu $x$ latura pătratelor tăiate, $0 < x < 9$:
+$$V(x) = x(18 - 2x)^2$$
+$$V'(x) = (18 - 2x)(18 - 6x)$$
+> 1 | Aflarea punctului de maxim
+Pe intervalul dat derivata se anulează doar în $3$, unde trece de la plus la minus.
+> 1 | Calcularea volumului
+Înlocuim $x = 3$:
+$$3 \cdot 12^2 = 432$$
+= 432
+? Math.max(...Array.from({length:9001},(_,i)=>(x=>x*(18-2*x)**2)(i/1000)))
+# c11-com | Numere complexe | i | algebra | Forma algebrică, modul, ecuații
+## c11-com-operatii | Operații cu numere complexe | a+bi | Calcule, conjugat, modul, ecuații în ℂ
+* C | Modulul unui număr complex
+Calculați modulul numărului complex $z = (3 - i) + (2 + 13i)$.
+> 1 | Calcularea sumei
+Adunăm părțile reale și părțile imaginare:
+$$z = 5 + 12i$$
+> 1 | Calcularea modulului
+Aplicăm formula:
+$$\sqrt{5^2 + 12^2} = 13$$
+= 13
+? dist([0,0],[3+2,-1+13])
+* R | Partea reală a unui cât
+Aflați partea reală a numărului complex:
+$$z = \frac{7 + i}{1 - 2i}$$
+> 2 | Înmulțirea cu conjugatul numitorului
+Numitorul devine $1 + 4 = 5$:
+$$z = \frac{(7 + i)(1 + 2i)}{5} = \frac{5 + 15i}{5}$$
+> 1 | Aflarea părții reale
+Împărțim și obținem $z = 1 + 3i$, deci partea reală este $1$.
+= 1
+? (7*1+1*(-2))/(1+4)
+* R | Puteri ale unității imaginare
+Calculați:
+$$i^{42} + i^{20}$$
+> 1 | Aflarea resturilor la împărțirea cu $4$
+Puterile unității imaginare se repetă din patru în patru:
+$$\begin{aligned} 42 &= 4 \cdot 10 + 2 \\ 20 &= 4 \cdot 5 + 0 \end{aligned}$$
+> 1 | Obținerea rezultatului
+Avem $i^2 = -1$ și $i^0 = 1$:
+$$-1 + 1 = 0$$
+= 0
+? [1,0,-1,0][42%4]+[1,0,-1,0][20%4]
+* E | Ecuație cu soluții complexe
+Ecuația $z^2 - 6z + 25 = 0$ are soluțiile $z_1$ și $z_2$. Calculați $|z_1| + |z_2|$.
+> 2 | Aflarea soluțiilor
+Discriminantul este:
+$$36 - 100 = -64$$
+Soluțiile sunt $3 + 4i$ și $3 - 4i$.
+> 1 | Calcularea sumei modulelor
+Ambele soluții au același modul:
+$$\sqrt{3^2 + 4^2} = 5$$
+$$5 + 5 = 10$$
+= 10
+? 2*sq((6/2)**2+(sq(100-36)/2)**2)
+# c11-mat | Matrice, determinanți, sisteme | [A] | algebra | Operații cu matrice, determinanți, sisteme liniare
+## c11-mat-determinanti | Matrice și determinanți | det | Înmulțirea matricelor, determinanți, regula lui Cramer
+* C | Determinant de ordinul al doilea cu necunoscută
+Aflați numărul $x$ pentru care:
+$$\begin{vmatrix} x & 3 \\ 4 & 2 \end{vmatrix} = 10$$
+> 1 | Calcularea determinantului
+Scădem produsele de pe diagonale:
+$$2x - 12 = 10$$
+> 1 | Aflarea necunoscutei
+Obținem:
+$$x = 11$$
+= 11
+? one(-100,100,x=>det([[x,3],[4,2]])===10)
+* R | Element al unui produs de matrice
+Se dau matricele:
+$$A = \begin{pmatrix} 2 & -1 \\ 3 & 4 \end{pmatrix}, \quad B = \begin{pmatrix} 1 & 5 \\ 0 & 2 \end{pmatrix}$$
+Calculați suma tuturor elementelor matricei $A \cdot B$.
+> 2 | Calcularea produsului
+Înmulțim liniile cu coloanele:
+$$A \cdot B = \begin{pmatrix} 2 & 8 \\ 3 & 23 \end{pmatrix}$$
+> 1 | Calcularea sumei
+Adunăm elementele:
+$$2 + 8 + 3 + 23 = 36$$
+= 36
+? mul([[2,-1],[3,4]],[[1,5],[0,2]]).flat().reduce((a,b)=>a+b)
+* R | Determinant de ordinul al treilea
+Calculați determinantul:
+$$\begin{vmatrix} 1 & 2 & 0 \\ 3 & -1 & 4 \\ 2 & 1 & 5 \end{vmatrix}$$
+> 2 | Dezvoltarea după prima linie
+Al treilea element este zero, deci rămân doi termeni:
+$$1 \cdot (-5 - 4) - 2 \cdot (15 - 8)$$
+> 1 | Obținerea rezultatului
+Calculăm:
+$$-9 - 14 = -23$$
+= -23
+? det([[1,2,0],[3,-1,4],[2,1,5]])
+* E | Sistem de trei ecuații
+Fie $(x; y; z)$ soluția sistemului:
+$$\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - z = 2 \end{cases}$$
+Calculați produsul $x \cdot y \cdot z$.
+> 2 | Eliminarea unei necunoscute
+Adunăm a treia ecuație la celelalte două, iar $z$ dispare:
+$$2x + 3y = 8$$
+$$3x + y = 5$$
+> 1 | Aflarea necunoscutelor
+Obținem $x = 1$, $y = 2$, apoi $z = 3$.
+> 1 | Calcularea produsului
+Înmulțim:
+$$1 \cdot 2 \cdot 3 = 6$$
+= 6
+? (()=>{for(let x=-20;x<21;x++)for(let y=-20;y<21;y++){const z=6-x-y;if(2*x-y+z===3&&x+2*y-z===2)return x*y*z}})()
+# c11-spa | Geometrie în spațiu | ⬚ | geometrie | Paralelism și perpendicularitate, distanțe, unghiuri
+## c11-spa-paralelism | Paralelism în spațiu | ∥ | Drepte și plane paralele, secțiuni
+* C | Plan paralel cu o latură
+Un plan paralel cu latura $BC$ a triunghiului $ABC$ taie laturile $AB$ și $AC$ în $M$ și $N$. Dacă $AM = 4$ cm, $AB = 10$ cm și $BC = 15$ cm, aflați lungimea segmentului $MN$, în centimetri.
+! B(0,0) C(10,0) A(4,6) M(2.4,3.6) N(6.4,3.6) AB BC CA MN BC=15
+> 1 | Folosirea paralelismului
+Planul taie planul triunghiului după o dreaptă paralelă cu $BC$, deci $MN \parallel BC$.
+> 1 | Aflarea lungimii
+Din triunghiurile asemenea:
+$$MN = \frac{4 \cdot 15}{10} = 6$$
+= 6
+? 15*4/10
+* R | Secțiune în piramidă paralelă cu baza
+O piramidă are aria bazei de $72$ cm². La o treime din înălțime, măsurată de la vârf, se duce un plan paralel cu baza. Aflați aria secțiunii, în centimetri pătrați.
+! A(0,0) B(6,0) C(8,2.5) .D(2,2.5) V(4,8) .E(2.67,5.33) .F(4.67,5.33) .G(5.33,6.17) .H(3.33,6.17) AB BC ~CD ~DA VA VB VC ~VD EF FG ~GH ~HE
+> 1 | Aflarea raportului de asemănare
+Secțiunea este asemenea cu baza, cu raportul $1$ supra $3$.
+> 1 | Calcularea ariei
+Raportul ariilor este pătratul raportului de asemănare:
+$$72 : 9 = 8$$
+= 8
+? 72*(1/3)**2
+* E | Drepte paralele printr-un tetraedru
+În tetraedrul $ABCD$, $AC = 14$ cm și $BD = 10$ cm. Punctele $M$, $N$, $P$ și $Q$ sunt mijloacele muchiilor $AB$, $BC$, $CD$ și $DA$. Aflați perimetrul patrulaterului $MNPQ$, în centimetri.
+! B(0,0) C(5,-2.5) D(9,0.5) A(4,6.5) M(2,3.25) N(2.5,-1.25) P(7,-1) Q(6.5,3.5) AB AC AD BC CD ~BD MN ~NP PQ ~QM
+> 2 | Folosirea liniilor mijlocii
+Laturile patrulaterului sunt linii mijlocii în fețele tetraedrului. Două dintre ele sunt jumătate din $AC$, iar celelalte două sunt jumătate din $BD$.
+> 1 | Calcularea perimetrului
+Adunăm laturile:
+$$2 \cdot 7 + 2 \cdot 5 = 24$$
+= 24
+? 2*14/2+2*10/2
+## c11-spa-perpendicularitate | Perpendicularitate în spațiu | ⊥ | Distanțe, unghiul dintre dreaptă și plan, trei perpendiculare
+* C | Diagonala unui paralelipiped dreptunghic
+Un paralelipiped dreptunghic are dimensiunile de $2$ cm, $3$ cm și $6$ cm. Aflați lungimea diagonalei lui, în centimetri.
+! A(0,0) B(6,0) C(7.2,1.2) D(1.2,1.2) .E(0,3) .F(6,3) G(7.2,4.2) .H(1.2,4.2) AB BC ~CD ~DA EF FG GH HE AE BF CG ~DH ~AG
+> 2 | Aplicarea formulei diagonalei
+Adunăm pătratele dimensiunilor:
+$$\sqrt{2^2 + 3^2 + 6^2} = \sqrt{49} = 7$$
+= 7
+? Math.hypot(2,3,6)
+* R | Unghiul dintre o dreaptă și un plan
+Segmentul $AB$ are $20$ cm, punctul $B$ este într-un plan, iar $AB$ formează cu planul un unghi de $30^\circ$. Aflați distanța de la $A$ la plan, în centimetri.
+! B(0,0) O(8.66,0) A(8.66,5) .P(-2,-1.5) .Q(10,-1.5) .R(12,2) .S(0,2) BO BA AO ^AOB <OBA=30° BA=20 PQ QR ~RS ~SP
+> 1 | Folosirea proiecției pe plan
+Distanța este perpendiculara $AO$, catetă opusă unghiului de $30^\circ$.
+> 1 | Calcularea distanței
+Cateta este jumătate din ipotenuză:
+$$20 : 2 = 10$$
+= 10
+? 20*sin(30)
+* E | Teorema celor trei perpendiculare
+Triunghiul $ABC$ are unghiul drept $C$, cu $AC = 9$ cm și $BC = 12$ cm. În punctul $C$ se ridică perpendiculara $CM$ pe planul triunghiului, cu $CM = 3$ cm. Aflați distanța de la $M$ la dreapta $AB$, în centimetri.
+! C(0,0) A(-3,-2) B(7,0) D(1,-1.2) M(0,4.5) AC CB AB MC ~CD MD ^MCB MC=3
+> 2 | Aflarea înălțimii din $C$
+Ipotenuza $AB$ are $15$ cm, iar înălțimea este:
+$$CD = \frac{9 \cdot 12}{15} = \frac{36}{5}$$
+> 2 | Aplicarea teoremei celor trei perpendiculare
+Avem $MD \perp AB$, iar în triunghiul dreptunghic $MCD$:
+$$MD = \sqrt{9 + \frac{1296}{25}} = \frac{39}{5}$$
+= \dfrac{39}{5}
+? Math.hypot(3,9*12/dist([0,9],[12,0]))

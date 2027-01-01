@@ -6279,7 +6279,7 @@
   function openSimExercisePicker() {
     document.getElementById('simPickerModal')?.remove();
     const gradeCode = _gradeCodeFromSchoolGrade(classData.school_grade);
-    const useBacTaxonomy = gradeCode === '9' || gradeCode === 'bac';
+    const useBacTaxonomy = gradeCode === 'bac' || gradeCode === '9' || Boolean((BM.GRADE_CHAPTERS || {})[gradeCode]);
 
     simPicker = { mode: 'simulare', tab: 'bank', gradeCode, useBacTaxonomy, categoryId: '', subcategoryId: '', query: '', difficulty: '', results: [], photo: {} };
     // Fresh picker session — clear any culegere state/queue left over from a
@@ -6531,7 +6531,7 @@
               <label class="cls-form-label">${is9 ? 'Item' : 'Capitol'}</label>
               <select id="simPickCategory" class="cls-form-input cls-form-select">
                 <option value="">${is9 ? 'Alege itemul' : 'Toate capitolele'}</option>
-                ${(is9 ? BM.CATEGORIES_9 : BM.CATEGORIES).map(c => `<option value="${c.id}" ${simPicker.categoryId === c.id ? 'selected' : ''}>${BM.esc(c.flat ? `${c.name} · ${c.topic}` : c.name)}</option>`).join('')}
+                ${BM.categoriesForGrade(simPicker.gradeCode).map(c => `<option value="${c.id}" ${simPicker.categoryId === c.id ? 'selected' : ''}>${BM.esc(c.flat ? `${c.name} · ${c.topic}` : c.name)}</option>`).join('')}
               </select>
             </div>
             <div class="cls-form-field"${is9 ? ' hidden' : ''}>

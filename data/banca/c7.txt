@@ -1,0 +1,399 @@
+// Clasa a 7-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
+clasa 7
+# c7-real | Numere reale | √ | algebra | Numere raționale, radicali, modul, comparări
+## c7-real-calcul | Calcule cu numere raționale | 0,(3) | Fracții, zecimale, fracții periodice
+* C | Fracții și numere zecimale împreună
+Calculați:
+$$\frac{7}{4} - 0{,}5 \cdot \frac{3}{2}$$
+> 1 | Calcularea produsului
+Scriem $0{,}5$ ca fracție:
+$$\frac{1}{2} \cdot \frac{3}{2} = \frac{3}{4}$$
+> 1 | Efectuarea scăderii
+Numitorii sunt egali:
+$$\frac{7}{4} - \frac{3}{4} = \frac{4}{4} = 1$$
+= 1
+? 7/4-0.5*1.5
+* R | Fracții periodice simple
+Calculați:
+$$0{,}(6) + 1{,}(3)$$
+> 2 | Transformarea în fracții ordinare
+Cifra din perioadă se scrie peste $9$:
+$$\frac{6}{9} = \frac{2}{3}$$
+$$1\frac{3}{9} = \frac{4}{3}$$
+> 1 | Calcularea sumei
+Adunăm:
+$$\frac{2}{3} + \frac{4}{3} = 2$$
+= 2
+? 2/3+4/3
+* E | Fracție periodică mixtă
+Calculați:
+$$0{,}1(6) : \left(\frac{3}{4} - \frac{1}{3}\right)$$
+> 2 | Transformarea fracției periodice mixte
+Scădem partea neperiodică și împărțim la $90$:
+$$\frac{16 - 1}{90} = \frac{15}{90} = \frac{1}{6}$$
+> 1 | Calculul din paranteză
+Numitorul comun este $12$:
+$$\frac{9}{12} - \frac{4}{12} = \frac{5}{12}$$
+> 1 | Efectuarea împărțirii
+Înmulțim cu inversul:
+$$\frac{1}{6} \cdot \frac{12}{5} = \frac{2}{5}$$
+= \dfrac{2}{5}
+? (1/6)/(3/4-1/3)
+## c7-real-radicali | Radicali și modul | √ | Rădăcina pătrată, scoaterea de sub radical
+* C | Suma unor rădăcini pătrate
+Calculați:
+$$\sqrt{144} + \sqrt{0{,}25} - \sqrt{\frac{9}{4}}$$
+> 2 | Calcularea radicalilor
+Căutăm numerele pozitive cu pătratele date:
+$$\sqrt{144} = 12$$
+$$\sqrt{0{,}25} = 0{,}5$$
+$$\sqrt{\frac{9}{4}} = \frac{3}{2}$$
+> 1 | Obținerea rezultatului
+Calculăm:
+$$12 + 0{,}5 - 1{,}5 = 11$$
+= 11
+? 12+0.5-1.5
+* R | Scoaterea factorului de sub radical
+Aduceți la forma $a\sqrt{2}$ și scrieți rezultatul:
+$$\sqrt{98} - \sqrt{50} + \sqrt{8}$$
+> 2 | Scoaterea factorilor de sub radicali
+Căutăm pătrate perfecte:
+$$\begin{aligned} \sqrt{98} &= 7\sqrt{2} \\ \sqrt{50} &= 5\sqrt{2} \\ \sqrt{8} &= 2\sqrt{2} \end{aligned}$$
+> 1 | Reducerea termenilor asemenea
+Lucrăm cu coeficienții:
+$$7\sqrt{2} - 5\sqrt{2} + 2\sqrt{2} = 4\sqrt{2}$$
+= 4\sqrt{2}
+? sq(98)-sq(50)+sq(8)
+* R | Numere întregi între doi radicali
+Câte numere întregi sunt cuprinse între $-\sqrt{10}$ și $\sqrt{30}$?
+> 2 | Încadrarea radicalilor între numere întregi
+Comparăm pătratele:
+$$9 < 10 < 16$$
+$$25 < 30 < 36$$
+Deci primul număr este între $-4$ și $-3$, iar al doilea între $5$ și $6$.
+> 1 | Numărarea numerelor întregi
+Numerele sunt de la $-3$ la $5$:
+$$5 + 3 + 1 = 9$$
+= 9
+? cnt(-50,50,x=>x>-sq(10)&&x<sq(30))
+* E | Modul cu radical
+Calculați:
+$$|3 - \sqrt{12}| + |\sqrt{12} - 4|$$
+> 2 | Stabilirea semnelor
+Numărul $12$ este între $9$ și $16$, deci radicalul este între $3$ și $4$:
+$$|3 - \sqrt{12}| = \sqrt{12} - 3$$
+$$|\sqrt{12} - 4| = 4 - \sqrt{12}$$
+> 1 | Obținerea rezultatului
+Radicalii se reduc:
+$$\sqrt{12} - 3 + 4 - \sqrt{12} = 1$$
+= 1
+? abs(3-sq(12))+abs(sq(12)-4)
+# c7-alg | Calcul algebric | x² | algebra | Expresii, formule de calcul prescurtat, factori
+## c7-alg-formule | Formule de calcul prescurtat | (a+b)² | Pătratul sumei și al diferenței, diferența de pătrate
+* C | Reducerea termenilor asemenea
+Aduceți expresia la forma cea mai simplă și calculați valoarea ei pentru $x = -2$:
+$$5x - 3(x - 4) + 2x$$
+> 2 | Desfacerea parantezei și reducerea termenilor
+Minusul schimbă semnele din paranteză:
+$$5x - 3x + 12 + 2x = 4x + 12$$
+> 1 | Calcularea valorii
+Înlocuim $x = -2$:
+$$4 \cdot (-2) + 12 = -8 + 12 = 4$$
+= 4
+? (x=>5*x-3*(x-4)+2*x)(-2)
+* R | Calcul rapid cu diferența de pătrate
+Calculați, folosind o formulă de calcul prescurtat:
+$$73^2 - 27^2$$
+> 2 | Aplicarea formulei
+Folosim $a^2-b^2=(a-b)(a+b)$:
+$$73^2 - 27^2 = (73 - 27)(73 + 27)$$
+> 1 | Obținerea rezultatului
+Calculăm parantezele:
+$$46 \cdot 100 = 4600$$
+= 4600
+? 73**2-27**2
+* R | Pătratul unei sume și al unei diferențe
+Aduceți expresia la forma cea mai simplă și calculați valoarea ei pentru $x = 5$:
+$$(x + 3)^2 - (x - 3)^2$$
+> 2 | Aplicarea formulelor
+Desfacem ambele pătrate:
+$$\begin{aligned} (x+3)^2 &= x^2 + 6x + 9 \\ (x-3)^2 &= x^2 - 6x + 9 \end{aligned}$$
+> 1 | Scăderea și calcularea valorii
+Rămâne $12x$, iar pentru $x = 5$:
+$$12 \cdot 5 = 60$$
+= 60
+? 8**2-2**2
+* E | Suma pătratelor din sumă și produs
+Se știe că $a + b = 9$ și $a \cdot b = 14$. Calculați $a^2 + b^2$.
+> 2 | Folosirea pătratului sumei
+Din formula pătratului sumei avem:
+$$a^2 + b^2 = (a + b)^2 - 2ab$$
+> 1 | Calcularea valorii
+Înlocuim:
+$$81 - 28 = 53$$
+= 53
+? 7**2+2**2
+## c7-alg-factori | Descompunerea în factori | ab+ac | Factor comun, grupare, formule
+* C | Scoaterea factorului comun
+Calculați cât mai simplu, folosind factorul comun:
+$$37 \cdot 64 + 37 \cdot 36$$
+> 1 | Scoaterea factorului comun
+Factorul comun este $37$:
+$$37 \cdot (64 + 36)$$
+> 1 | Obținerea rezultatului
+Paranteza este $100$:
+$$37 \cdot 100 = 3700$$
+= 3700
+? 37*100
+* R | Valoarea unei expresii descompuse
+Descompuneți în factori expresia $x^2 - 10x + 25$, apoi calculați valoarea ei pentru $x = 105$.
+> 2 | Recunoașterea pătratului unei diferențe
+Termenul din mijloc este dublul produsului:
+$$x^2 - 10x + 25 = (x - 5)^2$$
+> 1 | Calcularea valorii
+Pentru $x = 105$:
+$$100^2 = 10\,000$$
+= 10000
+? 105**2-1050+25
+* E | Descompunere prin grupare
+Descompuneți în factori expresia $x^3 + 2x^2 - 9x - 18$ și aflați suma valorilor lui $x$ pentru care ea este egală cu zero.
+> 3 | Gruparea termenilor și descompunerea
+Grupăm câte doi termeni:
+$$x^2(x + 2) - 9(x + 2) = (x + 2)(x^2 - 9)$$
+$$x^2 - 9 = (x - 3)(x + 3)$$
+> 1 | Aflarea valorilor și a sumei
+Factorii se anulează pentru $-2$, $3$ și $-3$:
+$$-2 + 3 - 3 = -2$$
+= -2
+? all(-50,50,x=>x**3+2*x*x-9*x-18===0).reduce((a,b)=>a+b)
+# c7-fun | Funcții | f(x) | analiza | Sistemul de coordonate și funcția de gradul I
+## c7-fun-gr1 | Funcția de gradul I | ax+b | Valori, grafic, puncte, proporționalitate
+* C | Punct pe grafic
+Se dă funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = 3x - 8$. Pentru ce valoare a lui $x$ avem $f(x) = 13$?
+> 1 | Scrierea ecuației
+Înlocuim $f(x)$:
+$$3x - 8 = 13$$
+> 1 | Rezolvarea ecuației
+Adunăm $8$ și împărțim la $3$:
+$$x = 21 : 3 = 7$$
+= 7
+? one(-100,100,x=>3*x-8===13)
+* R | Funcția care trece prin două puncte
+Graficul funcției $f(x) = ax + b$ trece prin punctele $A(0; 4)$ și $B(2; 10)$. Calculați $f(5)$.
+> 2 | Aflarea coeficienților
+Din punctul $A$ avem $b = 4$. Din punctul $B$:
+$$2a + 4 = 10$$
+$$a = 3$$
+> 1 | Calcularea valorii cerute
+Pentru $f(x) = 3x + 4$:
+$$f(5) = 3 \cdot 5 + 4 = 19$$
+= 19
+? 4+5*(10-4)/2
+* E | Triunghi format de grafic cu axele
+Calculați aria triunghiului format de graficul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -2x + 6$, cu axele de coordonate.
+! .X(-1,0) .Y(4.5,0) .Z(0,-1) .T(0,7) O(0,0) A(3,0) B(0,6) XY ZT AB ^AOB
+> 2 | Aflarea punctelor de intersecție cu axele
+Pentru $x = 0$ obținem $f(0) = 6$. Pentru $f(x) = 0$:
+$$-2x + 6 = 0$$
+$$x = 3$$
+> 1 | Calcularea ariei
+Triunghiul este dreptunghic, cu catetele $3$ și $6$:
+$$\frac{3 \cdot 6}{2} = 9$$
+= 9
+? area([0,0],[3,0],[0,6])
+# c7-ec | Ecuații și inecuații | x= | algebra | Ecuații și inecuații de gradul I, probleme
+## c7-ec-ecuatii | Ecuații și probleme | x=? | Ecuații cu paranteze, cu fracții, probleme
+* C | Ecuație cu paranteze
+Rezolvați ecuația:
+$$4(x - 3) = 2(x + 5)$$
+> 1 | Desfacerea parantezelor
+Înmulțim:
+$$4x - 12 = 2x + 10$$
+> 1 | Aflarea necunoscutei
+Grupăm termenii:
+$$2x = 22$$
+$$x = 11$$
+= 11
+? one(-100,100,x=>4*(x-3)===2*(x+5))
+* R | Ecuație cu fracții
+Rezolvați ecuația:
+$$\frac{2x - 1}{3} - \frac{x + 2}{4} = 1$$
+> 2 | Eliminarea numitorilor
+Înmulțim ambii membri cu $12$:
+$$4(2x - 1) - 3(x + 2) = 12$$
+> 1 | Rezolvarea ecuației
+Desfacem parantezele:
+$$8x - 4 - 3x - 6 = 12$$
+$$5x = 22$$
+$$x = \frac{22}{5}$$
+= \dfrac{22}{5}
+? root(x=>(2*x-1)/3-(x+2)/4-1,-100,100)
+* R | Vârste peste câțiva ani
+Mama are $38$ de ani, iar fiica ei are $11$ ani. Peste câți ani mama va avea de două ori vârsta fiicei?
+> 2 | Scrierea ecuației
+Notăm cu $x$ numărul de ani:
+$$38 + x = 2(11 + x)$$
+> 1 | Rezolvarea ecuației
+Desfacem paranteza:
+$$38 + x = 22 + 2x$$
+$$x = 16$$
+= 16
+? one(0,100,x=>38+x===2*(11+x))
+* E | Doi bicicliști se întâlnesc
+Distanța dintre două sate este de $54$ km. Din ele pornesc în același timp, unul spre celălalt, doi bicicliști. Viteza primului este cu $3$ km pe oră mai mare decât a celui de-al doilea. Se întâlnesc după $2$ ore. Aflați viteza primului, în kilometri pe oră.
+> 2 | Scrierea ecuației
+Notăm cu $v$ viteza primului. În două ore parcurg împreună tot drumul:
+$$2v + 2(v - 3) = 54$$
+> 1 | Rezolvarea ecuației
+Desfacem paranteza:
+$$4v - 6 = 54$$
+$$v = 15$$
+= 15
+? one(1,100,v=>2*v+2*(v-3)===54)
+## c7-ec-inecuatii | Inecuații | < | Inecuații de gradul I și numere întregi
+* C | Cel mai mic număr întreg care verifică o inecuație
+Aflați cel mai mic număr întreg care verifică inecuația:
+$$3x + 5 > x - 2$$
+> 1 | Gruparea termenilor
+Trecem termenii:
+$$2x > -7$$
+> 1 | Aflarea numărului
+Împărțim la $2$:
+$$x > -3{,}5$$
+Primul număr întreg este $-3$.
+= -3
+? Math.min(...all(-100,100,x=>3*x+5>x-2))
+* R | Inecuație în care se schimbă sensul
+Câte numere naturale verifică inecuația?
+$$7 - 2(x + 1) \ge -6$$
+> 2 | Aducerea la forma simplă
+Desfacem paranteza:
+$$5 - 2x \ge -6$$
+$$-2x \ge -11$$
+> 1 | Rezolvarea și numărarea
+Împărțim la $-2$ și schimbăm sensul:
+$$x \le 5{,}5$$
+Numerele naturale sunt $0, 1, 2, 3, 4, 5$, deci sunt $6$.
+= 6
+? cnt(0,100,x=>7-2*(x+1)>=-6)
+# c7-dr | Drepte și unghiuri | ∠ | geometrie | Segmente, unghiuri, drepte paralele, bisectoare
+## c7-dr-unghiuri | Unghiuri și drepte paralele | ∥ | Unghiuri opuse la vârf, alterne, corespondente
+* C | Unghiuri opuse la vârf
+Două drepte se intersectează, iar suma a două unghiuri opuse la vârf este $136^\circ$. Aflați măsura, în grade, a unui unghi obtuz format de drepte.
+! O(0,0) .A(-4,-1.62) .B(4,1.62) .C(-4,1.62) .D(4,-1.62) AB CD
+> 1 | Aflarea unghiului ascuțit
+Unghiurile opuse la vârf sunt egale:
+$$136^\circ : 2 = 68^\circ$$
+> 1 | Aflarea unghiului obtuz
+Unghiurile vecine au suma $180^\circ$:
+$$180^\circ - 68^\circ = 112^\circ$$
+= 112
+? 180-136/2
+* R | Bisectoarele a două unghiuri adiacente
+Unghiurile adiacente $AOB$ și $BOC$ au măsurile de $48^\circ$ și $76^\circ$. Aflați măsura, în grade, a unghiului format de bisectoarele lor.
+! O(0,0) A(5,0) B(3.35,3.72) C(-2.8,4.15) .M(4.57,2.03) .N(0.35,4.99) OA OB OC ~OM ~ON
+> 1 | Folosirea bisectoarelor
+Fiecare bisectoare împarte unghiul în două părți egale.
+> 1 | Calcularea unghiului
+Adunăm jumătățile:
+$$\frac{48 + 76}{2} = \frac{124}{2} = 62$$
+= 62
+? 48/2+76/2
+* E | Drepte paralele și o secantă
+Dreptele $a$ și $b$ sunt paralele și sunt tăiate de o secantă. Două unghiuri interne de aceeași parte a secantei au măsurile de $(3x + 10)^\circ$ și $(2x + 20)^\circ$. Aflați măsura celui mai mare dintre ele, în grade.
+> 1 | Folosirea proprietății unghiurilor interne
+Unghiurile interne de aceeași parte a secantei au suma $180^\circ$.
+> 2 | Rezolvarea ecuației și aflarea unghiului
+Scriem ecuația:
+$$3x + 10 + 2x + 20 = 180$$
+$$x = 30$$
+Unghiurile sunt de $100^\circ$ și $80^\circ$.
+= 100
+? 3*root(x=>5*x+30-180,0,180)+10
+# c7-tri | Triunghiuri congruente | ≅ | geometrie | Elementele triunghiului și criterii de congruență
+## c7-tri-congruenta | Congruența triunghiurilor | ≅ | Criteriile LUL, ULU, LLL și consecințe
+* C | Latura dintr-un triunghi congruent
+Triunghiurile $ABC$ și $MNP$ sunt congruente, în această ordine a vârfurilor. Se știe că $AB = 7$ cm, $NP = 9$ cm, iar perimetrul triunghiului $ABC$ este de $26$ cm. Aflați lungimea laturii $MP$, în centimetri.
+> 1 | Folosirea congruenței
+Laturile corespunzătoare sunt egale, deci $BC = NP = 9$ cm, iar $MP = AC$.
+> 1 | Aflarea laturii
+Scădem din perimetru:
+$$26 - 7 - 9 = 10$$
+= 10
+? 26-7-9
+* R | Diagonale care se înjumătățesc
+Segmentele $AC$ și $BD$ se intersectează în punctul $O$, care este mijlocul fiecăruia. Dacă $AB = 3x - 1$ și $CD = x + 9$, aflați lungimea segmentului $AB$.
+! A(0,0) B(5,0) C(7,4) D(2,4) O(3.5,2) AC BD AB CD
+> 2 | Demonstrarea congruenței triunghiurilor
+Avem $AO = OC$ și $BO = OD$, iar unghiurile dintre ele sunt opuse la vârf. După criteriul LUL, triunghiurile $AOB$ și $COD$ sunt congruente, deci $AB = CD$.
+> 1 | Aflarea lungimii
+Rezolvăm ecuația:
+$$3x - 1 = x + 9$$
+$$x = 5$$
+Atunci $AB = 14$.
+= 14
+? 3*one(0,100,x=>3*x-1===x+9)-1
+* E | Mediatoarea unui segment
+Punctul $M$ este pe mediatoarea segmentului $AB$, iar $AB = 12$ cm. Perimetrul triunghiului $MAB$ este de $32$ cm. Aflați lungimea segmentului $MA$, în centimetri.
+! A(0,0) B(6,0) M(3,4) .H(3,0) AB MA MB ~MH ^MHB AB=12
+> 1 | Folosirea proprietății mediatoarei
+Orice punct de pe mediatoare este la distanțe egale de capetele segmentului, deci $MA = MB$.
+> 2 | Aflarea lungimii
+Scădem baza și împărțim la $2$:
+$$\frac{32 - 12}{2} = 10$$
+= 10
+? (32-12)/2
+# c7-prop | Proprietățile triunghiurilor | △ | geometrie | Unghi exterior, triunghi isoscel, echilateral, dreptunghic
+## c7-prop-isoscel | Isoscel și echilateral | ⟁ | Unghiuri, mediane, înălțimi
+* C | Unghiul de la vârful unui triunghi isoscel
+Un unghi de la baza unui triunghi isoscel are măsura de $54^\circ$. Aflați măsura unghiului de la vârf, în grade.
+! B(0,0) C(5,0) A(2.5,3.44) AB BC CA <ABC=54°
+> 1 | Folosirea unghiurilor egale de la bază
+Ambele unghiuri de la bază au $54^\circ$.
+> 1 | Calcularea unghiului cerut
+Scădem din suma unghiurilor:
+$$180^\circ - 2 \cdot 54^\circ = 72^\circ$$
+= 72
+? 180-108
+* R | Unghi exterior unui triunghi
+Într-un triunghi $ABC$, unghiul exterior din vârful $C$ are măsura de $118^\circ$, iar unghiul $A$ are $47^\circ$. Aflați măsura unghiului $B$, în grade.
+! A(0,0) C(5,0) B(3.6,3.86) .D(7.5,0) AB BC AD <DCB=118°
+> 1 | Folosirea proprietății unghiului exterior
+Unghiul exterior este egal cu suma celor două unghiuri interioare neadiacente cu el.
+> 1 | Calcularea unghiului
+Scădem:
+$$118^\circ - 47^\circ = 71^\circ$$
+= 71
+? 180-47-(180-118)
+## c7-prop-dreptunghic | Triunghiul dreptunghic | ◺ | Cateta opusă unghiului de 30 de grade, mediana
+* C | Cateta opusă unghiului de 30 de grade
+În triunghiul $ABC$ cu unghiul drept $A$, unghiul $C$ are $30^\circ$, iar ipotenuza $BC$ are $18$ cm. Aflați lungimea catetei $AB$, în centimetri.
+! A(0,0) B(0,3) C(5.2,0) AB BC CA ^BAC <BCA=30° BC=18
+> 1 | Folosirea proprietății unghiului de $30^\circ$
+Cateta opusă unghiului de $30^\circ$ este jumătate din ipotenuză.
+> 1 | Calcularea lungimii
+Împărțim:
+$$18 : 2 = 9$$
+= 9
+? 18*sin(30)
+* R | Înălțime și unghi de 30 de grade
+În triunghiul $ABC$ cu unghiul drept $A$, unghiul $B$ are $60^\circ$, iar $AD$ este înălțimea dusă la ipotenuză. Dacă $BD = 4$ cm, aflați lungimea ipotenuzei $BC$, în centimetri.
+! B(0,0) C(8,0) A(2,3.46) D(2,0) AB BC CA AD ^BAC ^ADC <DBA=60° BD=4
+> 2 | Aflarea catetei $AB$
+În triunghiul dreptunghic $ADB$ unghiul $BAD$ are $30^\circ$, deci cateta opusă lui este jumătate din ipotenuză:
+$$AB = 2 \cdot 4 = 8$$
+> 1 | Aflarea ipotenuzei $BC$
+Unghiul $C$ are $30^\circ$, deci $AB$ este jumătate din $BC$:
+$$BC = 2 \cdot 8 = 16$$
+= 16
+? 4/cos(60)/cos(60)
+* E | Mediană și unghiuri
+În triunghiul $ABC$ cu unghiul drept $A$, mediana $AM$ formează cu cateta $AC$ un unghi de $25^\circ$. Aflați măsura unghiului $B$, în grade.
+! A(0,0) B(0,2.8) C(6,0) M(3,1.4) AB BC CA AM ^BAC
+> 2 | Folosirea proprietății medianei
+Mediana dusă la ipotenuză este jumătate din ea, deci $AM = MC$. Triunghiul $AMC$ este isoscel, iar unghiul $C$ are tot $25^\circ$.
+> 1 | Calcularea unghiului $B$
+Unghiurile ascuțite au suma $90^\circ$:
+$$90^\circ - 25^\circ = 65^\circ$$
+= 65
+? 90-25

@@ -74,11 +74,16 @@
     };
   }
   let _chaptersGrade = null, _chapters = null;
+  const nEx = n => { n = +n; return n === 1 ? '1 exercițiu' : n + (n && (n % 100 === 0 || n % 100 >= 20) ? ' de exerciții' : ' exerciții'); };
   function trainingChapters() {
-    const g9 = BM.currentGrade && BM.currentGrade() === 9;
-    if (_chapters && _chaptersGrade === g9) return _chapters;
-    _chaptersGrade = g9;
-    _chapters = g9 ? [grade9Chapter()] : BM.CATEGORIES;
+    const g = (BM.currentGrade && BM.currentGrade()) || 12;
+    if (_chapters && _chaptersGrade === g) return _chapters;
+    _chaptersGrade = g;
+    _chapters = g === 9 ? [grade9Chapter()] : BM.categoriesForGrade(g);
+    /* the chapters of classes 5 to 8, 10 and 11 (js/banca.js) are open when they hold exercises; only the first starts unfolded */
+    if (g !== 9 && g !== 12) _chapters.forEach((c, i) => {
+      if (BM.getExerciseCount(c.id) > 0) { UNLOCKED_CATS.add(c.id); if (i === 0) openCats.add(c.id); }
+    });
     return _chapters;
   }
 
@@ -337,8 +342,8 @@
       const meta = sec.querySelector('[data-meta]');
       if (meta) {
         meta.textContent = sel > 0
-          ? `${sel} din ${cat.subcategories.length} tipuri alese · ${picked} exerciții`
-          : `${cat.subcategories.length} tipuri · ${sec.dataset.total} exerciții`;
+          ? `${sel} din ${cat.subcategories.length === 1 ? '1 tip ales' : cat.subcategories.length + ' tipuri alese'} · ${nEx(picked)}`
+          : `${cat.subcategories.length === 1 ? '1 tip' : cat.subcategories.length + ' tipuri'} · ${nEx(sec.dataset.total)}`;
         meta.classList.toggle('is-on', sel > 0);
       }
     });

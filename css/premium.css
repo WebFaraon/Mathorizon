@@ -489,7 +489,7 @@ html body.pm:has(#root) .cap-key__symbol {
   color: #fff;
   font-size: 1.7rem;
 }
-html body.pm:has(#root) .cap-key__legend { color: var(--pm-key-ink); }
+html body.pm:has(#root) .cap-key__legend { height: 1.6em; line-height: 1.6; color: var(--pm-key-ink); }
 html body.pm:has(#root) .cap-key__name { color: var(--pm-ink); }
 html body.pm:has(#root) .cap-key__desc { color: var(--pm-ink-2); }
 html body.pm:has(#root) .cap-strip { height: 12px; gap: 4px; }
@@ -1585,3 +1585,10 @@ html body.pm:has(#profileContent) .pf-act__c .pf-stars { display: inline-flex; g
   html body.pm:has(#profileContent) .pf-act__c img { width: 44px; height: 44px; }
   html body.pm:has(#profileContent) .pf-act__c b { font-size: 1.5rem; }
 }
+
+/* ---------- cardul unui exercițiu în cuvinte: începutul textului, cel mult trei rânduri (js/category.js) ---------- */
+.rarity-card__statement--text .rarity-card__statement-formula.math-content {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  font-size: 0.86rem; line-height: 1.5; text-align: left; width: 100%;
+}
+.rarity-card__statement--text .katex { font-size: 1em; }

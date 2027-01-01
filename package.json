@@ -13,6 +13,8 @@
     "check:demo": "node scripts/check-demo-data.js",
     "import:registru": "node scripts/registru-import/run.js",
     "check:sync": "node scripts/check-sync.js",
+    "build:banca": "node scripts/build-banca.mjs",
+    "check:banca": "node scripts/check-banca.mjs",
     "check:parcurs": "node scripts/check-parcurs.mjs",
     "check:testnivel": "node scripts/check-test-nivel.mjs",
     "check:meet": "node scripts/check-meet.js",

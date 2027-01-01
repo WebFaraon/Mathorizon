@@ -168,11 +168,11 @@
   /* Clasa a 9-a nu are capitole: banca ei se împarte pe cei 12 iteme ai examenului (BM.CATEGORIES_9, fiecare cu o subcategorie ascunsă).
      Clasa a 12-a (BAC) rămâne cu capitolele și subcapitolele de până acum. */
   const _aeIs9    = () => ae.grade === '9';
-  const _aeCats   = () => (_aeIs9() ? BM.CATEGORIES_9 : BM.CATEGORIES);
+  const _aeCats   = () => BM.categoriesForGrade(ae.grade);
   /* itemii de geometrie (2, 8, 10) au și ei editorul de figură, ca geometria de la BAC */
   function _aeIsGeo() {
     const c = BM.getCategoryById(ae.categoryId);
-    return ae.categoryId === 'geometrie' || Boolean(c && c.flat && c.legend === 'geometrie');
+    return ae.categoryId === 'geometrie' || Boolean(c && c.legend === 'geometrie');
   }
 
   /* ---- §1 Detalii ---- */

@@ -7803,9 +7803,14 @@ BM.CATEGORIES_9 = [
   grade: '9', flat: true, topic: it.topic, points: it.points, legend: it.legend,
   subcategories: [{ id: 'ex' + it.n, name: 'Itemul ' + it.n, symbol: String(it.n), color: '#6C47BC', description: it.desc }]
 }));
-BM.getCategoryById    = id => BM.CATEGORIES.find(c => c.id === id) || BM.CATEGORIES_9.find(c => c.id === id);
-/* Lista de capitole a unei clase: 9 are itemii examenului, orice altă clasă pregătită (acum 12) are capitolele BAC. */
-BM.categoriesForGrade = g => String(g) === '9' ? BM.CATEGORIES_9 : BM.CATEGORIES;
+/* Clasele 5-8, 10 și 11: capitolele și exercițiile lor vin din js/banca.js (BM.GRADE_CHAPTERS, id-uri care încep cu c<clasa>-). */
+BM.gradeOfCategory = id => {
+  const s = String(id || ''), m = s.match(/^c(\d{1,2})-/);
+  return m ? Number(m[1]) : (/^ex([1-9]|1[0-2])$/.test(s) ? 9 : 12);
+};
+BM.getCategoryById    = id => BM.categoriesForGrade(BM.gradeOfCategory(id)).find(c => c.id === id);
+/* Lista de capitole a unei clase: 9 are itemii examenului, 12 are capitolele BAC, celelalte au capitolele manualului. */
+BM.categoriesForGrade = g => String(g) === '9' ? BM.CATEGORIES_9 : ((BM.GRADE_CHAPTERS || {})[g] || BM.CATEGORIES);
 /* Clasa pe care o urmărește pagina: elevul și-o alege (bm_grade), profesorul și adminul doar o privesc (bm_grade_view). */
 BM.currentGrade = () => {
   try { const v = parseInt(localStorage.getItem('bm_grade_view') || localStorage.getItem('bm_grade') || '', 10); return v >= 5 && v <= 12 ? v : null; }

@@ -1,0 +1,416 @@
+// Clasa a 8-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
+clasa 8
+# c8-real | Numere reale | ℝ | algebra | Radicali, puteri cu exponent întreg, raționalizare
+## c8-real-radicali | Operații cu radicali | √ | Reducere, produse, raționalizare
+* C | Reducerea radicalilor asemenea
+Calculați și scrieți rezultatul în forma $a\sqrt{3}$:
+$$2\sqrt{27} - \sqrt{48} + \sqrt{3}$$
+> 2 | Scoaterea factorilor de sub radicali
+Căutăm pătrate perfecte:
+$$2\sqrt{27} = 2 \cdot 3\sqrt{3} = 6\sqrt{3}$$
+$$\sqrt{48} = 4\sqrt{3}$$
+> 1 | Reducerea termenilor
+Lucrăm cu coeficienții:
+$$6\sqrt{3} - 4\sqrt{3} + \sqrt{3} = 3\sqrt{3}$$
+= 3\sqrt{3}
+? 2*sq(27)-sq(48)+sq(3)
+* R | Pătratul unei diferențe cu radical
+Calculați:
+$$\left(\sqrt{5} - 2\right)^2 + \sqrt{80}$$
+> 2 | Ridicarea la pătrat
+Aplicăm $(a-b)^2$:
+$$5 - 4\sqrt{5} + 4 = 9 - 4\sqrt{5}$$
+> 1 | Obținerea rezultatului
+Cum $80 = 16 \cdot 5$, avem:
+$$\sqrt{80} = 4\sqrt{5}$$
+$$9 - 4\sqrt{5} + 4\sqrt{5} = 9$$
+= 9
+? (sq(5)-2)**2+sq(80)
+* R | Raționalizarea a două fracții
+Calculați:
+$$\frac{6}{\sqrt{3}} + \frac{1}{2 + \sqrt{3}}$$
+> 1 | Raționalizarea primei fracții
+Amplificăm cu radicalul:
+$$\frac{6\sqrt{3}}{3} = 2\sqrt{3}$$
+> 1 | Raționalizarea celei de-a doua fracții
+Amplificăm cu conjugata, iar numitorul devine $4 - 3 = 1$:
+$$\frac{2 - \sqrt{3}}{4 - 3} = 2 - \sqrt{3}$$
+> 1 | Obținerea rezultatului
+Adunăm:
+$$2\sqrt{3} + 2 - \sqrt{3} = 2 + \sqrt{3}$$
+= 2 + \sqrt{3}
+? 6/sq(3)+1/(2+sq(3))
+## c8-real-puteri | Puteri cu exponent întreg | a⁻ⁿ | Exponent negativ și zero
+* C | Exponent negativ și exponent zero
+Calculați:
+$$4^{-1} + \left(\frac{2}{3}\right)^{-2} - 7^0$$
+> 2 | Calcularea puterilor
+La exponent negativ răsturnăm baza:
+$$4^{-1} = \frac{1}{4}$$
+$$\left(\frac{2}{3}\right)^{-2} = \frac{9}{4}$$
+Orice număr nenul la puterea zero este $1$.
+> 1 | Obținerea rezultatului
+Calculăm:
+$$\frac{1}{4} + \frac{9}{4} - 1 = \frac{10}{4} - 1 = \frac{3}{2}$$
+= \dfrac{3}{2}
+? 1/4+9/4-1
+* E | Expresie cu puteri negative
+Calculați:
+$$\frac{2^{-5} \cdot 8^3}{4^{-1} \cdot 16}$$
+> 2 | Scrierea cu baza $2$
+Folosim puterile lui $2$:
+$$2^{-5} \cdot 2^9 = 2^4$$
+$$2^{-2} \cdot 2^4 = 2^2$$
+> 1 | Obținerea rezultatului
+Scădem exponenții:
+$$2^4 : 2^2 = 2^2 = 4$$
+= 4
+? 2**-5*512/(16/4)
+# c8-alg | Calcul algebric | (a±b) | algebra | Formule, descompuneri, rapoarte algebrice
+## c8-alg-rapoarte | Formule și rapoarte algebrice | P/Q | Simplificări și operații cu fracții algebrice
+* C | Simplificarea unui raport algebric
+Simplificați raportul, apoi calculați valoarea lui pentru $x = 9$:
+$$\frac{x^2 - 16}{x^2 - 4x}$$
+> 2 | Descompunerea în factori și simplificarea
+Folosim diferența de pătrate și factorul comun:
+$$\frac{(x - 4)(x + 4)}{x(x - 4)} = \frac{x + 4}{x}$$
+> 1 | Calcularea valorii
+Pentru $x = 9$:
+$$\frac{9 + 4}{9} = \frac{13}{9}$$
+= \dfrac{13}{9}
+? (81-16)/(81-36)
+* R | Diferența a două rapoarte algebrice
+Aduceți expresia la forma cea mai simplă și calculați valoarea ei pentru $x = 4$:
+$$\frac{1}{x - 1} - \frac{1}{x + 1}$$
+> 2 | Aducerea la numitor comun
+Numitorul comun este $x^2 - 1$:
+$$\frac{(x + 1) - (x - 1)}{x^2 - 1} = \frac{2}{x^2 - 1}$$
+> 1 | Calcularea valorii
+Pentru $x = 4$:
+$$\frac{2}{16 - 1} = \frac{2}{15}$$
+= \dfrac{2}{15}
+? 1/3-1/5
+* R | Cubul unei sume
+Calculați valoarea expresiei pentru $x = 9$, folosind o formulă de calcul prescurtat:
+$$x^3 + 3x^2 + 3x + 1$$
+> 2 | Recunoașterea cubului sumei
+Coeficienții $1, 3, 3, 1$ sunt ai cubului unei sume:
+$$x^3 + 3x^2 + 3x + 1 = (x + 1)^3$$
+> 1 | Calcularea valorii
+Pentru $x = 9$:
+$$(9 + 1)^3 = 1000$$
+= 1000
+? 729+243+27+1
+* E | Suma unui număr cu inversul lui
+Se știe că $x + \dfrac{1}{x} = 5$. Calculați valoarea expresiei:
+$$x^2 + \frac{1}{x^2}$$
+> 2 | Ridicarea la pătrat a egalității
+Produsul dintre un număr și inversul lui este $1$:
+$$\left(x + \frac{1}{x}\right)^2 = x^2 + 2 + \frac{1}{x^2}$$
+> 1 | Calcularea valorii
+Scădem $2$ din pătratul lui $5$:
+$$25 - 2 = 23$$
+= 23
+? (x=>x*x+1/(x*x))((5+sq(21))/2)
+# c8-ec | Ecuații, inecuații, sisteme | {= | algebra | Sisteme de ecuații, inecuații, probleme
+## c8-ec-sisteme | Sisteme de ecuații | {x;y | Metoda reducerii, a substituției, probleme
+* C | Metoda reducerii
+Fie $(x; y)$ soluția sistemului:
+$$\begin{cases} 3x + 2y = 16 \\ 5x - 2y = 8 \end{cases}$$
+Calculați $x - y$.
+> 2 | Aflarea necunoscutelor
+Adunăm ecuațiile, iar $y$ dispare:
+$$8x = 24$$
+$$x = 3$$
+Din prima ecuație avem $2y = 7$, deci $y = 3{,}5$.
+> 1 | Calcularea diferenței
+Scădem:
+$$3 - 3{,}5 = -0{,}5$$
+= -0{,}5
+? (()=>{for(let x=-50;x<51;x++)for(let y=-50;y<50.5;y+=0.5)if(3*x+2*y===16&&5*x-2*y===8)return x-y})()
+* R | Monede de două feluri
+Într-o pușculiță sunt $40$ de monede, unele de $5$ lei, altele de $10$ lei, în total $290$ de lei. Câte monede de $10$ lei sunt?
+> 1 | Scrierea sistemului
+Notăm cu $a$ monedele de $5$ lei și cu $b$ pe cele de $10$ lei:
+$$a + b = 40$$
+$$5a + 10b = 290$$
+> 2 | Rezolvarea sistemului
+Înmulțim prima ecuație cu $5$ și o scădem din a doua:
+$$5b = 290 - 200$$
+$$b = 18$$
+= 18
+? one(0,40,b=>5*(40-b)+10*b===290)
+* E | Robinete care umplu un bazin
+Două robinete umplu împreună un bazin în $6$ ore. Dacă primul curge $4$ ore, iar al doilea $9$ ore, bazinul este tot plin. În câte ore umple bazinul primul robinet singur?
+> 2 | Scrierea sistemului cu partea umplută într-o oră
+Notăm cu $a$ și $b$ părțile umplute de fiecare robinet într-o oră:
+$$6a + 6b = 1$$
+$$4a + 9b = 1$$
+> 2 | Rezolvarea sistemului
+Înmulțim prima ecuație cu $3$, a doua cu $2$ și scădem:
+$$18a - 8a = 3 - 2$$
+$$a = \frac{1}{10}$$
+Primul robinet umple bazinul în $10$ ore.
+= 10
+? root(t=>4/t+9*(1/6-1/t)-1,6.5,50)
+## c8-ec-inecuatii | Inecuații și sisteme de inecuații | ≤ | Soluții întregi, intervale
+* C | Inecuație cu paranteze
+Aflați cel mai mare număr întreg care verifică inecuația:
+$$2(3x - 1) < 4x + 9$$
+> 1 | Desfacerea parantezei și gruparea termenilor
+Obținem:
+$$6x - 4x < 9 + 2$$
+> 1 | Aflarea numărului
+Împărțim la $2$:
+$$x < 5{,}5$$
+Cel mai mare număr întreg este $5$.
+= 5
+? Math.max(...all(-100,100,x=>2*(3*x-1)<4*x+9))
+* R | Dublă inegalitate
+Câte numere întregi verifică dubla inegalitate?
+$$-5 \le 3 - 2x < 9$$
+> 2 | Izolarea necunoscutei
+Scădem $3$ din toate părțile:
+$$-8 \le -2x < 6$$
+Împărțim la $-2$ și schimbăm sensurile:
+$$-3 < x \le 4$$
+> 1 | Numărarea soluțiilor
+Numerele sunt de la $-2$ la $4$, deci sunt $7$.
+= 7
+? cnt(-100,100,x=>3-2*x>=-5&&3-2*x<9)
+# c8-fun | Funcții și șiruri | f | analiza | Funcția de gradul I, proporționalitate, șiruri
+## c8-fun-functii | Funcții | y=ax+b | Grafice, zerouri, intersecții
+* C | Intersecția graficelor a două funcții
+Aflați abscisa punctului de intersecție a graficelor funcțiilor $f(x) = 2x - 3$ și $g(x) = -x + 9$.
+> 1 | Egalarea valorilor funcțiilor
+În punctul comun valorile sunt egale:
+$$2x - 3 = -x + 9$$
+> 1 | Rezolvarea ecuației
+Grupăm termenii:
+$$3x = 12$$
+$$x = 4$$
+= 4
+? one(-100,100,x=>2*x-3===9-x)
+* R | Panta aflată din două valori
+Pentru funcția de gradul I $f$ se știe că $f(1) = 7$ și $f(4) = 1$. Calculați $f(-2)$.
+> 2 | Aflarea pantei
+Când $x$ crește cu $3$, valoarea scade cu $6$:
+$$a = \frac{1 - 7}{4 - 1} = -2$$
+> 1 | Calcularea valorii cerute
+De la $1$ la $-2$ argumentul scade cu $3$, deci valoarea crește cu $6$:
+$$7 + 6 = 13$$
+= 13
+? 7+(-2)*(-2-1)
+## c8-fun-siruri | Șiruri | aₙ | Termeni, formula termenului general
+* C | Termen al unui șir
+Un șir are termenul general $x_n = n^2 - 3n + 1$. Calculați $x_6$.
+> 2 | Înlocuirea rangului și calculul
+Punem $n = 6$:
+$$36 - 18 + 1 = 19$$
+= 19
+? (n=>n*n-3*n+1)(6)
+* R | Rangul unui termen
+Șirul $(x_n)$ are termenul general $x_n = 4n - 9$. Al câtelea termen al șirului este $111$?
+> 1 | Scrierea ecuației
+Căutăm rangul $n$:
+$$4n - 9 = 111$$
+> 1 | Aflarea rangului
+Obținem:
+$$4n = 120$$
+$$n = 30$$
+= 30
+? one(1,1000,n=>4*n-9===111)
+# c8-gr2 | Ecuații de gradul al doilea | ax² | algebra | Discriminant, relațiile lui Viète, probleme
+## c8-gr2-ecuatii | Ecuații de gradul al doilea | Δ | Formula soluțiilor, ecuații incomplete
+* C | Ecuație incompletă
+Aflați soluția pozitivă a ecuației:
+$$4x^2 - 49 = 0$$
+> 1 | Izolarea pătratului
+Obținem:
+$$x^2 = \frac{49}{4}$$
+> 1 | Aflarea soluției
+Extragem rădăcina:
+$$x = \frac{7}{2}$$
+= \dfrac{7}{2}
+? root(x=>4*x*x-49,0,50)
+* R | Formula soluțiilor
+Aflați cea mai mare soluție a ecuației:
+$$3x^2 - 10x + 3 = 0$$
+> 1 | Calcularea discriminantului
+Aplicăm formula:
+$$\begin{aligned} \Delta &= 100 - 4 \cdot 3 \cdot 3 \\ &= 64 \end{aligned}$$
+> 2 | Aflarea soluțiilor
+Calculăm:
+$$\begin{aligned} x_1 &= \frac{10 - 8}{6} = \frac{1}{3} \\ x_2 &= \frac{10 + 8}{6} = 3 \end{aligned}$$
+= 3
+? root(x=>3*x*x-10*x+3,1,50)
+* R | Terenul dreptunghiular
+Un teren dreptunghiular are aria de $180$ m², iar lungimea este cu $3$ m mai mare decât lățimea. Aflați lățimea, în metri.
+> 1 | Scrierea ecuației
+Notăm cu $x$ lățimea:
+$$x(x + 3) = 180$$
+$$x^2 + 3x - 180 = 0$$
+> 2 | Rezolvarea ecuației
+Discriminantul este:
+$$9 + 720 = 729 = 27^2$$
+$$x = \frac{-3 + 27}{2} = 12$$
+Soluția negativă nu convine.
+= 12
+? one(1,100,x=>x*(x+3)===180)
+* E | Parametru din suma soluțiilor
+Ecuația $x^2 - (m + 2)x + 15 = 0$ are soluțiile $x_1$ și $x_2$, iar $x_1 + x_2 = 8$. Aflați $m$ și apoi calculați $x_1^2 + x_2^2$.
+> 2 | Folosirea relațiilor lui Viète
+Suma soluțiilor este $m + 2$, iar produsul lor este $15$:
+$$m + 2 = 8$$
+$$m = 6$$
+> 1 | Calcularea sumei pătratelor
+Scădem dublul produsului din pătratul sumei:
+$$8^2 - 2 \cdot 15 = 34$$
+= 34
+? all(-50,50,x=>x*x-8*x+15===0).reduce((s,x)=>s+x*x,0)
+# c8-pat | Patrulatere și poligoane | ▱ | geometrie | Paralelogram, romb, trapez, arii
+## c8-pat-patrulatere | Patrulatere și arii | ▱ | Proprietăți, linia mijlocie, arii
+* C | Linia mijlocie a trapezului
+Bazele unui trapez au lungimile de $9$ cm și $17$ cm. Aflați lungimea liniei mijlocii, în centimetri.
+! A(0,0) B(8.5,0) C(6,3.6) D(1.5,3.6) M(0.75,1.8) N(7.25,1.8) AB BC CD DA MN AB=17 CD=9
+> 2 | Aplicarea formulei liniei mijlocii
+Linia mijlocie este semisuma bazelor:
+$$\frac{9 + 17}{2} = 13$$
+= 13
+? (9+17)/2
+* R | Aria rombului din diagonale
+Un romb are latura de $13$ cm și o diagonală de $10$ cm. Calculați aria rombului, în centimetri pătrați.
+! A(-12,0) B(0,-5) C(12,0) D(0,5) O(0,0) AB BC CD DA AC BD ^AOD CD=13
+> 2 | Aflarea celeilalte diagonale
+Diagonalele sunt perpendiculare și se înjumătățesc. Jumătate din a doua diagonală este:
+$$\sqrt{13^2 - 5^2} = \sqrt{144} = 12$$
+Deci diagonala are $24$ cm.
+> 1 | Calcularea ariei
+Aria este semiprodusul diagonalelor:
+$$\frac{10 \cdot 24}{2} = 120$$
+= 120
+? area([-12,0],[0,-5],[12,0],[0,5])
+* E | Trapez isoscel cu unghi de 60 de grade
+Un trapez isoscel are baza mare de $20$ cm, laturile neparalele de $8$ cm și unghiurile de la baza mare de $60^\circ$. Calculați aria trapezului, în centimetri pătrați.
+! A(0,0) B(20,0) C(16,6.93) D(4,6.93) E(4,0) AB BC CD DA ~DE ^DEB <EAD=60° BC=8 AB=20
+> 2 | Aflarea proiecției laturii și a înălțimii
+În triunghiul dreptunghic $ADE$ unghiul $D$ are $30^\circ$, deci $AE$ este jumătate din $AD$:
+$$AE = 8 : 2 = 4$$
+$$DE = 4\sqrt{3}$$
+> 1 | Aflarea bazei mici
+Scădem proiecțiile din ambele părți:
+$$20 - 2 \cdot 4 = 12$$
+> 1 | Calcularea ariei
+Semisuma bazelor înmulțită cu înălțimea:
+$$\frac{20 + 12}{2} \cdot 4\sqrt{3} = 64\sqrt{3}$$
+= 64\sqrt{3}
+? area([0,0],[20,0],[16,8*sin(60)],[4,8*sin(60)])
+# c8-asem | Asemănarea triunghiurilor | ∼ | geometrie | Teorema lui Thales, criterii de asemănare
+## c8-asem-thales | Thales și asemănare | ∼ | Segmente proporționale, raportul ariilor
+* C | Teorema lui Thales
+În triunghiul $ABC$, $M$ este pe $AB$, $N$ este pe $AC$ și $MN \parallel BC$. Dacă $AM = 6$ cm, $MB = 4$ cm și $AN = 9$ cm, aflați lungimea segmentului $NC$, în centimetri.
+! B(0,0) C(8,0) A(3,7) M(1.2,2.8) N(6,2.8) AB BC CA MN AM=6 MB=4
+> 1 | Scrierea proporției
+Din teorema lui Thales:
+$$\frac{6}{4} = \frac{9}{NC}$$
+> 1 | Aflarea lungimii
+Din proporție:
+$$NC = \frac{4 \cdot 9}{6} = 6$$
+= 6
+? 4*9/6
+* R | Umbra unui copac
+Un copac are umbra de $12$ m. În același moment, un stâlp înalt de $2$ m are umbra de $1{,}5$ m. Aflați înălțimea copacului, în metri.
+> 1 | Recunoașterea triunghiurilor asemenea
+Razele soarelui cad sub același unghi, deci triunghiurile dreptunghice formate sunt asemenea:
+$$\frac{h}{12} = \frac{2}{1{,}5}$$
+> 1 | Aflarea înălțimii
+Obținem:
+$$h = \frac{12 \cdot 2}{1{,}5} = 16$$
+= 16
+? 12*2/1.5
+* E | Diagonalele unui trapez
+Diagonalele trapezului $ABCD$ cu bazele $AB = 15$ cm și $CD = 5$ cm se intersectează în $O$. Dacă $AC = 16$ cm, aflați lungimea segmentului $AO$, în centimetri.
+! A(0,0) B(15,0) C(10,6) D(5,6) O(7.5,4.5) AB BC CD DA AC BD AB=15 CD=5
+> 2 | Aflarea raportului de asemănare
+Bazele sunt paralele, deci triunghiurile $AOB$ și $COD$ sunt asemenea:
+$$\frac{AO}{OC} = \frac{15}{5} = 3$$
+> 1 | Aflarea lungimii
+Segmentul $AC$ are $4$ părți egale, iar $AO$ are $3$ dintre ele:
+$$16 : 4 \cdot 3 = 12$$
+= 12
+? 16*15/20
+# c8-met | Relații metrice și trigonometrie | sin | geometrie | Pitagora, teorema înălțimii, sinus și cosinus
+## c8-met-pitagora | Triunghiul dreptunghic | ◺ | Teorema lui Pitagora, a înălțimii, a catetei
+* C | Diagonala unui dreptunghi
+Un dreptunghi are laturile de $8$ cm și $15$ cm. Aflați lungimea diagonalei, în centimetri.
+! A(0,0) B(15,0) C(15,8) D(0,8) AB BC CD DA AC AB=15 BC=8
+> 2 | Aplicarea teoremei lui Pitagora
+Diagonala este ipotenuză:
+$$\sqrt{8^2 + 15^2} = \sqrt{289} = 17$$
+= 17
+? dist([0,0],[15,8])
+* R | Teorema înălțimii
+În triunghiul $ABC$ cu unghiul drept $A$, înălțimea $AD$ împarte ipotenuza în segmentele $BD = 4$ cm și $DC = 9$ cm. Calculați aria triunghiului $ABC$, în centimetri pătrați.
+! B(0,0) C(13,0) A(4,6) D(4,0) AB BC CA AD ^BAC ^ADC BD=4 DC=9
+> 2 | Aflarea înălțimii
+Din teorema înălțimii:
+$$AD = \sqrt{4 \cdot 9} = 6$$
+> 1 | Calcularea ariei
+Ipotenuza are $4 + 9 = 13$ cm:
+$$\frac{13 \cdot 6}{2} = 39$$
+= 39
+? area([0,0],[13,0],[4,sq(36)])
+* R | Sinusul unui unghi ascuțit
+Într-un triunghi dreptunghic, catetele au $5$ cm și $12$ cm. Calculați sinusul unghiului care se opune catetei mai mici.
+> 1 | Aflarea ipotenuzei
+Aplicăm teorema lui Pitagora:
+$$\sqrt{25 + 144} = \sqrt{169} = 13$$
+> 1 | Calcularea sinusului
+Sinusul este raportul dintre cateta opusă și ipotenuză, adică $5$ supra $13$.
+= \dfrac{5}{13}
+? 5/dist([0,0],[5,12])
+* E | Înălțimea unui turn
+De la distanța de $30$ m de baza unui turn, vârful lui se vede sub un unghi de $60^\circ$ față de orizontală. Aflați înălțimea turnului, în metri.
+! A(0,0) B(3,0) C(3,5.2) AB BC CA ^ABC <BAC=60° AB=30
+> 2 | Folosirea triunghiului dreptunghic cu unghi de $60^\circ$
+Cateta opusă unghiului de $60^\circ$ este de $\sqrt{3}$ ori mai mare decât cealaltă catetă, deci decât cei $30$ m.
+> 1 | Calcularea înălțimii
+Înmulțim:
+$$h = 30\sqrt{3}$$
+= 30\sqrt{3}
+? 30*sin(60)/cos(60)
+# c8-vec | Vectori | ➙ | geometrie | Coordonate, sumă, lungime
+## c8-vec-operatii | Operații cu vectori | u+v | Coordonate, lungimea, coliniaritate
+* C | Lungimea unui vector
+Se dau punctele $A(1; 2)$ și $B(7; 10)$. Calculați lungimea vectorului $\overrightarrow{AB}$.
+! .O(0,0) .X(8,0) .Y(0,11) A(1,2) B(7,10) OX OY AB
+> 1 | Aflarea coordonatelor vectorului
+Scădem coordonatele lui $A$ din ale lui $B$:
+$$7 - 1 = 6$$
+$$10 - 2 = 8$$
+> 1 | Calcularea lungimii
+Aplicăm formula:
+$$\sqrt{6^2 + 8^2} = \sqrt{100} = 10$$
+= 10
+? dist([1,2],[7,10])
+* R | Vectori coliniari
+Aflați numărul $m$ pentru care vectorii $\vec{u}(3; -2)$ și $\vec{v}(m; 8)$ sunt coliniari.
+> 1 | Scrierea condiției de coliniaritate
+Coordonatele trebuie să fie proporționale:
+$$\frac{m}{3} = \frac{8}{-2}$$
+> 1 | Aflarea numărului
+Obținem:
+$$m = 3 \cdot (-4) = -12$$
+= -12
+? one(-100,100,m=>3*8-(-2)*m===0)
+* E | Lungimea unei sume de vectori
+Se dau vectorii $\vec{a}(2; 5)$ și $\vec{b}(3; -1)$. Calculați lungimea vectorului $2\vec{a} - 3\vec{b}$.
+> 2 | Aflarea coordonatelor
+Calculăm fiecare coordonată:
+$$2 \cdot 2 - 3 \cdot 3 = -5$$
+$$2 \cdot 5 - 3 \cdot (-1) = 13$$
+> 1 | Calcularea lungimii
+Aplicăm formula:
+$$\sqrt{(-5)^2 + 13^2} = \sqrt{194}$$
+= \sqrt{194}
+? dist([4,10],[9,-3])

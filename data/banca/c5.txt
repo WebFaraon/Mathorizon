@@ -1,0 +1,382 @@
+// Clasa a 5-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
+clasa 5
+# c5-nat | Numere naturale | 123 | algebra | Operații, ordinea lor, puteri și probleme cu numere naturale
+## c5-nat-calcul | Calcule și ordinea operațiilor | + − | Cele patru operații, paranteze
+* C | Scădere, înmulțire și împărțire fără paranteze
+Calculați:
+$$240 - 6 \cdot 25 + 84 : 7$$
+> 2 | Efectuarea înmulțirii și a împărțirii
+Înmulțirea și împărțirea se fac înaintea adunării și scăderii:
+$$6 \cdot 25 = 150$$
+$$84 : 7 = 12$$
+> 1 | Efectuarea scăderii și a adunării
+Lucrăm de la stânga la dreapta:
+$$240 - 150 + 12 = 90 + 12 = 102$$
+= 102
+? 240-6*25+84/7
+* C | Paranteze rotunde și pătrate
+Calculați:
+$$5 \cdot [48 - (17 + 13)] : 9$$
+> 1 | Calculul din parantezele rotunde
+Începem cu paranteza cea mai din interior:
+$$17 + 13 = 30$$
+> 1 | Calculul din parantezele pătrate
+Scădem rezultatul:
+$$48 - 30 = 18$$
+> 1 | Efectuarea înmulțirii și a împărțirii
+Lucrăm de la stânga la dreapta:
+$$5 \cdot 18 : 9 = 90 : 9 = 10$$
+= 10
+? 5*(48-(17+13))/9
+* R | Termen necunoscut dintr-o egalitate
+Aflați numărul natural $x$ din egalitatea:
+$$(x - 15) \cdot 8 = 256$$
+> 2 | Aflarea diferenței din paranteză
+Paranteza este un factor necunoscut, deci împărțim:
+$$x - 15 = 256 : 8$$
+$$x - 15 = 32$$
+> 1 | Aflarea numărului
+Descăzutul este suma dintre diferență și scăzător:
+$$x = 32 + 15 = 47$$
+= 47
+? one(0,1000,x=>(x-15)*8===256)
+* E | Deîmpărțit cu cât și rest date
+Un număr natural împărțit la $23$ dă câtul $17$ și cel mai mare rest posibil. Aflați numărul.
+> 2 | Aflarea restului
+Restul este mai mic decât împărțitorul, deci cel mai mare rest este $22$.
+> 2 | Aflarea numărului cu teorema împărțirii cu rest
+Înmulțim câtul cu împărțitorul și adunăm restul:
+$$23 \cdot 17 + 22 = 391 + 22 = 413$$
+= 413
+? Math.max(...all(0,2000,n=>floor(n/23)===17))
+## c5-nat-puteri | Puteri | 2³ | Calcule cu puteri, pătrate și cuburi
+* C | Un pătrat și un cub
+Calculați:
+$$7^2 + 2^5 - 3^3$$
+> 2 | Calcularea puterilor
+Scriem fiecare putere ca produs:
+$$\begin{aligned} 7^2 &= 7 \cdot 7 = 49 \\ 2^5 &= 32 \\ 3^3 &= 27 \end{aligned}$$
+> 1 | Efectuarea operațiilor
+Lucrăm de la stânga la dreapta:
+$$49 + 32 - 27 = 54$$
+= 54
+? 7**2+2**5-3**3
+* R | Înmulțirea și împărțirea puterilor cu aceeași bază
+Calculați, folosind regulile de calcul cu puteri:
+$$5^{12} \cdot 5^{7} : 5^{17}$$
+> 2 | Aplicarea regulilor pentru puteri cu aceeași bază
+La înmulțire adunăm exponenții, la împărțire îi scădem:
+$$12 + 7 - 17 = 2$$
+> 1 | Calcularea puterii
+Obținem:
+$$5^2 = 25$$
+= 25
+? 5**2
+* E | Ultima cifră a unei puteri
+Aflați ultima cifră a numărului $2^{2026}$.
+> 2 | Găsirea regulii după care se repetă ultima cifră
+Primele puteri sunt $2, 4, 8, 16, 32$. Ultima cifră se repetă din $4$ în $4$:
+$$2, 4, 8, 6, 2, 4, 8, 6$$
+> 2 | Împărțirea exponentului la $4$ și aflarea cifrei
+Calculăm restul împărțirii:
+$$2026 = 4 \cdot 506 + 2$$
+Restul este $2$, deci luăm a doua cifră din șir, adică $4$.
+= 4
+? (()=>{let r=1;for(let i=0;i<2026;i++)r=r*2%10;return r})()
+## c5-nat-probleme | Probleme cu numere naturale | ? | Figurativ, mers invers, reducere la unitate
+* C | Cumpărături și rest
+Andrei a cumpărat $4$ caiete a câte $18$ lei și un set de culori de $75$ de lei. A plătit cu o bancnotă de $200$ de lei. Ce rest, în lei, a primit?
+> 2 | Aflarea sumei cheltuite
+Calculăm prețul caietelor, apoi adunăm culorile:
+$$4 \cdot 18 + 75 = 72 + 75 = 147$$
+> 1 | Aflarea restului
+Scădem suma cheltuită:
+$$200 - 147 = 53$$
+= 53
+? 200-4*18-75
+* R | Două numere cu sumă și diferență date
+Suma a două numere naturale este $146$, iar diferența lor este $38$. Aflați numărul mai mare.
+> 2 | Aflarea numărului mai mic
+Dacă scădem diferența din sumă, rămâne de două ori numărul mai mic:
+$$146 - 38 = 108$$
+$$108 : 2 = 54$$
+> 1 | Aflarea numărului mai mare
+Adunăm diferența:
+$$54 + 38 = 92$$
+= 92
+? one(0,146,a=>a-(146-a)===38)
+* E | Mersul invers
+Mă gândesc la un număr. Îl înmulțesc cu $3$, adun $15$, împart rezultatul la $6$ și scad $4$. Obțin $21$. Care este numărul?
+> 3 | Refacerea calculelor în ordine inversă
+Pornim de la $21$ și facem operațiile opuse:
+$$\begin{aligned} 21 + 4 &= 25 \\ 25 \cdot 6 &= 150 \\ 150 - 15 &= 135 \end{aligned}$$
+> 1 | Aflarea numărului
+Ultima operație inversă este împărțirea la $3$:
+$$135 : 3 = 45$$
+= 45
+? one(0,1000,n=>(n*3+15)/6-4===21)
+* L | Găini și iepuri
+Într-o curte sunt găini și iepuri, în total $35$ de capete și $94$ de picioare. Câți iepuri sunt?
+> 2 | Presupunerea că toate animalele sunt găini
+Dacă toate ar fi găini, am avea:
+$$35 \cdot 2 = 70$$
+Lipsesc picioare:
+$$94 - 70 = 24$$
+> 2 | Aflarea numărului de iepuri
+Fiecare iepure are cu $2$ picioare mai mult decât o găină:
+$$24 : 2 = 12$$
+= 12
+? one(0,35,i=>4*i+2*(35-i)===94)
+# c5-mult | Mulțimi | ∈ | algebra | Elemente, submulțimi și operații cu mulțimi
+## c5-mult-elemente | Elemente și submulțimi | ⊂ | Scrierea mulțimilor și numărul de elemente
+* C | Câte elemente are mulțimea
+Aflați câte elemente are mulțimea:
+$$A = \{x \in \mathbb{N} \mid 7 < x \le 20\}$$
+> 1 | Scrierea elementelor mulțimii
+Numărul $7$ nu este inclus, iar $20$ este inclus. Elementele sunt $8, 9, 10$ și așa mai departe, până la $20$.
+> 1 | Numărarea elementelor
+Scădem și numărăm și capătul:
+$$20 - 8 + 1 = 13$$
+= 13
+? cnt(0,100,x=>x>7&&x<=20)
+* R | Cifrele unui număr
+Aflați câte elemente are mulțimea cifrelor numărului $2\,027\,720$.
+> 1 | Scrierea cifrelor numărului
+Cifrele numărului, în ordine:
+$$2, 0, 2, 7, 7, 2, 0$$
+> 1 | Scrierea mulțimii fără repetări
+Într-o mulțime fiecare element se scrie o singură dată: $2$, $0$ și $7$. Sunt $3$ elemente.
+= 3
+? new Set('2027720').size
+* E | Câte submulțimi are mulțimea
+Aflați câte submulțimi are mulțimea $M = \{1; 3; 5; 7\}$.
+> 2 | Observarea regulii de formare
+Pentru fiecare element avem două posibilități: îl luăm sau nu îl luăm.
+> 1 | Calcularea numărului de submulțimi
+Sunt $4$ elemente:
+$$2 \cdot 2 \cdot 2 \cdot 2 = 2^4 = 16$$
+Am numărat și mulțimea vidă, și mulțimea $M$.
+= 16
+? 2**4
+## c5-mult-operatii | Operații cu mulțimi | ∪ | Reuniune, intersecție, diferență
+* C | Intersecția a două mulțimi
+Se dau mulțimile $A = \{2; 4; 6; 8; 10\}$ și $B = \{1; 2; 4; 8; 16\}$. Calculați suma elementelor mulțimii $A \cap B$.
+> 1 | Aflarea elementelor comune
+Elementele care sunt în ambele mulțimi sunt $2$, $4$ și $8$.
+> 1 | Calcularea sumei
+Adunăm elementele:
+$$2 + 4 + 8 = 14$$
+= 14
+? [2,4,6,8,10].filter(x=>[1,2,4,8,16].includes(x)).reduce((a,b)=>a+b)
+* R | Reuniune și diferență
+Se dau mulțimile $A = \{x \in \mathbb{N} \mid x < 6\}$ și $B = \{3; 5; 7; 9\}$. Scrieți elementele mulțimii $B \setminus A$.
+> 1 | Scrierea elementelor mulțimii $A$
+Numerele naturale mai mici decât $6$ sunt $0, 1, 2, 3, 4, 5$.
+> 1 | Aflarea diferenței
+Eliminăm din $B$ numerele $3$ și $5$, care sunt și în $A$. Rămân celelalte două.
+= \{7; 9\}
+? [3,5,7,9].filter(x=>x>=6)
+* E | Elevi la două cercuri
+Într-o clasă sunt $30$ de elevi. La cercul de șah merg $14$ elevi, la cel de robotică $17$, iar $5$ elevi merg la ambele. Câți elevi nu merg la niciun cerc?
+> 2 | Aflarea numărului de elevi care merg la cel puțin un cerc
+Dacă adunăm, cei $5$ elevi sunt numărați de două ori, deci îi scădem o dată:
+$$14 + 17 - 5 = 26$$
+> 1 | Aflarea numărului cerut
+Scădem din totalul clasei:
+$$30 - 26 = 4$$
+= 4
+? 30-(14+17-5)
+# c5-div | Divizibilitate | ⋮ | algebra | Divizori, multipli, criterii și numere prime
+## c5-div-criterii | Divizori, multipli, criterii | ⋮ | Criteriile cu 2, 3, 5, 9 și 10
+* C | Numărul de divizori
+Aflați câți divizori naturali are numărul $18$.
+> 2 | Găsirea perechilor de divizori
+Scriem numărul ca produs în toate felurile:
+$$1 \cdot 18 = 2 \cdot 9 = 3 \cdot 6$$
+> 1 | Numărarea divizorilor
+Divizorii sunt $1, 2, 3, 6, 9, 18$, deci sunt $6$.
+= 6
+? divs(18).length
+* R | Cifră lipsă și divizibilitatea cu 9
+Aflați cifra $x$ pentru care numărul $\overline{47x2}$ se divide cu $9$.
+> 1 | Aplicarea criteriului de divizibilitate cu $9$
+Suma cifrelor trebuie să se dividă cu $9$:
+$$4 + 7 + x + 2 = 13 + x$$
+> 2 | Aflarea cifrei
+Primul multiplu al lui $9$ mai mare decât $13$ este $18$:
+$$x = 18 - 13 = 5$$
+Următorul este $27$, dar ar da $x = 14$, care nu este cifră.
+= 5
+? one(0,9,x=>(4702+10*x)%9===0)
+* E | Numere divizibile cu 3 și cu 5
+Câte numere naturale de două cifre se divid și cu $3$, și cu $5$?
+> 2 | Găsirea regulii comune
+Un număr care se divide cu $3$ și cu $5$ se divide cu $15$.
+> 1 | Numărarea multiplilor de două cifre
+Scriem multiplii și îi numărăm:
+$$15, 30, 45, 60, 75, 90$$
+Sunt $6$ numere.
+= 6
+? cnt(10,99,n=>n%3===0&&n%5===0)
+## c5-div-prime | Numere prime, cmmdc, cmmmc | p | Descompuneri și probleme cu divizori comuni
+* C | Cel mai mare divizor comun a două numere
+Calculați cel mai mare divizor comun al numerelor $24$ și $36$.
+> 2 | Scrierea divizorilor comuni
+Divizorii lui $24$ care îl împart și pe $36$ sunt $1, 2, 3, 4, 6, 12$.
+> 1 | Alegerea celui mai mare
+Cel mai mare dintre ei este $12$.
+= 12
+? gcd(24,36)
+* R | Suma numerelor prime
+Calculați suma numerelor prime cuprinse între $20$ și $40$.
+> 2 | Găsirea numerelor prime
+Verificăm fiecare număr impar. Rămân $23$, $29$, $31$ și $37$.
+> 1 | Calcularea sumei
+Adunăm:
+$$23 + 29 + 31 + 37 = 120$$
+= 120
+? all(21,39,prime).reduce((a,b)=>a+b)
+* E | Două autobuze pornesc împreună
+Două autobuze pleacă din aceeași stație la ora $8{:}00$. Primul pleacă din $12$ în $12$ minute, iar al doilea din $18$ în $18$ minute. Peste câte minute vor pleca din nou împreună?
+> 2 | Recunoașterea celui mai mic multiplu comun
+Căutăm cel mai mic număr care se împarte și la $12$, și la $18$. Multiplii lui $18$ sunt $18, 36, 54$.
+> 1 | Aflarea răspunsului
+Numărul $18$ nu se împarte la $12$, dar $36 = 12 \cdot 3$.
+= 36
+? Math.min(...all(1,500,n=>n%12===0&&n%18===0))
+# c5-frac | Fracții | ¾ | algebra | Fracții ordinare: simplificare, comparare, operații
+## c5-frac-baza | Simplificare și comparare | ¾ | Fracții echivalente, părți dintr-un întreg
+* C | Simplificarea unei fracții
+Scrieți fracția $\dfrac{36}{48}$ sub formă ireductibilă.
+> 1 | Găsirea celui mai mare divizor comun
+Atât $36$, cât și $48$ se împart la $12$.
+> 1 | Simplificarea fracției
+Împărțim numărătorul și numitorul la $12$:
+$$\frac{36 : 12}{48 : 12} = \frac{3}{4}$$
+= \dfrac{3}{4}
+? 36/48
+* C | O fracție dintr-un număr
+Într-o bibliotecă sunt $240$ de cărți. Cinci optimi dintre ele sunt de povești. Câte cărți de povești sunt?
+> 1 | Aflarea unei optimi
+Împărțim numărul de cărți la $8$:
+$$240 : 8 = 30$$
+> 1 | Aflarea celor cinci optimi
+Înmulțim cu $5$:
+$$30 \cdot 5 = 150$$
+= 150
+? 240*5/8
+* R | Întregul când știm o parte
+Maria a citit $84$ de pagini, adică trei cincimi dintr-o carte. Câte pagini are cartea?
+> 1 | Aflarea unei cincimi
+Trei cincimi înseamnă $84$ de pagini:
+$$84 : 3 = 28$$
+> 2 | Aflarea întregului
+Cartea are cinci cincimi:
+$$28 \cdot 5 = 140$$
+= 140
+? 84/(3/5)
+## c5-frac-operatii | Operații cu fracții | ½+ | Adunare, scădere, înmulțire, împărțire
+* C | Adunarea fracțiilor cu numitori diferiți
+Calculați:
+$$\frac{2}{3} + \frac{1}{4}$$
+> 1 | Aducerea la același numitor
+Numitorul comun este $12$:
+$$\frac{2}{3} = \frac{8}{12} \quad \text{și} \quad \frac{1}{4} = \frac{3}{12}$$
+> 1 | Adunarea fracțiilor
+Adunăm numărătorii:
+$$\frac{8}{12} + \frac{3}{12} = \frac{11}{12}$$
+= \dfrac{11}{12}
+? 2/3+1/4
+* R | Produs și împărțire de fracții
+Calculați:
+$$\frac{5}{6} \cdot \frac{9}{10} : \frac{3}{8}$$
+> 2 | Calcularea produsului
+Simplificăm înainte de înmulțire:
+$$\frac{5}{6} \cdot \frac{9}{10} = \frac{45}{60} = \frac{3}{4}$$
+> 1 | Efectuarea împărțirii
+Înmulțim cu fracția răsturnată:
+$$\frac{3}{4} \cdot \frac{8}{3} = \frac{24}{12} = 2$$
+= 2
+? 5/6*9/10/(3/8)
+* E | Drumul parcurs în trei zile
+Un turist a mers în prima zi o treime din traseu, în a doua zi două cincimi din traseu, iar în a treia zi ultimii $16$ km. Ce lungime are traseul, în kilometri?
+> 2 | Aflarea părții parcurse în a treia zi
+Adunăm primele două zile, apoi scădem din întreg:
+$$\frac{1}{3} + \frac{2}{5} = \frac{11}{15}$$
+$$1 - \frac{11}{15} = \frac{4}{15}$$
+> 2 | Aflarea lungimii traseului
+Patru cincisprezecimi înseamnă $16$ km:
+$$16 : 4 \cdot 15 = 60$$
+= 60
+? 16/(1-1/3-2/5)
+# c5-zec | Numere zecimale | 0,5 | algebra | Comparare, operații și probleme cu numere zecimale
+## c5-zec-calcul | Operații cu numere zecimale | 0,1 | Adunare, scădere, înmulțire, împărțire
+* C | Adunare și scădere cu virgulă
+Calculați:
+$$12{,}4 + 3{,}75 - 6{,}05$$
+> 1 | Efectuarea adunării
+Scriem virgula sub virgulă:
+$$12{,}40 + 3{,}75 = 16{,}15$$
+> 1 | Efectuarea scăderii
+Scădem:
+$$16{,}15 - 6{,}05 = 10{,}1$$
+= 10{,}1
+? 12.4+3.75-6.05
+* R | Înmulțirea cu 100 și împărțirea la o zecimală
+Calculați:
+$$0{,}36 \cdot 100 : 1{,}2$$
+> 1 | Înmulțirea cu $100$
+Mutăm virgula cu două cifre la dreapta:
+$$0{,}36 \cdot 100 = 36$$
+> 2 | Împărțirea la numărul zecimal
+Înmulțim ambele numere cu $10$, ca să împărțim la un număr natural:
+$$36 : 1{,}2 = 360 : 12 = 30$$
+= 30
+? 0.36*100/1.2
+* E | Calcul cu toate operațiile
+Calculați:
+$$(7{,}2 - 2{,}7) \cdot 0{,}4 + 9 : 2{,}5$$
+> 1 | Calculul din paranteză
+Scădem:
+$$7{,}2 - 2{,}7 = 4{,}5$$
+> 2 | Efectuarea înmulțirii și a împărțirii
+Calculăm separat:
+$$4{,}5 \cdot 0{,}4 = 1{,}8$$
+$$9 : 2{,}5 = 90 : 25 = 3{,}6$$
+> 1 | Efectuarea adunării
+Adunăm:
+$$1{,}8 + 3{,}6 = 5{,}4$$
+= 5{,}4
+? (7.2-2.7)*0.4+9/2.5
+## c5-zec-probleme | Probleme cu numere zecimale | lei | Prețuri, lungimi, medii
+* C | Fructe la piață
+Un kilogram de mere costă $14{,}5$ lei, iar unul de pere $22$ de lei. Cât costă, în lei, $2$ kg de mere și $1{,}5$ kg de pere?
+> 2 | Aflarea costului fiecărui fel de fructe
+Înmulțim cantitatea cu prețul:
+$$2 \cdot 14{,}5 = 29$$
+$$1{,}5 \cdot 22 = 33$$
+> 1 | Aflarea costului total
+Adunăm:
+$$29 + 33 = 62$$
+= 62
+? 2*14.5+1.5*22
+* R | Media aritmetică a temperaturilor
+Timp de patru zile temperaturile la prânz au fost de $18{,}5$, $20$, $21{,}5$ și $16$ grade. Calculați media lor aritmetică.
+> 2 | Calcularea sumei
+Adunăm cele patru valori:
+$$18{,}5 + 20 + 21{,}5 + 16 = 76$$
+> 1 | Împărțirea la numărul de valori
+Împărțim suma la $4$:
+$$76 : 4 = 19$$
+= 19
+? (18.5+20+21.5+16)/4
+* E | Panglică tăiată în bucăți
+Dintr-o panglică de $7{,}5$ m s-au tăiat $8$ bucăți egale și au rămas $0{,}3$ m. Ce lungime are o bucată, în metri?
+> 1 | Aflarea lungimii tăiate
+Scădem ce a rămas:
+$$7{,}5 - 0{,}3 = 7{,}2$$
+> 2 | Aflarea lungimii unei bucăți
+Împărțim la numărul de bucăți:
+$$7{,}2 : 8 = 0{,}9$$
+= 0{,}9
+? (7.5-0.3)/8

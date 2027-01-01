@@ -1,0 +1,383 @@
+// Clasa a 6-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
+clasa 6
+# c6-nat | Numere naturale | ℕ | algebra | Puteri, divizibilitate, cmmdc, cmmmc și ecuații
+## c6-nat-puteri | Puteri și ordinea operațiilor | aⁿ | Reguli de calcul cu puteri
+* C | Putere a unei puteri
+Calculați, folosind regulile de calcul cu puteri:
+$$\left(2^3\right)^4 : 2^{10}$$
+> 2 | Aplicarea regulilor pentru puteri
+La puterea unei puteri înmulțim exponenții, iar la împărțire îi scădem:
+$$3 \cdot 4 - 10 = 2$$
+> 1 | Calcularea puterii
+Obținem:
+$$2^2 = 4$$
+= 4
+? (2**3)**4/2**10
+* R | Factor comun cu puteri
+Calculați:
+$$\left(3^{21} + 3^{20}\right) : 3^{19}$$
+> 2 | Scoaterea factorului comun
+Scriem fiecare termen cu $3^{19}$:
+$$\begin{aligned} 3^{21} &= 3^{19} \cdot 3^2 \\ 3^{20} &= 3^{19} \cdot 3 \end{aligned}$$
+> 1 | Obținerea rezultatului
+După împărțire rămâne:
+$$3^2 + 3 = 9 + 3 = 12$$
+= 12
+? (3**21+3**20)/3**19
+* E | Exponent necunoscut
+Aflați numărul natural $n$ pentru care:
+$$2^n = 4^5 \cdot 8^3$$
+> 2 | Scrierea puterilor cu baza $2$
+Folosim $4 = 2^2$ și $8 = 2^3$:
+$$\begin{aligned} 4^5 &= 2^{10} \\ 8^3 &= 2^9 \end{aligned}$$
+> 1 | Aflarea exponentului
+La înmulțire adunăm exponenții:
+$$n = 10 + 9 = 19$$
+= 19
+? one(0,60,n=>2**n===4**5*8**3)
+## c6-nat-div | Cmmdc și cmmmc | ⋮ | Descompuneri în factori primi, probleme
+* C | Cel mai mare divizor comun prin descompunere
+Calculați cel mai mare divizor comun al numerelor $84$ și $126$.
+> 2 | Descompunerea în factori primi
+Descompunem ambele numere:
+$$\begin{aligned} 84 &= 2^2 \cdot 3 \cdot 7 \\ 126 &= 2 \cdot 3^2 \cdot 7 \end{aligned}$$
+> 1 | Calcularea divizorului comun
+Luăm factorii comuni la puterea cea mai mică:
+$$2 \cdot 3 \cdot 7 = 42$$
+= 42
+? gcd(84,126)
+* R | Buchete de flori
+Dintr-un număr de $60$ de trandafiri și $84$ de lalele se fac buchete la fel, folosind toate florile. Care este cel mai mare număr de buchete?
+> 1 | Recunoașterea celui mai mare divizor comun
+Numărul de buchete împarte și pe $60$, și pe $84$.
+> 2 | Calcularea lui
+Descompunem numerele:
+$$\begin{aligned} 60 &= 2^2 \cdot 3 \cdot 5 \\ 84 &= 2^2 \cdot 3 \cdot 7 \end{aligned}$$
+Factorii comuni dau:
+$$2^2 \cdot 3 = 12$$
+= 12
+? gcd(60,84)
+* E | Elevi așezați în rânduri
+Elevii unei școli se pot așeza în rânduri de câte $12$, $15$ sau $18$, fără să rămână nimeni pe dinafară. Știind că sunt între $500$ și $600$ de elevi, aflați câți sunt.
+> 2 | Calcularea celui mai mic multiplu comun
+Descompunem $12$, $15$ și $18$ și luăm fiecare factor la puterea cea mai mare:
+$$2^2 \cdot 3^2 \cdot 5 = 180$$
+> 2 | Găsirea multiplului potrivit
+Căutăm multiplul dintre $500$ și $600$:
+$$180 \cdot 3 = 540$$
+= 540
+? one(500,600,n=>n%12===0&&n%15===0&&n%18===0)
+* L | Rest același la trei împărțiri
+Aflați cel mai mic număr natural de trei cifre care, împărțit la $4$, la $6$ și la $9$, dă de fiecare dată restul $3$.
+> 2 | Observarea că numărul fără rest este multiplu comun
+Dacă scădem $3$, obținem un număr care se împarte exact la $4$, $6$ și $9$. Cel mai mic multiplu comun este:
+$$2^2 \cdot 3^2 = 36$$
+> 2 | Găsirea celui mai mic număr de trei cifre
+Căutăm primul multiplu potrivit și adunăm restul:
+$$36 \cdot 3 + 3 = 111$$
+Multiplul dinainte ar da $75$, care are doar două cifre.
+= 111
+? Math.min(...all(100,999,n=>n%4===3&&n%6===3&&n%9===3))
+# c6-int | Numere întregi | ±5 | algebra | Operații cu numere negative, modul, ecuații
+## c6-int-calcul | Operații cu numere întregi | −3 | Adunare, înmulțire, puteri, modul
+* C | Suma unor numere întregi
+Calculați:
+$$-18 + 25 - 12 + 7$$
+> 2 | Gruparea termenilor cu același semn
+Adunăm separat termenii negativi și pe cei pozitivi:
+$$-18 - 12 = -30$$
+$$25 + 7 = 32$$
+> 1 | Obținerea rezultatului
+Adunăm rezultatele:
+$$-30 + 32 = 2$$
+= 2
+? -18+25-12+7
+* C | Produs și împărțire cu semne diferite
+Calculați:
+$$(-6) \cdot 8 : (-4)$$
+> 1 | Calcularea produsului
+Semne diferite dau un produs negativ:
+$$(-6) \cdot 8 = -48$$
+> 1 | Calcularea câtului
+Semne egale dau un cât pozitiv:
+$$(-48) : (-4) = 12$$
+= 12
+? -6*8/-4
+* R | Modul și putere
+Calculați:
+$$|-15| - (-2)^3 - 3 \cdot |4 - 9|$$
+> 2 | Calcularea modulelor și a puterii
+Modulul este mereu nenegativ, iar un număr negativ la cub rămâne negativ:
+$$\begin{aligned} (-2)^3 &= -8 \\ 4 - 9 &= -5 \end{aligned}$$
+Deci modulele sunt $15$ și $5$.
+> 2 | Obținerea rezultatului
+Înlocuim și calculăm:
+$$15 - (-8) - 3 \cdot 5 = 15 + 8 - 15 = 8$$
+= 8
+? 15+8-3*abs(4-9)
+* E | Suma numerelor întregi dintr-un interval
+Calculați suma tuturor numerelor întregi $x$ pentru care $-9 < x \le 11$.
+> 1 | Găsirea numerelor
+Numerele merg de la $-8$ la $11$.
+> 2 | Gruparea numerelor opuse și calculul sumei
+Numerele de la $-8$ la $8$ se reduc două câte două. Rămân:
+$$9 + 10 + 11 = 30$$
+= 30
+? S(-8,11,x=>x)
+## c6-int-ecuatii | Ecuații și probleme | x=? | Ecuații în ℤ, temperaturi, altitudini
+* C | Ecuație cu termen negativ
+Rezolvați în $\mathbb{Z}$ ecuația:
+$$3x + 20 = -7$$
+> 1 | Izolarea termenului cu necunoscuta
+Scădem $20$:
+$$3x = -7 - 20$$
+$$3x = -27$$
+> 1 | Aflarea necunoscutei
+Împărțim la $3$:
+$$x = -27 : 3 = -9$$
+= -9
+? one(-100,100,x=>3*x+20===-7)
+* R | Necunoscuta în ambii membri
+Rezolvați în $\mathbb{Z}$ ecuația:
+$$5(x - 2) = 2x - 25$$
+> 1 | Desfacerea parantezei
+Înmulțim fiecare termen cu $5$:
+$$5x - 10 = 2x - 25$$
+> 2 | Gruparea termenilor și aflarea necunoscutei
+Trecem termenii cu $x$ în stânga:
+$$3x = -15$$
+$$x = -5$$
+= -5
+? one(-100,100,x=>5*(x-2)===2*x-25)
+* R | Temperatura de dimineață
+La ora 6 erau $-11$ grade. Până la prânz temperatura a crescut cu $14$ grade, iar seara a scăzut cu $8$ grade față de prânz. Câte grade erau seara?
+> 1 | Aflarea temperaturii la prânz
+Adunăm creșterea:
+$$-11 + 14 = 3$$
+> 1 | Aflarea temperaturii de seară
+Scădem:
+$$3 - 8 = -5$$
+= -5
+? -11+14-8
+# c6-rat | Numere raționale | a/b | algebra | Fracții pozitive și negative, operații, ecuații
+## c6-rat-calcul | Operații cu numere raționale | ⅔ | Fracții cu semn, ordinea operațiilor
+* C | Diferența a două fracții
+Calculați:
+$$\frac{3}{8} - \frac{5}{6}$$
+> 1 | Aducerea la același numitor
+Numitorul comun este $24$:
+$$\frac{3}{8} = \frac{9}{24} \quad \text{și} \quad \frac{5}{6} = \frac{20}{24}$$
+> 1 | Efectuarea scăderii
+Scădem numărătorii:
+$$\frac{9}{24} - \frac{20}{24} = -\frac{11}{24}$$
+= -\dfrac{11}{24}
+? 3/8-5/6
+* R | Fracții negative și paranteze
+Calculați:
+$$\left(-\frac{2}{3} + \frac{1}{2}\right) : \left(-\frac{5}{12}\right)$$
+> 1 | Calculul din paranteză
+Folosim numitorul comun $6$:
+$$-\frac{4}{6} + \frac{3}{6} = -\frac{1}{6}$$
+> 2 | Efectuarea împărțirii
+Înmulțim cu inversul; semnele egale dau rezultat pozitiv:
+$$\frac{1}{6} \cdot \frac{12}{5} = \frac{12}{30} = \frac{2}{5}$$
+= \dfrac{2}{5}
+? (-2/3+1/2)/(-5/12)
+* R | Fracție zecimală și fracție ordinară
+Calculați:
+$$1{,}5 - 2\frac{1}{4} + 0{,}25$$
+> 1 | Scrierea numărului mixt ca număr zecimal
+O pătrime este $0{,}25$:
+$$2\frac{1}{4} = 2{,}25$$
+> 2 | Efectuarea operațiilor
+Lucrăm de la stânga la dreapta:
+$$1{,}5 - 2{,}25 = -0{,}75$$
+$$-0{,}75 + 0{,}25 = -0{,}5$$
+= -0{,}5
+? 1.5-2.25+0.25
+* E | Expresie cu puteri de fracții
+Calculați:
+$$\left(-\frac{1}{2}\right)^3 \cdot 16 + \left(\frac{2}{3}\right)^2 : \frac{1}{9}$$
+> 2 | Calcularea puterilor
+Exponentul impar păstrează semnul minus:
+$$\left(-\frac{1}{2}\right)^3 = -\frac{1}{8}$$
+$$\left(\frac{2}{3}\right)^2 = \frac{4}{9}$$
+> 2 | Efectuarea celorlalte operații
+Înmulțim, împărțim, apoi adunăm:
+$$-\frac{1}{8} \cdot 16 = -2$$
+$$\frac{4}{9} \cdot 9 = 4$$
+$$-2 + 4 = 2$$
+= 2
+? (-0.5)**3*16+(2/3)**2*9
+## c6-rat-ecuatii | Ecuații cu numere raționale | x/3 | Ecuații și probleme cu fracții
+* C | Ecuație cu coeficient fracționar
+Rezolvați ecuația:
+$$\frac{3}{4}x = -18$$
+> 2 | Împărțirea la coeficient
+Înmulțim cu inversul fracției:
+$$x = -18 \cdot \frac{4}{3}$$
+$$-18 \cdot \frac{4}{3} = -24$$
+= -24
+? -18/(3/4)
+* R | Ecuație cu numitori diferiți
+Rezolvați ecuația:
+$$\frac{x}{2} - \frac{x}{5} = 6$$
+> 1 | Eliminarea numitorilor
+Înmulțim ambii membri cu $10$:
+$$5x - 2x = 60$$
+> 1 | Aflarea necunoscutei
+Reducem și împărțim:
+$$3x = 60$$
+$$x = 20$$
+= 20
+? root(x=>x/2-x/5-6,-100,100)
+* E | Bani cheltuiți în două etape
+Ion a cheltuit o pătrime din bani pe o carte, apoi două treimi din ce i-a rămas pe un tricou. I-au rămas $90$ de lei. Câți lei a avut la început?
+> 2 | Aflarea părții rămase din toți banii
+După carte îi rămân trei pătrimi. Din ele păstrează o treime:
+$$\frac{3}{4} \cdot \frac{1}{3} = \frac{1}{4}$$
+> 1 | Aflarea sumei inițiale
+O pătrime înseamnă $90$ de lei:
+$$90 \cdot 4 = 360$$
+= 360
+? root(x=>x*3/4/3-90,0,5000)
+# c6-rap | Rapoarte și proporții | a:b | algebra | Proporții, procente, scară, mărimi proporționale
+## c6-rap-proportii | Proporții și mărimi proporționale | = | Termen necunoscut, regula de trei simplă
+* C | Termen necunoscut al unei proporții
+Aflați $x$ din proporția:
+$$\frac{x}{12} = \frac{15}{20}$$
+> 1 | Folosirea proprietății fundamentale
+Produsul mezilor este egal cu produsul extremilor:
+$$20x = 12 \cdot 15$$
+> 1 | Aflarea termenului
+Împărțim:
+$$x = 180 : 20 = 9$$
+= 9
+? 12*15/20
+* R | Muncitori și zile
+Un gard este vopsit de $6$ muncitori în $10$ zile. În câte zile ar vopsi gardul $4$ muncitori care lucrează la fel?
+> 1 | Recunoașterea proporționalității inverse
+Mai puțini muncitori au nevoie de mai multe zile, deci produsul rămâne același.
+> 2 | Aflarea numărului de zile
+Volumul de muncă este:
+$$6 \cdot 10 = 60$$
+Îl împărțim la $4$ muncitori:
+$$60 : 4 = 15$$
+= 15
+? 6*10/4
+* E | Împărțirea unei sume direct proporțional
+Numerele $a$, $b$ și $c$ sunt direct proporționale cu $2$, $3$ și $7$, iar suma lor este $180$. Aflați cel mai mare dintre ele.
+> 2 | Scrierea numerelor cu ajutorul unei părți
+Notăm cu $k$ o parte:
+$$2k + 3k + 7k = 180$$
+$$k = 180 : 12 = 15$$
+> 1 | Aflarea celui mai mare număr
+Cel mai mare este $7k$:
+$$7 \cdot 15 = 105$$
+= 105
+? 180/12*7
+## c6-rap-procente | Procente | % | Creșteri, reduceri, scara unei hărți
+* C | Procent dintr-un număr
+Calculați $35\%$ din $240$.
+> 2 | Scrierea procentului ca număr zecimal și înmulțirea
+Procentul înseamnă sutimi:
+$$240 \cdot 0{,}35 = 84$$
+= 84
+? 240*35/100
+* R | Preț după reducere
+O geantă costa $650$ de lei și s-a ieftinit cu $18\%$. Care este noul preț, în lei?
+> 2 | Aflarea reducerii
+Calculăm $18\%$ din preț:
+$$650 \cdot 0{,}18 = 117$$
+> 1 | Aflarea noului preț
+Scădem reducerea:
+$$650 - 117 = 533$$
+= 533
+? 650*0.82
+* R | Distanța pe hartă
+Pe o hartă cu scara $1 : 500\,000$, distanța dintre două orașe este de $7$ cm. Aflați distanța reală, în kilometri.
+> 1 | Aflarea distanței reale în centimetri
+Fiecare centimetru înseamnă $500\,000$ cm:
+$$7 \cdot 500\,000 = 3\,500\,000$$
+> 1 | Transformarea în kilometri
+Un kilometru are $100\,000$ cm:
+$$3\,500\,000 : 100\,000 = 35$$
+= 35
+? 7*500000/100000
+* E | Numărul inițial după o creștere
+După o creștere de $15\%$, numărul elevilor unei școli a ajuns la $920$. Câți elevi erau înainte?
+> 2 | Scrierea ecuației
+Acum sunt $115\%$ din numărul inițial:
+$$1{,}15x = 920$$
+> 1 | Aflarea numărului inițial
+Împărțim:
+$$x = 920 : 1{,}15 = 800$$
+= 800
+? one(1,2000,x=>x*115===92000)
+# c6-geo | Elemente de geometrie | △ | geometrie | Unghiuri, triunghiuri, perimetre, arii, cerc
+## c6-geo-unghiuri | Unghiuri și triunghiuri | ∠ | Unghiuri complementare, suplementare, triunghi
+* C | Unghiuri suplementare
+Două unghiuri sunt suplementare, iar unul are măsura de $64^\circ$. Aflați măsura celuilalt, în grade.
+! O(0,0) .A(-4,0) .B(4,0) .C(1.75,3.6) AO OB OC <COB=64°
+> 2 | Folosirea definiției și calculul
+Unghiurile suplementare au suma $180^\circ$:
+$$180^\circ - 64^\circ = 116^\circ$$
+= 116
+? 180-64
+* R | Unghiurile unui triunghi
+Într-un triunghi $ABC$, unghiul $A$ are $50^\circ$, iar unghiul $B$ este cu $20^\circ$ mai mare decât unghiul $C$. Aflați măsura unghiului $B$, în grade.
+! A(0,0) B(6,0) C(4.5,5.36) AB BC CA <BAC=50°
+> 1 | Aflarea sumei celorlalte două unghiuri
+Suma unghiurilor unui triunghi este $180^\circ$:
+$$180^\circ - 50^\circ = 130^\circ$$
+> 2 | Aflarea unghiului cerut
+Scădem diferența, împărțim la $2$ și o adunăm înapoi:
+$$(130 - 20) : 2 = 55$$
+$$55 + 20 = 75$$
+= 75
+? one(1,129,b=>b-(130-b)===20)
+* E | Unghiuri în jurul unui punct
+În jurul punctului $O$ sunt trei unghiuri ale căror măsuri sunt proporționale cu $2$, $3$ și $4$. Aflați măsura celui mai mare unghi, în grade.
+> 1 | Folosirea sumei unghiurilor din jurul unui punct
+Suma lor este $360^\circ$.
+> 2 | Aflarea unei părți și a unghiului cerut
+Sunt $9$ părți egale:
+$$360 : 9 = 40$$
+$$4 \cdot 40 = 160$$
+= 160
+? 360/9*4
+## c6-geo-arii | Perimetre, arii, cerc | cm² | Dreptunghi, pătrat, cerc, suprafețe
+* C | Aria unui dreptunghi din perimetru
+Un dreptunghi are perimetrul de $46$ cm și lungimea de $15$ cm. Calculați aria lui, în centimetri pătrați.
+! A(0,0) B(7.5,0) C(7.5,4) D(0,4) AB BC CD DA AB=15
+> 2 | Aflarea lățimii
+Lungimea și lățimea formează jumătate din perimetru:
+$$46 : 2 - 15 = 8$$
+> 1 | Calcularea ariei
+Înmulțim dimensiunile:
+$$15 \cdot 8 = 120$$
+= 120
+? 15*one(1,22,l=>2*(15+l)===46)
+* R | Lungimea unui cerc
+O roată are diametrul de $50$ cm. Ce distanță, în metri, parcurge roata după $200$ de rotații complete? Folosiți $\pi \approx 3{,}14$.
+> 1 | Aflarea lungimii cercului
+Lungimea cercului este produsul dintre $\pi$ și diametru:
+$$3{,}14 \cdot 50 = 157$$
+> 2 | Aflarea distanței în metri
+Înmulțim cu numărul de rotații și transformăm centimetrii:
+$$157 \cdot 200 = 31\,400$$
+$$31\,400 : 100 = 314$$
+= 314
+? 3.14*50*200/100
+* E | Alee în jurul unei grădini
+O grădină dreptunghiulară cu dimensiunile de $20$ m și $12$ m este înconjurată de o alee lată de $1$ m. Calculați aria aleii, în metri pătrați.
+! A(0,0) B(22,0) C(22,14) D(0,14) .E(1,1) .F(21,1) .G(21,13) .H(1,13) AB BC CD DA EF FG GH HE
+> 2 | Aflarea dimensiunilor cu tot cu alee
+Aleea adaugă câte $1$ m în fiecare parte:
+$$20 + 2 = 22$$
+$$12 + 2 = 14$$
+> 2 | Calcularea ariei aleii
+Scădem aria grădinii din aria totală:
+$$22 \cdot 14 - 20 \cdot 12 = 308 - 240 = 68$$
+= 68
+? 22*14-20*12

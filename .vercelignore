@@ -19,3 +19,4 @@ _newExcel
 .env.*
 .playwright-mcp
 .git
+data/banca

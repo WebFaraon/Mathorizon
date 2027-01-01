@@ -13,11 +13,11 @@ window.BM = window.BM || {};
   const SUPABASE_URL  = 'https://tfflpivehrrzmklvcyhe.supabase.co';
   const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmZmxwaXZlaHJyem1rbHZjeWhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDUzNDMsImV4cCI6MjA5NzgyMTM0M30.-gGiOdro6z5vHC23bbKNdHppH1tf2x82GshFIGVCb6w';
 
-  // Only grades '9'/'bac' reach the sitewide pool (trainer/category/BAC
-  // simulator) — preserves today's exact behavior. Grades '5'-'8'/'10'/'11'/'12'
-  // (added by teachers building class Simulări) stay out of this pool; the
-  // Simulări exercise picker queries custom_exercises directly instead.
-  const ready = fetch(`${SUPABASE_URL}/rest/v1/custom_exercises?grade=in.(9,bac)&select=*`, {
+  // Grades '9'/'bac' and, for the other classes, the rows filed under a chapter
+  // of their own class (category_id c5-..., see js/banca.js) reach the sitewide
+  // pool. Rows without a chapter (added by teachers building class Simulări)
+  // stay out; the Simulări picker queries custom_exercises directly for them.
+  const ready = fetch(`${SUPABASE_URL}/rest/v1/custom_exercises?or=(grade.in.(9,bac),category_id.like.c*-*)&select=*`, {
     headers: { apikey: SUPABASE_ANON }
   })
     .then(r => r.ok ? r.json() : [])
