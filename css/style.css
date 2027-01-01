@@ -20028,3 +20028,6 @@ html.bm-revealing body > *:not(#nav-root):not(#appRail):not(#bnav):not(script):n
 
 #streakWidget { cursor: pointer; }
 #streakWidget:focus-visible { outline: 2px solid var(--pm-violet, #3F236E); outline-offset: 3px; border-radius: 12px; }
+
+/* a short formula with the sign after it (BM.trustedNl2br): never split over two rows */
+.nb { white-space: nowrap; }

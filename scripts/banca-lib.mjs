@@ -16,8 +16,10 @@ export function figure(src) {
   toks.forEach(t => { let m;
     if ((m = t.match(new RegExp(`^@(${P})=([\\d.]+)$`)))) circles.push([need(m[1]), +m[2]]);
     if ((m = t.match(new RegExp(`^e(${P})=([\\d.]+),([\\d.]+)(f?)$`)))) ells.push([need(m[1]), +m[2], +m[3], !!m[4]]); });
-  const xs = [], ys = [];
+  const grid = toks.map(t => t.match(/^\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)(?:\|[^\]]*)?\]$/)).filter(Boolean).map(m => m.slice(1).map(Number))[0];
+  const xs = grid ? [grid[0], grid[1]] : [], ys = grid ? [grid[2], grid[3]] : [];
   Object.values(pts).forEach(([x, y]) => { xs.push(x); ys.push(y); });
+  toks.forEach(t => { const m = t.match(new RegExp(`^;(${P})=([\\d.]+)$`)); if (m) ys.push(need(m[1])[1] - m[2]); });
   circles.forEach(([c, r]) => { xs.push(c[0] - r, c[0] + r); ys.push(c[1] - r, c[1] + r); });
   ells.forEach(([c, a, b]) => { xs.push(c[0] - a, c[0] + a); ys.push(c[1] - b, c[1] + b); });
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -32,6 +34,14 @@ export function figure(src) {
   const seg = new RegExp(`^(~?)(${P})(${P})$`);
   toks.forEach(t => { let m;
     if (new RegExp(`^\\.?${P}\\(`).test(t) || /^[@e][A-Z]/.test(t)) return;
+    // [x0,x1,y0,y1] = rețea cu axe ([0,9,0,9|10|10|x,_km|y,_lei] = alte etichete); f=x*x-1[a,b] = grafic; T:x,y=text = text liber
+    if (/^\[/.test(t)) { const lab = Object.assign(['1', '1', 'x', 'y'], t.replace(/\]$/, '').split('|').slice(1).map(q => q.replace(/_/g, ' '))); let g = ''; for (let a = Math.ceil(grid[0]); a <= grid[1]; a++) g += `M${X([a, 0])} ${Y([0, grid[2]])}V${Y([0, grid[3]])}`; for (let b = Math.ceil(grid[2]); b <= grid[3]; b++) g += `M${X([grid[0], 0])} ${Y([0, b])}H${X([grid[1], 0])}`;
+      const x = X([0, 0]), y = Y([0, 0]), xr = X([grid[1], 0]) + 8, yt = Y([0, grid[3]]) - 8; out.unshift(`<path d="${g}" stroke-width="1" opacity="0.28"/>`);
+      out.push(`<path d="M${X([grid[0], 0]) - 4} ${y}H${xr}M${xr - 7} ${y - 5}L${xr} ${y}L${xr - 7} ${y + 5}M${x} ${Y([0, grid[2]]) + 4}V${yt}M${x - 5} ${yt + 7}L${x} ${yt}L${x + 5} ${yt + 7}M${X([1, 0])} ${y - 4}v8M${x - 4} ${Y([0, 1])}h8" stroke-width="1.8"/>`);
+      text(xr + 2 - 4 * (lab[2].length - 1), y + 20, lab[2], 1); text(x - 14 - 4 * (lab[3].length - 1), yt + 8, lab[3], 1); text(toks.some(q => { const g = q.match(/^f=(.+)\[([-\d.]+),([-\d.]+)\]$/); return g && +g[2] < -0.2 && Math.abs(new Function('x', 'return ' + g[1])(-0.35) + 0.55) < 0.6; }) ? x + 10 : x - 9, y + 17, '0', 1); text(X([1, 0]), y + 19, lab[0], 1); text(x - 7 - 4 * lab[1].length, Y([0, 1]) + 5, lab[1], 1); return; }
+    if ((m = t.match(/^f=(.+)\[([-\d.]+),([-\d.]+)\]$/))) { const fn = new Function('x', 'return ' + m[1]), a = +m[2], b = +m[3], n = /x\s*\*\s*x|\/\s*x|x\*\*/.test(m[1]) ? 48 : 1; let d = ''; for (let q = 0; q <= n; q++) { const x = a + (b - a) * q / n; d += (q ? 'L' : 'M') + X([x, 0]) + ' ' + Y([0, fn(x)]); } out.push(`<path d="${d}" stroke-width="2.6"/>`); return; }
+    if ((m = t.match(/^T:([-\d.]+),([-\d.]+)=(.+)$/))) { text(X([+m[1], 0]), Y([0, +m[2]]) + 5, m[3].replace(/_/g, ' '), 1); return; }
+    if ((m = t.match(new RegExp(`^;(${P})=([\\d.]+)$`)))) { const c = need(m[1]), r = (+m[2] * k).toFixed(1); out.push(`<path d="M${(X(c) - r).toFixed(1)} ${Y(c)}A${r} ${r} 0 0 0 ${(X(c) + +r).toFixed(1)} ${Y(c)}"/>`); return; } // ;O=3 = semicerc sub O
     if ((m = t.match(seg))) { segs.push([need(m[2]), need(m[3])]); out.push(line(need(m[2]), need(m[3]), m[1])); }
     else if ((m = t.match(new RegExp(`^#((?:${P})+)$`)))) out.push(`<polygon points="${m[1].match(new RegExp(P, 'g')).map(n => X(need(n)) + ',' + Y(need(n))).join(' ')}" fill="var(--text)" fill-opacity="0.1" stroke="none"/>`);
     else if ((m = t.match(new RegExp(`^\\^(${P})(${P})(${P})$`)))) { const v = need(m[2]), a = unit(v, need(m[1])), b = unit(v, need(m[3])), s = 12, x = X(v), y = Y(v);
@@ -59,7 +69,7 @@ export function figure(src) {
 
 /* ---------- citirea unui fișier ---------- */
 export function parse(txt, file) {
-  const res = { grade: 0, chapters: [], ex: [] }; let cat = null, sub = null, e = null, step = null, n = {};
+  const res = { grade: 0, chapters: [], ex: [], tests: [] }; let cat = null, sub = null, e = null, step = null, n = {}, off = null;
   const L = txt.replace(/^\uFEFF/, '').split(/\r?\n/);
   const fail = (i, m) => { throw new Error(`${file}:${i + 1} ${m}`); };
   const split = s => s.split(/\s+\|\s+/);
@@ -68,10 +78,15 @@ export function parse(txt, file) {
     if ((m = s.match(/^clasa (\d+)$/))) { res.grade = +m[1]; return; }
     if (s.startsWith('# ')) { const [id, name, symbol, legend, desc] = split(s.slice(2)); if (!desc) fail(i, 'capitol incomplet'); cat = { id, name, symbol, legend, desc, subs: [] }; res.chapters.push(cat); sub = null; return; }
     if (s.startsWith('## ')) { const [id, name, symbol, desc] = split(s.slice(3)); if (/^ex\d+$/.test(id)) { cat = { id }; sub = { id }; } else { if (!desc) fail(i, 'tip incomplet'); sub = { id, name, symbol, desc }; cat.subs.push(sub); } return; }
+    // teste oficiale (clasa a 9-a): „@ 2026-sb 3 2 3 ...” deschide testul cu punctajele celor 12 itemi, „* 3 ex3 C | Titlu” = itemul 3 al testului, pus în categoria ex3
+    if ((m = s.match(/^@ (\d{4})-(sb|ss|pr|es1|es2)((?: \d+){12})$/))) { off = { k: m[1].slice(2) + m[2], pts: m[3].trim().split(' ').map(Number), t: m[1] + '-' + m[2] }; res.tests.push(off); return; }
+    if (off && (m = s.match(/^\* (\d+) (ex(?:[1-9]|1[0-2])) ([CREL]) \| (.+)$/))) {
+      e = { id: 'ex-' + off.k + '-' + m[1].padStart(2, '0'), cat: m[2], sub: m[2], d: { C: 'usor', R: 'mediu', E: 'dificil', L: 'legendar' }[m[3]], title: m[4], st: [], steps: [], line: i + 1, file, off: off.t, no: +m[1], pts: off.pts[m[1] - 1] }; step = null; res.ex.push(e); return; }
     if (s.startsWith('* ')) { if (!sub) fail(i, 'exercitiu fara tip'); const [d, title] = split(s.slice(2)); const D = { C: 'usor', R: 'mediu', E: 'dificil', L: 'legendar' }[d]; if (!D || !title) fail(i, 'antet gresit'); n[sub.id] = (n[sub.id] || 0) + 1;
       e = { id: sub.id + '-' + String(n[sub.id]).padStart(2, '0'), cat: cat.id, sub: sub.id, d: D, title, st: [], steps: [], line: i + 1, file }; step = null; res.ex.push(e); return; }
     if (!e) fail(i, 'rand in afara unui exercitiu');
     if (s.startsWith('! ')) { e.fig = s.slice(2); return; }
+    if (s.startsWith('~ ')) { e.alt = split(s.slice(2)); return; } // variantele greșite, când răspunsul nu se poate scrie ca număr
     if (s.startsWith('? ')) { e.chk = s.slice(2); return; }
     if (s.startsWith('> ')) { const q = s.slice(2), a = q.indexOf(' | '); step = { p: +q.slice(0, a), d: q.slice(a + 3), x: [] }; if (!(step.p > 0)) fail(i, 'punctaj gresit'); e.steps.push(step); return; }
     if (s.startsWith('= ')) { e.ans = s.slice(2).trim(); return; }
@@ -80,4 +95,8 @@ export function parse(txt, file) {
   res.ex.forEach(x => { x.st = x.st.join('\n'); x.steps.forEach(q => { q.x = q.x.join('\n'); }); });
   return res;
 }
-export const readAll = () => fs.readdirSync(DIR).filter(f => /^c\d+\.txt$/.test(f)).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(f => parse(fs.readFileSync(path.join(DIR, f), 'utf8'), f));
+/* o clasă poate avea mai multe fișiere: c9-2026.txt, c9-2025.txt ... (cel mai nou an primul) */
+export const readAll = () => { const by = new Map();
+  fs.readdirSync(DIR).filter(f => /^c\d+(-\d{4})?\.txt$/.test(f)).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)) || (b > a ? 1 : -1)).map(f => parse(fs.readFileSync(path.join(DIR, f), 'utf8'), f))
+    .forEach(c => { const o = by.get(c.grade); if (!o) by.set(c.grade, c); else { o.chapters.push(...c.chapters); o.ex.push(...c.ex); o.tests.push(...c.tests); } });
+  return [...by.values()]; };

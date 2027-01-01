@@ -2,7 +2,9 @@
 import fs from 'node:fs';
 import { readAll, figure, OUT } from './banca-lib.mjs';
 const all = readAll();
-const data = all.map(c => ({ g: c.grade, c: c.chapters, e: c.ex.map(x => { const o = [x.id, x.cat, x.sub, x.d, x.title, x.st, x.steps.map(s => [s.p, s.d, s.x]), x.ans]; if (x.fig) o.push(figure(x.fig)); return o; }) }));
+// rândurile cu fracții dintr-un aligned au nevoie de aer între ele
+const air = t => t.replace(/\\begin\{aligned\}[\s\S]*?\\end\{aligned\}/g, m => /\\d?frac/.test(m) ? m.replace(/ \\\\ /g, ' \\\\[1em] ') : m);
+const data = all.map(c => ({ g: c.grade, c: c.chapters, e: c.ex.map(x => { const o = [x.id, x.cat, x.sub, x.d, x.title, x.st, x.steps.map(s => [s.p, s.d, air(s.x)]), x.ans]; if (x.fig || x.off) o.push(x.fig ? figure(x.fig) : ''); if (x.off) o.push(x.alt ? [x.ans, ...x.alt] : 1); return o; }) }));
 const head = `/* GENERAT de scripts/build-banca.mjs din data/banca/*.txt. Nu se editeaza de mana: se schimba sursa, apoi npm run build:banca. */
 window.BM = window.BM || {};
 (function () {
@@ -18,10 +20,11 @@ window.BM = window.BM || {};
     b.e.forEach(function (x) {
       var pts = 0, last = x[6].length - 1, box = '$\\\\boxed{' + x[7] + '}$';
       var barem = x[6].map(function (s, i) { pts += s[0]; var o = { descriere: s[1] + (i === last ? ': ' + box : ''), puncte_maxime: s[0] }; if (s[2]) o.explicatie = s[2]; return o; });
-      var ex = { id: x[0], categoryId: x[1], subcategoryId: x[2], grade: String(b.g), puncteTotal: pts, difficulty: x[3], source: 'Clasa a ' + b.g + '-a', title: x[4], statement: x[5],
+      var ex = { id: x[0], categoryId: x[1], subcategoryId: x[2], grade: String(b.g), puncteTotal: pts, difficulty: x[3], source: (x[9] ? 'Examen clasa' : 'Clasa') + ' a ' + b.g + '-a', title: x[4], statement: x[5],
         solution: x[6].map(function (s, i) { return '**Pasul ' + (i + 1) + '.** ' + s[1] + '.' + (s[2] ? '\\n' + s[2] : ''); }).join('\\n\\n') + '\\n$$\\\\boxed{' + x[7] + '}$$', barem: barem };
-      if (b.g === 9) ex.baremEstimat = true;
+      if (b.g === 9 && !x[9]) ex.baremEstimat = true;
       if (x[8]) ex.figureSvg = x[8];
+      if (x[9] && x[9].length) ex.choices = x[9];
       BM.EXERCISES.push(ex);
     });
   };

@@ -859,7 +859,7 @@
         <span class="an-legend an-legend--r">${pipsHtml(RARITY_PIPS[rarity])}${RARITY_NAME[rarity]}</span>
         ${BM.pointsBadge(ex.puncteTotal, ex.puncteEstimat)}
         <span class="an-legend">${BM.esc(sub?.name || ex.subcategoryId)}</span>
-        ${cat ? `<span class="an-legend">${BM.esc(cat.name)}</span>` : ''}
+        ${cat && !cat.flat ? `<span class="an-legend">${BM.esc(cat.name)}</span>` : ''}
         ${timerHtml}
       </div>
       <h2 class="an-m-title">${BM.esc(ex.title)}</h2>
@@ -899,7 +899,7 @@
         ${expected
           ? `
           <div class="an-answer">
-            <input type="text" id="revealAnswerInput" class="an-input" placeholder="Scrie răspunsul tău aici…" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input type="text" id="revealAnswerInput" class="an-input" placeholder="${(answerList(expected)?.vals.length > 1) ? 'Scrie valorile, cu ; între ele' : 'Scrie răspunsul tău aici…'}" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button class="an-go an-go--sm" type="button" id="revealSubmitBtn">Verifică răspunsul</button>
           </div>`
           : `<div class="an-load"><i></i><i></i><i></i> Se generează opțiunile…</div>`}
@@ -973,6 +973,9 @@
   async function renderMcqAnswerZone(idx) {
     const cs = cardStates[idx];
     const ex = cs.ex;
+
+    // official exam items carry their own options (the first one is right): no generated ones needed
+    if (ex.choices) return renderMcqOptions(idx, { correctAnswer: ex.choices[0], distractors: ex.choices.slice(1) });
 
     let data = mcqMemCache.get(ex.id) || null;
 
@@ -1407,8 +1410,21 @@
        "nfty"/"mptyset" mid-command — and, worse, let bracketed set answers
        like \{-1,\;1\} straight through, which normalizeAnswer's blind brace
        stripping then made ungradeable by any answer a student would type.) */
-    if (tryEvalNumeric(trimmed) == null) return null;
+    if (tryEvalNumeric(trimmed) == null && !answerList(trimmed)) return null;
     return trimmed;
+  }
+
+  /* More than one value: "-4;\ 5;\ -20" (the boxes of an exam item, in that order) or a solution set
+     "\{-\frac{4}{3};\ 1\}" (any order). The values are separated by ";" because the comma is the decimal
+     sign. null when it is not a list of plain numbers. */
+  function answerList(raw) {
+    let s = String(raw || '').replace(/\\left|\\right|\\[ ,;:!]|\\quad/g, ' ').trim().replace(/^S\s*=\s*/i, '');
+    const isSet = /^\\?\{[\s\S]*\\?\}$/.test(s);
+    if (isSet) s = s.replace(/^\\?\{/, '').replace(/\\?\}$/, '');
+    const parts = s.split(';').map(p => p.trim());
+    if (parts.length < 2 && !isSet) return null;
+    const vals = parts.map(p => tryEvalNumeric(p.replace(/^[a-zA-Z]+\d?\s*=\s*/, '').replace(/°$/, '')));
+    return vals.some(v => v == null) ? null : { isSet, vals };
   }
 
   function normalizeAnswer(str) {
@@ -1605,6 +1621,13 @@
   }
 
   function compareAnswers(userRaw, expectedRaw) {
+    const want = answerList(expectedRaw);
+    if (want) {
+      const got = answerList(userRaw) || answerList('{' + userRaw + '}');
+      if (!got || got.vals.length !== want.vals.length) return false;
+      const order = l => want.isSet ? [...l].sort((a, b) => a - b) : l, a = order(got.vals), b = order(want.vals);
+      return a.every((v, i) => Math.abs(v - b[i]) < 1e-6 * Math.max(1, Math.abs(b[i])));
+    }
     const userNum = tryEvalNumeric(userRaw);
     const expectedNum = tryEvalNumeric(expectedRaw);
     if (userNum != null && expectedNum != null) {

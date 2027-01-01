@@ -681,7 +681,7 @@
       const isFav     = favs.includes(ex.id);
       const hasFigure = !!ex.figureSvg;
       /* o problemă în cuvinte din js/banca.js (fără formulă pe rând separat) își arată începutul textului, nu un număr scos din context */
-      const asText    = /^(c\d+-|ex\d+-\d)/.test(ex.id) && !/\$\$/.test(ex.statement);
+      const asText    = /^(c\d+-|ex-)/.test(ex.id) && !/\$\$/.test(ex.statement);
       const formula   = (!asText && getMathPreview(ex.statement)) || BM.trustedNl2br(ex.statement);
 
       /* Geometry cards carry a figure (drawn separately in the Geometry
