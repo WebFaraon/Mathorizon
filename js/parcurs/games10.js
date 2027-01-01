@@ -7,7 +7,7 @@
      curve   {b, k, at, lo, hi, v}            graficul lui b^x: tragi punctul, pasul lui x este 1/k
      domino  {dom: [[stânga, dreapta], …]}    piese de domino în ordinea bună: capetele care se ating sunt egale
      duel    {rounds: [{a, b, w}]}            atingi numărul mai mare (w: 0 sau 1)
-     wheels  {form, w: [[…], […], […]], ans}  trei roți: orice egalitate adevărată este bună (root | pow | log)
+     wheels  {form, w: [[…], […], […]], ans}  trei roți: orice egalitate adevărată este bună (root | pow | log | int)
      mix     {a, b, total, names}             împarți un amestec în raportul a : b
    Desene libere pentru paginile „Învață”: PLZ.game({k: 'grow' | 'bank' | 'cube' | 'curve' | 'mix'}).
    ============================================================ */
@@ -163,13 +163,13 @@
     var face = function (p) { return '<span>' + m(p[0]) + '</span><i></i><span>' + m(p[1]) + '</span>'; }, K = mixUp(D.map(function (_, i) { return i; }).slice(1));
     if (K.length > 2 && K[0] === 1) K.push(K.shift());
     function put(i, cls) { var p = h('div', 'g10-dm__p' + (cls ? ' ' + cls : ''), face(D[i])); ch.appendChild(p); PM.glue(p); return p; }
-    function txt() { say.innerHTML = at < D.length ? 'Ce piesă începe cu un număr egal cu ' + m(D[at - 1][1]) + '?' : ''; }
+    function txt() { say.innerHTML = at < D.length ? (sp.ask || 'Ce piesă începe cu un număr egal cu') + ' ' + m(D[at - 1][1]) + '?' : ''; }
     put(0, 'free');
     K.forEach(function (i) {
       var b = btn('g10-dm__p', face(D[i])); tray.appendChild(b);
       b.onclick = function () {
         if (!answering()) return;
-        if (i !== at) { miss++; shake(b); say.innerHTML = m(D[i][0]) + ' nu este egal cu ' + m(D[at - 1][1]) + '.'; return; }
+        if (i !== at) { miss++; shake(b); say.innerHTML = m(D[i][0]) + ' ' + (sp.nope || 'nu este egal cu') + ' ' + m(D[at - 1][1]) + '.'; return; }
         b.remove(); ch.querySelectorAll('.free').forEach(function (x) { x.classList.remove('free'); }); at++; pop(put(i, at < D.length ? 'free' : '')); txt();
         if (at === D.length) { tray.remove(); finishSoon(reduce() ? 50 : 420); }
       };
@@ -208,7 +208,8 @@
   var IDX = '⁰¹²³⁴⁵⁶⁷⁸⁹', FORM = {
     root: { n: ['ordinul', 'sub radical', 'rezultatul'], t: function (w) { return (w[0] === '2' ? '' : w[0].split('').map(function (c) { return IDX[+c]; }).join('')) + '√' + w[1] + ' = ' + w[2]; }, ok: function (w) { return Math.abs(Math.pow(num(w[2]), num(w[0])) - num(w[1])) < 1e-7 && num(w[2]) >= 0; } },
     pow: { n: ['baza', 'exponentul', 'rezultatul'], t: function (w) { return w[0] + '^{' + w[1] + '} = ' + w[2]; }, ok: function (w) { return Math.abs(Math.pow(num(w[0]), num(w[1])) - num(w[2])) < 1e-7; } },
-    log: { n: ['baza', 'numărul', 'rezultatul'], t: function (w) { return 'log_{' + w[0] + '} ' + w[1] + ' = ' + w[2]; }, ok: function (w) { return Math.abs(Math.pow(num(w[0]), num(w[2])) - num(w[1])) < 1e-7; } }
+    log: { n: ['baza', 'numărul', 'rezultatul'], t: function (w) { return 'log_{' + w[0] + '} ' + w[1] + ' = ' + w[2]; }, ok: function (w) { return Math.abs(Math.pow(num(w[0]), num(w[2])) - num(w[1])) < 1e-7; } },
+    int: { n: ['coeficientul', 'exponentul', 'rezultatul'], t: function (w) { return '∫ ' + (w[0] === '1' ? '' : w[0]) + 'x^{' + w[1] + '} dx = ' + w[2] + ' + C'; }, ok: function (w) { var r = /^(\d*)x\^\{?(\d+)/.exec(w[2]); return !!r && +(r[1] || 1) * r[2] === +w[0] && +r[2] - 1 === +w[1]; } }
   };
   BUILD.wheels = function (sp, el) {
     var F = FORM[sp.form], W = sp.w, at = [0, 0, 0], off = false, moved = false, wrap = h('div', 'g6-w'), eq = h('div', 'g10-wh__e'), box = h('div', 'g10-wh'), C = [];

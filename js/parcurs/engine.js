@@ -161,7 +161,7 @@
       pg.rows.forEach(function (r, i) {
         /* „# Text” = titlu mic de grup; un rând cu cuvinte (nu doar calcul) se scrie mai mic, ca text */
         var lbl = /^#\s/.test(r), body = lbl ? r.replace(/^#\s+/, '') : r;
-        var txt = !lbl && /[A-Za-zĂÂÎȘȚăâîșț]{3,}/.test(body.replace(/\*\*|\[\[|\]\]|\{[^{}]*\}/g, ''));
+        var txt = !lbl && /[A-Za-zĂÂÎȘȚăâîșț]{3,}/.test(body.replace(/\*\*|\[\[|\]\]|\{[^{}]*\}|(?:arcsin|arctg|ctg|sin|cos)(?![a-zăâîșț])/g, ''));
         var row = h('div', 'lz-row' + (lbl ? ' lbl' : txt ? ' txt' : ''), m(body));
         if (animate) row.style.animationDelay = (150 + i * 170) + 'ms'; else row.style.animation = 'none';
         board.appendChild(row);
@@ -557,7 +557,7 @@
     var L_ = sp.pairs.map(function (p, i) { return { i: i, t: p[0] }; }), R_ = sp.pairs.map(function (p, i) { return { i: i, t: p[1] }; });
     R_.sort(function () { return Math.random() - 0.5; });
     var lsel = null, matched = {}, mistakes = 0, wrap = h('div', 'lz-match'), cl = h('div', 'col'), cr = h('div', 'col'), lb = [], rb = [];
-    el.appendChild(h('div', 'lz-note', 'Atinge un număr din stânga, apoi perechea lui din dreapta.'));
+    el.appendChild(h('div', 'lz-note', 'Atinge un card din stânga, apoi perechea lui din dreapta.'));
     L_.forEach(function (x) { var b = h('button', 'lz-tile', m(x.t)); b.type = 'button'; b.onclick = function () { pickL(x.i); }; cl.appendChild(b); lb[x.i] = b; });
     R_.forEach(function (x) { var b = h('button', 'lz-tile', m(x.t)); b.type = 'button'; b.onclick = function () { pickR(x.i, b); }; cr.appendChild(b); rb[x.i] = b; });
     wrap.appendChild(cl); wrap.appendChild(cr); el.appendChild(wrap);

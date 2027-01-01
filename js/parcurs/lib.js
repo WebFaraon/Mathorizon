@@ -3,6 +3,7 @@
    Folosit de motorul lecțiilor (js/parcurs/engine.js), de generatoare (gens.js) și de verificările din scripts/check-parcurs.mjs.
 
    Scriere (m): {a/b} = fracție, ^{n} sau ^n = exponent, √[expresie] sau √25 = radical, |expresie| = modul, _+ = indice, ⟨1, 2⟩ = mulțime cu acolade, ∣ = bara din ⟨x ∈ ℝ ∣ x < 3⟩, **text** = îngroșat, [[text]] = evidențiat, ▢ = loc gol.
+   ∫ 2x dx = x^2 + C (integrala), F′(x), sin 3x, cos^2 x, arctg {x/2} = funcții; argumentul se scrie după un spațiu.
    Numerele zecimale se scriu cu virgulă, perioada între paranteze: 0,(3).
    ============================================================ */
 (function (root) {
@@ -113,7 +114,7 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* tot ce e matematică (numere, zecimale, 0,(3), 3/4, x, =, +, −, ×, ÷, paranteze) primește <span class="mt">, ca să se scrie cu fontul formulelor din capitole (Space Grotesk) */
   var NUM = '\\d+(?:,(?:\\d+(?:\\(\\d+\\))?|\\(\\d+\\)))?';
-  var ATOM = '(?:' + NUM + '(?:\\/' + NUM + '|[xyzn](?![\\p{L}]))?|(?<![\\p{L}\\d])(?:[xyznkqrSεA-FMPQ]|log|lg|ln)(?![\\p{L}])|[=+−×÷·⋮≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
+  var ATOM = '(?:(?<!\\p{L})(?:d[xtuv]|dF|[fgFGuvst]′{1,2}|[gGs](?=\\()|[fuvt](?!-))(?!\\p{L})|' + NUM + '(?:\\/' + NUM + '|[xyzn](?![\\p{L}]))?|(?<![\\p{L}\\d])(?:[xyznkqrSεA-FMPQ]|log|lg|ln|arcsin|arctg|ctg|tg|sin|cos)(?![\\p{L}])|[=+−×÷·⋮≤≥≈≠()\\[\\]∪∩⊂∈∉∅∞\\\\]|&lt;|&gt;)';
   var RUN = null;
   try { RUN = new RegExp(ATOM + '(?:(?:[ \\u00a0]?| : )' + ATOM + ')*', 'gu');   /* „ : ” (cu spații în ambele părți) e semnul împărțirii */ } catch (e) { RUN = null; }
   function mathify(s) {
@@ -122,7 +123,7 @@
       if (seg.charAt(0) === '<') return seg;
       /* I = mulțimea numerelor iraționale: cu serife, ca să nu semene cu o bară */
       return seg.split(/((?<![\p{L}\d])I(?![\p{L}\d-]))/u).map(function (part) { return part === 'I' ? '<span class="si">I</span>' : part.replace(RUN, function (r) {
-        if (!/[\d=+−×÷·≤≥≈≠xyznkqrSε∪∩⊂∈∉∞\\]|&lt;|&gt;|log|lg|ln/.test(r)) return r;
+        if (!/[\d=+−×÷·≤≥≈≠xyznkqrSε∪∩⊂∈∉∞\\]|&lt;|&gt;|log|lg|ln|sin|cos|tg|d[xtuv]|dF|′|[fgFGvsuvt]/.test(r)) return r;
         /* un calcul lung se poate rupe înaintea semnului „=” (nu în mijlocul unui termen) */
         if (r.replace(/&\w+;/g, '.').length <= 13) return '<span class="mt">' + r + '</span>';   /* o relație scurtă („0 < x < 4”) rămâne întreagă */
         return r.split(/ (?=(?:=|≈|≠|&lt;|&gt;|≤|≥) )/).map(function (x) {
@@ -161,7 +162,7 @@
   function tiny(x) { var q = /^(−?)([^\/]+)\/([^\/]+)$/.exec(x); return q ? q[1] + '\uE004' + q[2] + '\uE005' + q[3] + '\uE006' : x; }
   /* logaritmul: „log_2 8”, „lg 100”, „log_3 (x + 1)”. Numele, baza și numărul rămân împreună (.lgx) */
   function logs(s) {
-    var o = '', i = 0, LG = /(^|[^a-zA-ZăâîșțĂÂÎȘȚ;])(log_|log(?=\uE007)|lg |ln )|;(log_|log(?=\uE007)|lg |ln )/g, q;
+    var o = '', i = 0, LG = /(^|[^a-zA-ZăâîșțĂÂÎȘȚ;])(log_|log(?=\uE007)|lg |ln |(?:arcsin|arctg|ctg|tg|sin|cos)(?:\uE000\d\uE001)? )|;(log_|log(?=\uE007)|lg |ln )/g, q;
     function bal(j, a, b) { var d = 0; for (; j < s.length; j++) { if (s[j] === a) d++; if (s[j] === b && !--d) return j + 1; } return -1; }
     function unit(j) {   /* un factor: număr, literă, casetă, fracție, radical, paranteză, modul */
       var c = /^(?:\d+(?:,(?:\d+(?:\(\d+\))?|\(\d+\)))?|▢|π|[a-zA-Z](?![a-zA-Zăâîșț]))/.exec(s.slice(j)), k = j;
@@ -184,7 +185,7 @@
     var s = esc(src == null ? '' : src).replace(/√(\{[^{}\/]+\/[^{}]+\})/g, '√[$1]');
     s = s.replace(/_\{([^{}]+)\}/g, function (_, x) { return '\uE007' + tiny(x) + '\uE008'; });
     s = s.replace(/\^\{([^{}]+)\}/g, function (_, x) { return '\uE000' + tiny(x) + '\uE001'; }).replace(/\^(−?\w)/g, '\uE000$1\uE001');   /* exponenții întâi, ca să meargă și în fracții */
-    if (/log[_\uE007]|lg |ln /.test(s)) s = logs(s);
+    if (/log[_\uE007]|lg |ln |(?:sin|cos|tg)(?:\uE000\d\uE001)? /.test(s)) s = logs(s);
     s = s.replace(/(^|[^\p{L}])lim /gu, '$1\uE00D');   /* „lim x_n”: sub lim se scrie n → ∞ */
     /* fără spațiu înaintea semnelor de punctuație: „1/2 ?” devine „1/2?”, „3 + 4 .” devine „3 + 4.” */
     s = s.replace(/\s+([?!])/g, '$1').replace(/\s+\.(?=\s|$)/g, '.');
@@ -206,6 +207,9 @@
     s = s.replace(/((?:^|[^\p{L}])(?=[A-Z] ))?((?:[A-Z](?: [∪∩\\] [A-Z])? = )?⟨[^⟨⟩]*⟩)/gu, function (_, p, x) { return (p || '') + (x.replace(/<[^>]*>/g, '').length <= (x.charAt(0) === '⟨' ? 24 : 28) ? '<span class="nwg set">' + x + '</span>' : x); });
     /* un interval („[−3; 5)”, „(2; +∞)”) nu se rupe la capăt de rând */
     s = s.replace(/[\[(]([^\[\]();]{1,400}); ([^\[\]();]{1,400})[\])]/g, function (x, a, b) { return (a + b).replace(/<[^>]*>/g, '').length <= 14 ? '<span class="nwg ivl">' + x + '</span>' : x; });
+    /* integrala: „∫ x^2 dx” scurtă nu se rupe la capăt de rând; semnul ∫ e mai înalt (.int) */
+    if (s.indexOf('∫') >= 0) s = s.replace(/∫ ([^∫]{1,1500}?) (d[xtuv]|dF)(?!\p{L})/gu, function (_, a, d) { var k = a.replace(/<[^>]*>/g, '').length; return (k <= 20 ? '<span class="nwg itg">' : '<span class="itg">') + '∫ ' + a + '\u00a0' + d + '</span>'; }).replace(/∫ ?/g, '<span class="int">∫</span>');
+    s = s.replace(/(^|[^\p{L}])e(?=<sup>)/gu, '$1<span class="mt">e</span>');
     return mathify(s).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>').replace(/\uE00D/g, LIM).replace(/(<span class="sv">[^]*?<\/sub><\/span>) (<span class="mt">[=<>≤≥≠≈][^<]{1,14}<\/span>)/g, '<span class="nwg">$1 $2</span>').replace(/\uE002/g, '<span class="bp">(</span>').replace(/\uE003/g, '<span class="bp">)</span>');
   }
   /* aceeași scriere fără HTML, pentru titluri și aria */

@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   var PM = (typeof module !== 'undefined' && module.exports) ? require('./lib.js') : root.PM;
-  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens6.js'), require('./gens7.js'), require('./gens9b.js'), require('./gens8b.js'), require('./gens6b.js'), require('./gens10b.js'), require('./gens11b.js'), require('./gens.js')) : root.PG;
+  var PG = (typeof module !== 'undefined' && module.exports) ? (require('./gens.js'), require('./gens2.js'), require('./gens3.js'), require('./gens4.js'), require('./gens5.js'), require('./gens6.js'), require('./gens7.js'), require('./gens9b.js'), require('./gens8b.js'), require('./gens6b.js'), require('./gens10b.js'), require('./gens11b.js'), require('./gens12b.js'), require('./gens.js')) : root.PG;
   var MORE = (typeof module !== 'undefined' && module.exports) ? require('./content7b.js') : root.PCONTENT7B;   /* temele 5 - 12 */
   var C5 = (typeof module !== 'undefined' && module.exports) ? require('./content5.js') : root.PCONTENT5;
   var C6 = (typeof module !== 'undefined' && module.exports) ? require('./content6.js') : root.PCONTENT6;
@@ -17,6 +17,7 @@
   var C9 = (typeof module !== 'undefined' && module.exports) ? require('./content9.js') : root.PCONTENT9;
   var C10 = (typeof module !== 'undefined' && module.exports) ? require('./content10.js') : root.PCONTENT10;
   var C11 = (typeof module !== 'undefined' && module.exports) ? require('./content11.js') : root.PCONTENT11;
+  var C12 = (typeof module !== 'undefined' && module.exports) ? require('./content12.js') : root.PCONTENT12;
   var G = PG.G;
 
   var LESSON_TITLES = ['Învață', 'Exersează', 'Aplică', 'Provocare'];
@@ -245,7 +246,7 @@
     title: 'Clasa a 7-a', soon: ['Calcul algebric', 'Funcții', 'Ecuații și inecuații'],
     chapters: [{ id: 'k1', n: 1, title: 'Numere și radicali', sections: [S1, S2, S3, S4].concat(MORE), upcoming: UPCOMING }]
   };
-  var CLASSES = {}, ALL = [C5, C6, CLASS7, C8, C9, C10, C11].filter(Boolean);
+  var CLASSES = {}, ALL = [C5, C6, CLASS7, C8, C9, C10, C11, C12].filter(Boolean);
   ALL.forEach(function (cls) { CLASSES[cls.grade] = cls; var r = 'r' + cls.grade + '.'; cls.chapters.forEach(function (k, ki) {
     k.sections.forEach(function (s, si) {
       s.n = si + 1; s.chapter = k;
