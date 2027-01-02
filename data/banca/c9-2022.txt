@@ -1,0 +1,990 @@
+// Clasa a 9-a, testele oficiale ANCE din 2022 (ance.gov.md), cu baremul oficial. Formatul: docs/banca-exercitii.md
+clasa 9
+@ 2022-sb 3 3 3 4 4 4 5 5 5 4 6 4
+* 1 ex1 C | Numerele întregi a = 27/2 · 8/3 și b = −5 + 1
+Fie $a = \frac{27}{2} \cdot \frac{8}{3}$ și $b = -5 + 1$. Completați casetele cu numere întregi, astfel încât propoziția obținută să fie adevărată.
+$$a = \square, \quad b = \square, \quad \frac{a}{b} = \square$$
+> 3 | Se acordă câte 1 p. pentru completarea corectă a fiecărei casete
+Înmulțim numărătorii între ei și numitorii între ei:
+$$\begin{aligned} a &= \frac{27 \cdot 8}{2 \cdot 3} = \frac{216}{6} \\ &= 36 \end{aligned}$$
+Adunăm numerele cu semne diferite:
+$$b = -5 + 1 = -4$$
+Câtul a două numere cu semne diferite este negativ:
+$$\frac{a}{b} = \frac{36}{-4} = -9$$
+= 36;\ -4;\ -9
+? L(27/2*8/3, -5+1, 36/-4)
+* 2 ex2 C | Unghiul dintre latura și diagonala unui romb
+În desenul alăturat $ABCD$ este un romb, în care $m(\angle BAD) = 40^\circ$. Scrieți în casetă măsura în grade a unghiului $CBD$.
+$$m(\angle CBD) = \square$$
+! A(0,0) B(4.596,3.857) C(10.596,3.857) D(6,0) AB BC CD AD BD
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Unghiurile opuse ale rombului sunt egale, deci unghiul $C$ are tot $40^\circ$. Laturile rombului sunt egale, deci triunghiul $BCD$ este isoscel, cu unghiurile de la baza $BD$ egale:
+$$180^\circ - 40^\circ = 140^\circ$$
+$$m(\angle CBD) = 140^\circ : 2 = 70^\circ$$
+= 70
+? (180-40)/2
+* 3 ex5 C | Semnul zeroului funcției f(x) = 2x − 5
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = 2x - 5$. Scrieți în casetă una dintre expresiile „pozitiv” sau „negativ”, astfel încât propoziția obținută să fie adevărată.
+„Zeroul funcției $f$ este un număr real $\square$.”
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Zeroul funcției este soluția ecuației $f(x) = 0$:
+$$\begin{aligned} 2x - 5 &= 0 \\ 2x &= 5 \\ x &= 2{,}5 \end{aligned}$$
+Numărul $2{,}5$ este mai mare decât zero, deci zeroul este un număr pozitiv.
+= \text{pozitiv}
+~ \text{negativ}
+? 5/2>0 ? '\\text{pozitiv}' : 'x'
+* 4 ex4 R | Biletele rămase nevândute la un concert
+Pentru un concert au fost scoase în vânzare $1200$ de bilete. Au fost vândute $45\%$ din bilete. Determinați câte bilete au rămas nevândute.
+> 1 | $1200$ bilete $\ldots\ 100\%$
+Procentele se calculează din numărul total de bilete, deci celor $1200$ de bilete le corespunde $100\%$.
+> 1 | $x$ bilete $\ldots\ 55\%$
+Aflăm ce parte din bilete nu s-a vândut:
+$$100\% - 45\% = 55\%$$
+Notăm cu $x$ numărul biletelor nevândute.
+> 1 | $x = \frac{1200 \cdot 55}{100}$
+Scriem proporția:
+$$\frac{1200}{x} = \frac{100}{55}$$
+Produsul extremilor este egal cu produsul mezilor:
+$$100 \cdot x = 1200 \cdot 55$$
+$$x = \frac{1200 \cdot 55}{100}$$
+> 1 | $x = 660$ (bilete)
+Simplificăm fracția cu $100$, apoi înmulțim:
+$$x = 12 \cdot 55 = 660$$
+= 660
+? 1200*(1-0.45)
+* 5 ex7 R | Fracție cu √3 la numitor, minus √27
+Calculați valoarea expresiei
+$$\frac{2\sqrt{3} + 9}{\sqrt{3}} - \sqrt{27}$$
+> 1 | Amplificarea fracției $\frac{2\sqrt{3} + 9}{\sqrt{3}}$ cu $\sqrt{3}$
+Scăpăm de radicalul de la numitor, înmulțind și numărătorul, și numitorul cu $\sqrt{3}$:
+$$\frac{(2\sqrt{3} + 9) \cdot \sqrt{3}}{\sqrt{3} \cdot \sqrt{3}}$$
+> 1 | $\sqrt{27} = 3\sqrt{3}$
+Scriem $27$ ca produs cu un pătrat perfect și îl scoatem de sub radical:
+$$\sqrt{27} = \sqrt{9 \cdot 3} = 3\sqrt{3}$$
+> 1 | $(\sqrt{3})^2 = 3$
+Radicalul de ordinul 2 ridicat la pătrat dă numărul de sub radical:
+$$\sqrt{3} \cdot \sqrt{3} = (\sqrt{3})^2 = 3$$
+> 1 | Efectuarea calculelor și obținerea răspunsului corect
+Desfacem paranteza de la numărător:
+$$2\sqrt{3} \cdot \sqrt{3} + 9\sqrt{3} = 6 + 9\sqrt{3}$$
+Împărțim fiecare termen la $3$, apoi termenii cu $\sqrt{3}$ se reduc:
+$$\frac{6 + 9\sqrt{3}}{3} = 2 + 3\sqrt{3}$$
+$$2 + 3\sqrt{3} - 3\sqrt{3} = 2$$
+= 2
+? (2*sq(3)+9)/sq(3)-sq(27)
+* 6 ex3 R | Cea mai mare soluție a ecuației 6x² + 7x + 2 = 0
+Determinați cea mai mare soluție reală a ecuației
+$$6x^2 + 7x + 2 = 0.$$
+> 3 | $\Delta = 1$, $x_1 = -\frac{2}{3}$, $x_2 = -\frac{1}{2}$ (câte 1 p. pentru fiecare)
+Coeficienții sunt $a = 6$, $b = 7$ și $c = 2$. Îi înlocuim în formula discriminantului:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= 7^2 - 4 \cdot 6 \cdot 2 \\ &= 49 - 48 = 1 \end{aligned}$$
+Discriminantul este pozitiv, iar $\sqrt{1} = 1$. Folosim formula soluțiilor:
+$$x_{1;2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$
+$$\begin{aligned} x_1 &= \frac{-7 - 1}{12} = \frac{-8}{12} \\ &= -\frac{2}{3} \\ x_2 &= \frac{-7 + 1}{12} = \frac{-6}{12} \\ &= -\frac{1}{2} \end{aligned}$$
+> 1 | Obținerea răspunsului corect
+Aducem soluțiile la numitorul comun $6$:
+$$-\frac{2}{3} = -\frac{4}{6}, \qquad -\frac{1}{2} = -\frac{3}{6}$$
+Dintre două numere negative, mai mare este cel mai apropiat de zero:
+$$x = -\frac{1}{2}$$
+= -\frac{1}{2}
+? root(x=>6*x*x+7*x+2,-0.6,5)
+* 7 ex8 R | Perimetrul triunghiului cu înălțimea AD de 4 cm
+În triunghiul $ABC$, înălțimea $AD$ este de $4$ cm, iar $m(\angle ACB) = 45^\circ$. Determinați perimetrul triunghiului $ABC$, dacă se cunoaște că $BD = 3$ cm.
+! C(0,0) D(4,0) B(7,0) A(4,4) AC AB BC AD ^ADB
+> 2 | $AB = 5$ cm
+Înălțimea este perpendiculară pe $BC$, deci triunghiul $ADB$ este dreptunghic. Aplicăm teorema lui Pitagora:
+$$AB^2 = AD^2 + BD^2$$
+$$\begin{aligned} AB^2 &= 4^2 + 3^2 \\ &= 16 + 9 = 25 \end{aligned}$$
+$$AB = \sqrt{25} = 5$$
+> 1 | $CD = 4$ cm
+Triunghiul $ADC$ este dreptunghic și are un unghi de $45^\circ$, deci și celălalt unghi ascuțit este de $45^\circ$. Triunghiul este isoscel:
+$$CD = AD = 4$$
+> 1 | $AC = 4\sqrt{2}$ cm
+Aplicăm teorema lui Pitagora în triunghiul $ADC$:
+$$AC^2 = AD^2 + CD^2$$
+$$\begin{aligned} AC^2 &= 4^2 + 4^2 \\ &= 16 + 16 = 32 \end{aligned}$$
+$$\begin{aligned} AC &= \sqrt{32} = \sqrt{16 \cdot 2} \\ &= 4\sqrt{2} \end{aligned}$$
+> 1 | Calcularea perimetrului triunghiului $ABC$
+Latura $BC$ este formată din două segmente:
+$$\begin{aligned} BC &= BD + CD = 3 + 4 \\ &= 7 \end{aligned}$$
+Adunăm lungimile laturilor:
+$$P = 5 + 7 + 4\sqrt{2} = 12 + 4\sqrt{2}$$
+= 12 + 4\sqrt{2}
+? dist([4,4],[7,0])+7+dist([4,4],[0,0])
+* 8 ex9 R | Echipe de câte 6 și de câte 4 sportivi
+La o competiție sportivă au participat echipe a câte $6$ sportivi și echipe a câte $4$ sportivi. În total au participat $23$ de echipe și $104$ sportivi. Determinați câte echipe a câte $6$ sportivi și câte echipe a câte $4$ sportivi au participat la competiție.
+> 2 | Alcătuirea sistemului de două ecuații cu două necunoscute (câte 1 p. pentru fiecare ecuație)
+Notăm cu $x$ numărul echipelor de câte $6$ sportivi și cu $y$ numărul celor de câte $4$. Prima ecuație numără echipele, a doua numără sportivii:
+$$\begin{cases} x + y = 23 \\ 6x + 4y = 104 \end{cases}$$
+> 2 | Rezolvarea sistemului de ecuații obținut (câte 1 p. pentru determinarea valorii fiecărei necunoscute)
+Înlocuim $y = 23 - x$ în a doua ecuație:
+$$\begin{aligned} 6x + 4(23 - x) &= 104 \\ 6x + 92 - 4x &= 104 \\ 2x &= 12 \\ x &= 6 \end{aligned}$$
+Aflăm și pe $y$:
+$$y = 23 - 6 = 17$$
+> 1 | Răspuns corect
+Au fost $6$ echipe a câte $6$ sportivi și $17$ echipe a câte $4$ sportivi. Verificăm numărul sportivilor:
+$$6 \cdot 6 + 17 \cdot 4 = 36 + 68 = 104$$
+= 6;\ 17
+? (x=>L(x,23-x))(one(0,23,x=>6*x+4*(23-x)===104))
+* 9 ex6 E | Inecuația f(x) − f(1) ≤ 2x
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -3x + 8$. Determinați valorile reale ale lui $x$, pentru care $f(x) - f(1) \leq 2x$.
+> 2 | Obținerea inecuației $-3x + 8 - 5 \leq 2x$
+Calculăm valoarea funcției în $1$:
+$$f(1) = -3 \cdot 1 + 8 = 5$$
+Înlocuim $f(x)$ și $f(1)$ în inegalitatea dată:
+$$-3x + 8 - 5 \leq 2x$$
+> 2 | Rezolvarea inecuației $-3x + 8 - 5 \leq 2x$
+Trecem necunoscuta în stânga și numerele în dreapta:
+$$\begin{aligned} -3x - 2x &\leq -3 \\ -5x &\leq -3 \end{aligned}$$
+Împărțim la $-5$, un număr negativ, deci semnul inegalității se schimbă:
+$$x \geq \frac{3}{5}$$
+> 1 | Scrierea răspunsului corect
+Sunt bune toate numerele reale mai mari sau egale cu fracția găsită. Ea intră în mulțime, deci punem paranteză pătrată:
+$$\left[\frac{3}{5};\ +\infty\right)$$
+= \left[\frac{3}{5};\ +\infty\right)
+~ \left(\frac{3}{5};\ +\infty\right) | \left(-\infty;\ \frac{3}{5}\right] | \left[-\frac{3}{5};\ +\infty\right)
+? I(x=>-3*x+8-5<=2*x+1e-12)
+* 10 ex10 R | Laptele dintr-un vas cilindric și 150 de sticle
+Un vas de forma unui cilindru circular drept cu raza bazei de $3$ dm și înălțimea de $5$ dm este plin cu lapte. Determinați dacă laptele din vas este suficient pentru a umple $150$ de sticle cu capacitatea de $0{,}9$ litri.
+! .O(0,0) .P(0,5) .A(-3,0) .B(3,0) .C(-3,5) .D(3,5) eO=3,0.7 eP=3,0.7f AC BD
+> 1 | Calcularea volumului vasului
+Aplicăm formula volumului cilindrului, cu $r = 3$ dm și $h = 5$ dm:
+$$\begin{aligned} V &= \pi r^2 h \\ &= \pi \cdot 9 \cdot 5 = 45\pi \end{aligned}$$
+> 1 | Transformarea unităților de măsură a volumului
+Un decimetru cub este egal cu un litru. Volumul în decimetri cubi este $45\pi$, deci în vas sunt $45\pi$ litri de lapte.
+> 1 | Calcularea volumului a $150$ de sticle
+Înmulțim numărul de sticle cu volumul unei sticle, în litri:
+$$150 \cdot 0{,}9 = 135$$
+> 1 | Compararea volumului vasului și a volumului a $150$ de sticle și scrierea răspunsului corect
+Numărul $\pi$ este mai mare decât $3$, deci:
+$$45\pi > 45 \cdot 3$$
+$$45 \cdot 3 = 135$$
+În vas sunt mai mult de $135$ de litri, deci laptele este suficient.
+= \text{este suficient}
+~ \text{nu este suficient}
+? PI*9*5>150*0.9 ? '\\text{este suficient}' : 'x'
+* 11 ex11 L | Ecuație cu numitorii 5x + 15 și x + 3
+Rezolvați în $\mathbb{R}$ ecuația
+$$\frac{x^2 + 5x - 9}{5x + 15} - \frac{x}{x + 3} = 1.$$
+> 1 | DVA
+Numitorii nu pot fi zero. Primul este $5(x + 3)$, deci amândoi cer aceeași condiție:
+$$x + 3 \neq 0, \quad x \neq -3$$
+Domeniul valorilor admisibile este:
+$$\mathbb{R} \setminus \{-3\}$$
+> 1 | Amplificarea fracției $\frac{x}{x + 3}$ cu $5$
+Numitorul comun este $5(x + 3)$. Înmulțim și numărătorul, și numitorul cu $5$:
+$$\frac{x}{x + 3} = \frac{5x}{5(x + 3)}$$
+> 1 | Amplificarea lui $1$ cu $5x + 15$
+Scriem numărul $1$ ca fracție cu același numitor:
+$$1 = \frac{5x + 15}{5x + 15}$$
+> 1 | Obținerea ecuației $\frac{x^2 - 5x - 24}{5(x + 3)} = 0$
+Trecem totul în stânga și unim numărătorii:
+$$x^2 + 5x - 9 - 5x - (5x + 15)$$
+Desfacem paranteza și reducem termenii asemenea:
+$$x^2 - 5x - 24$$
+Ecuația devine:
+$$\frac{x^2 - 5x - 24}{5(x + 3)} = 0$$
+> 1 | Rezolvarea ecuației $x^2 - 5x - 24 = 0$
+O fracție este zero când numărătorul este zero. Calculăm discriminantul:
+$$\Delta = (-5)^2 - 4 \cdot 1 \cdot (-24) = 121$$
+Radicalul lui este $11$:
+$$\begin{aligned} x_1 &= \frac{5 - 11}{2} = -3 \\ x_2 &= \frac{5 + 11}{2} = 8 \end{aligned}$$
+> 1 | Selectarea soluțiilor și scrierea răspunsului corect
+Valoarea $-3$ nu aparține DVA, deci nu este soluție. Rămâne:
+$$x = 8$$
+= 8
+? one(-99,99,x=>x!==-3&&Math.abs((x*x+5*x-9)/(5*x+15)-x/(x+3)-1)<1e-9)
+* 12 ex12 E | Parabolă cu ramurile în jos și vârful pe axa absciselor
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = mx^2 + 2x + m$, $m \neq 0$. Determinați valorile reale ale lui $m$, pentru care graficul funcției $f$ este o parabolă cu ramurile în jos și cu vârful situat pe axa absciselor.
+> 2 | Obținerea ecuației $4 - 4m^2 = 0$
+Vârful este pe axa $Ox$ când parabola are un singur punct comun cu ea, adică $\Delta = 0$. Coeficienții sunt $a = m$, $b = 2$, $c = m$:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= 2^2 - 4 \cdot m \cdot m \\ &= 4 - 4m^2 \end{aligned}$$
+Obținem ecuația:
+$$4 - 4m^2 = 0$$
+> 1 | Rezolvarea ecuației $4 - 4m^2 = 0$
+Separăm pătratul necunoscutei:
+$$\begin{aligned} 4m^2 &= 4 \\ m^2 &= 1 \end{aligned}$$
+Două numere au pătratul egal cu $1$:
+$$m_1 = -1, \quad m_2 = 1$$
+> 1 | Selectarea valorii lui $m$ și scrierea răspunsului corect
+Ramurile parabolei sunt în jos când coeficientul lui $x^2$ este negativ, adică $m < 0$. Rămâne:
+$$m = -1$$
+= -1
+? one(-50,50,m=>4-4*m*m===0&&m<0)
+@ 2022-ss 3 3 3 4 4 4 5 5 5 4 6 4
+* 1 ex1 C | Numerele întregi a = 15/7 : 5/14 și b = −5 + 2
+Fie $a = \frac{15}{7} : \frac{5}{14}$ și $b = -5 + 2$. Completați casetele cu numere întregi, astfel încât propoziția obținută să fie adevărată.
+$$a = \square, \quad b = \square, \quad \frac{a}{b} = \square$$
+> 3 | Se acordă câte 1 p. pentru completarea corectă a fiecărei casete
+Împărțirea la o fracție înseamnă înmulțirea cu inversa ei:
+$$\begin{aligned} a &= \frac{15}{7} \cdot \frac{14}{5} = \frac{210}{35} \\ &= 6 \end{aligned}$$
+Adunăm numerele cu semne diferite:
+$$b = -5 + 2 = -3$$
+Câtul a două numere cu semne diferite este negativ:
+$$\frac{a}{b} = \frac{6}{-3} = -2$$
+= 6;\ -3;\ -2
+? L(15/7*14/5, -5+2, 6/-3)
+* 2 ex2 C | Aria totală a cubului cu muchia de 2 cm
+Lungimea muchiei cubului $ABCDA_1B_1C_1D_1$ este egală cu $2$ cm. Scrieți în casetă aria totală a cubului, în centimetri pătrați.
+$$\mathcal{A}_{tot} = \square$$
+! A(0,0) B(4,0) C(5.4,1.9) D(1.4,1.9) A1(0,4) B1(4,4) C1(5.4,5.9) D1(1.4,5.9) AB BC ~CD ~AD AA1 BB1 CC1 ~DD1 A1B1 B1C1 C1D1 A1D1
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Fiecare față a cubului este un pătrat cu latura de $2$ cm:
+$$2 \cdot 2 = 4$$
+Cubul are $6$ fețe egale, deci aria totală este:
+$$6 \cdot 4 = 24$$
+= 24
+? 6*2**2
+* 3 ex5 C | Coeficient pentru o parabolă cu ramurile în jos
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = \square\, x^2 + x - 3$. Scrieți în casetă un număr real, astfel încât propoziția obținută să fie adevărată.
+„Graficul funcției $f$ este o parabolă cu ramurile orientate în jos.”
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Notăm cu $a$ numărul din casetă, adică coeficientul lui $x^2$. Semnul lui arată sensul ramurilor: în sus când este pozitiv, în jos când este negativ. Deci avem nevoie de $a < 0$.
+Se acceptă orice număr negativ, de exemplu $-1$ sau $-2$.
+= a < 0
+~ a > 0 | a = 0 | a = 1
+? all(-20,20,a=>a!==0&&1000*1000*a+1000-3<0&&1000*1000*a-1000-3<0).every(a=>a<0) ? 'a < 0' : 'x'
+* 4 ex4 R | Valoarea expresiei când a/b = 1/3
+Fie
+$$\frac{a}{b} = \frac{1}{3}.$$
+Determinați valoarea expresiei
+$$\frac{a + 2b}{4a - b}.$$
+> 2 | $b = 3a$
+Produsul extremilor este egal cu produsul mezilor:
+$$3 \cdot a = 1 \cdot b$$
+$$b = 3a$$
+> 1 | Înlocuirea lui $b = 3a$ în expresia dată
+Punem $3a$ în locul lui $b$, sus și jos:
+$$\frac{a + 2 \cdot 3a}{4a - 3a}$$
+> 1 | Obținerea valorii expresiei, egală cu $7$
+Reducem termenii asemenea:
+$$\frac{a + 6a}{4a - 3a} = \frac{7a}{a}$$
+Numărul $a$ nu este zero, deci simplificăm prin el și obținem $7$.
+= 7
+? (1+2*3)/(4*1-3)
+* 5 ex7 R | Fracție cu numitorul 3 − √2, minus √8
+Calculați valoarea expresiei
+$$\frac{14}{3 - \sqrt{2}} - \sqrt{8}$$
+> 1 | Amplificarea fracției $\frac{14}{3 - \sqrt{2}}$ cu $3 + \sqrt{2}$
+Ca să scăpăm de radicalul de la numitor, amplificăm cu expresia conjugată:
+$$\frac{14(3 + \sqrt{2})}{(3 - \sqrt{2})(3 + \sqrt{2})}$$
+> 1 | $(3 - \sqrt{2})(3 + \sqrt{2}) = 7$
+Aplicăm formula $(a - b)(a + b)$, care este egală cu diferența pătratelor:
+$$3^2 - (\sqrt{2})^2 = 9 - 2 = 7$$
+> 1 | $\sqrt{8} = 2\sqrt{2}$
+Scriem $8$ ca produs cu un pătrat perfect și îl scoatem de sub radical:
+$$\sqrt{8} = \sqrt{4 \cdot 2} = 2\sqrt{2}$$
+> 1 | Efectuarea calculelor și obținerea răspunsului corect
+Simplificăm fracția prin $7$ și desfacem paranteza:
+$$\frac{14(3 + \sqrt{2})}{7} = 2(3 + \sqrt{2})$$
+$$2(3 + \sqrt{2}) = 6 + 2\sqrt{2}$$
+Termenii cu $\sqrt{2}$ se reduc:
+$$6 + 2\sqrt{2} - 2\sqrt{2} = 6$$
+= 6
+? 14/(3-sq(2))-sq(8)
+* 6 ex3 R | Numerele întregi dintre soluțiile ecuației 4x² − 4x − 3 = 0
+Determinați numerele întregi cuprinse între soluțiile reale ale ecuației
+$$4x^2 - 4x - 3 = 0.$$
+> 3 | $\Delta = 64$, $x_1 = -\frac{1}{2}$, $x_2 = \frac{3}{2}$ (câte 1 p. pentru fiecare)
+Coeficienții sunt $a = 4$, $b = -4$ și $c = -3$. Îi înlocuim în formula discriminantului:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= (-4)^2 - 4 \cdot 4 \cdot (-3) \\ &= 16 + 48 = 64 \end{aligned}$$
+Discriminantul este pozitiv, iar $\sqrt{64} = 8$. Folosim formula soluțiilor:
+$$x_{1;2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$
+$$\begin{aligned} x_1 &= \frac{4 - 8}{8} = \frac{-4}{8} \\ &= -\frac{1}{2} \\ x_2 &= \frac{4 + 8}{8} = \frac{12}{8} \\ &= \frac{3}{2} \end{aligned}$$
+> 1 | Obținerea răspunsului corect
+Scriem soluțiile ca numere zecimale: $-0{,}5$ și $1{,}5$. Între ele se află numerele întregi $0$ și $1$.
+= \left\{0;\ 1\right\}
+? all(-50,50,x=>4*x*x-4*x-3<0)
+* 7 ex8 R | Aria trapezului dreptunghic cu BC = CD
+În trapezul dreptunghic $ABCD$, $m(\angle A) = m(\angle B) = 90^\circ$, $m(\angle D) = 60^\circ$, iar $BC = CD = 4$ cm. Determinați aria trapezului $ABCD$.
+! A(0,0) B(0,3.464) C(4,3.464) D(6,0) K(4,0) AB BC CD AD ~CK ^CKD <CDA=60°
+> 1 | $m(\angle KCD) = 30^\circ$, unde $CK$ este înălțime
+Ducem înălțimea $CK$. Triunghiul $CKD$ este dreptunghic, deci suma unghiurilor lui ascuțite este de $90^\circ$:
+$$m(\angle KCD) = 90^\circ - 60^\circ = 30^\circ$$
+> 1 | $KD = 2$ cm
+Cateta $KD$ se opune unghiului de $30^\circ$, deci este jumătate din ipotenuză:
+$$\begin{aligned} KD &= \frac{CD}{2} = \frac{4}{2} \\ &= 2 \end{aligned}$$
+> 2 | $CK = 2\sqrt{3}$ cm
+Aplicăm teorema lui Pitagora în triunghiul $CKD$:
+$$CK^2 = CD^2 - KD^2$$
+$$\begin{aligned} CK^2 &= 4^2 - 2^2 \\ &= 16 - 4 = 12 \end{aligned}$$
+$$\begin{aligned} CK &= \sqrt{12} = \sqrt{4 \cdot 3} \\ &= 2\sqrt{3} \end{aligned}$$
+> 1 | Calcularea ariei trapezului
+Patrulaterul $ABCK$ este dreptunghi, deci $AK = BC = 4$:
+$$\begin{aligned} AD &= AK + KD = 4 + 2 \\ &= 6 \end{aligned}$$
+Aria este semisuma bazelor înmulțită cu înălțimea:
+$$\mathcal{A} = \frac{(AD + BC) \cdot CK}{2}$$
+$$\mathcal{A} = \frac{10 \cdot 2\sqrt{3}}{2} = 10\sqrt{3}$$
+= 10\sqrt{3}
+? (4+4+4*cos(60))/2*4*sin(60)
+* 8 ex9 R | Trandafirii albi și roșii dintr-o florărie
+La o florărie au fost aduși trandafiri albi și trandafiri roșii. Dublul numărului de trandafiri albi este cu $5$ mai mare decât numărul de trandafiri roșii. Determinați câți trandafiri albi și câți trandafiri roșii au fost aduși la florărie, dacă se cunoaște că în total au fost aduși $37$ de trandafiri.
+> 2 | Alcătuirea sistemului de două ecuații cu două necunoscute (câte 1 p. pentru fiecare ecuație)
+Notăm cu $x$ numărul trandafirilor albi și cu $y$ numărul celor roșii. Prima ecuație compară dublul celor albi cu cei roșii, a doua arată totalul:
+$$\begin{cases} 2x = y + 5 \\ x + y = 37 \end{cases}$$
+> 2 | Rezolvarea sistemului de ecuații obținut (câte 1 p. pentru determinarea valorii fiecărei necunoscute)
+Din prima ecuație avem $y = 2x - 5$. Înlocuim în a doua:
+$$\begin{aligned} x + 2x - 5 &= 37 \\ 3x &= 42 \\ x &= 14 \end{aligned}$$
+Aflăm și pe $y$:
+$$y = 2 \cdot 14 - 5 = 23$$
+> 1 | Răspuns corect
+Au fost aduși $14$ trandafiri albi și $23$ de trandafiri roșii. Verificăm totalul:
+$$14 + 23 = 37$$
+= 14;\ 23
+? (x=>L(x,37-x))(one(0,37,x=>2*x===37-x+5))
+* 9 ex6 E | Domeniul de definiție al funcției cu √(−9x + 5)
+Determinați domeniul de definiție al funcției $f : D \to \mathbb{R}$, $f(x) = \sqrt{-9x + 5}$.
+> 2 | Obținerea inecuației $-9x + 5 \geq 0$
+Expresia de sub un radical de ordinul 2 nu poate fi negativă:
+$$-9x + 5 \geq 0$$
+> 2 | Rezolvarea inecuației $-9x + 5 \geq 0$
+Trecem $5$ în dreapta cu semn schimbat:
+$$-9x \geq -5$$
+Împărțim la $-9$, un număr negativ, deci semnul inegalității se schimbă:
+$$x \leq \frac{5}{9}$$
+> 1 | Scrierea răspunsului corect
+Domeniul conține toate numerele reale mai mici sau egale cu fracția găsită. Ea intră în domeniu, pentru că radicalul din $0$ există:
+$$D = \left(-\infty;\ \frac{5}{9}\right]$$
+= \left(-\infty;\ \frac{5}{9}\right]
+~ \left(-\infty;\ \frac{5}{9}\right) | \left[\frac{5}{9};\ +\infty\right) | \left(-\infty;\ -\frac{5}{9}\right]
+? I(x=>-9*x+5>=-1e-12)
+* 10 ex10 R | Bile mici retopite într-o bilă mai mare
+Ion vrea să retopească bile de forma unui corp sferic cu raza de $2$ cm într-o singură bilă de forma unui corp sferic cu raza de $4$ cm. Determinați de câte bile cu raza de $2$ cm are nevoie Ion.
+! .O(0,0) .P(8,-2) @O=4 eO=4,1.1 @P=2 eP=2,0.55
+> 1 | Calcularea volumului unei bile cu raza de $2$ cm
+Aplicăm formula volumului corpului sferic:
+$$V = \frac{4}{3}\pi r^3$$
+$$V_1 = \frac{4}{3}\pi \cdot 2^3 = \frac{32\pi}{3}$$
+> 1 | Calcularea volumului bilei cu raza de $4$ cm
+Folosim aceeași formulă, cu $r = 4$:
+$$V_2 = \frac{4}{3}\pi \cdot 4^3 = \frac{256\pi}{3}$$
+> 2 | Determinarea numărului necesar de bile
+Cantitatea de material nu se schimbă la topire. Împărțim volumul bilei mari la volumul unei bile mici:
+$$\frac{256\pi}{3} : \frac{32\pi}{3} = \frac{256}{32}$$
+$$256 : 32 = 8$$
+Sunt necesare $8$ bile.
+= 8
+? 4**3/2**3
+* 11 ex11 E | Fracția cu X³ + X² − X − 1 la numărător
+Arătați că pentru orice $X \in \mathbb{N}$, valoarea expresiei
+$$\frac{X^3 + X^2 - X - 1}{X^2 + 2X + 1}$$
+este un număr întreg.
+> 1 | $X^2 + 2X + 1 = (X + 1)^2$
+Este pătratul unei sume:
+$$a^2 + 2ab + b^2 = (a + b)^2$$
+$$X^2 + 2 \cdot X \cdot 1 + 1^2 = (X + 1)^2$$
+> 2 | $X^3 + X^2 - X - 1 = X^2(X + 1) - (X + 1)$
+Grupăm termenii câte doi. Din primii doi dăm factor comun $X^2$, iar din ultimii doi $-1$:
+$$\begin{aligned} X^3 + X^2 &= X^2(X + 1) \\ -X - 1 &= -(X + 1) \end{aligned}$$
+> 1 | $X^2(X + 1) - (X + 1) = (X + 1)(X^2 - 1)$
+Dăm factor comun paranteza $X + 1$:
+$$X^2(X + 1) - 1 \cdot (X + 1)$$
+$$(X + 1)(X^2 - 1)$$
+> 1 | $X^2 - 1 = (X - 1)(X + 1)$
+Este o diferență de pătrate:
+$$a^2 - b^2 = (a - b)(a + b)$$
+$$X^2 - 1^2 = (X - 1)(X + 1)$$
+> 1 | Simplificarea fracției și menționarea că valoarea expresiei obținute este un număr întreg
+Numărul $X + 1$ nu este zero pentru $X$ natural, deci simplificăm prin pătratul lui:
+$$\frac{(X + 1)^2(X - 1)}{(X + 1)^2} = X - 1$$
+Dacă $X$ este număr natural, diferența $X - 1$ este un număr întreg.
+= X - 1
+~ X + 1 | 1 - X | X
+? X=>(X**3+X*X-X-1)/(X*X+2*X+1)
+* 12 ex12 E | Funcție descrescătoare cu zeroul x = 3
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = mx + 4 - 3m - m^2$, $m \neq 0$. Determinați valorile reale ale lui $m$, pentru care $x = 3$ este zerou al funcției $f$, iar funcția $f$ este descrescătoare.
+> 2 | Obținerea ecuației $4 - m^2 = 0$
+Numărul $3$ este zerou, deci $f(3) = 0$. Înlocuim $x$ cu $3$:
+$$\begin{aligned} f(3) &= 3m + 4 - 3m - m^2 \\ &= 4 - m^2 \end{aligned}$$
+$$4 - m^2 = 0$$
+> 1 | Rezolvarea ecuației $4 - m^2 = 0$
+Separăm pătratul necunoscutei:
+$$m^2 = 4$$
+Două numere au pătratul egal cu $4$:
+$$m_1 = -2, \quad m_2 = 2$$
+> 1 | Selectarea valorii lui $m$ și scrierea răspunsului corect
+Funcția de gradul I este descrescătoare când coeficientul lui $x$ este negativ, adică $m < 0$. Rămâne:
+$$m = -2$$
+= -2
+? one(-50,50,m=>3*m+4-3*m-m*m===0&&m<0)
+@ 2022-pr 3 3 3 4 4 4 5 5 5 4 6 4
+* 1 ex1 C | Numerele întregi a = 14/3 : 7/6 și b = −7 + 2
+Fie $a = \frac{14}{3} : \frac{7}{6}$ și $b = -7 + 2$. Completați casetele cu numere întregi, astfel încât propoziția obținută să fie adevărată.
+$$a = \square, \quad b = \square, \quad a \cdot b = \square$$
+> 3 | Se acordă câte 1 p. pentru completarea corectă a fiecărei casete
+Împărțirea la o fracție înseamnă înmulțirea cu inversa ei:
+$$\begin{aligned} a &= \frac{14}{3} \cdot \frac{6}{7} = \frac{84}{21} \\ &= 4 \end{aligned}$$
+Adunăm numerele cu semne diferite:
+$$b = -7 + 2 = -5$$
+Produsul a două numere cu semne diferite este negativ:
+$$a \cdot b = 4 \cdot (-5) = -20$$
+= 4;\ -5;\ -20
+? L(14/3*6/7, -7+2, -20)
+* 2 ex2 C | Unghiul dintre două tangente duse la un cerc
+În desenul alăturat, dreptele $BA$ și $BC$ sunt tangente la cercul cu centrul $O$ în punctele $A$ și $C$, respectiv. Scrieți în casetă măsura în grade a unghiului $ABC$, dacă se cunoaște că $m(\angle AOC) = 110^\circ$.
+$$m(\angle ABC) = \square$$
+! O(0,0) @O=5 A(-1.71,-4.698) C(5,0) B(5,-7.141) .X(5,4.5) .Y(-4.1,-3.828) OA OC BX BY
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Tangenta este perpendiculară pe raza dusă în punctul de tangență, deci unghiurile din $A$ și din $C$ sunt de $90^\circ$. Suma unghiurilor patrulaterului $OABC$ este de $360^\circ$:
+$$\begin{aligned} &360^\circ - 90^\circ - 90^\circ - 110^\circ \\ &= 70^\circ \end{aligned}$$
+= 70
+? 360-90-90-110
+* 3 ex5 C | Abscisa vârfului parabolei −x² + 4x + 1
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -x^2 + 4x + 1$. Scrieți în casetă abscisa vârfului $V$ al parabolei, ce reprezintă graficul funcției $f$.
+$$x_0 = \square$$
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Aplicăm formula abscisei vârfului, cu $a = -1$ și $b = 4$:
+$$x_0 = -\frac{b}{2a}$$
+$$x_0 = -\frac{4}{2 \cdot (-1)} = 2$$
+= 2
+? -4/(2*-1)
+* 4 ex4 R | Suma donată de Maria
+Maria a donat unui fond de caritate $15\%$ din banii pe care-i avea și i-au mai rămas $1020$ de lei. Determinați câți lei a donat Maria.
+> 1 | $1020$ lei $\ldots\ 85\%$
+Aflăm ce parte din bani i-a rămas Mariei:
+$$100\% - 15\% = 85\%$$
+Acestei părți îi corespund cei $1020$ de lei.
+> 1 | $x$ lei $\ldots\ 15\%$
+Notăm cu $x$ suma donată, în lei. Ea reprezintă $15\%$ din banii pe care îi avea Maria.
+> 2 | $x = \frac{1020 \cdot 15}{85} = 180$ (lei)
+Scriem proporția și egalăm produsul extremilor cu produsul mezilor:
+$$\frac{1020}{x} = \frac{85}{15}$$
+$$85 \cdot x = 1020 \cdot 15$$
+$$\begin{aligned} x &= \frac{1020 \cdot 15}{85} = \frac{15300}{85} \\ &= 180 \end{aligned}$$
+= 180
+? 1020/0.85*0.15
+* 5 ex7 R | 48 la puterea a treia, împărțit la 4⁵ · 9
+Calculați valoarea expresiei
+$$\frac{48^3}{4^5 \cdot 9}$$
+> 2 | $48^3 = (4^2 \cdot 3)^3 = 4^6 \cdot 3^3$
+Scriem $48$ cu factorii care apar la numitor:
+$$48 = 16 \cdot 3 = 4^2 \cdot 3$$
+Ridicăm fiecare factor la puterea a treia. La puterea unei puteri înmulțim exponenții:
+$$(4^2 \cdot 3)^3 = 4^6 \cdot 3^3$$
+> 1 | $9 = 3^2$
+Scriem și $9$ ca putere a lui $3$:
+$$9 = 3 \cdot 3 = 3^2$$
+> 1 | Efectuarea calculelor și obținerea valorii expresiei, egală cu $12$
+La împărțirea puterilor cu aceeași bază scădem exponenții:
+$$\frac{4^6 \cdot 3^3}{4^5 \cdot 3^2} = 4^{6 - 5} \cdot 3^{3 - 2}$$
+$$4 \cdot 3 = 12$$
+= 12
+? 48**3/(4**5*9)
+* 6 ex3 R | Soluțiile din intervalul (1; √3)
+Fie $A$ mulțimea soluțiilor reale ale ecuației $2x^2 - 7x + 6 = 0$. Determinați mulțimea $A \cap (1;\ \sqrt{3})$.
+> 3 | $\Delta = 1$, $x_1 = \frac{3}{2}$, $x_2 = 2$ (câte 1 p. pentru fiecare)
+Coeficienții sunt $a = 2$, $b = -7$ și $c = 6$. Îi înlocuim în formula discriminantului:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= (-7)^2 - 4 \cdot 2 \cdot 6 \\ &= 49 - 48 = 1 \end{aligned}$$
+Discriminantul este pozitiv, iar $\sqrt{1} = 1$. Folosim formula soluțiilor:
+$$x_{1;2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$
+$$\begin{aligned} x_1 &= \frac{7 - 1}{4} = \frac{6}{4} \\ &= \frac{3}{2} \\ x_2 &= \frac{7 + 1}{4} = \frac{8}{4} \\ &= 2 \end{aligned}$$
+> 1 | $A \cap (1;\ \sqrt{3}) = \left\{\frac{3}{2}\right\}$
+Capătul $\sqrt{3}$ este aproximativ $1{,}73$. Prima soluție este egală cu $1{,}5$, deci se află în interval. Numărul $2$ este mai mare decât $1{,}73$, deci nu este în interval. Rămâne un singur element:
+$$\left\{\frac{3}{2}\right\}$$
+= \left\{\frac{3}{2}\right\}
+? [root(x=>2*x*x-7*x+6,1,sq(3))]
+* 7 ex8 R | Aria dreptunghiului cu M mijlocul laturii AD
+Punctul $M$ este mijlocul laturii $AD$ a dreptunghiului $ABCD$, astfel încât $m(\angle ABM) = 30^\circ$ și $BM = 4$ cm. Determinați aria dreptunghiului $ABCD$.
+! A(0,0) B(0,3.464) C(4,3.464) D(4,0) M(2,0) AB BC CD AD BM
+> 1 | $AM = 2$ cm
+În triunghiul dreptunghic $ABM$, cateta $AM$ se opune unghiului de $30^\circ$, deci este jumătate din ipotenuză:
+$$\begin{aligned} AM &= \frac{BM}{2} = \frac{4}{2} \\ &= 2 \end{aligned}$$
+> 1 | $AD = 4$ cm
+Punctul $M$ este mijlocul laturii $AD$:
+$$AD = 2 \cdot AM = 4$$
+> 2 | $AB = 2\sqrt{3}$ cm
+Aplicăm teorema lui Pitagora în triunghiul $ABM$:
+$$AB^2 = BM^2 - AM^2$$
+$$\begin{aligned} AB^2 &= 4^2 - 2^2 \\ &= 16 - 4 = 12 \end{aligned}$$
+$$\begin{aligned} AB &= \sqrt{12} = \sqrt{4 \cdot 3} \\ &= 2\sqrt{3} \end{aligned}$$
+> 1 | Calcularea ariei dreptunghiului
+Aria este produsul laturilor alăturate:
+$$\mathcal{A} = AD \cdot AB$$
+$$\mathcal{A} = 4 \cdot 2\sqrt{3} = 8\sqrt{3}$$
+= 8\sqrt{3}
+? 2*4*sin(30)*4*cos(30)
+* 8 ex9 R | Uleiul turnat în două vase
+Doru a turnat $12$ litri de ulei în două vase. În primul vas a turnat cu $3$ litri mai puțin decât dublul cantității turnate în al doilea vas. Determinați cantitățile de ulei turnate în fiecare vas.
+> 2 | Alcătuirea sistemului de două ecuații cu două necunoscute (câte 1 p. pentru fiecare ecuație)
+Notăm cu $x$ și $y$ litrii turnați în primul și în al doilea vas. Prima ecuație arată totalul, a doua compară cele două cantități:
+$$\begin{cases} x + y = 12 \\ x = 2y - 3 \end{cases}$$
+> 2 | Rezolvarea sistemului de ecuații obținut (câte 1 p. pentru determinarea valorii fiecărei necunoscute)
+Înlocuim $x$ în prima ecuație:
+$$\begin{aligned} 2y - 3 + y &= 12 \\ 3y &= 15 \\ y &= 5 \end{aligned}$$
+Aflăm și pe $x$:
+$$x = 2 \cdot 5 - 3 = 7$$
+> 1 | Răspuns corect
+În primul vas sunt $7$ litri, iar în al doilea $5$ litri. Verificăm totalul:
+$$7 + 5 = 12$$
+= 7;\ 5
+? (y=>L(12-y,y))(one(0,12,y=>12-y===2*y-3))
+* 9 ex6 E | Valori mai mici decât cel mai mare număr întreg negativ
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -3x + 5$. Determinați valorile reale ale lui $x$, pentru care valoarea respectivă a funcției $f$ este mai mică decât cel mai mare număr întreg negativ.
+> 2 | Obținerea inecuației $-3x + 5 < -1$
+Numerele întregi negative sunt $-1, -2, -3, \ldots$ Cel mai mare dintre ele este $-1$, deci $f(x) < -1$:
+$$-3x + 5 < -1$$
+> 2 | Rezolvarea inecuației $-3x + 5 < -1$
+Trecem $5$ în dreapta cu semn schimbat:
+$$\begin{aligned} -3x &< -1 - 5 \\ -3x &< -6 \end{aligned}$$
+Împărțim la $-3$, un număr negativ, deci semnul inegalității se schimbă:
+$$x > 2$$
+> 1 | Scrierea răspunsului corect
+Inegalitatea este strictă, deci $2$ nu intră. Sunt bune toate numerele reale mai mari decât $2$.
+= (2;\ +\infty)
+~ [2;\ +\infty) | (-\infty;\ 2) | (-2;\ +\infty)
+? I(x=>-3*x+5<-1)
+* 10 ex10 R | Cilindru cu aria bazei egală cu aria laterală
+Aria bazei unui cilindru circular drept este egală cu aria laterală. Determinați volumul cilindrului, dacă se cunoaște că înălțimea cilindrului este de $3$ cm.
+! .O(0,0) .P(0,3) .A(-6,0) .B(6,0) .C(-6,3) .D(6,3) eO=6,1.4 eP=6,1.4f AC BD CD ~AB
+> 2 | Exprimarea lungimii razei bazei prin lungimea înălțimii cilindrului
+Baza este un disc cu raza $r$, iar suprafața laterală are aria $2\pi rh$. Cele două arii sunt egale:
+$$\pi r^2 = 2\pi rh$$
+Împărțim ambii membri la $\pi r$:
+$$r = 2h$$
+> 1 | Determinarea lungimii razei bazei cilindrului
+Înlocuim $h = 3$:
+$$r = 2 \cdot 3 = 6$$
+> 1 | Calcularea volumului cilindrului
+Volumul este produsul dintre aria bazei și înălțime:
+$$\begin{aligned} V &= \pi r^2 h \\ &= \pi \cdot 36 \cdot 3 = 108\pi \end{aligned}$$
+= 108\pi
+? PI*(2*3)**2*3
+* 11 ex11 L | Diferența fracțiilor cu numitorii X² + X și X + 1
+Aflați valorile naturale ale lui $X$, pentru care valoarea expresiei
+$$E(X) = \frac{2X^2 + 2X + 3}{X^2 + X} - \frac{2X - 1}{X + 1}$$
+este un număr natural.
+> 1 | $X^2 + X = X(X + 1)$
+Ambii termeni îl conțin pe $X$, deci îl dăm factor comun:
+$$X^2 + X = X(X + 1)$$
+Acesta este și numitorul comun al celor două fracții.
+> 1 | Amplificarea fracției $\frac{2X - 1}{X + 1}$ cu $X$
+Înmulțim și numărătorul, și numitorul cu $X$:
+$$\frac{2X - 1}{X + 1} = \frac{X(2X - 1)}{X(X + 1)}$$
+> 2 | Obținerea $E(X) = \frac{3}{X}$
+Scădem numărătorii. Minusul din fața parantezei schimbă semnele:
+$$\begin{aligned} &2X^2 + 2X + 3 - (2X^2 - X) \\ &= 3X + 3 \\ &= 3(X + 1) \end{aligned}$$
+Simplificăm prin $X + 1$:
+$$E(X) = \frac{3(X + 1)}{X(X + 1)} = \frac{3}{X}$$
+> 2 | Obținerea valorilor lui $X = 1$ și $X = 3$
+Fracția este număr natural când $X$ este divizor natural al lui $3$. Divizorii sunt $1$ și $3$:
+$$\frac{3}{1} = 3, \qquad \frac{3}{3} = 1$$
+= \left\{1;\ 3\right\}
+? all(1,200,X=>(e=>e>-1e-9&&Math.abs(e-Math.round(e))<1e-9)((2*X*X+2*X+3)/(X*X+X)-(2*X-1)/(X+1)))
+* 12 ex12 E | Grafic care formează cu axa Ox un unghi obtuz
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = mx + m^2 - 8$, $m \neq 0$. Determinați valorile reale ale lui $m$, pentru care graficul funcției $f$ intersectează axa $Oy$ într-un punct cu ordonata egală cu $1$ și formează cu axa $Ox$ un unghi obtuz.
+> 2 | Obținerea ecuației $m^2 - 8 = 1$
+Pe axa $Oy$ abscisa este $0$, deci ordonata punctului este $f(0)$:
+$$f(0) = m \cdot 0 + m^2 - 8$$
+Ea este egală cu $1$:
+$$m^2 - 8 = 1$$
+> 1 | Rezolvarea ecuației $m^2 - 8 = 1$
+Separăm pătratul necunoscutei:
+$$m^2 = 1 + 8 = 9$$
+Două numere au pătratul egal cu $9$:
+$$m_1 = -3, \quad m_2 = 3$$
+> 1 | Selectarea valorii lui $m$ și scrierea răspunsului corect
+Dreapta formează cu axa $Ox$ un unghi obtuz când coeficientul lui $x$ este negativ, adică $m < 0$. Rămâne:
+$$m = -3$$
+= -3
+? one(-50,50,m=>m*m-8===1&&m<0)
+@ 2022-es1 3 3 3 4 4 4 5 5 5 4 6 4
+* 1 ex1 C | Numerele reale a = 25/3 : 15/9 și b = −8 + 3
+Fie $a = \frac{25}{3} : \frac{15}{9}$ și $b = -8 + 3$. Completați casetele cu numere reale, astfel încât propoziția obținută să fie adevărată.
+$$a = \square, \quad b = \square, \quad a \cdot b = \square$$
+> 3 | Se acordă câte 1 p. pentru completarea corectă a fiecărei casete
+Împărțirea la o fracție înseamnă înmulțirea cu inversa ei:
+$$\begin{aligned} a &= \frac{25}{3} \cdot \frac{9}{15} = \frac{225}{45} \\ &= 5 \end{aligned}$$
+Adunăm numerele cu semne diferite:
+$$b = -8 + 3 = -5$$
+Produsul a două numere cu semne diferite este negativ:
+$$a \cdot b = 5 \cdot (-5) = -25$$
+= 5;\ -5;\ -25
+? L(25/3*9/15, -8+3, -25)
+* 2 ex2 C | Bisectoarea CK într-un triunghi isoscel
+În desenul alăturat este reprezentat triunghiul $ABC$, în care $AB = BC$, $m(\angle ABC) = 100^\circ$, iar $CK$ este bisectoare. Scrieți în casetă măsura în grade a unghiului $ACK$.
+$$m(\angle ACK) = \square$$
+! A(0,0) C(10,0) B(5,4.195) K(3.025,2.538) AB BC AC CK
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Triunghiul este isoscel, deci unghiurile de la baza $AC$ sunt egale:
+$$180^\circ - 100^\circ = 80^\circ$$
+$$m(\angle ACB) = 80^\circ : 2 = 40^\circ$$
+Bisectoarea împarte unghiul $ACB$ în două părți egale:
+$$m(\angle ACK) = 40^\circ : 2 = 20^\circ$$
+= 20
+? (180-100)/2/2
+* 3 ex5 C | Monotonia funcției f(x) = −3x + 7
+Se consideră funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -3x + 7$. Scrieți în casetă una dintre expresiile „strict crescătoare” sau „strict descrescătoare”, astfel încât propoziția obținută să fie adevărată.
+„Funcția $f$ este $\square$ pe $\mathbb{R}$.”
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Monotonia funcției de gradul I depinde de semnul coeficientului lui $x$. Aici coeficientul este $-3$, un număr negativ, deci funcția este strict descrescătoare: când $x$ crește, valoarea funcției scade.
+= \text{strict descrescătoare}
+~ \text{strict crescătoare}
+? -3*2+7<-3*1+7 ? '\\text{strict descrescătoare}' : 'x'
+* 4 ex4 R | Creșterea vânzărilor de luni până marți
+Într-o zi de luni vânzările unui magazin au fost de $10200$ lei, iar marți de $11730$ lei. Determinați cu câte procente au crescut vânzările.
+> 1 | $10200$ lei $\ldots\ 100\%$
+Creșterea se calculează din vânzările de luni, deci celor $10200$ lei le corespunde $100\%$.
+> 1 | $1530$ lei $\ldots\ x\%$
+Aflăm cu câți lei au crescut vânzările:
+$$11730 - 10200 = 1530$$
+Notăm cu $x$ procentul care le corespunde.
+> 1 | $x = \frac{1530 \cdot 100}{10200}$
+Scriem proporția:
+$$\frac{10200}{1530} = \frac{100}{x}$$
+Produsul extremilor este egal cu produsul mezilor:
+$$10200 \cdot x = 100 \cdot 1530$$
+$$x = \frac{100 \cdot 1530}{10200}$$
+> 1 | $x = 15$ (%)
+Facem calculul:
+$$x = \frac{153000}{10200} = 15$$
+Vânzările au crescut cu $15\%$.
+= 15
+? (11730-10200)/10200*100
+* 5 ex7 E | Fracție cu numitorul √7 − √5, minus √35
+Calculați valoarea expresiei
+$$\frac{\sqrt{20}}{\sqrt{7} - \sqrt{5}} - \sqrt{35}$$
+> 1 | Amplificarea fracției $\frac{\sqrt{20}}{\sqrt{7} - \sqrt{5}}$ cu $\sqrt{7} + \sqrt{5}$
+Ca să scăpăm de radicalii de la numitor, amplificăm cu expresia conjugată:
+$$\frac{\sqrt{20}(\sqrt{7} + \sqrt{5})}{(\sqrt{7} - \sqrt{5})(\sqrt{7} + \sqrt{5})}$$
+> 1 | $(\sqrt{7} - \sqrt{5})(\sqrt{7} + \sqrt{5}) = 2$
+Produsul dintre diferența și suma a două numere este diferența pătratelor lor:
+$$(\sqrt{7})^2 - (\sqrt{5})^2 = 7 - 5 = 2$$
+> 1 | $\sqrt{20} = 2\sqrt{5}$
+Scriem $20$ ca produs cu un pătrat perfect și îl scoatem de sub radical:
+$$\sqrt{20} = \sqrt{4 \cdot 5} = 2\sqrt{5}$$
+> 1 | Efectuarea calculelor și determinarea valorii expresiei
+Simplificăm fracția prin $2$ și desfacem paranteza:
+$$\frac{2\sqrt{5}(\sqrt{7} + \sqrt{5})}{2} = \sqrt{5}(\sqrt{7} + \sqrt{5})$$
+$$\sqrt{5} \cdot \sqrt{7} + \sqrt{5} \cdot \sqrt{5} = \sqrt{35} + 5$$
+Termenii cu $\sqrt{35}$ se reduc:
+$$\sqrt{35} + 5 - \sqrt{35} = 5$$
+= 5
+? sq(20)/(sq(7)-sq(5))-sq(35)
+* 6 ex3 R | Soluțiile care nu sunt numere întregi
+Fie $A$ mulțimea soluțiilor reale ale ecuației $3x^2 + 5x - 2 = 0$. Determinați mulțimea $A \setminus \mathbb{Z}$.
+> 3 | $\Delta = 49$, $x_1 = -2$, $x_2 = \frac{1}{3}$ (câte 1 p. pentru fiecare)
+Coeficienții sunt $a = 3$, $b = 5$ și $c = -2$. Îi înlocuim în formula discriminantului:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= 5^2 - 4 \cdot 3 \cdot (-2) \\ &= 25 + 24 = 49 \end{aligned}$$
+Discriminantul este pozitiv, iar $\sqrt{49} = 7$. Folosim formula soluțiilor:
+$$x_{1;2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$
+$$\begin{aligned} x_1 &= \frac{-5 - 7}{6} = \frac{-12}{6} \\ &= -2 \\ x_2 &= \frac{-5 + 7}{6} = \frac{2}{6} \\ &= \frac{1}{3} \end{aligned}$$
+> 1 | Obținerea răspunsului corect
+Din mulțimea $A$ scoatem numerele întregi. Numărul $-2$ este întreg, deci iese, iar fracția nu este număr întreg, deci rămâne:
+$$\left\{\frac{1}{3}\right\}$$
+= \left\{\frac{1}{3}\right\}
+? [root(x=>3*x*x+5*x-2,-1,5)]
+* 7 ex8 R | Aria paralelogramului cu înălțimea BK de 3√3 cm
+Fie $ABCD$ un paralelogram, în care $m(\angle BAD) = 30^\circ$, iar înălțimea $BK$ este de $3\sqrt{3}$ cm și împarte latura $AD$ în două segmente congruente. Determinați aria paralelogramului $ABCD$.
+! A(0,0) B(9,5.196) C(27,5.196) D(18,0) K(9,0) AB BC CD AD BK BD ^BKD
+> 1 | $AB = 6\sqrt{3}$ cm
+În triunghiul dreptunghic $AKB$, cateta $BK$ se opune unghiului de $30^\circ$, deci ipotenuza este de două ori mai mare:
+$$AB = 2 \cdot 3\sqrt{3} = 6\sqrt{3}$$
+> 2 | $AK = 9$ cm
+Aplicăm teorema lui Pitagora în triunghiul $AKB$:
+$$AK^2 = AB^2 - BK^2$$
+$$\begin{aligned} AK^2 &= (6\sqrt{3})^2 - (3\sqrt{3})^2 \\ &= 108 - 27 = 81 \end{aligned}$$
+$$AK = \sqrt{81} = 9$$
+> 1 | $AD = 18$ cm
+Punctul $K$ împarte latura $AD$ în două segmente egale:
+$$AD = 2 \cdot 9 = 18$$
+> 1 | Calcularea ariei paralelogramului $ABCD$
+Aria este produsul dintre latură și înălțimea dusă pe ea:
+$$\mathcal{A} = AD \cdot BK$$
+$$\mathcal{A} = 18 \cdot 3\sqrt{3} = 54\sqrt{3}$$
+= 54\sqrt{3}
+? 2*3*sq(3)/Math.tan(PI/6)*3*sq(3)
+* 8 ex9 E | Mărțișoarele cumpărate de Ion și Maria
+Ion și Maria au primit de la părinți sume egale de bani pentru a cumpăra mărțișoare. Ion a cumpărat mărțișoare de câte $8$ lei fiecare și i-au rămas $3$ lei, iar Maria a cumpărat mărțișoare de câte $6$ lei fiecare și i-a rămas $1$ leu. Determinați câte mărțișoare a cumpărat Ion și câte mărțișoare a cumpărat Maria, dacă se cunoaște că împreună ei au cumpărat $12$ mărțișoare.
+> 2 | Alcătuirea sistemului de două ecuații cu două necunoscute (câte 1 p. pentru fiecare ecuație)
+Notăm cu $x$ și $y$ numărul mărțișoarelor cumpărate de Ion și de Maria. Prima ecuație arată că sumele primite sunt egale, a doua numără mărțișoarele:
+$$\begin{cases} 8x + 3 = 6y + 1 \\ x + y = 12 \end{cases}$$
+> 2 | Rezolvarea sistemului de ecuații obținut (câte 1 p. pentru determinarea valorii fiecărei necunoscute)
+Înlocuim $y = 12 - x$ în prima ecuație:
+$$\begin{aligned} 8x + 3 &= 6(12 - x) + 1 \\ 8x + 3 &= 73 - 6x \\ 14x &= 70 \\ x &= 5 \end{aligned}$$
+Aflăm și pe $y$:
+$$y = 12 - 5 = 7$$
+> 1 | Răspuns corect
+Ion a cumpărat $5$ mărțișoare, iar Maria $7$. Verificăm sumele primite, în lei:
+$$8 \cdot 5 + 3 = 43 \qquad 6 \cdot 7 + 1 = 43$$
+= 5;\ 7
+? (x=>L(x,12-x))(one(0,12,x=>8*x+3===6*(12-x)+1))
+* 9 ex6 E | Inecuația f(x) < x + f(−1)
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -3x$. Determinați valorile reale ale lui $x$, pentru care
+$$f(x) < x + f(-1).$$
+> 1 | $f(-1) = 3$
+Înlocuim $x$ cu $-1$ în formula funcției:
+$$f(-1) = -3 \cdot (-1) = 3$$
+> 1 | Obținerea inecuației $-3x < x + 3$
+Înlocuim $f(x)$ și $f(-1)$ în inegalitatea dată:
+$$-3x < x + 3$$
+> 2 | Rezolvarea inecuației $-3x < x + 3$
+Trecem necunoscuta în stânga:
+$$\begin{aligned} -3x - x &< 3 \\ -4x &< 3 \end{aligned}$$
+Împărțim la $-4$, un număr negativ, deci semnul inegalității se schimbă:
+$$x > -\frac{3}{4}$$
+> 1 | Scrierea răspunsului corect
+Inegalitatea este strictă, deci capătul nu intră. Sunt bune toate numerele reale mai mari decât fracția găsită:
+$$\left(-\frac{3}{4};\ +\infty\right)$$
+= \left(-\frac{3}{4};\ +\infty\right)
+~ \left[-\frac{3}{4};\ +\infty\right) | \left(-\infty;\ -\frac{3}{4}\right) | \left(\frac{3}{4};\ +\infty\right)
+? I(x=>-3*x<x+3)
+* 10 ex10 R | Cub construit din 27 de cubulețe
+Din $27$ de cubulețe cu muchia de $2$ cm Ion a construit un cub. Determinați lungimea muchiei cubului construit.
+! .A(0,0) .B(2,0) .C(2.8,0.8) .D(0.8,0.8) .E(0,2) .F(2,2) .G(2.8,2.8) .H(0.8,2.8) AB BC ~CD ~AD AE BF CG ~DH EF FG GH EH .A1(6,0) .B1(11,0) .C1(12.9,1.9) .D1(7.9,1.9) .E1(6,5) .F1(11,5) .G1(12.9,6.9) .H1(7.9,6.9) A1B1 B1C1 ~C1D1 ~A1D1 A1E1 B1F1 C1G1 ~D1H1 E1F1 F1G1 G1H1 E1H1
+> 1 | Calcularea volumului unui cubuleț cu muchia de $2$ cm
+Volumul cubului este muchia la puterea a treia:
+$$2^3 = 8$$
+> 1 | Calcularea volumului a $27$ de cubulețe
+Înmulțim volumul unui cubuleț cu numărul lor:
+$$27 \cdot 8 = 216$$
+> 1 | Obținerea ecuației $a^3 = 216$
+Notăm cu $a$ muchia cubului construit. Volumul lui este egal cu volumul tuturor cubulețelor:
+$$a^3 = 216$$
+> 1 | Rezolvarea ecuației $a^3 = 216$ și scrierea răspunsului corect
+Căutăm numărul care la puterea a treia dă $216$:
+$$6 \cdot 6 \cdot 6 = 216$$
+Deci $a = 6$.
+= 6
+? one(1,99,a=>a**3===27*2**3)
+* 11 ex11 E | Expresie constantă cu numitorii 4X − 16 și X² − 16
+Fie expresia
+$$E(X) = \frac{1}{X - 4} : \frac{X + 4}{4X - 16} + \frac{X^2 - 4X}{X^2 - 16}.$$
+Arătați că $E(X) = 1$, pentru orice $X \in \mathbb{R} \setminus \{-4;\ 4\}$.
+> 1 | $4X - 16 = 4(X - 4)$
+Ambii termeni se împart la $4$, deci îl dăm factor comun:
+$$4X - 4 \cdot 4 = 4(X - 4)$$
+> 1 | Obținerea $\frac{1}{X - 4} : \frac{X + 4}{4X - 16} = \frac{4}{X + 4}$
+Împărțirea la o fracție înseamnă înmulțirea cu inversa ei:
+$$\frac{1}{X - 4} \cdot \frac{4(X - 4)}{X + 4}$$
+Simplificăm prin $X - 4$:
+$$\frac{4}{X + 4}$$
+> 1 | $X^2 - 4X = X(X - 4)$
+Ambii termeni îl conțin pe $X$, deci îl dăm factor comun:
+$$X^2 - 4X = X(X - 4)$$
+> 1 | $X^2 - 16 = (X - 4)(X + 4)$
+Este o diferență de pătrate:
+$$a^2 - b^2 = (a - b)(a + b)$$
+$$X^2 - 4^2 = (X - 4)(X + 4)$$
+> 1 | $\frac{X^2 - 4X}{X^2 - 16} = \frac{X}{X + 4}$
+Folosim cele două descompuneri și simplificăm prin $X - 4$:
+$$\frac{X(X - 4)}{(X - 4)(X + 4)} = \frac{X}{X + 4}$$
+> 1 | Obținerea $E(X) = 1$
+Adunăm fracțiile, care au același numitor:
+$$\frac{4}{X + 4} + \frac{X}{X + 4} = \frac{X + 4}{X + 4}$$
+Numărătorul și numitorul sunt egali și diferiți de zero, deci valoarea fracției este $1$.
+= 1
+? 1/(7-4)/((7+4)/(4*7-16))+(7*7-4*7)/(7*7-16)
+* 12 ex12 E | Parabolă care trece prin punctul A(−1; 1)
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = mx^2 + x - m^2 + 2$. Determinați valorile reale ale lui $m$, pentru care graficul funcției $f$ este o parabolă, care trece prin punctul $A(-1;\ 1)$.
+> 1 | Obținerea ecuației $m - 1 - m^2 + 2 = 1$
+Punctul $A$ este pe grafic, deci $f(-1) = 1$. Înlocuim $x$ cu $-1$:
+$$m \cdot (-1)^2 + (-1) - m^2 + 2 = 1$$
+$$m - 1 - m^2 + 2 = 1$$
+> 1 | Rezolvarea ecuației $m - 1 - m^2 + 2 = 1$
+Trecem totul în stânga și reducem numerele, apoi dăm factor comun:
+$$\begin{aligned} m - m^2 &= 0 \\ m(1 - m) &= 0 \end{aligned}$$
+Un produs este zero când unul dintre factori este zero:
+$$m_1 = 0, \quad m_2 = 1$$
+> 1 | Menționarea că pentru $m = 0$ graficul funcției $f$ nu este parabolă
+Dacă $m = 0$, termenul cu $x^2$ dispare și rămâne o funcție de gradul I:
+$$f(x) = x + 2$$
+Graficul ei este o dreaptă, nu o parabolă.
+> 1 | Obținerea răspunsului corect
+Valoarea $0$ nu este bună, deci rămâne:
+$$m = 1$$
+= 1
+? one(-50,50,m=>m!==0&&m-1-m*m+2===1)
+@ 2022-es2 3 3 3 4 4 4 5 5 5 4 6 4
+* 1 ex1 C | Numerele reale a = 1/2 − 1/3 și b = (−6)²
+Fie $a = \frac{1}{2} - \frac{1}{3}$ și $b = (-6)^2$. Completați casetele cu numere reale, astfel încât propoziția obținută să fie adevărată.
+$$a = \square, \quad b = \square, \quad a \cdot b = \square$$
+> 3 | Se acordă câte 1 p. pentru completarea corectă a fiecărei casete
+Aducem fracțiile la numitorul comun $6$:
+$$a = \frac{3}{6} - \frac{2}{6} = \frac{1}{6}$$
+Un număr negativ ridicat la pătrat devine pozitiv:
+$$b = (-6) \cdot (-6) = 36$$
+Înmulțim valorile găsite:
+$$\begin{aligned} a \cdot b &= \frac{1}{6} \cdot 36 = \frac{36}{6} \\ &= 6 \end{aligned}$$
+= \frac{1}{6};\ 36;\ 6
+? L(1/2-1/3, 36, 6)
+* 2 ex2 C | Două drepte paralele tăiate de AC și BC
+În desenul alăturat dreptele $AB$ și $DC$ sunt paralele, iar dreptele $AC$ și $BC$ sunt reciproc perpendiculare. Utilizând datele din desen, scrieți în casetă măsura în grade a unghiului $BAC$.
+$$m(\angle BAC) = \square$$
+! C(0,0) D(-5,0) .X(4.5,0) .Y(-7,0) A(-5.713,4) B(2.801,4) .Z(-7,4) .T(4.5,4) .M(-7,4.901) .N(1.6,-1.12) .P(3.6,5.141) .Q(-0.9,-1.285) XY ZT MN PQ <XCB=55°
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Cele două drepte sunt paralele, deci unghiul $ABC$ și unghiul de $55^\circ$ din desen sunt alterne interne, adică egale. Triunghiul este dreptunghic în $C$, deci unghiurile lui ascuțite au suma de $90^\circ$:
+$$m(\angle BAC) = 90^\circ - 55^\circ = 35^\circ$$
+= 35
+? 90-55
+* 3 ex5 C | Semnul produsului f(0) · f(4) citit de pe parabolă
+În desenul alăturat este reprezentat graficul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = ax^2 + bx + c$, $a \neq 0$. Utilizând desenul, scrieți în casetă unul dintre semnele „$<$”, „$>$” sau „$=$”, astfel încât propoziția obținută să fie adevărată.
+$$f(0) \cdot f(4) \ \square \ 0$$
+! [-7,7,-5,7] f=-0.73*x*x+0.876*x+4.672[-2.9,4.2] T:-4.3,-3=Gf
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Valoarea $f(0)$ este ordonata punctului în care graficul taie axa Oy. Punctul este deasupra axei Ox, deci $f(0) > 0$.
+Punctul de pe grafic cu abscisa 4 este sub axa Ox, deci $f(4) < 0$.
+Produsul a două numere cu semne diferite este negativ.
+= <
+~ > | =
+? (f=>f(0)*f(4)<0)(x=>-0.73*x*x+0.876*x+4.672) ? '<' : 'x'
+* 4 ex4 R | Punctajul maxim la un concurs
+Doi elevi au participat la un concurs. Unul dintre elevi a obținut punctajul maxim, iar celălalt a obținut $75\%$ din punctajul maxim, acumulând împreună $91$ de puncte. Determinați punctajul maxim.
+> 1 | $91$ p. $\ldots\ 175\%$
+Primul elev are $100\%$ din punctajul maxim, iar al doilea $75\%$. Împreună au:
+$$100\% + 75\% = 175\%$$
+Acestora le corespund cele $91$ de puncte.
+> 1 | $x$ p. $\ldots\ 100\%$
+Notăm cu $x$ punctajul maxim. Lui îi corespunde $100\%$.
+> 1 | $x = \frac{91 \cdot 100}{175}$
+Scriem proporția:
+$$\frac{91}{x} = \frac{175}{100}$$
+Produsul extremilor este egal cu produsul mezilor:
+$$175 \cdot x = 91 \cdot 100$$
+$$x = \frac{91 \cdot 100}{175}$$
+> 1 | $x = 52$ (p.)
+Facem calculul:
+$$x = \frac{9100}{175} = 52$$
+= 52
+? 91/1.75
+* 5 ex7 R | Puteri ale lui 15, 9 și 25 într-o fracție
+Calculați valoarea expresiei
+$$\frac{15^5 \cdot 9^{-2}}{25^2}$$
+> 1 | $15^5 = 3^5 \cdot 5^5$
+Scriem $15$ ca produs și ridicăm fiecare factor la putere:
+$$15^5 = (3 \cdot 5)^5 = 3^5 \cdot 5^5$$
+> 1 | $9^{-2} = 3^{-4}$
+Scriem $9$ ca putere a lui $3$. La puterea unei puteri înmulțim exponenții:
+$$9^{-2} = (3^2)^{-2} = 3^{-4}$$
+> 1 | $25^2 = 5^4$
+La fel scriem $25$ ca putere a lui $5$:
+$$25^2 = (5^2)^2 = 5^4$$
+> 1 | Efectuarea calculelor și determinarea valorii expresiei
+Adunăm exponenții lui $3$ la numărător și scădem exponenții lui $5$:
+$$\frac{3^5 \cdot 5^5 \cdot 3^{-4}}{5^4} = 3^{5 - 4} \cdot 5^{5 - 4}$$
+$$3 \cdot 5 = 15$$
+= 15
+? 15**5*9**-2/25**2
+* 6 ex3 R | Suma pătratelor soluțiilor ecuației x² − 2x − 15 = 0
+Determinați suma pătratelor soluțiilor reale ale ecuației
+$$x^2 - 2x - 15 = 0.$$
+> 3 | $\Delta = 64$, $x_1 = -3$, $x_2 = 5$ (câte 1 p. pentru fiecare)
+Coeficienții sunt $a = 1$, $b = -2$ și $c = -15$. Îi înlocuim în formula discriminantului:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= (-2)^2 - 4 \cdot 1 \cdot (-15) \\ &= 4 + 60 = 64 \end{aligned}$$
+Discriminantul este pozitiv, iar $\sqrt{64} = 8$. Folosim formula soluțiilor:
+$$x_{1;2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$
+$$\begin{aligned} x_1 &= \frac{2 - 8}{2} = \frac{-6}{2} \\ &= -3 \\ x_2 &= \frac{2 + 8}{2} = \frac{10}{2} \\ &= 5 \end{aligned}$$
+> 1 | Obținerea răspunsului corect
+Ridicăm fiecare soluție la pătrat, apoi adunăm:
+$$(-3)^2 + 5^2 = 9 + 25 = 34$$
+= 34
+? root(x=>x*x-2*x-15,-50,1)**2+root(x=>x*x-2*x-15,1,50)**2
+* 7 ex8 R | Perimetrul trapezului isoscel cu unghiul de 45°
+Fie trapezul isoscel $ABCD$, în care $AD = 6$ cm, $BC = 2$ cm, iar $m(\angle BAD) = 45^\circ$. Determinați perimetrul trapezului $ABCD$.
+! A(0,0) B(2,2) C(4,2) D(6,0) H(2,0) AB BC CD AD ~BH ^BHD <DAB=45°
+> 1 | Determinarea lungimii proiecției laturii laterale pe baza mare a trapezului
+Ducem înălțimea $BH$. Trapezul este isoscel, deci proiecțiile celor două laturi laterale sunt egale:
+$$\begin{aligned} AH &= \frac{AD - BC}{2} = \frac{6 - 2}{2} \\ &= 2 \end{aligned}$$
+> 1 | Determinarea lungimii înălțimii trapezului
+Triunghiul $AHB$ este dreptunghic și are un unghi de $45^\circ$, deci este isoscel:
+$$BH = AH = 2$$
+> 2 | Determinarea lungimii laturii laterale a trapezului
+Aplicăm teorema lui Pitagora în triunghiul $AHB$:
+$$AB^2 = AH^2 + BH^2$$
+$$\begin{aligned} AB^2 &= 2^2 + 2^2 \\ &= 4 + 4 = 8 \end{aligned}$$
+$$\begin{aligned} AB &= \sqrt{8} = \sqrt{4 \cdot 2} \\ &= 2\sqrt{2} \end{aligned}$$
+> 1 | Calcularea perimetrului trapezului $ABCD$
+Laturile laterale sunt egale. Adunăm lungimile celor patru laturi:
+$$P = 6 + 2 + 2 \cdot 2\sqrt{2} = 8 + 4\sqrt{2}$$
+= 8 + 4\sqrt{2}
+? 6+2+2*dist([0,0],[2,2])
+* 8 ex9 E | Prețul unui caiet și prețul unui pix
+Se cunoaște că cinci caiete costă cu $4$ lei mai mult decât trei pixuri, iar trei caiete costă cu $2$ lei mai puțin decât două pixuri. Determinați prețul unui caiet și prețul unui pix.
+> 2 | Alcătuirea sistemului de două ecuații cu două necunoscute (câte 1 p. pentru fiecare ecuație)
+Notăm cu $x$ prețul unui caiet și cu $y$ prețul unui pix, în lei. Fiecare ecuație compară o parte cu caiete și una cu pixuri:
+$$\begin{cases} 5x = 3y + 4 \\ 3x = 2y - 2 \end{cases}$$
+> 2 | Rezolvarea sistemului de ecuații obținut (câte 1 p. pentru determinarea valorii fiecărei necunoscute)
+Înmulțim prima ecuație cu $2$ și a doua cu $3$, ca să avem $6y$ în amândouă:
+$$\begin{cases} 10x = 6y + 8 \\ 9x = 6y - 6 \end{cases}$$
+Scădem a doua ecuație din prima:
+$$x = 8 - (-6) = 14$$
+Aflăm pe $y$ din a doua ecuație inițială:
+$$\begin{aligned} 2y &= 3 \cdot 14 + 2 = 44 \\ y &= 22 \end{aligned}$$
+> 1 | Răspuns corect
+Un caiet costă $14$ lei, iar un pix $22$ de lei. Verificăm prima condiție:
+$$5 \cdot 14 = 70 \qquad 3 \cdot 22 + 4 = 70$$
+= 14;\ 22
+? (x=>L(x,(5*x-4)/3))(one(1,200,x=>Math.abs(3*x-2*(5*x-4)/3+2)<1e-9))
+* 9 ex6 E | Domeniul de definiție al funcției cu √(−7x + 2)
+Determinați domeniul de definiție al funcției $f : D \to \mathbb{R}$, $f(x) = \sqrt{-7x + 2}$.
+> 2 | Obținerea inecuației $-7x + 2 \geq 0$
+Expresia de sub un radical de ordinul 2 nu poate fi negativă:
+$$-7x + 2 \geq 0$$
+> 2 | Rezolvarea inecuației $-7x + 2 \geq 0$
+Trecem $2$ în dreapta cu semn schimbat:
+$$-7x \geq -2$$
+Împărțim la $-7$, un număr negativ, deci semnul inegalității se schimbă:
+$$x \leq \frac{2}{7}$$
+> 1 | Scrierea răspunsului corect
+Domeniul conține toate numerele reale mai mici sau egale cu fracția găsită. Ea intră în domeniu, pentru că radicalul din $0$ există:
+$$D = \left(-\infty;\ \frac{2}{7}\right]$$
+= \left(-\infty;\ \frac{2}{7}\right]
+~ \left(-\infty;\ \frac{2}{7}\right) | \left[\frac{2}{7};\ +\infty\right) | \left(-\infty;\ -\frac{2}{7}\right]
+? I(x=>-7*x+2>=-1e-12)
+* 10 ex10 R | Piramidă cu apotema de trei ori mai mare decât latura bazei
+Aria bazei unei piramide patrulatere regulate este egală cu $25$ cm$^2$. Determinați aria laterală, dacă se cunoaște că apotema piramidei este de trei ori mai mare decât latura bazei.
+! .A(0,0) .B(5,0) .C(7,2) .D(2,2) .V(3.5,9) .M(6,1) VA VB VC AB BC ~CD ~AD ~VD ~VM
+> 1 | Determinarea lungimii laturii bazei
+Baza piramidei patrulatere regulate este un pătrat. Notăm latura lui cu $a$:
+$$a^2 = 25$$
+$$a = \sqrt{25} = 5$$
+> 1 | Determinarea lungimii apotemei piramidei
+Apotema este de trei ori mai mare decât latura bazei:
+$$3 \cdot 5 = 15$$
+> 2 | Calcularea ariei laterale a piramidei
+Suprafața laterală este formată din $4$ triunghiuri egale, cu baza de $5$ cm și înălțimea de $15$ cm:
+$$\mathcal{A}_l = 4 \cdot \frac{5 \cdot 15}{2}$$
+$$4 \cdot \frac{75}{2} = 150$$
+= 150
+? 4*sq(25)*3*sq(25)/2
+* 11 ex11 E | Suma dintre fracția 5/(X + 3) și inversa ei
+Determinați valorile naturale ale lui $X$, pentru care suma fracției algebrice
+$$\frac{5}{X + 3}$$
+și a fracției inverse acesteia este egală cu $2$.
+> 1 | Obținerea $\frac{5}{X + 3} + \frac{X + 3}{5} = 2$
+Inversa unei fracții se obține schimbând numărătorul cu numitorul. Suma celor două fracții este $2$:
+$$\frac{5}{X + 3} + \frac{X + 3}{5} = 2$$
+> 2 | Obținerea fracției $\frac{25 + (X + 3)^2}{5(X + 3)} = 2$
+Numitorul comun este $5(X + 3)$. Amplificăm prima fracție cu $5$ și a doua cu $X + 3$:
+$$\frac{5 \cdot 5 + (X + 3)(X + 3)}{5(X + 3)} = 2$$
+> 1 | $(X + 3)^2 = X^2 + 6X + 9$
+Aplicăm formula pătratului sumei:
+$$(a + b)^2 = a^2 + 2ab + b^2$$
+$$\begin{aligned} (X + 3)^2 &= X^2 + 2 \cdot X \cdot 3 + 3^2 \\ &= X^2 + 6X + 9 \end{aligned}$$
+> 1 | Obținerea ecuației $X^2 - 4X + 4 = 0$
+Înmulțim ambii membri cu numitorul $5(X + 3)$:
+$$25 + X^2 + 6X + 9 = 10X + 30$$
+Trecem totul în stânga și reducem termenii asemenea:
+$$X^2 - 4X + 4 = 0$$
+> 1 | Rezolvarea ecuației $X^2 - 4X + 4 = 0$ și scrierea răspunsului corect
+În stânga este pătratul unei diferențe:
+$$(X - 2)^2 = 0$$
+Un pătrat este zero doar când baza lui este zero, deci $X = 2$. Numărul $2$ este natural.
+= 2
+? one(0,200,X=>Math.abs(5/(X+3)+(X+3)/5-2)<1e-9)
+* 12 ex12 E | Graficele a două funcții care se taie la abscisa 2
+Fie funcțiile $f, g : \mathbb{R} \to \mathbb{R}$, $f(x) = mx + m^2 - 2m$, $g(x) = x + 2$. Determinați valorile reale ale lui $m$, pentru care graficele funcțiilor $f$ și $g$ se intersectează în punctul de abscisă $x = 2$, iar funcția $f$ este strict descrescătoare.
+> 2 | Obținerea ecuației $2m + m^2 - 2m = 4$
+În punctul comun cele două funcții au aceeași valoare, deci $f(2) = g(2)$. Calculăm valorile:
+$$\begin{aligned} f(2) &= 2m + m^2 - 2m \\ g(2) &= 2 + 2 = 4 \end{aligned}$$
+Le egalăm:
+$$2m + m^2 - 2m = 4$$
+> 1 | Rezolvarea ecuației $2m + m^2 - 2m = 4$
+Termenii $2m$ și $-2m$ se reduc:
+$$m^2 = 4$$
+Două numere au pătratul egal cu $4$:
+$$m_1 = -2, \quad m_2 = 2$$
+> 1 | Obținerea răspunsului corect
+Funcția $f$ este strict descrescătoare când coeficientul lui $x$ este negativ, adică $m < 0$. Rămâne:
+$$m = -2$$
+= -2
+? one(-50,50,m=>2*m+m*m-2*m===4&&m<0)

@@ -1,0 +1,396 @@
+// Clasa a 9-a, testele oficiale ANCE din 2020 (ance.gov.md), cu baremul oficial. Formatul: docs/banca-exercitii.md
+clasa 9
+@ 2020-es1 3 3 3 4 4 4 5 5 5 4 6 4
+* 1 ex1 C | Numerele reale a = 6 : 3/5 și b = (−2)³
+Fie $a = 6 : \frac{3}{5}$ și $b = (-2)^3$. Completați casetele cu numere reale, astfel încât propoziția obținută să fie adevărată.
+$$a = \square, \quad b = \square, \quad a + b = \square$$
+> 3 | Se acordă câte 1 p. pentru completarea corectă a fiecărei casete
+Împărțirea la o fracție înseamnă înmulțirea cu inversa ei:
+$$\begin{aligned} a &= 6 \cdot \frac{5}{3} = \frac{30}{3} \\ &= 10 \end{aligned}$$
+Un număr negativ ridicat la o putere impară rămâne negativ:
+$$b = (-2) \cdot (-2) \cdot (-2) = -8$$
+Adunăm valorile găsite:
+$$a + b = 10 - 8 = 2$$
+= 10;\ -8;\ 2
+? L(6*5/3, -8, 10-8)
+* 2 ex2 C | Poziția dreptelor a și b tăiate de secanta c
+Utilizând datele din desenul alăturat, scrieți în casetă una dintre expresiile „sunt paralele” sau „nu sunt paralele”, astfel încât propoziția obținută să fie adevărată.
+„Dreptele $a$ și $b$ $\square$.”
+! .P(2.1,2.5) .Q(0,0) .E(-3.5,2.5) .F(7.5,2.5) .G(-3.5,0) .H(7.5,0) .I(-1.2,-1.43) .J(4.2,5) EF GH IJ <FPJ=50° <GQP=160° T:6.9,3.1=a T:6.9,0.6=b T:3.4,4.9=c
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Unghiul de $160^\circ$ și unghiul alăturat lui, format de dreapta $b$ cu secanta $c$, au suma de $180^\circ$:
+$$180^\circ - 160^\circ = 20^\circ$$
+Acest unghi și unghiul de $50^\circ$ sunt corespondente. Dacă dreptele ar fi paralele, cele două unghiuri ar fi egale. Ele sunt diferite, deci dreptele nu sunt paralele.
+= \text{nu sunt paralele}
+~ \text{sunt paralele}
+? 180-160!==50 ? '\\text{nu sunt paralele}' : 'x'
+* 3 ex5 C | Zeroul funcției f(x) = 2x + 6
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = 2x + 6$. Scrieți în casetă un număr real, astfel încât propoziția obținută să fie adevărată.
+„$x = \square$ este zerou al funcției $f$.”
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Zeroul funcției este soluția ecuației $f(x) = 0$:
+$$\begin{aligned} 2x + 6 &= 0 \\ 2x &= -6 \\ x &= -3 \end{aligned}$$
+= -3
+? root(x=>2*x+6,-50,50)
+* 4 ex4 R | Valoarea expresiei când x/y = 1/4
+Fie
+$$\frac{x}{y} = \frac{1}{4}.$$
+Determinați valoarea expresiei
+$$\frac{2x + y}{5x - y}.$$
+> 1 | $y = 4x$
+Produsul extremilor este egal cu produsul mezilor:
+$$4 \cdot x = 1 \cdot y$$
+$$y = 4x$$
+> 1 | Înlocuirea lui $y = 4x$ în expresia $\frac{2x + y}{5x - y}$
+Punem $4x$ în locul lui $y$, sus și jos:
+$$\frac{2x + 4x}{5x - 4x}$$
+> 2 | Efectuarea calculelor și obținerea răspunsului corect
+Reducem termenii asemenea:
+$$\frac{2x + 4x}{5x - 4x} = \frac{6x}{x}$$
+Numărul $x$ nu este zero, deci simplificăm prin el și obținem $6$.
+= 6
+? (2*1+4)/(5*1-4)
+* 5 ex7 E | Două fracții cu numitorii √5 − 2 și √5 + 2
+Arătați că valoarea expresiei
+$$\frac{\sqrt{5}}{\sqrt{5} - 2} - \frac{2}{\sqrt{5} + 2}$$
+este un număr natural.
+> 1 | Amplificarea fracției $\frac{\sqrt{5}}{\sqrt{5} - 2}$ cu $\sqrt{5} + 2$
+Scăpăm de radicalul de la numitor, amplificând cu expresia conjugată:
+$$\frac{\sqrt{5}(\sqrt{5} + 2)}{(\sqrt{5} - 2)(\sqrt{5} + 2)}$$
+Numitorul este o diferență de pătrate:
+$$(\sqrt{5})^2 - 2^2 = 5 - 4 = 1$$
+> 1 | Amplificarea fracției $\frac{2}{\sqrt{5} + 2}$ cu $\sqrt{5} - 2$
+Facem la fel cu a doua fracție. Numitorul ei devine tot $1$:
+$$\frac{2(\sqrt{5} - 2)}{(\sqrt{5} + 2)(\sqrt{5} - 2)}$$
+> 2 | Efectuarea calculelor și determinarea valorii expresiei
+Ambii numitori sunt $1$, deci rămân numărătorii:
+$$\sqrt{5}(\sqrt{5} + 2) - 2(\sqrt{5} - 2)$$
+Desfacem parantezele, iar termenii cu $\sqrt{5}$ se reduc:
+$$\begin{aligned} &5 + 2\sqrt{5} - 2\sqrt{5} + 4 \\ &= 5 + 4 \\ &= 9 \end{aligned}$$
+Numărul $9$ este natural.
+= 9
+? sq(5)/(sq(5)-2)-2/(sq(5)+2)
+* 6 ex3 R | Cea mai mică soluție a ecuației 12x² + 11x + 2 = 0
+Determinați cea mai mică soluție reală a ecuației
+$$12x^2 + 11x + 2 = 0.$$
+> 3 | $\Delta = 25$, $x_1 = -\frac{2}{3}$, $x_2 = -\frac{1}{4}$ (câte 1 p. pentru fiecare)
+Coeficienții sunt $a = 12$, $b = 11$ și $c = 2$. Îi înlocuim în formula discriminantului:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= 11^2 - 4 \cdot 12 \cdot 2 \\ &= 121 - 96 = 25 \end{aligned}$$
+Discriminantul este pozitiv, iar $\sqrt{25} = 5$. Folosim formula soluțiilor:
+$$x_{1;2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$
+$$\begin{aligned} x_1 &= \frac{-11 - 5}{24} = \frac{-16}{24} \\ &= -\frac{2}{3} \\ x_2 &= \frac{-11 + 5}{24} = \frac{-6}{24} \\ &= -\frac{1}{4} \end{aligned}$$
+> 1 | Obținerea răspunsului corect
+Aducem soluțiile la numitorul comun $12$:
+$$-\frac{2}{3} = -\frac{8}{12}, \qquad -\frac{1}{4} = -\frac{3}{12}$$
+Dintre două numere negative, mai mic este cel mai depărtat de zero:
+$$x = -\frac{2}{3}$$
+= -\frac{2}{3}
+? root(x=>12*x*x+11*x+2,-9,-0.45)
+* 7 ex8 R | Distanța de la centru la o coardă egală cu raza
+Într-un cerc de centru $O$ și raza de $6$ cm, coarda $AB$ este congruentă cu raza. Determinați distanța de la punctul $O$ la coarda $AB$.
+! O(0,0) @O=6 A(-4.596,3.857) B(1.042,5.909) AB
+> 1 | Completarea desenului cu înălțimea $OK$ și razele $OA$ și $OB$
+Unim centrul cu capetele coardei, apoi ducem $OK$ perpendiculară pe $AB$. Distanța căutată este lungimea acestei perpendiculare.
+Coarda este egală cu raza, deci triunghiul $OAB$ este echilateral:
+$$OA = OB = 6$$
+$$AB = 6$$
+> 2 | $AK = 3$ cm
+În triunghiul echilateral înălțimea este și mediană, deci $K$ este mijlocul coardei:
+$$\begin{aligned} AK &= \frac{AB}{2} = \frac{6}{2} \\ &= 3 \end{aligned}$$
+> 2 | $OK = 3\sqrt{3}$ cm
+Aplicăm teorema lui Pitagora în triunghiul dreptunghic $OKA$:
+$$OK^2 = OA^2 - AK^2$$
+$$\begin{aligned} OK^2 &= 6^2 - 3^2 \\ &= 36 - 9 = 27 \end{aligned}$$
+$$\begin{aligned} OK &= \sqrt{27} = \sqrt{9 \cdot 3} \\ &= 3\sqrt{3} \end{aligned}$$
+= 3\sqrt{3}
+? 6*sin(60)
+* 8 ex9 R | Două numere direct proporționale cu 2 și 3
+Două numere sunt direct proporționale cu $2$ și $3$. Determinați aceste numere, dacă se cunoaște că suma lor este egală cu $125$.
+> 2 | Alcătuirea sistemului de două ecuații cu două necunoscute (câte 1 p. pentru fiecare ecuație)
+Notăm numerele cu $x$ și $y$. Prima ecuație arată că sunt direct proporționale cu $2$ și $3$, a doua arată suma:
+$$\begin{cases} \frac{x}{2} = \frac{y}{3} \\ x + y = 125 \end{cases}$$
+> 2 | Rezolvarea sistemului de ecuații obținut (câte 1 p. pentru determinarea valorii fiecărei necunoscute)
+Notăm valoarea comună a rapoartelor cu $k$, deci $x = 2k$ și $y = 3k$:
+$$\begin{aligned} 2k + 3k &= 125 \\ 5k &= 125 \\ k &= 25 \end{aligned}$$
+Aflăm numerele:
+$$\begin{aligned} x &= 2 \cdot 25 = 50 \\ y &= 3 \cdot 25 = 75 \end{aligned}$$
+> 1 | Răspuns corect
+Numerele sunt $50$ și $75$. Verificăm suma și rapoartele:
+$$50 + 75 = 125$$
+$$50 : 2 = 25 \qquad 75 : 3 = 25$$
+= 50;\ 75
+? (x=>L(x,125-x))(one(0,125,x=>3*x===2*(125-x)))
+* 9 ex6 E | Domeniul funcției cu √(2 − x) și √(x + 2)
+Determinați domeniul de definiție al funcției $f : D \to \mathbb{R}$, $f(x) = \sqrt{2 - x} + \sqrt{x + 2}$.
+> 1 | Scrierea condiției $2 - x \geq 0$
+Expresia de sub un radical de ordinul 2 nu poate fi negativă. Pentru primul radical:
+$$2 - x \geq 0$$
+> 1 | Scrierea condiției $x + 2 \geq 0$
+Aceeași condiție pentru al doilea radical:
+$$x + 2 \geq 0$$
+> 1 | Rezolvarea inecuației $2 - x \geq 0$
+Trecem $2$ în dreapta cu semn schimbat:
+$$-x \geq -2$$
+Înmulțim cu $-1$, un număr negativ, deci semnul inegalității se schimbă:
+$$x \leq 2$$
+> 1 | Rezolvarea inecuației $x + 2 \geq 0$
+Trecem $2$ în dreapta cu semn schimbat:
+$$x \geq -2$$
+> 1 | Scrierea răspunsului corect
+Trebuie îndeplinite ambele condiții, deci $x$ este între $-2$ și $2$. Capetele intră, pentru că radicalul din $0$ există.
+= [-2;\ 2]
+~ (-2;\ 2) | (-\infty;\ 2] | [-2;\ +\infty)
+? I(x=>2-x>=0&&x+2>=0)
+* 10 ex10 R | Muchia cubului cu diagonala de 3√11 cm
+Diagonala unui cub este de $3\sqrt{11}$ cm. Determinați lungimea muchiei cubului.
+! .A(0,0) .B(4,0) .C(5.4,1.9) .D(1.4,1.9) .E(0,4) .F(4,4) .G(5.4,5.9) .H(1.4,5.9) AB BC ~CD ~AD AE BF CG ~DH EF FG GH EH ~AG
+> 2 | Exprimarea lungimii diagonalei cubului prin lungimea muchiei cubului
+Notăm cu $a$ muchia și cu $d$ diagonala cubului. Pătratul diagonalei este suma pătratelor celor trei dimensiuni:
+$$d^2 = a^2 + a^2 + a^2 = 3a^2$$
+> 1 | Obținerea ecuației $3a^2 = 99$
+Ridicăm la pătrat diagonala dată:
+$$(3\sqrt{11})^2 = 9 \cdot 11 = 99$$
+Deci $3a^2 = 99$.
+> 1 | Rezolvarea ecuației $3a^2 = 99$ și scrierea răspunsului corect
+Împărțim ambii membri la $3$:
+$$a^2 = 33$$
+Muchia este un număr pozitiv:
+$$a = \sqrt{33}$$
+= \sqrt{33}
+? 3*sq(11)/sq(3)
+* 11 ex11 E | Rădăcinile polinomului X³ − 3X² − 4X + 12
+Determinați rădăcinile reale ale polinomului
+$$P(X) = X^3 - 3X^2 - 4X + 12.$$
+> 2 | $P(X) = X^2(X - 3) - 4(X - 3)$
+Grupăm termenii câte doi. Din primii doi dăm factor comun $X^2$, iar din ultimii doi $-4$:
+$$\begin{aligned} X^3 - 3X^2 &= X^2(X - 3) \\ -4X + 12 &= -4(X - 3) \end{aligned}$$
+> 1 | $P(X) = (X - 3)(X^2 - 4)$
+Dăm factor comun paranteza $X - 3$:
+$$X^2(X - 3) - 4(X - 3)$$
+$$(X - 3)(X^2 - 4)$$
+> 1 | Determinarea rădăcinii $X = 3$
+Un produs este zero când unul dintre factori este zero. Primul factor:
+$$X - 3 = 0$$
+$$X = 3$$
+> 2 | Determinarea rădăcinilor $X = 2$ și $X = -2$
+Al doilea factor este o diferență de pătrate:
+$$X^2 - 4 = (X - 2)(X + 2)$$
+El este zero când $X - 2 = 0$ sau $X + 2 = 0$:
+$$X = 2, \quad X = -2$$
+= \left\{-2;\ 2;\ 3\right\}
+? all(-50,50,X=>X**3-3*X*X-4*X+12===0)
+* 12 ex12 E | Valoarea maximă a funcției egală cu 3
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -x^2 + 2mx - m^2 + m - 1$. Determinați valorile reale ale lui $m$, pentru care valoarea maximă a funcției $f$ este egală cu $3$.
+> 1 | Determinarea abscisei vârfului parabolei, care reprezintă graficul funcției $f$
+Aplicăm formula abscisei vârfului, cu $a = -1$ și $b = 2m$:
+$$x_V = -\frac{b}{2a}$$
+$$x_V = -\frac{2m}{2 \cdot (-1)} = m$$
+> 1 | Scrierea $f(m) = 3$
+Coeficientul lui $x^2$ este negativ, deci ramurile sunt în jos și valoarea maximă este ordonata vârfului:
+$$f(m) = 3$$
+> 1 | Obținerea ecuației $-m^2 + 2m^2 - m^2 + m - 1 = 3$
+Înlocuim $x$ cu $m$ în formula funcției:
+$$-m^2 + 2m \cdot m - m^2 + m - 1 = 3$$
+$$-m^2 + 2m^2 - m^2 + m - 1 = 3$$
+> 1 | Rezolvarea ecuației $-m^2 + 2m^2 - m^2 + m - 1 = 3$ și scrierea răspunsului corect
+Termenii cu $m^2$ se reduc:
+$$\begin{aligned} m - 1 &= 3 \\ m &= 4 \end{aligned}$$
+= 4
+? one(-50,50,m=>-m*m+2*m*m-m*m+m-1===3)
+@ 2020-es2 3 3 3 4 4 4 5 5 5 4 6 4
+* 1 ex1 C | Numerele reale a = 5/2 : 5/6, b = −8 + 5 și puterea lor
+Fie $a = \frac{5}{2} : \frac{5}{6}$ și $b = -8 + 5$. Completați casetele cu numere reale, astfel încât propoziția obținută să fie adevărată.
+$$a = \square, \quad b = \square, \quad b^a = \square$$
+> 3 | Se acordă câte 1 p. pentru completarea corectă a fiecărei casete
+Împărțirea la o fracție înseamnă înmulțirea cu inversa ei:
+$$\begin{aligned} a &= \frac{5}{2} \cdot \frac{6}{5} = \frac{30}{10} \\ &= 3 \end{aligned}$$
+Adunăm numerele cu semne diferite:
+$$b = -8 + 5 = -3$$
+Un număr negativ ridicat la o putere impară rămâne negativ:
+$$b^a = (-3)^3 = -27$$
+= 3;\ -3;\ -27
+? L(5/2*6/5, -8+5, -27)
+* 2 ex2 C | Lungimea cercului când aria discului este 4π
+Aria discului, mărginit de un cerc, este egală cu $4\pi$ cm$^2$. Scrieți în casetă lungimea cercului, în centimetri.
+$$l_{cerc} = \square$$
+! .O(0,0) @O=2 .A(2,0) OA
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Din aria discului aflăm raza:
+$$\pi r^2 = 4\pi$$
+$$r^2 = 4$$
+Raza este un număr pozitiv, deci $r = 2$. Aplicăm formula lungimii cercului:
+$$2\pi r = 2\pi \cdot 2 = 4\pi$$
+= 4\pi
+? 2*PI*sq(4)
+* 3 ex5 C | Număr real pentru o parabolă cu ramurile în jos
+Scrieți în casetă un număr real nenul, astfel încât propoziția obținută să fie adevărată.
+„Graficul funcției $f : \mathbb{R} \to \mathbb{R}$, $f(x) = \square\, x^2 + 3x + 1$ este o parabolă cu ramurile în jos.”
+> 3 | Punctele se acordă numai pentru completarea corectă a casetei
+Notăm cu $a$ numărul din casetă, adică coeficientul lui $x^2$. Ramurile parabolei sunt în jos când acest coeficient este negativ. Deci avem nevoie de $a < 0$.
+Se acceptă orice număr negativ, de exemplu $-1$ sau $-3$.
+= a < 0
+~ a > 0 | a = 0 | a = 2
+? all(-20,20,a=>a!==0&&1000*1000*a+3000+1<0&&1000*1000*a-3000+1<0).every(a=>a<0) ? 'a < 0' : 'x'
+* 4 ex4 R | Procentul băieților la un sondaj
+La un sondaj au participat $1500$ de copii, printre care $900$ de fete. Determinați câte procente de băieți au participat la sondaj.
+> 1 | $1500$ copii $\ldots\ 100\%$
+Procentul se calculează din numărul total de copii, deci celor $1500$ de copii le corespunde $100\%$.
+> 1 | $600$ copii $\ldots\ x\%$
+Aflăm numărul băieților:
+$$1500 - 900 = 600$$
+Notăm cu $x$ procentul care le corespunde.
+> 1 | $x = \frac{600 \cdot 100}{1500}$
+Scriem proporția:
+$$\frac{1500}{600} = \frac{100}{x}$$
+Produsul extremilor este egal cu produsul mezilor:
+$$1500 \cdot x = 100 \cdot 600$$
+$$x = \frac{100 \cdot 600}{1500}$$
+> 1 | $x = 40$ (%)
+Facem calculul:
+$$x = \frac{60000}{1500} = 40$$
+= 40
+? (1500-900)/1500*100
+* 5 ex7 R | Puteri ale lui 12, 8 și 3 într-o fracție
+Calculați valoarea expresiei
+$$\frac{12^5 \cdot 8^{-3}}{3^5}$$
+> 2 | $12^5 = 3^5 \cdot 4^5 = 3^5 \cdot 2^{10}$
+Scriem $12$ ca produs și ridicăm fiecare factor la putere:
+$$12^5 = (3 \cdot 4)^5 = 3^5 \cdot 4^5$$
+Scriem $4$ ca putere a lui $2$:
+$$4^5 = (2^2)^5 = 2^{10}$$
+> 1 | $8^{-3} = 2^{-9}$
+Scriem și $8$ ca putere a lui $2$. La puterea unei puteri înmulțim exponenții:
+$$8^{-3} = (2^3)^{-3} = 2^{-9}$$
+> 1 | Efectuarea calculelor și obținerea valorii expresiei, egală cu $2$
+Simplificăm prin $3^5$:
+$$\frac{3^5 \cdot 2^{10} \cdot 2^{-9}}{3^5} = 2^{10} \cdot 2^{-9}$$
+La înmulțirea puterilor cu aceeași bază adunăm exponenții:
+$$2^{10 - 9} = 2$$
+= 2
+? 12**5*8**-3/3**5
+* 6 ex3 R | Modulul diferenței soluțiilor ecuației x² − x − 6 = 0
+Determinați modulul diferenței soluțiilor reale ale ecuației
+$$x^2 - x - 6 = 0.$$
+> 3 | $\Delta = 25$, $x_1 = -2$, $x_2 = 3$ (câte 1 p. pentru fiecare)
+Coeficienții sunt $a = 1$, $b = -1$ și $c = -6$. Îi înlocuim în formula discriminantului:
+$$\begin{aligned} \Delta &= b^2 - 4ac \\ &= (-1)^2 - 4 \cdot 1 \cdot (-6) \\ &= 1 + 24 = 25 \end{aligned}$$
+Discriminantul este pozitiv, iar $\sqrt{25} = 5$. Folosim formula soluțiilor:
+$$x_{1;2} = \frac{-b \pm \sqrt{\Delta}}{2a}$$
+$$\begin{aligned} x_1 &= \frac{1 - 5}{2} = \frac{-4}{2} \\ &= -2 \\ x_2 &= \frac{1 + 5}{2} = \frac{6}{2} \\ &= 3 \end{aligned}$$
+> 1 | Calcularea modulului diferenței soluțiilor
+Scădem soluțiile, apoi luăm modulul, care nu este niciodată negativ:
+$$-2 - 3 = -5$$
+$$|-5| = 5$$
+= 5
+? abs(root(x=>x*x-x-6,-50,0)-root(x=>x*x-x-6,0,50))
+* 7 ex8 R | Diagonala mai lungă a rombului cu latura de 8 cm
+Într-un romb latura este de $8$ cm, iar una dintre diagonale este de $2$ ori mai mică decât latura. Determinați lungimea celeilalte diagonale.
+! A(-7.746,0) B(0,2) C(7.746,0) D(0,-2) O(0,0) AB BC CD AD AC BD ^AOB
+> 1 | Determinarea lungimii diagonalei de $2$ ori mai mici decât latura rombului
+Notăm rombul cu $ABCD$ și diagonala cunoscută cu $BD$:
+$$BD = \frac{8}{2} = 4$$
+> 1 | Determinarea lungimii jumătății aceleiași diagonale
+Diagonalele rombului se înjumătățesc în punctul $O$:
+$$BO = \frac{4}{2} = 2$$
+> 2 | Determinarea lungimii jumătății celeilalte diagonale
+Diagonalele rombului sunt perpendiculare, deci triunghiul $AOB$ este dreptunghic. Aplicăm teorema lui Pitagora:
+$$AO^2 = AB^2 - BO^2$$
+$$\begin{aligned} AO^2 &= 8^2 - 2^2 \\ &= 64 - 4 = 60 \end{aligned}$$
+$$\begin{aligned} AO &= \sqrt{60} = \sqrt{4 \cdot 15} \\ &= 2\sqrt{15} \end{aligned}$$
+> 1 | Determinarea lungimii celeilalte diagonale
+Punctul $O$ este mijlocul diagonalei $AC$:
+$$AC = 2 \cdot 2\sqrt{15} = 4\sqrt{15}$$
+= 4\sqrt{15}
+? 2*sq(64-4)
+* 8 ex9 R | Paginile citite într-o săptămână
+Maria a citit o carte de $341$ de pagini într-o săptămână ($5$ zile lucrătoare și $2$ zile de odihnă). În fiecare dintre zilele de odihnă ea a citit de $3$ ori mai multe pagini decât în fiecare dintre zilele lucrătoare. Determinați câte pagini a citit Maria într-o zi lucrătoare și câte pagini a citit într-o zi de odihnă.
+> 2 | Alcătuirea sistemului de două ecuații cu două necunoscute (câte 1 p. pentru fiecare ecuație)
+Notăm cu $x$ paginile citite într-o zi lucrătoare și cu $y$ cele dintr-o zi de odihnă. Prima ecuație arată totalul, a doua compară zilele:
+$$\begin{cases} 5x + 2y = 341 \\ y = 3x \end{cases}$$
+> 2 | Rezolvarea sistemului de ecuații obținut (câte 1 p. pentru determinarea valorii fiecărei necunoscute)
+Înlocuim $y = 3x$ în prima ecuație:
+$$\begin{aligned} 5x + 2 \cdot 3x &= 341 \\ 11x &= 341 \\ x &= 31 \end{aligned}$$
+Aflăm și pe $y$:
+$$y = 3 \cdot 31 = 93$$
+> 1 | Răspuns corect
+Maria a citit $31$ de pagini într-o zi lucrătoare și $93$ de pagini într-o zi de odihnă. Verificăm totalul:
+$$5 \cdot 31 + 2 \cdot 93 = 155 + 186 = 341$$
+= 31;\ 93
+? (x=>L(x,3*x))(one(0,341,x=>5*x+2*3*x===341))
+* 9 ex6 E | Valori ale funcției care nu sunt mai mici decât 5
+Fie funcția $f : \mathbb{R} \to \mathbb{R}$, $f(x) = -2x - 3$. Determinați valorile reale ale lui $x$, pentru care valorile funcției $f$ nu sunt mai mici decât $5$.
+> 2 | Obținerea inecuației $-2x - 3 \geq 5$
+„Nu sunt mai mici decât $5$” înseamnă că sunt mai mari sau egale cu $5$, deci $f(x) \geq 5$:
+$$-2x - 3 \geq 5$$
+> 2 | Rezolvarea inecuației $-2x - 3 \geq 5$
+Trecem $-3$ în dreapta cu semn schimbat:
+$$\begin{aligned} -2x &\geq 5 + 3 \\ -2x &\geq 8 \end{aligned}$$
+Împărțim la $-2$, un număr negativ, deci semnul inegalității se schimbă:
+$$x \leq -4$$
+> 1 | Scrierea răspunsului corect
+Sunt bune toate numerele reale mai mici sau egale cu $-4$. Numărul $-4$ intră, deci punem paranteză pătrată la el.
+= (-\infty;\ -4]
+~ [-4;\ +\infty) | (-\infty;\ -4) | (-\infty;\ 4]
+? I(x=>-2*x-3>=5)
+* 10 ex10 R | Piramida cu înălțimea jumătate din muchia bazei
+Într-o piramidă patrulateră regulată cu volumul de $36$ cm$^3$, înălțimea este de $2$ ori mai mică decât muchia bazei. Determinați lungimea muchiei bazei.
+! .A(0,0) .B(6,0) .C(9.4,1.7) .D(3.4,1.7) .V(4.7,3.85) .O(4.7,0.85) VA VB VC AB BC ~CD ~AD ~VD ~VO
+> 1 | Exprimarea lungimii înălțimii piramidei prin lungimea muchiei bazei
+Notăm cu $a$ muchia bazei. Înălțimea este de două ori mai mică:
+$$h = \frac{a}{2}$$
+> 1 | Exprimarea volumului piramidei prin lungimea muchiei bazei
+Baza este un pătrat cu latura $a$. Volumul este o treime din produsul dintre aria bazei și înălțime:
+$$V = \frac{1}{3} \cdot a^2 \cdot \frac{a}{2} = \frac{a^3}{6}$$
+> 2 | Determinarea lungimii muchiei bazei
+Volumul este dat:
+$$\frac{a^3}{6} = 36$$
+Înmulțim ambii membri cu $6$:
+$$a^3 = 216$$
+Căutăm numărul care la puterea a treia dă $216$:
+$$6 \cdot 6 \cdot 6 = 216$$
+Deci $a = 6$.
+= 6
+? one(1,99,a=>Math.abs(a*a*a/2/3-36)<1e-9)
+* 11 ex11 R | Simplificarea fracției cu X² + 5X + 6 la numărător
+Determinați DVA și simplificați fracția algebrică
+$$\frac{X^2 + 5X + 6}{X^2 + 6X + 9}.$$
+> 1 | $X^2 + 6X + 9 = (X + 3)^2$
+Este pătratul unei sume:
+$$a^2 + 2ab + b^2 = (a + b)^2$$
+$$X^2 + 2 \cdot X \cdot 3 + 3^2 = (X + 3)^2$$
+> 1 | DVA: $\mathbb{R} \setminus \{-3\}$
+Numitorul nu poate fi zero:
+$$(X + 3)^2 \neq 0$$
+Deci $X \neq -3$.
+> 2 | $X^2 + 5X + 6 = (X + 2)(X + 3)$
+Aflăm soluțiile trinomului:
+$$\Delta = 5^2 - 4 \cdot 1 \cdot 6 = 1$$
+$$\begin{aligned} X_1 &= \frac{-5 + 1}{2} = -2 \\ X_2 &= \frac{-5 - 1}{2} = -3 \end{aligned}$$
+Cu ele îl descompunem în factori:
+$$X^2 + 5X + 6 = (X + 2)(X + 3)$$
+> 1 | Obținerea $\frac{X + 2}{X + 3}$
+Simplificăm prin $X + 3$, diferit de zero în DVA:
+$$\frac{(X + 2)(X + 3)}{(X + 3)^2} = \frac{X + 2}{X + 3}$$
+> 1 | Scrierea răspunsului corect
+Domeniul valorilor admisibile este mulțimea numerelor reale fără $-3$, iar fracția simplificată este:
+$$\frac{X + 2}{X + 3}$$
+= \frac{X + 2}{X + 3}
+~ \frac{X + 3}{X + 2} | \frac{X - 2}{X - 3} | \frac{X - 2}{X + 3}
+? X=>(X*X+5*X+6)/(X*X+6*X+9)
+* 12 ex12 R | Punct comun al graficelor pe axa absciselor
+Fie funcțiile $f, g : \mathbb{R} \to \mathbb{R}$, $f(x) = x - m$, $g(x) = 2x - m - 3$. Determinați valorile reale ale lui $m$, pentru care punctul de intersecție al graficului funcției $f$ cu axa absciselor aparține graficului funcției $g$.
+> 1 | Determinarea zeroului funcției $f$
+Punctele de pe axa $Ox$ au ordonata $0$, deci rezolvăm ecuația $f(x) = 0$:
+$$\begin{aligned} x - m &= 0 \\ x &= m \end{aligned}$$
+Punctul este $(m;\ 0)$.
+> 1 | Scrierea condiției $g(m) = 0$
+Același punct este și pe graficul funcției $g$, deci în $m$ funcția $g$ are valoarea $0$:
+$$g(m) = 0$$
+> 1 | Obținerea ecuației $2m - m - 3 = 0$
+Înlocuim $x$ cu $m$ în formula funcției $g$:
+$$2 \cdot m - m - 3 = 0$$
+> 1 | Rezolvarea ecuației $2m - m - 3 = 0$ și scrierea răspunsului corect
+Reducem termenii asemenea:
+$$\begin{aligned} m - 3 &= 0 \\ m &= 3 \end{aligned}$$
+= 3
+? one(-50,50,m=>2*m-m-3===0)

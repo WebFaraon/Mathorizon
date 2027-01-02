@@ -336,6 +336,7 @@ $$-5 < x \leq -2$$
 ? I(x=>x>-5&&-9*x-18>=0)
 * 10 ex10 R | O bilă metalică într-o cutie cubică
 O bilă metalică are volumul de $36\pi$ cm$^3$. Determinați dacă bila va încăpea într-o cutie de forma unui cub cu muchia de $7$ cm.
+! .O(0,3) @O=3 eO=3,0.8 .A(6,0) .B(13,0) .C(15.6,2.6) .D(8.6,2.6) .E(6,7) .F(13,7) .G(15.6,9.6) .H(8.6,9.6) AB BC ~CD ~AD AE BF CG ~DH EF FG GH EH
 > 2 | Obținerea din $\frac{4}{3}\pi R^3 = 36\pi$ a valorii lui $R = 3$ cm
 Aplicăm formula volumului sferei:
 $$\frac{4}{3}\pi R^3 = 36\pi$$
@@ -539,6 +540,7 @@ $$0 < x \leq 2$$
 ? I(x=>x>0&&-3*x+6>=0)
 * 10 ex10 R | Piramidă topită și turnată într-o prismă
 Un corp metalic în formă de piramidă patrulateră regulată cu muchia bazei de $6$ cm și înălțimea de $2$ cm se topește și se toarnă într-un corp de forma unei prisme patrulatere regulate cu latura bazei de $2$ cm. Determinați lungimea înălțimii prismei.
+! .I(0,0) .J(6,0) .K(9.2,1.7) .L(3.2,1.7) .M(4.6,0.85) .N(4.6,3.45) NI NJ NK IJ JK ~KL ~IL ~NL ~NM .A(11.5,0) .B(13.5,0) .C(14.3,0.8) .D(12.3,0.8) .E(11.5,4.5) .F(13.5,4.5) .G(14.3,5.3) .H(12.3,5.3) AB BC ~CD ~AD AE BF CG ~DH EF FG GH EH
 > 1 | Determinarea volumului piramidei
 Baza este un pătrat cu latura de $6$ cm, iar volumul piramidei este o treime din produsul ariei bazei cu înălțimea:
 $$V = \frac{6^2 \cdot 2}{3}$$

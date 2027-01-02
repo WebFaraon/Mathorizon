@@ -135,6 +135,7 @@ Inegalitatea este strictă, deci $1$ nu intră. Sunt bune toate numerele reale m
 ? I(x=>(3-4)*(x-4)<3*x)
 * 10 ex10 R | Bară cilindrică dintr-o piesă de metal
 O piesă din metal are forma unui paralelipiped dreptunghic cu dimensiunile de $1$ cm, $5$ cm și $15$ cm. Determinați dacă cantitatea de metal din această piesă este suficientă pentru a confecționa o bară metalică de forma unui cilindru circular drept cu raza bazei de $0{,}5$ cm și înălțimea de $1$ m.
+! .A(0,0) .B(15,0) .C(17.4,2) .D(2.4,2) .E(0,1) .F(15,1) .G(17.4,3) .H(2.4,3) AB BC ~CD ~AD AE BF CG ~DH EF FG GH EH .O(22,0) .P(22,11) .Q(21.4,0) .R(22.6,0) .S(21.4,11) .T(22.6,11) eO=0.6,0.2 eP=0.6,0.2f QS RT
 > 1 | Calcularea volumului paralelipipedului, exprimat în cm$^3$
 Volumul paralelipipedului dreptunghic este produsul celor trei dimensiuni:
 $$1 \cdot 5 \cdot 15 = 75$$
@@ -715,6 +716,7 @@ Fracția este aproximativ $4{,}67$. Pătratele perfecte sunt $0, 1, 4, 9, \ldots
 ? all(0,99,x=>Number.isInteger(Math.sqrt(x))&&-2*x+10+6>=x+2)
 * 10 ex10 R | Apa turnată dintr-o prismă într-un cub
 Apa dintr-un vas plin de forma unei prisme patrulatere regulate cu latura bazei de $24$ cm și înălțimea de $25$ cm se toarnă într-un vas de forma unui cub cu muchia de $30$ cm. Determinați înălțimea la care se va ridica apa turnată.
+! .A(0,0) .B(24,0) .C(32,8) .D(8,8) .E(0,25) .F(24,25) .G(32,33) .H(8,33) AB BC ~CD ~AD AE BF CG ~DH EF FG GH EH .A1(40,0) .B1(70,0) .C1(80,10) .D1(50,10) .E1(40,30) .F1(70,30) .G1(80,40) .H1(50,40) A1B1 B1C1 ~C1D1 ~A1D1 A1E1 B1F1 C1G1 ~D1H1 E1F1 F1G1 G1H1 E1H1
 > 1 | Calcularea volumului prismei
 Baza este un pătrat cu latura de $24$ cm, iar volumul este produsul dintre aria bazei și înălțime:
 $$V = 24^2 \cdot 25$$
