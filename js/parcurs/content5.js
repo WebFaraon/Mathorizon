@@ -223,7 +223,7 @@
   };
 
   var API = {
-    grade: 5, title: 'Clasa a 5-a', soon: ['Mulțimi', 'Divizibilitate', 'Fracții', 'Numere zecimale'],
+    grade: 5, title: 'Clasa a 5-a', soon: ['Mulțimi', 'Divizibilitate', 'Fracții', 'Numere zecimale', 'Elemente de geometrie', 'Unități de măsură'],
     chapters: [{ id: 'k1', n: 1, title: 'Numere naturale', sections: [S1, S2, S3, S4, S5, S6, S7, S8], upcoming: [] }]
   };
   /* spațiul dintre clasele unui număr mare nu se rupe la capăt de rând; numerele de 4 cifre se scriu legat, ca în exerciții */

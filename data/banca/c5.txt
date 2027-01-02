@@ -380,3 +380,257 @@ $$7{,}5 - 0{,}3 = 7{,}2$$
 $$7{,}2 : 8 = 0{,}9$$
 = 0{,}9
 ? (7.5-0.3)/8
+# c5-geo | Elemente de geometrie | △ | geometrie | Segmente, unghiuri, perimetre, cub și cuboid
+## c5-geo-linii | Segmente și unghiuri | ∠ | Lungimi de segmente, mijloc, unghiuri cu același vârf
+* C | Trei puncte pe o dreaptă
+Punctele $A$, $B$ și $C$ sunt coliniare, în această ordine. Se știe că $AB = 7{,}5$ cm și $BC = 4{,}8$ cm. Aflați lungimea segmentului $AC$, în centimetri.
+! A(0,0) B(7.5,0) C(12.3,0) AB BC AB=7,5 BC=4,8
+> 1 | Scrierea segmentului ca sumă
+Punctul $B$ se află între $A$ și $C$, deci segmentul întreg este format din cele două părți:
+$$AC = AB + BC$$
+> 1 | Efectuarea calculului
+Înlocuim lungimile:
+$$AC = 7{,}5 + 4{,}8 = 12{,}3$$
+= 12{,}3
+? 7.5+4.8
+* R | Mijlocul unei jumătăți
+Punctul $M$ este mijlocul segmentului $AB$, iar punctul $N$ este mijlocul segmentului $MB$. Aflați lungimea segmentului $AN$, în centimetri, dacă $AB = 18$ cm.
+! A(0,0) M(9,0) N(13.5,0) B(18,0) AM MN NB
+> 1 | Aflarea lungimii unei jumătăți
+Mijlocul împarte segmentul $AB$ în două părți egale:
+$$AM = 18 : 2 = 9$$
+> 1 | Aflarea segmentului $MN$
+Punctul $N$ împarte segmentul $MB$ în două părți egale:
+$$MN = 9 : 2 = 4{,}5$$
+> 1 | Aflarea segmentului cerut
+Mergem de la $A$ la $M$, apoi de la $M$ la $N$:
+$$AN = 9 + 4{,}5 = 13{,}5$$
+= 13{,}5
+? 18/2+18/4
+* E | Câte unghiuri se văd
+În interiorul unghiului ascuțit $AOB$ s-au desenat trei semidrepte cu originea $O$. Câte unghiuri se văd în desen, dacă numărăm toate unghiurile formate de câte două semidrepte?
+! O(0,0) A(7,0) .C(6.7,1.9) .D(5.9,3.7) .E(4.7,5.2) B(3.1,6.3) OA OC OD OE OB
+> 1 | Aflarea numărului de semidrepte
+Laturile unghiului și cele trei semidrepte din interior:
+$$2 + 3 = 5$$
+> 2 | Numărarea fără repetare
+Prima semidreaptă formează câte un unghi cu fiecare dintre celelalte $4$. A doua mai formează $3$ unghiuri noi, a treia $2$, iar a patra $1$.
+> 1 | Aflarea numărului de unghiuri
+Adunăm:
+$$4 + 3 + 2 + 1 = 10$$
+= 10
+? C(5,2)
+## c5-geo-figuri | Triunghiuri, patrulatere, cerc | ▭ | Perimetre, laturi, raza și diametrul
+* C | Perimetrul unui triunghi
+O latură a unui triunghi are $12$ cm. A doua latură este cu $3$ cm mai lungă decât prima, iar a treia este cu $5$ cm mai scurtă decât a doua. Aflați perimetrul triunghiului, în centimetri.
+> 1 | Aflarea celei de-a doua laturi
+Este mai lungă decât prima, deci adunăm:
+$$12 + 3 = 15$$
+> 1 | Aflarea celei de-a treia laturi
+Este mai scurtă decât a doua, deci scădem:
+$$15 - 5 = 10$$
+> 1 | Calcularea perimetrului
+Perimetrul este suma lungimilor laturilor:
+$$12 + 15 + 10 = 37$$
+= 37
+? 12+15+10
+* R | Două cercuri într-un dreptunghi
+Două cercuri cu raza de $3$ cm sunt așezate unul lângă altul într-un dreptunghi, ca în desen, și ating laturile lui. Aflați perimetrul dreptunghiului, în centimetri.
+! A(0,0) B(12,0) C(12,6) D(0,6) .O(3,3) .Q(9,3) AB BC CD DA @O=3 @Q=3
+> 1 | Aflarea diametrului
+Diametrul este de două ori mai mare decât raza:
+$$2 \cdot 3 = 6$$
+> 1 | Aflarea dimensiunilor dreptunghiului
+Lățimea este cât un diametru, adică $6$ cm. Pe lungime încap două diametre:
+$$2 \cdot 6 = 12$$
+> 1 | Calcularea perimetrului
+Adunăm lungimea cu lățimea și înmulțim cu $2$:
+$$2 \cdot (12 + 6) = 36$$
+= 36
+? 2*(4*3+2*3)
+* E | Dreptunghi cu cât și rest
+Perimetrul unui dreptunghi este de $96$ cm. Împărțind lungimea la lățime, obținem câtul $3$ și restul $4$. Aflați lungimea dreptunghiului, în centimetri.
+> 1 | Aflarea sumei dintre lungime și lățime
+Lungimea și lățimea formează împreună jumătate din perimetru:
+$$96 : 2 = 48$$
+> 1 | Exprimarea lungimii
+Deîmpărțitul este câtul înmulțit cu împărțitorul, plus restul. Deci lungimea are trei părți cât lățimea și încă $4$ cm.
+> 2 | Aflarea lățimii
+Dacă scoatem cei $4$ cm, rămân $4$ părți egale cu lățimea:
+$$48 - 4 = 44$$
+$$44 : 4 = 11$$
+> 1 | Aflarea lungimii
+Scădem lățimea din sumă:
+$$48 - 11 = 37$$
+Proba împărțirii:
+$$3 \cdot 11 + 4 = 37$$
+= 37
+? one(1,47,L=>Math.floor(L/(48-L))===3&&L%(48-L)===4)
+## c5-geo-corpuri | Cub, cuboid, piramidă | ❒ | Vârfuri, muchii, fețe
+* C | Muchiile unui cuboid
+Un cuboid are lungimea de $6$ cm, lățimea de $3$ cm și înălțimea de $4$ cm. Aflați suma lungimilor tuturor muchiilor lui, în centimetri.
+! .A(0,0) .B(6,0) .C(8,1.6) .D(2,1.6) .E(0,4) .F(6,4) .G(8,5.6) .H(2,5.6) AB BC ~CD ~DA EF FG GH HE AE BF CG ~DH AB=6 AE=4 BC=3
+> 1 | Numărarea muchiilor
+Cuboidul are $12$ muchii: câte $4$ muchii egale pentru fiecare dimensiune.
+> 1 | Adunarea dimensiunilor
+Adunăm lungimea, lățimea și înălțimea:
+$$6 + 3 + 4 = 13$$
+> 1 | Calcularea sumei
+Înmulțim cu $4$:
+$$4 \cdot 13 = 52$$
+= 52
+? 4*(6+3+4)
+* R | Din cub, piramidă
+Dintr-o sârmă s-a modelat un cub cu muchia de $5$ cm. Sârma s-a îndreptat și din toată s-a modelat o piramidă patrulateră cu toate muchiile egale. Aflați lungimea unei muchii a piramidei, în centimetri.
+! .A(0,0) .B(5,0) .C(7,1.8) .D(2,1.8) .V(3.5,6) AB BC ~CD ~DA VA VB VC ~VD
+> 2 | Aflarea lungimii sârmei
+Cubul are $12$ muchii de aceeași lungime:
+$$12 \cdot 5 = 60$$
+> 1 | Numărarea muchiilor piramidei
+Piramida patrulateră are $4$ muchii la bază și $4$ muchii care pleacă din vârf:
+$$4 + 4 = 8$$
+> 1 | Aflarea muchiei piramidei
+Împărțim sârma în $8$ părți egale:
+$$60 : 8 = 7{,}5$$
+= 7{,}5
+? 12*5/8
+* E | Cubul vopsit
+Un cub cu muchia de $3$ cm este format din cuburi mici cu muchia de $1$ cm. Cubul mare se vopsește pe toate fețele, apoi se desface. Câte cuburi mici au exact două fețe vopsite?
+! .A(0,0) .B(3,0) .C(4.2,1) .D(3,3) .E(4.2,4) .F(0,3) .G(1.2,4) .H(1,0) .I(1,3) .J(2,0) .K(2,3) .L(0,1) .M(3,1) .N(0,2) .O(3,2) .P(2.2,4) .Q(3.2,4) .R(4.2,2) .S(4.2,3) .T(0.4,3.33) .U(3.4,3.33) .V(0.8,3.67) .W(3.8,3.67) .X(3.4,0.33) .Y(3.8,0.67) AB BC CE EG GF FA BD DF DE HI JK LM NO IP KQ MR OS TU VW UX WY
+> 1 | Găsirea locului acestor cuburi
+Un cub mic are exact două fețe vopsite dacă stă pe o muchie a cubului mare, dar nu în colț. Cuburile din colțuri au trei fețe vopsite.
+> 1 | Numărarea pe o muchie
+Pe fiecare muchie sunt $3$ cuburi mici, dintre care $2$ sunt în colțuri:
+$$3 - 2 = 1$$
+> 2 | Numărarea pe toate muchiile
+Cubul are $12$ muchii:
+$$12 \cdot 1 = 12$$
+= 12
+? [0,1,2].flatMap(x=>[0,1,2].flatMap(y=>[0,1,2].map(z=>[x,y,z].filter(t=>t!==1).length))).filter(n=>n===2).length
+# c5-um | Unități de măsură | cm | geometrie | Lungime, arie, volum, masă, timp și bani
+## c5-um-lungime | Lungime și arie | m² | Transformări, suprafețe, ari și hectare
+* C | Lungimi în unități diferite
+Calculați și scrieți rezultatul în metri:
+$$2{,}5\,\text{km} - 800\,\text{m} + 350\,\text{dm}$$
+> 2 | Transformarea în metri
+Un kilometru are $1000$ m, iar un metru are $10$ dm:
+$$2{,}5 \cdot 1000 = 2500$$
+$$350 : 10 = 35$$
+> 1 | Efectuarea calculului
+Calculăm în metri:
+$$2500 - 800 + 35 = 1735$$
+= 1735
+? 2.5*1000-800+350/10
+* R | Un lot de pământ
+Un lot de pământ dreptunghiular are lungimea de $150$ m și lățimea de $80$ m. Aflați aria lotului, în hectare.
+! .A(0,0) .B(7.5,0) .C(7.5,4) .D(0,4) AB BC CD DA AB=150 BC=80
+> 1 | Calcularea ariei în metri pătrați
+Înmulțim lungimea cu lățimea:
+$$150 \cdot 80 = 12\,000$$
+> 2 | Transformarea în hectare
+Un hectar are $100$ de ari, iar un ar are $100$ de metri pătrați:
+$$100 \cdot 100 = 10\,000$$
+$$12\,000 : 10\,000 = 1{,}2$$
+= 1{,}2
+? 150*80/1e4
+* E | Plăci pentru podea
+Podeaua unei camere are formă de dreptunghi cu dimensiunile de $4{,}8$ m și $3{,}2$ m. Ea se acoperă cu plăci pătrate cu latura de $4$ dm. Plăcile se vând numai în cutii întregi, a câte $10$ plăci. Câte cutii trebuie cumpărate?
+> 1 | Transformarea în decimetri
+Scriem dimensiunile podelei în decimetri:
+$$4{,}8 \cdot 10 = 48$$
+$$3{,}2 \cdot 10 = 32$$
+> 2 | Aflarea numărului de plăci
+Aflăm câte plăci încap pe lungime și câte pe lățime, apoi înmulțim:
+$$48 : 4 = 12$$
+$$32 : 4 = 8$$
+$$12 \cdot 8 = 96$$
+> 1 | Aflarea numărului de cutii
+Nouă cutii au doar $90$ de plăci, iar zece cutii au $100$:
+$$9 \cdot 10 < 96 < 10 \cdot 10$$
+Deci nouă cutii nu ajung și trebuie cumpărate $10$.
+= 10
+? Math.ceil(48*32/16/10)
+## c5-um-volum | Volum și capacitate | l | Volumul cubului și al cuboidului, litri
+* C | Volumul unei cutii
+O cutie are formă de cuboid cu lungimea de $12$ cm, lățimea de $5$ cm și înălțimea de $4$ cm. Calculați volumul cutiei, în centimetri cubi.
+! .A(0,0) .B(6,0) .C(7.6,1.2) .D(1.6,1.2) .E(0,2) .F(6,2) .G(7.6,3.2) .H(1.6,3.2) AB BC ~CD ~DA EF FG GH HE AE BF CG ~DH AB=12 AE=4 BC=5
+> 1 | Scrierea formulei volumului
+Volumul cuboidului este produsul celor trei dimensiuni:
+$$12 \cdot 5 \cdot 4$$
+> 1 | Efectuarea calculului
+Înmulțim pe rând:
+$$12 \cdot 5 = 60$$
+$$60 \cdot 4 = 240$$
+= 240
+? 12*5*4
+* R | Apa din acvariu
+Un acvariu în formă de cuboid are lungimea de $8$ dm, lățimea de $30$ cm și înălțimea de $5$ dm. Apa ajunge până la înălțimea de $4$ dm. Câți litri de apă sunt în acvariu?
+> 1 | Transformarea în decimetri
+Scriem lățimea în decimetri, ca toate dimensiunile să fie în aceeași unitate:
+$$30 : 10 = 3$$
+> 1 | Calcularea volumului apei
+Apa are forma unui cuboid cu înălțimea de $4$ dm, nu de $5$ dm:
+$$8 \cdot 3 \cdot 4 = 96$$
+> 1 | Transformarea în litri
+Un decimetru cub înseamnă un litru, deci $96$ de decimetri cubi sunt $96$ l.
+= 96
+? 8*(30/10)*4
+* E | Umplerea unui rezervor
+Un rezervor în formă de cuboid are dimensiunile de $2$ m, $1{,}5$ m și $1$ m. În el sunt deja $900$ l de apă. Un robinet toarnă $25$ l pe minut. În câte minute se umple rezervorul?
+> 1 | Calcularea volumului rezervorului
+Înmulțim dimensiunile:
+$$2 \cdot 1{,}5 \cdot 1 = 3$$
+Volumul este de $3$ metri cubi.
+> 1 | Transformarea în litri
+Un metru cub are $1000$ de decimetri cubi, adică $1000$ l:
+$$3 \cdot 1000 = 3000$$
+> 1 | Aflarea cantității care lipsește
+Scădem apa care este deja în rezervor:
+$$3000 - 900 = 2100$$
+> 1 | Aflarea timpului
+Împărțim la cantitatea turnată într-un minut:
+$$2100 : 25 = 84$$
+= 84
+? (2*1.5*1*1000-900)/25
+## c5-um-masa | Masă, timp, bani | kg | Cântărire, durate, cumpărături
+* C | O ladă cu pachete de ceai
+O ladă goală cântărește $1{,}5$ kg. În ea se pun $12$ pachete de ceai a câte $250$ g fiecare. Cât cântărește lada plină, în kilograme?
+> 1 | Aflarea masei pachetelor
+Înmulțim masa unui pachet cu numărul de pachete:
+$$12 \cdot 250 = 3000$$
+> 1 | Transformarea în kilograme
+Un kilogram are $1000$ g:
+$$3000 : 1000 = 3$$
+> 1 | Aflarea masei totale
+Adunăm masa lăzii goale:
+$$3 + 1{,}5 = 4{,}5$$
+= 4{,}5
+? 12*250/1000+1.5
+* R | Un drum cu trenul de noapte
+Un tren pleacă seara la ora 21:45 și ajunge la destinație a doua zi dimineața, la ora 06:20. Câte minute durează drumul?
+> 1 | Aflarea timpului până la miezul nopții
+De la 21:45 până la 24:00 sunt $2$ ore și $15$ minute:
+$$2 \cdot 60 + 15 = 135$$
+> 1 | Aflarea timpului după miezul nopții
+De la 00:00 până la 06:20 sunt $6$ ore și $20$ de minute:
+$$6 \cdot 60 + 20 = 380$$
+> 1 | Aflarea duratei totale
+Adunăm cele două durate:
+$$135 + 380 = 515$$
+= 515
+? 24*60+6*60+20-(21*60+45)
+* E | Sticla mare sau sticla mică
+Pentru o petrecere sunt necesari $6$ l de suc. La magazin, o sticlă de $2$ l costă $34$ de lei, iar una de $0{,}5$ l costă $11$ lei. Câți lei se economisesc dacă se cumpără doar sticle mari în loc de sticle mici?
+> 2 | Aflarea costului sticlelor mari
+Aflăm câte sticle trebuie, apoi costul lor:
+$$6 : 2 = 3$$
+$$3 \cdot 34 = 102$$
+> 2 | Aflarea costului sticlelor mici
+Procedăm la fel:
+$$6 : 0{,}5 = 60 : 5 = 12$$
+$$12 \cdot 11 = 132$$
+> 1 | Aflarea sumei economisite
+Scădem:
+$$132 - 102 = 30$$
+= 30
+? 6/0.5*11-6/2*34
