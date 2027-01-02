@@ -1,5 +1,120 @@
 // Clasa a 10-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
 clasa 10
+# c10-real | Numere reale | ℝ | algebra | Recapitulare: calcule, modul, radicali, proporții și procente
+## c10-real-calcul | Calcule cu numere reale | √5 | Fracții periodice, modul, aproximări
+* C | Produs cu o fracție periodică
+Calculați:
+$$0{,}(36) \cdot 22 - 1{,}5$$
+> 2 | Scrierea numărului periodic ca fracție
+Perioada are două cifre, deci numitorul este $99$:
+$$0{,}(36) = \frac{36}{99} = \frac{4}{11}$$
+> 1 | Efectuarea calculului
+Înmulțim, apoi scădem:
+$$\frac{4}{11} \cdot 22 = 8$$
+$$8 - 1{,}5 = 6{,}5$$
+= 6{,}5
+? 36/99*22-1.5
+* R | Suma a două module
+Calculați:
+$$|\sqrt{5} - 3| + |\sqrt{5} - 2|$$
+> 1 | Stabilirea semnelor
+Din $4 < 5 < 9$ rezultă $2 < \sqrt{5} < 3$. Prima diferență este negativă, iar a doua este pozitivă.
+> 1 | Scrierea fără module
+Modulul unui număr negativ este opusul lui:
+$$|\sqrt{5} - 3| = 3 - \sqrt{5}$$
+$$|\sqrt{5} - 2| = \sqrt{5} - 2$$
+> 1 | Calcularea sumei
+Radicalii se reduc:
+$$3 - \sqrt{5} + \sqrt{5} - 2 = 1$$
+= 1
+? abs(sq(5)-3)+abs(sq(5)-2)
+* R | Aproximarea unui radical
+Aflați aproximarea prin lipsă a numărului $\sqrt{30}$, cu o eroare mai mică decât o zecime.
+> 1 | Încadrarea între numere întregi
+Comparăm cu pătrate perfecte:
+$$5^2 < 30 < 6^2$$
+Deci numărul este între $5$ și $6$.
+> 2 | Încadrarea între zecimi
+Încercăm zecimile de la mijlocul intervalului:
+$$5{,}4^2 = 29{,}16$$
+$$5{,}5^2 = 30{,}25$$
+Deci $\sqrt{30}$ este între $5{,}4$ și $5{,}5$. Aproximarea prin lipsă este numărul mai mic.
+= 5{,}4
+? floor(sq(30)*10)/10
+* E | Radicali care ascund pătrate
+Calculați:
+$$\sqrt{7 + 4\sqrt{3}} + \sqrt{7 - 4\sqrt{3}}$$
+> 2 | Scrierea expresiilor ca pătrate
+Căutăm două numere cu suma pătratelor $7$ și produsul $2\sqrt{3}$. Ele sunt $2$ și $\sqrt{3}$:
+$$(2 + \sqrt{3})^2 = 7 + 4\sqrt{3}$$
+$$(2 - \sqrt{3})^2 = 7 - 4\sqrt{3}$$
+> 1 | Scoaterea de sub radical
+Ambele numere sunt pozitive, pentru că $\sqrt{3} < 2$. Radicalii sunt deci egali cu $2 + \sqrt{3}$ și cu $2 - \sqrt{3}$.
+> 1 | Calcularea sumei
+Radicalii se reduc:
+$$2 + \sqrt{3} + 2 - \sqrt{3} = 4$$
+= 4
+? sq(7+4*sq(3))+sq(7-4*sq(3))
+## c10-real-procente | Proporții și procente | % | Rapoarte, prețuri, dobândă, amestecuri
+* C | Sirop și apă
+O băutură se prepară din sirop și apă în raportul $2 : 7$. Câți mililitri de sirop sunt necesari pentru $450$ ml de băutură?
+> 1 | Aflarea numărului de părți
+Siropul are $2$ părți, iar apa $7$ părți egale:
+$$2 + 7 = 9$$
+> 2 | Aflarea cantității de sirop
+Aflăm cât are o parte, apoi luăm două:
+$$450 : 9 = 50$$
+$$2 \cdot 50 = 100$$
+= 100
+? 450*2/9
+* R | Scumpire, apoi ieftinire
+O geacă costa $600$ de lei. Prețul ei a crescut cu $20\%$, iar mai târziu noul preț a scăzut cu $25\%$. Aflați prețul final, în lei.
+> 2 | Aflarea prețului după scumpire
+Noul preț este $120\%$ din cel vechi:
+$$600 \cdot 1{,}2 = 720$$
+> 2 | Aflarea prețului după ieftinire
+Reducerea se aplică la prețul de $720$ de lei, nu la cel inițial. Rămân $75\%$ din el:
+$$720 \cdot 0{,}75 = 540$$
+= 540
+? 600*1.2*0.75
+* R | Depozit cu dobândă adăugată
+O persoană depune la bancă $8000$ de lei, cu dobânda anuală de $5\%$. După fiecare an, dobânda se adaugă la suma din depozit. Ce sumă va fi în depozit după $2$ ani, în lei?
+> 2 | Aflarea sumei după primul an
+Suma crește cu $5\%$, deci devine $105\%$ din cea depusă:
+$$8000 \cdot 1{,}05 = 8400$$
+> 2 | Aflarea sumei după al doilea an
+În al doilea an dobânda se calculează din noua sumă:
+$$8400 \cdot 1{,}05 = 8820$$
+= 8820
+? 8000*1.05**2
+* R | Doi zugravi
+Un zugrav vopsește singur un gard în $12$ ore, iar altul în $20$ de ore. Ei lucrează împreună $3$ ore, apoi primul pleacă. În câte ore termină al doilea ce a rămas?
+> 1 | Aflarea părții vopsite într-o oră
+Alegem numitorul comun $60$:
+$$\frac{1}{12} + \frac{1}{20} = \frac{5}{60} + \frac{3}{60} = \frac{8}{60}$$
+> 1 | Aflarea părții rămase
+În trei ore au vopsit $24$ din cele $60$ de părți, deci rămân:
+$$60 - 24 = 36$$
+> 2 | Aflarea timpului
+Al doilea zugrav vopsește $3$ părți pe oră:
+$$36 : 3 = 12$$
+= 12
+? (1-3*(1/12+1/20))*20
+* E | Sare adăugată într-o soluție
+O soluție de $200$ g conține $10\%$ sare. Câte grame de sare trebuie adăugate, ca soluția să conțină $20\%$ sare?
+> 1 | Aflarea cantității inițiale de sare
+Calculăm $10\%$ din $200$:
+$$200 \cdot 0{,}1 = 20$$
+> 2 | Scrierea ecuației
+Notăm cu $x$ sarea adăugată. Crește și cantitatea de sare, și masa soluției:
+$$20 + x = 0{,}2 \cdot (200 + x)$$
+> 2 | Rezolvarea ecuației
+Desfacem paranteza și separăm necunoscuta:
+$$20 + x = 40 + 0{,}2x$$
+$$0{,}8x = 20$$
+$$x = 20 : 0{,}8 = 25$$
+= 25
+? root(x=>20+x-0.2*(200+x),0,500)
 # c10-log | Puteri, radicali și logaritmi | log | algebra | Radicali de ordin n, puteri cu exponent rațional, logaritmi
 ## c10-log-puteri | Radicali și puteri | ⁿ√ | Radicali de ordin n și exponenți raționali
 * C | Radicali de ordin superior
