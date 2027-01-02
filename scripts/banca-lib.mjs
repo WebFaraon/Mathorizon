@@ -48,7 +48,7 @@ export function figure(src) {
       out.push(`<path d="M${(x + a[0] * s).toFixed(1)} ${(y + a[1] * s).toFixed(1)}L${(x + (a[0] + b[0]) * s).toFixed(1)} ${(y + (a[1] + b[1]) * s).toFixed(1)}L${(x + b[0] * s).toFixed(1)} ${(y + b[1] * s).toFixed(1)}"/>`); }
     else if ((m = t.match(new RegExp(`^<(${P})(${P})(${P})=(.+)$`)))) { const v = need(m[2]), a = unit(v, need(m[1])), b = unit(v, need(m[3])), s = 24, x = X(v), y = Y(v), cr = a[0] * b[1] - a[1] * b[0];
       out.push(`<path d="M${(x + a[0] * s).toFixed(1)} ${(y + a[1] * s).toFixed(1)}A${s} ${s} 0 0 ${cr > 0 ? 1 : 0} ${(x + b[0] * s).toFixed(1)} ${(y + b[1] * s).toFixed(1)}"/>`);
-      let bx = a[0] + b[0], by = a[1] + b[1]; const l = Math.hypot(bx, by) || 1; arcs.push([v, bx / l, by / l]); const d = m[4].length > 4 ? 42 + (m[4].length - 2) * 5 : m[4].length > 3 ? 46 : 42; text(x + bx / l * d, y + by / l * d + 5, m[4], 1); }
+      let bx = a[0] + b[0], by = a[1] + b[1]; const l = Math.hypot(bx, by) || 1; arcs.push([v, bx / l, by / l]); const d = m[4].length > 4 ? 42 + (m[4].length - 2) * 5 * (bx / l) ** 2 : m[4].length > 3 ? 46 : 42; text(x + bx / l * d, y + by / l * d + 5, m[4], 1); }
     else if ((m = t.match(new RegExp(`^(${P})(${P})=(.+)$`)))) { const a = need(m[1]), b = need(m[2]), u = unit(a, b); let nx = -u[1], ny = u[0]; const mx = (X(a) + X(b)) / 2, my = (Y(a) + Y(b)) / 2;
       if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; } const s = m[3].replace(/_/g, ' '), d = 14 + Math.abs(nx) * Math.max(0, s.length - 2) * 4; text(mx + nx * d, my + ny * d + 5, s, 1); }
     else throw new Error('figura: nu inteleg ' + t); });

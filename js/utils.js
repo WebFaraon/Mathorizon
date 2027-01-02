@@ -256,7 +256,7 @@ BM.trustedNl2br = function(str) {
       .replace(/\n/g, '<br>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       /* a short formula stays on one line with the sign after it: no ":" alone on a row, no "c =" / "-1" */
-      .replace(/\$([^$]+)\$[.,:;!?)\u201D]*/g, (m, f) => f.length > 28 ? m : '<span class="nb">' + m + '</span>');
+      .replace(/[(\u201E]*\$([^$]+)\$[.,:;!?)\u201D]*/g, (m, f) => f.length > 28 ? m : '<span class="nb">' + m + '</span>');
   }).join('');
   return BM.sanitizeHtml(out);
 };
