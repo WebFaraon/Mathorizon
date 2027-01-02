@@ -30,9 +30,10 @@
           { title: 'Distanța până la 0', p: 'Modulul unui număr este **distanța** lui până la 0 pe axă. Trage punctul și urmărește.', mod: { min: -5, max: 5, sub: 2 } },
           { title: 'Distanța dintre două puncte', p: 'Distanța dintre numerele a și b este **|a − b|**. Ordinea nu contează.', iv: { min: -5, max: 5, pts: [[-3, '−3'], [4, '4']] }, rows: ['|−3 − 4| = |−7| = 7', '|4 − (−3)| = 7'] },
           { title: 'Reguli utile', p: 'Modulul trece prin înmulțire și prin împărțire. La **adunare** nu merge.', rows: ['|(−3) · 4| = |−3| · |4| = 12', '|−8|^2 = (−8)^2 = 64', '√[(−8)^2] = |−8| = 8', '# Atenție', '|−3 + 4| = 1, dar |−3| + |4| = 7'] },
-          { title: 'Scoatem barele', p: 'Dacă numărul dintre bare este negativ, îi schimbăm semnul.', rows: ['2 < √7, deci 2 − √7 < 0', '|2 − √7| = √7 − 2'] }
+          { title: 'Scoatem barele', p: 'Dacă numărul dintre bare este negativ, îi schimbăm semnul.', rows: ['2 < √7, deci 2 − √7 < 0', '|2 − √7| = √7 − 2'] },
+          { title: 'Mulțimi cu modul', p: '**|x − 1| < 3** înseamnă numerele aflate la distanță mai mică decât 3 de numărul **1**.', iv: { min: -6, max: 6, a: -2, b: 4, ca: false, cb: false }, rows: ['1 − 3 = −2 și 1 + 3 = 4', '−2 < x < 4', '# Semnul invers dă două bucăți', '|x| > 2 înseamnă x < −2 sau x > 2'] }
         ],
-        pools: [['modPop', 'modScale', 'distAx', 'modMem', 'modAxis'], ['modPop', 'modScale', 'distAx', 'modSwipe', 'modMatch9', 'modTwoRoots'], ['modPop', 'modScale', 'distAx', 'modSwipe', 'modConj', 'modTwoRoots']] },
+        pools: [['modPop', 'modScale', 'distAx', 'modMem', 'modAxis', 'modSetAx'], ['modPop', 'modScale', 'distAx', 'modSwipe', 'modMatch9', 'modTwoRoots', 'modSetAx', 'ivModMc'], ['modPop', 'modScale', 'distAx', 'modSwipe', 'modConj', 'modTwoRoots', 'modSetAx', 'ivModMc']] },
       { id: 'c4', title: 'Comparăm numere reale', icon: 'order',
         learn: [
           { title: 'Numere pozitive', p: 'Dacă apar radicali, comparăm **pătratele** numerelor.', rows: ['# 4 și √17', '4^2 = 16', '16 < 17, deci 4 < √17'] },
@@ -83,7 +84,7 @@
           { title: 'Și la înmulțire', p: 'Produsul și câtul a două numere iraționale pot fi raționale.', rows: ['√2 · √8 = √16 = 4', '√45 : √5 = √9 = 3', '# Dar nu mereu', '√2 · √3 = √6'] },
           { title: 'O regulă sigură', p: 'Dacă aduni un număr rațional cu unul irațional, rezultatul este mereu **irațional**.', rows: ['3 + √2 = 4,4142135…', '√7 − 1 = 1,6457513…'] }
         ],
-        pools: [['ratPop', 'irrCancel', 'irrFill', 'irrStmt'], ['ratPop', 'irrCancel', 'irrFill', 'irrStmt', 'ratProd'], ['ratPop', 'irrCancel', 'irrFill', 'irrStmt', 'conjFill']] }
+        pools: [['ratPop', 'irrCancel', 'irrFill', 'irrStmt'], ['ratPop', 'irrCancel', 'irrFill', 'irrStmt', 'ratProd'], ['ratPop', 'irrCancel', 'irrFill', 'irrStmt', 'ratProd']] }
     ]
   };
 

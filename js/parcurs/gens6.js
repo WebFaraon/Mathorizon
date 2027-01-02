@@ -199,7 +199,7 @@
     else { eq = rd(d * q, b * r) + ' : (' + rd(d, b) + ')'; v = q * s[0]; rr = s[1]; why = d * q + ' : ' + d + ' = ' + q + ' și √' + b * r + ' : √' + b + ' = √' + r + '. Rezultatul este ' + rd(v, rr) + '.'; }
     return ans('Calculează.', eq, v, rr, 'Împărțim numerele din față, apoi radicalii: ' + why, 'Separat numerele din față, separat radicalii.');
   };
-  G.divMc = function (R, lvl) {
+  G.divRadMc = function (R, lvl) {
     var a = R.pick(FREE.slice(0, 5)), b = R.pick([2, 3, 5]), q = R.int(2, 7);
     return mcS(R, 'Cu cât este egală fracția ' + fr(rd(q * b, a), b) + '?', rd(q, a), [rd(q * b, a), '√' + q * a, String(q * a), rd(b, a)].filter(function (x) { return x !== rd(q, a); }), { kind: 'eqv', val: fr(rd(q * b, a), b), why: 'Împărțim doar numărul din fața radicalului: ' + q * b + ' : ' + b + ' = ' + q + ', deci rezultatul este ' + rd(q, a) + '.', hint: 'Simplifică fracția prin ' + b + '.' });
   };

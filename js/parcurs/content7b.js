@@ -186,7 +186,7 @@
           { title: 'Un număr împărțit la un radical', p: 'Folosim faptul că un număr pozitiv este produsul a doi radicali egali: 5 = √5 · √5.', rows: ['5 : √5 = √5', '15 : √5 = 3 · 5 : √5 = 3√5'] },
           { title: 'O fracție cu radical', p: 'Simplificăm doar numerele care nu sunt sub radical.', rows: ['{6√5/3} = 2√5', '{√20/2} = {2√5/2} = √5'] }
         ],
-        pools: [['divRad', 'divMc', 'divInv', 'rootDiv'], ['divRad', 'divMc', 'divInv'], ['divRad', 'divMc', 'divInv']] },
+        pools: [['divRad', 'divRadMc', 'divInv', 'rootDiv'], ['divRad', 'divRadMc', 'divInv'], ['divRad', 'divRadMc', 'divInv']] },
       { id: 'c5', title: 'Paranteze, perimetre și arii', icon: 'square',
         learn: [
           { title: 'Desfacem paranteza', p: 'Numărul din față înmulțește **fiecare** termen din paranteză.', rows: ['√2 · (√8 + √18)', '= √16 + √36', '= 4 + 6 = 10'] },

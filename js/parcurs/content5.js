@@ -15,7 +15,7 @@
         learn: [
           { title: 'Zece cifre, oricâte numere', p: 'Numerele **0, 1, 2, 3** și așa mai departe se numesc **numere naturale**. Le scriem cu doar zece cifre. Pune bile pe abac și vezi ce număr iese.', game: { k: 'abac', n: 4 } },
           { title: 'Locul contează', p: 'Aceeași cifră valorează altfel după **ordinul** la care stă. Citim ordinele de la dreapta la stânga.', rows: ['# În numărul 5 555', 'la unități: 5', 'la zeci: 50', 'la sute: 500', 'la mii: 5 000'] },
-          { title: 'Clasele', p: 'Grupăm cifrele câte trei, de la dreapta. Fiecare grup este o **clasă**: unitățile, miile, milioanele. Între clase lăsăm un spațiu mic. La numerele de 4 cifre îl putem sări: 5555.', rows: ['43 805 are 43 de mii și 805 unități', '2 670 100 are 2 milioane, 670 de mii și 100 de unități'] }
+          { title: 'Clasele', p: 'Grupăm cifrele câte trei, de la dreapta. Fiecare grup este o **clasă**: unitățile, miile, milioanele, miliardele. Între clase lăsăm un spațiu mic. La numerele de 4 cifre îl putem sări: 5555.', rows: ['43 805 are 43 de mii și 805 unități', '2 670 100 are 2 milioane, 670 de mii și 100 de unități', '# Un miliard', '1 000 000 000 este o mie de milioane'] }
         ],
         pools: [['c5DigAt', 'c5DigWhere', 'c5DigVal', 'c5AbacUnits', 'c5DigPop', 'c5DigMaze', 'c5Safe'], ['c5DigAt', 'c5DigWhere', 'c5DigVal', 'c5AbacUnits', 'c5DigPop', 'c5DigMaze', 'c5Safe'], ['c5DigAt', 'c5DigVal', 'c5AbacUnits', 'c5DigPop', 'c5DigMaze', 'c5Safe']] },
       { id: 'c2', title: 'Citim și scriem numere', icon: 'book',

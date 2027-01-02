@@ -168,18 +168,18 @@
         learn: [
           { title: 'Pachete la fel', p: 'Ai 18 mere și 24 de pere. Vrei pachete la fel, fără să rămână nimic. Câte pachete poți face **cel mult**?', game: { k: 'gifts', a: 18, b: 24, A: ['măr', 'mere'], B: ['pară', 'pere'] } },
           { title: 'C.m.m.d.c.', p: 'Numărul de pachete îl împarte exact și pe 18, și pe 24. Cel mai mare astfel de număr se numește **cel mai mare divizor comun** și se scrie (18, 24).', rows: ['# Divizorii', 'ai lui 18: 1, 2, 3, 6, 9, 18', 'ai lui 24: 1, 2, 3, 4, 6, 8, 12, 24', 'comuni: 1, 2, 3, 6', '(18, 24) = 6'] },
-          { title: 'Cu factori primi', p: 'Luăm factorii **comuni**, fiecare la puterea **cea mai mică**.', rows: ['18 = 2 · 3^{2}', '24 = 2^{3} · 3', '(18, 24) = 2 · 3 = 6'] },
+          { title: 'Cu factori primi', p: 'Luăm factorii **comuni**, fiecare la puterea **cea mai mică**.', rows: ['18 = 2 · 3^{2}', '24 = 2^{3} · 3', '(18, 24) = 2 · 3 = 6', '# La fel cu trei numere', '30 = 2 · 3 · 5', '(18, 24, 30) = 2 · 3 = 6'] },
           { title: 'Prime între ele', p: 'Dacă (a, b) = 1, numerele sunt **prime între ele**. Nu trebuie să fie ele însele prime.', rows: ['8 = 2^{3} și 15 = 3 · 5', '(8, 15) = 1', 'dacă b ∣ a, atunci (a, b) = b'] }
         ],
-        pools: [['c6Gifts', 'c6Gcd', 'c6GcdMatch', 'c6Coprime', 'c6CommonDiv', 'c6DivsMulti', 'c6GcdFac'], ['c6Gifts', 'c6Gcd', 'c6GcdFac', 'c6GcdMatch', 'c6Coprime', 'c6CommonDiv', 'c6DivsMulti'], ['c6Gifts', 'c6Gcd', 'c6GcdFac', 'c6GcdMatch', 'c6Coprime', 'c6CommonDiv', 'c6DivsMulti']] },
+        pools: [['c6Gifts', 'c6Gcd', 'c6GcdMatch', 'c6Coprime', 'c6CommonDiv', 'c6DivsMulti', 'c6GcdFac'], ['c6Gifts', 'c6Gcd', 'c6GcdFac', 'c6GcdMatch', 'c6Coprime', 'c6CommonDiv', 'c6DivsMulti', 'c6Gcd3'], ['c6Gifts', 'c6Gcd', 'c6GcdFac', 'c6GcdMatch', 'c6Coprime', 'c6CommonDiv', 'c6DivsMulti', 'c6Gcd3']] },
       { id: 'c2', title: 'Cel mai mic multiplu comun', icon: 'repeat',
         learn: [
           { title: 'Două broaște', p: 'Broasca verde sare din 4 în 4, cea portocalie din 6 în 6. Unde se întâlnesc **prima dată**?', game: { k: 'frogs', a: 4, b: 6, max: 18 } },
           { title: 'C.m.m.m.c.', p: 'Locul întâlnirii se împarte exact la ambele numere. Cel mai mic astfel de număr nenul este **cel mai mic multiplu comun** și se scrie [4, 6].', rows: ['multiplii lui 4: 4, 8, 12, 16, 20, 24', 'multiplii lui 6: 6, 12, 18, 24', '[4, 6] = 12'] },
-          { title: 'Cu factori primi', p: 'Luăm **toți** factorii, fiecare la puterea **cea mai mare**.', rows: ['12 = 2^{2} · 3', '18 = 2 · 3^{2}', '[12, 18] = 2^{2} · 3^{2} = 36'] },
+          { title: 'Cu factori primi', p: 'Luăm **toți** factorii, fiecare la puterea **cea mai mare**.', rows: ['12 = 2^{2} · 3', '18 = 2 · 3^{2}', '[12, 18] = 2^{2} · 3^{2} = 36', '# La fel cu trei numere', '8 = 2^{3}', '[8, 12, 18] = 2^{3} · 3^{2} = 72'] },
           { title: 'O legătură frumoasă', p: 'Dacă înmulțești c.m.m.d.c. cu c.m.m.m.c., obții produsul numerelor.', rows: ['(12, 18) = 6 și [12, 18] = 36', '6 · 36 = 216', '12 · 18 = 216'] }
         ],
-        pools: [['c6Frogs', 'c6Lcm', 'c6LcmMatch', 'c6CommonMul', 'c6GlTf', 'c6LcmFac'], ['c6Frogs', 'c6Lcm', 'c6LcmFac', 'c6LcmMatch', 'c6CommonMul', 'c6GlProd', 'c6GlTf'], ['c6Frogs', 'c6Lcm', 'c6LcmFac', 'c6LcmMatch', 'c6CommonMul', 'c6GlProd', 'c6GlTf']] },
+        pools: [['c6Frogs', 'c6Lcm', 'c6LcmMatch', 'c6CommonMul', 'c6GlTf', 'c6LcmFac'], ['c6Frogs', 'c6Lcm', 'c6LcmFac', 'c6LcmMatch', 'c6CommonMul', 'c6GlProd', 'c6GlTf', 'c6Lcm3'], ['c6Frogs', 'c6Lcm', 'c6LcmFac', 'c6LcmMatch', 'c6CommonMul', 'c6GlProd', 'c6GlTf', 'c6Lcm3']] },
       { id: 'c3', title: 'Pe care îl folosim?', icon: 'scale',
         learn: [
           { title: 'Împărțim în părți egale', p: 'Când tăiem, împachetăm sau formăm echipe **cât mai mari** sau **cât mai multe**, căutăm c.m.m.d.c.', rows: ['# Sfori de 12 m și de 18 m, bucăți egale', '(12, 18) = 6', 'o bucată are cel mult 6 m'] },

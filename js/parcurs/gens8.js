@@ -205,6 +205,11 @@
     var S = [], seen = {}; (function go(L, u) { if (L.length === 4) { var z = L.map(function (i) { return T[i]; }); if (Math.abs(z[0] + Math.sqrt(z[1]) + z[2] - Math.sqrt(z[3]) - s) < 1e-9) { var k = z.join('|'); if (!seen[k]) { seen[k] = 1; S.push(z.map(String)); } } return; } T.forEach(function (_, i) { if (u.indexOf(i) < 0) go(L.concat(i), u.concat(i)); }); })([], []);
     return { t: 'fill', q: 'Alege cardurile, ca egalitatea să fie adevărată.', eqs: ['(▢ + √▢) + (▢ − √▢) = ' + s], tiles: T.map(String), sols: S, why: 'Radicalii se reduc dacă sunt la fel: √' + n + ' − √' + n + ' = 0. Rămâne ' + a + ' + ' + b + ' = ' + s + '.', hint: 'Sub cei doi radicali trebuie să fie același număr.' };
   };
+  /* mulțimi cu modul, cu centrul în 0 sau în alt punct */
+  G.modSetAx = function (R, lvl) {
+    var c = lvl === 0 ? 0 : R.pick([-3, -2, -1, 1, 2, 3]), r = R.int(1, c === 0 ? 5 : 3), e = R.bool(), s = e ? ' ≤ ' : ' < ', L = c === 0 ? '|x|' : '|x ' + (c > 0 ? '− ' + c : '+ ' + -c) + '|', q = L + s + r, a = I(c - r) + s + 'x' + s + I(c + r);
+    return { t: 'interval', q: 'Arată pe axă mulțimea ⟨x ∈ ℝ ∣ ' + q + '⟩.', min: -7, max: 7, a: c - r, b: c + r, ca: e, cb: e, cond: q, ans: a, why: L + ' este distanța de la x la ' + I(c) + '. Mergem ' + PM.pl(r, 'unitate', 'unități') + ' în fiecare parte: ' + a + '.' + (e ? ' Capetele sunt incluse.' : ' Capetele nu sunt incluse.'), hint: 'Pornește de la ' + I(c) + ' și mergi ' + r + ' în ambele părți.' };
+  };
   G.irrStmt = function (R, lvl) {
     var T = [], W = [], i; for (i = 0; i < 12; i++) {
       var r = R.pick([2, 3, 5, 6, 7]), k = R.int(2, 4), a = R.int(1, 9), b = R.int(1, 9), L = [['√' + r + ' · √' + r * k * k, 1], ['√' + r + ' + ' + a, 0], ['(√' + r + ' − ' + a + ') + (' + b + ' − √' + r + ')', 1], ['√' + r * k * k + ' : √' + r, 1], ['√' + r + ' + √' + r, 0], ['(' + a + ' + √' + r + ') + (' + b + ' + √' + r + ')', 0], [k + ' · √' + r, 0]], z = R.pick(L), y = R.bool(); (!!z[1] === y ? T : W).push({ t: z[0] + (y ? ' ∈ ℚ' : ' ∉ ℚ') });

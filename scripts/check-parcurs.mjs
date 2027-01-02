@@ -299,6 +299,7 @@ function check6(sp, tag) {
     if (k === 'nextprime') { let x = N[0] + 1; while (!isPr(x)) x++; is(x === A); } if (k === 'consec') is(A * (A + 1) === N[0]);
     if (k === 'least') { const n = facQ(q); let x = 1; while (!Number.isInteger(Math.sqrt(n * x))) x++; is(x === A); }
     if (k === 'gcd') is(N[0] === N[2] && N[1] === N[3] && gcd6(N[0], N[1]) === A); if (k === 'lcm') is(N[0] === N[2] && N[1] === N[3] && lcm6(N[0], N[1]) === A);
+    if (k === 'gcd3' || k === 'lcm3') { const g = k === 'gcd3' ? gcd6 : lcm6; is(N.length === 6 && N.slice(0, 3).join() === N.slice(3).join() && new Set(N.slice(0, 3)).size === 3 && g(g(N[0], N[1]), N[2]) === A && /d\.c\./.test(q) === (k === 'gcd3')); }
     if (k === 'gcdf' || k === 'lcmf') { const m = /a = (.+) și b = ([^a-z]+)\. Cât/.exec(q); let [x, y] = [numOf(m[1]), numOf(m[2])]; const p = x * y; while (y) [x, y] = [y, x % y]; is((k === 'gcdf' ? x : p / x) === A && /d\.c\./.test(q) === (k === 'gcdf')); }
     if (k === 'glprod') { is(N[0] / N[1] === A); let any = false; const [g, m] = [Math.min(N[1], A), Math.max(N[1], A)]; for (let x = g; x <= m; x += g) if (N[0] % x === 0 && gcd6(x, N[0] / x) === g && lcm6(x, N[0] / x) === m) any = true; is(any, 'nu există astfel de numere'); }
     if (k === 'wlcm') is(N.length === 2 && lcm6(N[0], N[1]) === A && /Peste câte/.test(q)); if (k === 'wgcd') is(N.length === 2 && gcd6(N[0], N[1]) === A && /cât mai/.test(q));
@@ -793,6 +794,7 @@ function validate(name, lvl, seed, sp) {
     if (sp.kind === 'sci') check(only(sp, (o) => { const f = numOf(o.split(' · ')[0]); return f >= 1 && f < 10 && near(numOf(o) / numOf(sp.val), 1); }), tag + ' scriere științifică ' + sp.val + ': ' + sp.opts.join(' | '));
     if (sp.opts.some((o) => /√/.test(o)) && !/^(eqs|ivstr|conj)$/.test(sp.kind || '')) { const f = sp.opts.map(numOf); if (f.every((v) => v !== null)) check(f.filter((v) => near(v, f[sp.a])).length === 1, tag + ' radicali egali: ' + sp.opts.join(' | ')); }
     if (sp.kind === 'divs') check(sp.q.includes(sp.of) && only(sp, (o) => numOf(sp.of) % +o === 0), tag + ' divizibil ' + sp.of + ': ' + sp.opts.join(' | '));
+    if (sp.kind === 'radlet') check(sp.q.includes(sp.of + ' pentru x ' + (sp.neg ? '<' : '>') + ' 0') && only(sp, (o) => [1, 1.7, 2.9].every((u) => { const X = (t) => ax12(t)({ x: sp.neg ? -u : u }); return near(X(o), X(sp.of)); })), tag + ' radical cu literă ' + sp.of + ': ' + sp.opts.join(' | '));
     if (sp.kind === 'lawmc') check(only(sp, (o) => law(sp.eq + ' = ' + o)), tag + ' litere ' + sp.eq + ': ' + sp.opts.join(' | '));
     if (sp.kind === 'sense') check(sp.q.includes('√[' + sp.of + ']') && only(sp, (o) => { const r = valOf(o.split(' ')[2]); return GRID.concat([-1, 0, 1].map((k) => PM.fmtDec(PM.add(r, PM.F(k, 100))))).every((x) => satT(sp.of + ' ≥ 0', x) === satT(o, x)); }), tag + ' are sens ' + sp.of + ': ' + sp.opts.join(' | '));
     if (sp.kind === 'shop') { const d = sp.e * PM.val(sp.r) - sp.lei; check(sp.a === (near(d, 0) ? 2 : d < 0 ? 0 : 1) && sp.q.includes(' ' + sp.e + ' ') && sp.q.includes(' ' + sp.lei + ' ') && sp.q.includes(PM.fmtDec(sp.r) + ' lei'), tag + ' magazin'); }
@@ -884,7 +886,7 @@ function validate(name, lvl, seed, sp) {
     if (sp.kind === 'setcard') check(setDescr(sp.desc).length === sp.a.n && sp.q.includes(String(sp.desc.cond || sp.desc.word || sp.desc.div)), tag + ' cardinal ' + sp.q);
     if (sp.kind === 'vcard') check(setEval(sp.op, sp.sets).length === sp.a.n && sp.q.includes(sp.op) && setSame(sp.vis.a.concat(sp.vis.m), sp.sets.A) && setSame(sp.vis.b.concat(sp.vis.m), sp.sets.B) && sp.vis.m.every((x) => !sp.vis.a.includes(x) && !sp.vis.b.includes(x)), tag + ' cardinal din desen');
     if (sp.kind === 'paireq') { const m = /^\((.+), (\d+)\) = \((\d+), y\)$/.exec(sp.eq); check(m && near(numOf(m[1].replace('x', String(sp.a.n))), +m[3]), tag + ' perechi egale ' + sp.eq); }
-    if (sp.kind === 'expo') { const [l, r] = sp.eq.replace('▢', String(sp.a.n).replace('-', '−')).split(' = ').map(numOf); check(l !== null && r !== null && Math.abs(l / r - 1) < 1e-9 && sp.a.d === 1, tag + ' exponent ' + sp.eq); }
+    if (sp.kind === 'expo') { const [l, r] = sp.eq.replace(/x/g, '3').replace('▢', String(sp.a.n).replace('-', '−')).split(' = ').map(numOf); check(l !== null && r !== null && Math.abs(l / r - 1) < 1e-9 && sp.a.d === 1, tag + ' exponent ' + sp.eq); }
     if (sp.kind === 'irrcount') { let c = 0; for (let k = 1; k <= sp.n; k++) if (!isRat(Math.sqrt(k))) c++; check(c === sp.a.n, tag + ' câte iraționale'); }
     if (sp.kind === 'dist2') check(PM.eq(sp.a, PM.add(sp.of, sp.of)), tag + ' distanța');
     if (sp.kind === 'ints') { let c = 0; for (let x = -30; x <= 30; x++) if (sat(sp.cond, PM.F(x))) c++; check(c === sp.a.n && sp.q.includes(sp.cond), tag + ' câte întregi ' + sp.cond); }

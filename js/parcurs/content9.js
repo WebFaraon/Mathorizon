@@ -120,10 +120,11 @@
       { id: 'c1', title: 'Proprietățile radicalilor', icon: 'root',
         learn: [
           { title: 'Radicalul unui pătrat', p: 'Radicalul nu dă niciodată un număr negativ. De aceea **√[a^2] = |a|**.', rows: ['√[7^2] = 7', '√[(−7)^2] = |−7| = 7', '(√7)^2 = 7'] },
+          { title: 'Când apare o literă', p: 'La **√[x^2]** ne uităm la semnul lui x. Dacă x este negativ, rezultatul este **−x**, un număr pozitiv.', rows: ['√[25x^2] = 5 · |x|', '# Pentru x > 0', '√[25x^2] = 5x', '# Pentru x < 0', '√[25x^2] = −5x'] },
           { title: 'Produs și cât', p: 'Radicalul se desparte la înmulțire și la împărțire, pentru numere pozitive.', rows: ['√[4 · 25] = √4 · √25 = 10', '√[{49/9}] = {√49/√9} = {7/3}', '√3 · √12 = √36 = 6'] },
           { title: 'Capcana adunării', p: 'La adunare și la scădere radicalul **nu** se desparte. Întâi calculăm sub radical.', rows: ['√[9 + 16] = √25 = 5', '√9 + √16 = 3 + 4 = 7'] }
         ],
-        pools: [['rootSwipe', 'rootMem9', 'rootMix9', 'rootMul', 'rootDiv'], ['rootSwipe', 'rootMem9', 'rootMix9', 'rootMixed9', 'rootSplit'], ['rootSwipe', 'rootMem9', 'rootMix9', 'rootMixed9', 'rootOne']] },
+        pools: [['rootSwipe', 'rootMem9', 'rootMix9', 'rootMul', 'rootDiv'], ['rootSwipe', 'rootMem9', 'rootMix9', 'rootMixed9', 'rootSplit', 'radLet'], ['rootSwipe', 'rootMem9', 'rootMix9', 'rootMixed9', 'rootOne', 'radLet']] },
       { id: 'c2', title: 'Factori sub radical', icon: 'out',
         learn: [
           { title: 'Doi factori egali ies ca unul', p: 'Descompunem numărul de sub radical. Atinge doi factori egali și scoate-i afară.', pull: [2, 2, 2, 3, 3] },
@@ -201,7 +202,7 @@
           { title: 'Atenție la minus minus', p: 'Când împărțim la o putere cu exponent negativ, **scădem un număr negativ**, deci adunăm.', rows: ['2^3 : 2^{−4} = 2^{3 − (−4)} = 2^7'] },
           { title: 'Același exponent', p: 'Dacă exponenții sunt egali, putem înmulți sau împărți **bazele**.', rows: ['2^4 · 5^4 = 10^4 = 10000', '6^3 : 2^3 = 3^3 = 27', '2^{−2} · 5^{−2} = 10^{−2} = 0,01'] }
         ],
-        pools: [['expNeg', 'powPyr', 'powFill', 'powMaze'], ['expNeg', 'powPyr', 'powFill', 'powMaze', 'powBug9'], ['expNeg', 'powPyr', 'powFill', 'powMaze', 'powBug9']] },
+        pools: [['expNeg', 'powPyr', 'powFill', 'powMaze'], ['expNeg', 'powPyr', 'powFill', 'powMaze', 'powBug9', 'powLet'], ['expNeg', 'powPyr', 'powFill', 'powMaze', 'powBug9', 'powLet']] },
       { id: 'c3', title: 'Numere uriașe și minuscule', icon: 'decimal',
         learn: [
           { title: 'Mută virgula', p: 'Trage virgula. Numărul din față se schimbă, iar puterea lui 10 **îl compensează**. Oprește-te când în față este un număr de la 1 până la 10.', game: { k: 'comma', digits: '00045', p0: 1 } },

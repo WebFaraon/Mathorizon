@@ -99,8 +99,8 @@
     return { t: 'bulbs', n: n, k: k, q: 'Aprinde becurile ca suma lor să fie ' + n + '.', why: n + ' = ' + o.join(' + ') + '. Calculatorul scrie acest număr cu cifrele 1 și 0: ' + n.toString(2) + '.', hint: 'Începe cu cel mai mare bec care încape în ' + n + '.' };
   };
   G.c5TenSwipe = function (R, lvl) {
-    var T = [], W = [], i; for (i = 0; i < 5; i++) { var e = R.int(2, 5), f = R.int(1, 3), a = R.int(2, 9); T.push({ t: pw(10, e) + ' = ' + gs(ten(e)) }, { t: a + ' · ' + pw(10, e) + ' = ' + gs(a * ten(e)) }, { t: pw(10, e) + ' · ' + pw(10, f) + ' = ' + pw(10, e + f) }); W.push({ t: pw(10, e) + ' = ' + 10 * e }, { t: a + ' · ' + pw(10, e) + ' = ' + pw(a * 10, e) }, { t: pw(10, e) + ' = ' + gs(ten(e + 1)) }); if (e * f !== e + f) W.push({ t: pw(10, e) + ' · ' + pw(10, f) + ' = ' + pw(10, e * f) }); }
-    return swipe(R, 'Adevărat sau fals?', T, W, 'Exponentul lui 10 este numărul de zerouri. Când înmulțim două puteri ale lui 10, zerourile se adună.', 'Numără zerourile din fiecare parte.') || G.c5TenSwipe(R, lvl);
+    var T = [], W = [], i; for (i = 0; i < 5; i++) { var e = R.int(2, 5), f = R.int(1, 9), a = R.int(2, 9); T.push({ t: pw(10, e) + ' = ' + gs(ten(e)) }, { t: a + ' · ' + pw(10, e) + ' = ' + gs(a * ten(e)) }, { t: a + ' · ' + pw(10, e) + ' + ' + f + ' = ' + gs(a * ten(e) + f) }); W.push({ t: pw(10, e) + ' = ' + 10 * e }, { t: a + ' · ' + pw(10, e) + ' = ' + pw(a * 10, e) }, { t: pw(10, e) + ' = ' + gs(ten(e + 1)) }); W.push({ t: a + ' · ' + pw(10, e) + ' + ' + f + ' = ' + gs(a * ten(e - 1) + f) }); }
+    return swipe(R, 'Adevărat sau fals?', T, W, 'Exponentul lui 10 este numărul de zerouri. De exemplu, 7 · 10^{3} + 5 = 7005.', 'Numără zerourile din fiecare parte.') || G.c5TenSwipe(R, lvl);
   };
 
   /* ================= 6.1 Împărțirea exactă ================= */

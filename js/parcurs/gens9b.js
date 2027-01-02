@@ -19,6 +19,19 @@
   function abr(q, eq, a, b, r, sg, why, hint, extra) { var o = { t: 'abr', q: q, a: { a: F(a), b: F(b) }, r: r, sg: sg, ans: I(a) + ' ' + sg + ' ' + rd(b, r), why: why, hint: hint }; if (eq) o.eq = eq; for (var k in extra) o[k] = extra[k]; return o; }
 
   /* ================= 4.1 Proprietățile radicalilor ================= */
+  /* radicali cu o literă: semnul lui x hotărăște rezultatul (kind radlet, verificat prin înlocuire) */
+  G.radLet = function (R, lvl) {
+    var k = R.int(2, 9), neg = lvl === 0 ? true : R.bool(0.7), c = ' pentru x ' + (neg ? '< 0' : '> 0'), z = R.int(0, tier(lvl, 0, 2, 3)), q, A, W, why, r = R.pick([2, 3, 5]);
+    if (z === 0) { q = '√[' + k * k + 'x^2]'; A = (neg ? '−' : '') + k + 'x'; W = [(neg ? '' : '−') + k + 'x', k * k + 'x', k + 'x^2']; why = '√[' + k * k + 'x^2] = ' + k + ' · |x|. ' + (neg ? 'Aici x este negativ, deci |x| = −x.' : 'Aici x este pozitiv, deci |x| = x.'); }
+    else if (z === 1) { q = '√[' + k * k + 'x^4]'; A = k + 'x^2'; W = ['−' + k + 'x^2', k * k + 'x^2', k + 'x^4']; why = 'x^4 = (x^2)^2, iar x^2 nu este negativ. De aceea rezultatul este ' + k + 'x^2, oricare ar fi semnul lui x.'; }
+    else if (z === 2) { q = '√[' + r + 'x^2]'; A = (neg ? '−' : '') + 'x√' + r; W = [(neg ? '' : '−') + 'x√' + r, r + 'x', 'x^2 · √' + r]; why = '√[' + r + 'x^2] = |x| · √' + r + '. ' + (neg ? 'Aici x este negativ, deci |x| = −x.' : 'Aici x este pozitiv, deci |x| = x.'); }
+    else { q = 'x√' + r; A = (neg ? '−' : '') + '√[' + r + 'x^2]'; W = [(neg ? '' : '−') + '√[' + r + 'x^2]', '√[' + r + 'x]', '√[' + r * r + 'x^2]']; why = 'Sub radical intră x^2. ' + (neg ? 'Numărul x√' + r + ' este negativ, deci minusul rămâne în față.' : 'Numărul x√' + r + ' este pozitiv, deci nu punem minus.'); }
+    return mcS(R, 'Cu cât este egal ' + q + c + '?', A, W, { kind: 'radlet', of: q, neg: neg, why: why, hint: 'Un radical nu este niciodată negativ. Încearcă x = ' + (neg ? '−1' : '2') + '.' });
+  };
+  G.powLet = function (R, lvl) {
+    var a, b, c, v, e, how, k, g = 0; do { a = R.int(-6, 8); b = R.int(-8, 6); k = R.int(0, tier(lvl, 1, 2, 3)); if (k === 0) { v = a + b; e = pw('x', a) + ' · ' + pw('x', b); how = I(a) + ' + ' + H.P(b); } else if (k === 1) { v = a - b; e = pw('x', a) + ' : ' + pw('x', b); how = I(a) + ' − ' + H.P(b); } else { c = R.pick([-3, -2, 2, 3]); v = k === 2 ? a * c : a * c + b; e = '(' + pw('x', a) + ')^{' + I(c) + '}' + (k === 3 ? ' · ' + pw('x', b) : ''); how = I(a) + ' · ' + H.P(c) + (k === 3 ? ' + ' + H.P(b) : ''); } } while ((Math.abs(a) < 2 || Math.abs(b) < 2 || (a > 0 && b > 0) || Math.abs(v) > 15) && g++ < 500);
+    return { t: 'num', kind: 'expo', q: 'Fie x diferit de 0. Ce exponent lipsește?', eq: e + ' = x^{▢}', a: F(v), form: 'int', why: 'Regulile sunt aceleași și când baza este o literă. Aici ' + how + ' = ' + I(v) + '.', hint: 'Lucrează doar cu exponenții.' };
+  };
   G.rootSwipe = function (R, lvl) {
     var a = R.int(2, 6), b = R.int(a + 1, 9), A = a * a, B = b * b, r = R.pick([2, 3, 5]);
     var T = ['√[' + A + ' · ' + B + '] = ' + a + ' · ' + b, '√[' + B + ' : ' + A + '] = ' + b + ' : ' + a, '√[(−' + a + ')^2] = ' + a, '√' + r + ' · √' + r + ' = ' + r, '√' + 2 * r + ' : √2 = √' + r, '√[' + r + '^2 · ' + (r + 2) + '] = ' + r + '√' + (r + 2), '(−√' + r + ')^2 = ' + r];
@@ -138,7 +151,7 @@
   };
   G.conjSwipe = function (R, lvl) {
     var T = [], W = [], i; for (i = 0; i < 9; i++) { var a = R.int(2, 7), n; do { n = R.pick([2, 3, 5, 6, 7, 10, 11]); } while (n === a * a); var A = '(' + a + ' − √' + n + ') · (' + a + ' + √' + n + ')', B = '(√' + n + ' + ' + a + ') · (√' + n + ' − ' + a + ')', v = a * a - n; T.push(i % 2 ? A + ' = ' + I(v) : B + ' = ' + I(-v)); W.push([A + ' = ' + (a * a + n), B + ' = ' + I(v), A + ' = ' + I(2 * a - n)][i % 3]); if (/ = (.+)$/.exec(W[i])[1] === I(i % 3 === 1 ? -v : v)) W.pop(), W.push(A + ' = ' + (a * a + n)); }
-    return swipe(R, 'Adevărat sau fals?', st(T), st(W), 'Produsul a două expresii conjugate este diferența pătratelor: (a − b) · (a + b) = a^2 − b^2. Primul pătrat este al termenului care nu își schimbă semnul.', 'Calculează doar pătratele.');
+    return swipe(R, 'Adevărat sau fals?', st(T), st(W), 'O sumă înmulțită cu diferența acelorași numere dă diferența pătratelor: (a − b) · (a + b) = a^2 − b^2. Primul pătrat este al termenului care nu își schimbă semnul.', 'Calculează doar pătratele.');
   };
 
   /* ================= 5.3 Numitor cu doi termeni ================= */
