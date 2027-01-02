@@ -222,15 +222,6 @@
   <!-- Confetti layer -->
   <div id="confettiLayer"></div>
 
-  <!-- Plan gate: shown instead of the page for students without the package. -->
-  <section class="an-paywall" id="trainingPaywall">
-    <div class="an-paywall__box">
-      <div class="an-tile"><svg class="icon icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
-      <h2>Antrenament rapid</h2>
-      <p>Disponibil cu pachetul Standard.</p>
-    </div>
-  </section>
-
   <!-- TOAST -->
   <div class="toast-container" id="toastContainer"></div>
   <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Înapoi sus" title="Înapoi sus"><svg class="icon icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></button>
@@ -252,22 +243,5 @@
   <!-- REACT-ISLAND-JS:START -->
   <script type="module" src="assets/react/capitole-QMSKQEJQ.js"></script>
   <!-- REACT-ISLAND-JS:END -->
-
-  <script>
-    /* Plan gate — Antrenament is a Standard/Premium feature. Only gates
-       elevi (guests and profesor/admin keep unrestricted access, same as
-       before this existed); fails open if the profile sync never resolves
-       rather than risk locking out a real Standard user over a glitch. */
-    (function () {
-      function applyGate() {
-        if (window.BMAuth?.role === 'elev' && window.BMAuth?.plan === 'free') {
-          document.getElementById('trainingLayout').style.display = 'none';
-          document.getElementById('trainingPaywall').style.display = 'grid';
-        }
-      }
-      if (window.BMAuth?.role) applyGate();
-      else document.addEventListener('bmauth:profile', applyGate, { once: true });
-    })();
-  </script>
 </body>
 </html>
