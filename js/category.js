@@ -13,10 +13,6 @@
   let filtered         = [];
   let viewInitialized  = false;
 
-  /* ---- Package-based access: students see only the first N exercises
-     per subchapter; teachers/admin are unrestricted. ---- */
-  const FREE_EXERCISES_PER_SUBCAT = 10;
-
   /* ---- Collectible-card ("rarity") redesign — opt-in per subcategory.
      See renderExercises/renderFilterBar below for what this toggles. ---- */
   const RARITY_SUBCATS = new Set([
@@ -36,11 +32,6 @@
   const iconCheck = done => actIcon(done ? 'bifa' : 'bifa-gol');
   /* fetched ahead, so the first press on a card does not blink */
   ['inima', 'inima-gol', 'bifa', 'bifa-gol'].forEach(n => { new Image().src = `assets/images/gamification/${n}.svg`; });
-
-  function hasFullBankAccess() {
-    const role = window.BMAuth?.role;
-    return role === 'profesor' || role === 'admin';
-  }
 
   /* ---- View transition helper ---- */
   function switchView(hideEl, showEl, renderFn) {
@@ -597,18 +588,12 @@
       ? allExercises.filter(e => e.subcategoryId === currentSubcat)
       : allExercises;
 
-    /* Lock status is computed from the unfiltered per-subchapter order, so
-       switching the difficulty/solved filter never changes which exercises
-       count toward the free limit. */
-    const fullAccess  = hasFullBankAccess();
-    const unlockedIds = fullAccess ? null : new Set(subExs.slice(0, FREE_EXERCISES_PER_SUBCAT).map(e => e.id));
-
     filtered = subExs.filter(e => {
       if (statusFilter === 'solved'   && !solved[e.id]) return false;
       if (statusFilter === 'unsolved' &&  solved[e.id]) return false;
       if (diffFilter !== 'all' && e.difficulty !== diffFilter) return false;
       return true;
-    }).map(e => Object.assign({}, e, { _locked: !fullAccess && !unlockedIds.has(e.id) }));
+    });
 
     renderExercises();
   }
@@ -662,20 +647,6 @@
     container.innerHTML = filtered.map((ex) => {
       const sub    = BM.getSubcategoryById(cat.id, ex.subcategoryId);
       const rarity = RARITY_BY_DIFF[ex.difficulty] || 'comun';
-
-      if (ex._locked) {
-        return `
-        <div class="rarity-card rarity-card--locked" data-rarity="${rarity}" id="card-${ex.id}">
-          ${rarityBand(rarity, cardNo.get(ex.id) || 0)}
-          <div class="rarity-card__inner">
-            <div class="rarity-card__title rarity-card__title--locked">${BM.esc(ex.title)}</div>
-          </div>
-          <div class="rarity-card__lock-overlay">
-            <span class="rarity-card__lock-icon" aria-hidden="true">${icon('lock', { size: 24 })}</span>
-            <span class="rarity-card__lock-text">Pachet Standard necesar</span>
-          </div>
-        </div>`;
-      }
 
       const isSolved  = !!solved[ex.id];
       const isFav     = favs.includes(ex.id);
@@ -920,10 +891,8 @@
   }
 
   window.openRarityModal = function(id, originEl) {
-    /* Navigable list mirrors what's actually on screen (respects the active
-       filters) and skips locked cards — those never open a modal, so they'd
-       be a dead end if included in prev/next. */
-    const navList = filtered.filter(e => !e._locked);
+    /* prev/next follow what is on screen (the active filters) */
+    const navList = filtered;
     let navIdx = navList.findIndex(e => e.id === id);
     const ex = navIdx >= 0 ? navList[navIdx] : BM.EXERCISES.find(e => e.id === id);
     if (!ex) return;
@@ -1147,27 +1116,6 @@
       const isFav      = favs.includes(ex.id);
       const sub        = BM.getSubcategoryById(cat.id, ex.subcategoryId);
       const num        = String(idx + 1).padStart(2, '0');
-
-      if (ex._locked) {
-        return `
-        <div class="ex-card ex-card--locked" id="card-${ex.id}" data-diff="${ex.difficulty}">
-          <div class="ex-card__head">
-            <div class="ex-card__num">${num}</div>
-            <div class="ex-card__left">
-              <div class="ex-card__meta">
-                ${BM.diffBadge(ex.difficulty)}
-                ${BM.pointsBadge(ex.puncteTotal, ex.puncteEstimat)}
-                <span class="type-badge">${BM.esc(sub?.name || ex.subcategoryId)}</span>
-              </div>
-              <div class="ex-card__title ex-card__title--locked">${BM.esc(ex.title)}</div>
-            </div>
-          </div>
-          <div class="ex-card__lock-overlay">
-            <span class="ex-card__lock-icon" aria-hidden="true">${icon('lock', { size: 20 })}</span>
-            <span class="ex-card__lock-text">Pachet Standard necesar</span>
-          </div>
-        </div>`;
-      }
 
       const mathPrev   = getMathPreview(ex.statement);
 
