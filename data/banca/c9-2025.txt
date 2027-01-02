@@ -513,8 +513,8 @@ $$y = 1000 - 400 = 600$$
 > 1 | Răspuns corect
 Primul grup și-a propus $400$ de puieți, iar al doilea $600$. Verificăm câți au sădit:
 $$2 \cdot 400 + 600 : 2 = 800 + 300 = 1100$$
-= 400;\ 600
-? (x=>L(x,1000-x))(one(0,1000,x=>2*x+(1000-x)/2===1100))
+= \left\{400;\ 600\right\}
+? (x=>[x,1000-x])(one(0,1000,x=>2*x+(1000-x)/2===1100))
 * 9 ex6 E | Intersecția domeniilor de definiție
 Fie funcțiile $f : D_1 \to \mathbb{R}$, $f(x) = \sqrt{-4x + 15}$ și $g : D_2 \to \mathbb{R}$, $g(x) = \frac{1}{x - 3}$. Determinați mulțimea $D_1 \cap D_2$.
 > 2 | Obținerea inecuației $-4x + 15 \geq 0$ și condiției $x - 3 \neq 0$
