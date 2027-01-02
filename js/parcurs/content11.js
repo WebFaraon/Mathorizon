@@ -60,9 +60,10 @@
           { title: 'Între două margini', p: 'Un șir este **mărginit** dacă toți termenii stau între două numere fixe. Privește care șiruri rămân prinse și care pleacă.', game: { k: 'look', list: [{ t: '{n/n + 1}', f: function (n) { return n / (n + 1); }, a: 1, s: 'mărginit: 0 < x_n < 1' }, { t: 'n^2', f: function (n) { return n * n; }, s: 'nu este mărginit superior' }, { t: '2 · (−1)^n', f: function (n) { return 2 * alt(n); }, s: 'mărginit: −2 ≤ x_n ≤ 2' }] } },
           { title: 'Despărțim fracția', p: 'Așa vedem marginile: scoatem întregul din fracție.', rows: ['{2n + 5/n + 1} = {2(n + 1) + 3/n + 1}', '= 2 + {3/n + 1}', 'Termenii sunt puțin mai mari decât 2'] },
           { title: 'Sup și inf', p: 'Marginea **superioară** (sup) este cel mai mic număr care nu este depășit de niciun termen. Marginea **inferioară** (inf) este cel mai mare număr sub care nu coboară niciun termen.', rows: ['# x_n = {1/n}', 'sup = 1, chiar primul termen', 'inf = 0, dar 0 nu este termen'] },
-          { title: 'Pe axă', p: 'Termenii șirului x_n = 3 − {2/n} încep din 1 și se apropie de 3, fără să ajungă acolo.', iv: { min: 0, max: 4, a: 1, b: 3, ca: true, cb: false, la: '1', lb: '3' } }
+          { title: 'Pe axă', p: 'Termenii șirului x_n = 3 − {2/n} încep din 1 și se apropie de 3, fără să ajungă acolo.', iv: { min: 0, max: 4, a: 1, b: 3, ca: true, cb: false, la: '1', lb: '3' } },
+          { title: 'Cel mai mare și cel mai mic', p: 'Cel mai mare element al unei mulțimi se notează **max A**, iar cel mai mic se notează **min A**. Ele trebuie să fie chiar **elemente** ale mulțimii, de aceea uneori nu există.', rows: ['# A = mulțimea termenilor x_n = {1/n}', 'max A = 1, primul termen', 'min A nu există: 0 nu este termen', '# A = [2; 5)', 'min A = 2', 'max A nu există: 5 nu este în A'] }
         ],
-        pools: [['yBndBins', 'yBndSwipe', 'yFrame', 'yWhole', 'yOver'], ['yBndBins', 'yBndSwipe', 'yFrame', 'yWhole', 'yOver', 'ySup'], ['yBndSwipe', 'yFrame', 'yWhole', 'yOver', 'ySup']] }
+        pools: [['yBndBins', 'yBndSwipe', 'yFrame', 'yWhole', 'yOver', 'yMaxMin'], ['yBndBins', 'yBndSwipe', 'yFrame', 'yWhole', 'yOver', 'ySup', 'yMaxMin', 'yMaxSwipe'], ['yBndSwipe', 'yFrame', 'yWhole', 'yOver', 'ySup', 'yMaxMin', 'yMaxSwipe']] }
     ]
   };
 
@@ -206,17 +207,20 @@
         learn: [
           { title: 'Trei situații', p: 'Un șir este **convergent** dacă limita lui este un număr. Altfel este **divergent**.', rows: ['lim {1/n} = 0: convergent', 'lim n^2 = +∞: divergent', '(−1)^n nu are limită: divergent'] },
           { title: 'Subșiruri', p: 'Dacă termenii de rang par și cei de rang impar se apropie de numere **diferite**, șirul nu are limită.', rows: ['# x_n = 3 + (−1)^n', 'Rang par: 4, 4, 4, …', 'Rang impar: 2, 2, 2, …', 'Nu are limită'] },
-          { title: 'Teorema lui Weierstrass', p: 'Orice șir **monoton și mărginit** este convergent. Un șir crescător care nu poate trece de o margine trebuie să se apropie de un număr.', iv: { min: 0, max: 4, a: 1, b: 3, ca: true, cb: false, la: '1', lb: '3' }, rows: ['x_n = 3 − {2/n} crește și este sub 3', 'lim x_n = 3'] }
+          { title: 'Teorema lui Weierstrass', p: 'Orice șir **monoton și mărginit** este convergent. Un șir crescător care nu poate trece de o margine trebuie să se apropie de un număr.', iv: { min: 0, max: 4, a: 1, b: 3, ca: true, cb: false, la: '1', lb: '3' }, rows: ['x_n = 3 − {2/n} crește și este sub 3', 'lim x_n = 3'] },
+          { title: 'Un șir recurent', p: 'Uneori nu avem o formulă cu n, dar tot putem arăta că șirul are limită. Întâi găsim o **margine**.', rows: ['# x_1 = √2 și x_{n+1} = √[2 + x_n]', 'x_1 = √2 < 2', 'Dacă x_n < 2, atunci x_{n+1} < √[2 + 2] = 2', 'Deci toți termenii sunt mai mici decât 2'] },
+          { title: 'Apoi arătăm că crește', p: 'Termenii sunt pozitivi, așa că putem compara pătratele lor.', rows: ['x_{n+1}^2 − x_n^2 = 2 + x_n − x_n^2', '= (2 − x_n)(1 + x_n)', 'Ambele paranteze sunt pozitive, deci x_{n+1} > x_n', '# Concluzia', 'Șirul este crescător și mărginit, deci este **convergent**'] }
         ],
-        pools: [['yConvBins', 'yConvMaze', 'yConvSwipe', 'yInfLim', 'ySub'], ['yConvBins', 'yConvMaze', 'yConvSwipe', 'yInfLim', 'ySub', 'yWeier'], ['yConvBins', 'yConvMaze', 'yInfLim', 'ySub', 'yWeier']] },
+        pools: [['yConvBins', 'yConvMaze', 'yConvSwipe', 'yInfLim', 'ySub'], ['yConvBins', 'yConvMaze', 'yConvSwipe', 'yInfLim', 'ySub', 'yWeier', 'yRecSteps', 'yRecSwipe'], ['yConvBins', 'yConvMaze', 'yInfLim', 'ySub', 'yWeier', 'yRecSteps', 'yRecSwipe']] },
       { id: 'c3', title: 'Vecinătăți', icon: 'interval',
         learn: [
           { title: 'O bandă în jurul limitei', p: 'Vecinătatea lui **a** cu raza **ε** este intervalul (a − ε; a + ε).', iv: { min: 0, max: 4, a: 1.5, b: 2.5, ca: false, cb: false, la: '1,5', lb: '2,5' }, rows: ['a = 2 și ε = 0,5', '|x − 2| < 0,5'] },
           { title: 'De la un rang încolo', p: 'Limita este 2. Alege o bandă mai îngustă și mută linia: găsești mereu un rang de la care **toate** punctele sunt înăuntru.', game: { k: 'epsband', a: 2, eps: [1, 0.5, 0.3], f: function (n) { return 2 + alt(n) * 3 / n; } } },
           { title: 'Rangul, prin calcul', p: 'Rezolvăm inecuația |x_n − a| < ε.', rows: ['# x_n = 5 + {1/n}, ε = 0,01', '|x_n − 5| = {1/n}', '{1/n} < 0,01 înseamnă n > 100', 'Primul rang bun este 101'] },
+          { title: 'Partea întreagă', p: 'Partea întreagă a lui x, scrisă **[x]**, este cel mai mare număr întreg care nu depășește x. Cu ea scriem rangul printr-o singură formulă.', rows: ['[2,7] = 2', '[5] = 5', '[−2,3] = −3', 'Avem −3 ≤ −2,3 < −2', '# {1/n} < 0,03', 'n > {1/0,03} = 33,(3)', 'Primul rang bun este [33,(3)] + 1 = 34'] },
           { title: 'Definiția', p: 'Numărul a este limita șirului dacă pentru **orice** ε > 0 există un rang de la care |x_n − a| < ε. În afara benzii rămâne doar un număr finit de termeni.', rows: ['ε = 0,1: în afara benzii rămân 10 termeni', 'ε = 0,001: rămân 1000 de termeni', 'Restul, o infinitate, sunt în bandă'] }
         ],
-        pools: [['yBand', 'yNbh', 'yInNbh', 'yOut', 'yEps'], ['yBand', 'yNbh', 'yInNbh', 'yOut', 'yEps'], ['yBand', 'yNbh', 'yInNbh', 'yOut', 'yEps']] }
+        pools: [['yBand', 'yNbh', 'yInNbh', 'yOut', 'yEps', 'yFloor', 'yFloorSwipe'], ['yBand', 'yNbh', 'yInNbh', 'yOut', 'yEps', 'yFloor', 'yFloorSwipe', 'yFloorRank'], ['yBand', 'yNbh', 'yInNbh', 'yOut', 'yEps', 'yFloor', 'yFloorRank']] }
     ]
   };
 
@@ -228,9 +232,10 @@
         learn: [
           { title: 'Limita trece prin operații', p: 'Dacă șirurile sunt convergente, limita sumei este **suma limitelor**. La fel la produs și la cât, dacă limita de jos nu este 0.', rows: ['# lim x_n = 6 și lim y_n = 2', 'lim (x_n + y_n) = 6 + 2 = 8', 'lim (x_n · y_n) = 6 · 2 = 12', 'lim {x_n/y_n} = {6/2} = 3'] },
           { title: 'Împărțim la n', p: 'La o fracție cu n sus și jos, împărțim la n fiecare termen.', rows: ['{3n + 5/n + 2} = {3 + {5/n}/1 + {2/n}}', '{5/n} și {2/n} se apropie de 0', 'lim {3n + 5/n + 2} = {3/1} = 3'] },
-          { title: 'Ce nu avem voie', p: 'Nu putem șterge n dintr-o **sumă**. Putem simplifica doar factori comuni.', rows: ['# {2n + 7/n + 3}', 'Limita este 2', '{2 + 7/1 + 3} = {9/4}, un rezultat greșit'] }
+          { title: 'Ce nu avem voie', p: 'Nu putem șterge n dintr-o **sumă**. Putem simplifica doar factori comuni.', rows: ['# {2n + 7/n + 3}', 'Limita este 2', '{2 + 7/1 + 3} = {9/4}, un rezultat greșit'] },
+          { title: 'Limita unui șir recurent', p: 'Dacă știm că șirul este convergent, notăm limita cu **L**. Și x_n, și x_{n+1} se apropie de L, deci înlocuim în formulă.', rows: ['# x_1 = √2 și x_{n+1} = √[2 + x_n]', 'L = √[2 + L]', 'L^2 − L − 2 = 0', 'L = 2 sau L = −1', 'Termenii sunt pozitivi, deci lim x_n = 2'] }
         ],
-        pools: [['yLimLaw', 'yLimMem', 'yLimDom', 'yLimFill', 'yLimSimple'], ['yLimLaw', 'yLimMem', 'yLimDom', 'yLimFill', 'yRat'], ['yLimLaw', 'yLimMem', 'yLimDom', 'yLimFill', 'yRat']] },
+        pools: [['yLimLaw', 'yLimMem', 'yLimDom', 'yLimFill', 'yLimSimple'], ['yLimLaw', 'yLimMem', 'yLimDom', 'yLimFill', 'yRat', 'yRecLim'], ['yLimLaw', 'yLimMem', 'yLimDom', 'yLimFill', 'yRat', 'yRecLim']] },
       { id: 'c2', title: 'Rapoarte', icon: 'divide',
         learn: [
           { title: 'Grade egale', p: 'Dacă cele mai mari puteri ale lui n sunt la fel sus și jos, limita este **raportul coeficienților**.', rows: ['lim {5n + 1/2n + 7} = {5/2}', 'lim {4n^2 + n/2n^2 − 1} = {4/2} = 2'] },

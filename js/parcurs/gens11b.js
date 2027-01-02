@@ -280,8 +280,51 @@
     var A = [{ t: 'Un șir crescător și mărginit superior este convergent', tf: true }, { t: 'Un șir descrescător și mărginit inferior este convergent', tf: true }, { t: 'Un șir are cel mult o limită', tf: true }, { t: 'Orice șir convergent este mărginit', tf: true }, { t: 'Șirul constant 5, 5, 5, … este convergent', tf: true }, { t: 'Două subșiruri cu limite diferite arată că șirul nu are limită', tf: true }], B = [{ t: 'Orice șir mărginit este convergent', tf: false }, { t: 'Orice șir crescător este convergent', tf: false }, { t: 'Orice șir convergent este monoton', tf: false }, { t: 'Un șir poate avea două limite', tf: false }, { t: 'Limita unui șir este mereu unul dintre termenii lui', tf: false }, { t: 'Un șir cu limita +∞ este convergent', tf: false }];
     return swipe(R, 'Adevărat sau fals?', A, B, 'Teorema lui Weierstrass: orice șir **monoton și mărginit** este convergent. Doar mărginit nu ajunge: (−1)^n este mărginit, dar nu are limită.', 'Gândește-te la exemplele (−1)^n, {1/n} și n.');
   };
+  /* șiruri recurente care cresc sau scad spre L: x_{n+1} = √(L² − L + x_n) sau x_{n+1} = (x_n + c)/k */
+  var rcs = h.rcs = function (R, lvl) {
+    var L = R.int(2, tier(lvl, 3, 5, 7)), c, k;
+    if (R.bool()) { c = L * L - L; return { rt: true, L: L, c: c, x1: '√' + c, up: true, f: '√[' + c + ' + x_n]', at: '√[' + c + ' + ' + L + ']' }; }
+    k = R.int(2, tier(lvl, 2, 3, 4)); c = L * (k - 1); var up = R.bool(0.6), x1 = up ? R.int(0, L - 1) : L + R.int(1, 5); return { rt: false, L: L, c: c, k: k, x1: String(x1), up: up, f: fr('x_n + ' + c, k), at: fr(L + ' + ' + c, k) };
+  };
+  var rct = function (z) { return 'x_1 = ' + z.x1 + ' și x_{n+1} = ' + z.f; };
+  G.yRecSteps = function (R, lvl) {
+    var z = rcs(R, lvl), s = z.up ? ' < ' : ' > ', L = z.L;
+    return orderQ('Fie șirul ' + rct(z) + '. Arătăm că este convergent: întâi că este mărginit, apoi că este monoton. Pune pașii în ordine.', ['x_1 = ' + z.x1 + s + L, 'Dacă x_n' + s + L + ', atunci x_{n+1}' + s + z.at + ' = ' + L, 'Toți termenii sunt mai ' + (z.up ? 'mici' : 'mari') + ' decât ' + L, 'x_{n+1}' + (z.up ? ' > ' : ' < ') + 'x_n, deci șirul este ' + (z.up ? 'crescător' : 'descrescător'), 'Șirul este monoton și mărginit, deci este convergent'],
+      'Pornim de la primul termen și arătăm că proprietatea trece de la un termen la următorul. ' + (z.rt ? 'Șirul crește, pentru că x_{n+1}^2 − x_n^2 = (' + L + ' − x_n)(x_n + ' + (L - 1) + '), iar ambele paranteze sunt pozitive.' : 'Diferența x_{n+1} − x_n este ' + fr((z.k > 2 ? (z.k - 1) + '(' : '') + L + ' − x_n' + (z.k > 2 ? ')' : ''), z.k) + ', un număr ' + (z.up ? 'pozitiv' : 'negativ') + '.') + ' La final folosim teorema lui Weierstrass.', 'Începe cu primul termen. Concluzia despre limită vine ultima.');
+  };
+  G.yRecSwipe = function (R, lvl) {
+    var A = [], B = []; for (var i = 0; i < 16; i++) {
+      var z = rcs(R, lvl), ok = i % 2 === 0, t = rct(z), w = R.int(0, 2), g = R.int(2, 4);
+      if (w === 2) { var div = R.bool(); if (div) t = 'x_1 = ' + R.int(1, 5) + ' și x_{n+1} = ' + R.pick([g + 'x_n', 'x_n + ' + g]); (ok ? A : B).push({ t: t + '\n' + (div === ok ? 'este divergent' : 'este convergent') }); }
+      else if (w === 1) (ok ? A : B).push({ t: t + '\n' + (ok === z.up ? 'este crescător' : 'este descrescător') });
+      else (ok ? A : B).push({ t: t + '\n' + 'toți termenii sunt mai ' + (ok === z.up ? 'mici' : 'mari') + ' decât ' + z.L });
+    }
+    return swipe(R, 'Adevărat sau fals?', A, B, 'Calculăm primii doi sau trei termeni ca să vedem dacă șirul crește sau scade și dacă se oprește sub o margine. Un șir **monoton și mărginit** este convergent.', 'Calculează x_2 și compară-l cu x_1.');
+  };
 
   /* ================= 7.3 Vecinătăți ================= */
+  /* partea întreagă [x]: întregul m cu m ≤ x < m + 1 */
+  var FLW = 'Partea întreagă [x] este cel mai mare număr întreg care **nu depășește** numărul x.';
+  var flo = function (R, lvl, k) {
+    var m = R.int(0, 9), d = R.int(1, 9), q = R.int(2, 7), r, n;
+    if (k === 0) return { t: PM.fmtDec(F(10 * m + d, 10)), m: m };
+    if (k === 1) return { t: PM.fmtDec(F(-10 * m - d, 10)), m: -m - 1 };
+    if (k === 2) return { t: I(m = R.int(-9, 9)), m: m };
+    if (k === 3) { r = R.int(1, q - 1); while (PM.gcd(r, q) > 1) r--; n = m * q + r; return { t: fr(n, q), m: m }; }
+    do { n = R.int(2, lvl > 1 ? 90 : 40); r = Math.floor(Math.sqrt(n)); } while (r * r === n); return k === 4 ? { t: '√' + n, m: r } : { t: '−√' + n, m: -r - 1 };
+  };
+  G.yFloor = function (R, lvl) {
+    var z = flo(R, lvl, R.pick(tier(lvl, [0, 0, 1, 2], [0, 1, 1, 3, 4], [1, 3, 4, 5, 5])));
+    return num('Cât este partea întreagă a numărului?', '[' + z.t + ']', z.m, FLW + ' Avem ' + I(z.m) + ' ≤ ' + z.t + ' < ' + I(z.m + 1) + ', deci rezultatul este ' + I(z.m) + '.', 'Între ce două numere întregi vecine se află numărul? Ia-l pe cel din stânga.', { kind: 'yfloor' });
+  };
+  G.yFloorSwipe = function (R, lvl) {
+    var A = [], B = []; for (var i = 0; i < 16; i++) { var k = R.pick(tier(lvl, [0, 1, 1, 2], [0, 1, 1, 3, 4], [1, 3, 4, 5])), z = flo(R, lvl, k), ok = i % 2 === 0; (ok ? A : B).push({ t: '[' + z.t + '] = ' + I(ok ? z.m : z.m + (k === 2 ? R.pick([1, -1]) : 1)) }); }
+    return swipe(R, 'Adevărat sau fals? Parantezele drepte înseamnă partea întreagă.', A, B, FLW + ' La numerele negative mergem tot spre stânga pe axă: partea întreagă a lui −2,3 este −3, nu −2.', 'Pe axă, caută primul număr întreg din stânga.');
+  };
+  G.yFloorRank = function (R, lvl) {
+    var c = R.int(1, tier(lvl, 1, 3, 5)), d = lvl ? R.pick([10, 100, 100]) : 10, e, q; do { e = R.int(3, d === 10 ? 9 : 30); } while (c * d % e === 0); q = F(c * d, e); var m = Math.floor(c * d / e), E = PM.fmtDec(F(e, d));
+    return num('Limita șirului ' + eqn('x', fr(c, 'n')) + ' este 0. Primul rang de la care x_n < ' + E + ' este [' + fr(c, E) + '] + 1. Cât este acest rang?', undefined, m + 1, 'Inecuația ' + fr(c, 'n') + ' < ' + E + ' înseamnă n > ' + fr(c, E) + ' = ' + T(q) + '. Partea întreagă a acestui număr este ' + m + ', deci primul rang bun este ' + m + ' + 1 = ' + (m + 1) + '.', 'Calculează ' + c + ' : ' + E + ' și păstrează partea întreagă. Apoi adună 1.', { kind: 'yfrank' });
+  };
   G.yNbh = function (R, lvl) {
     var a = R.int(-3, 3), e = R.int(1, tier(lvl, 2, 4, 5)) / 2; if (lvl === 0) e = R.int(1, 2);
     var A = T(F(a)), E = PM.fmtDec(F(e * 2, 2)), sgn = a === 0 ? '|x|' : a > 0 ? '|x − ' + a + '|' : '|x + ' + -a + '|', c = sgn + ' < ' + E;
@@ -297,6 +340,11 @@
   };
 
   /* ================= 8.1 Operații cu limite ================= */
+  G.yRecLim = function (R, lvl) {
+    var z = h.rcs(R, lvl), L = z.L;
+    return num('Șirul x_1 = ' + z.x1 + ' și x_{n+1} = ' + z.f + ' este convergent. Care este limita lui?', undefined, L, 'Notăm limita cu L. Trecem la limită în formula șirului: L = ' + z.f.replace('x_n', 'L') + '. ' + (z.rt ? 'Ridicăm la pătrat și obținem L^2 − L − ' + z.c + ' = 0, cu soluțiile ' + L + ' și ' + I(1 - L) + '. Termenii sunt pozitivi, deci limita este ' + L + '.' : 'De aici ' + z.k + 'L = L + ' + z.c + ', deci limita este ' + L + '.'), 'Și x_n, și x_{n+1} au aceeași limită L. Scrie formula cu L în locul lor.', { kind: 'yreclim' });
+  };
+
   G.yLimLaw = function (R, lvl) {
     var a = nz(R, -5, 8), b = nz(R, -5, 6), k = R.int(0, tier(lvl, 2, 4, 5)), p = R.int(2, 5), q = R.int(2, 4), E = [['x_n + y_n', F(a + b)], [p + 'x_n − y_n', F(p * a - b)], ['x_n · y_n', F(a * b)], [fr('x_n', 'y_n'), F(a, b)], [p + 'x_n + ' + q + 'y_n', F(p * a + q * b)], [fr('x_n + ' + p, 'y_n'), F(a + p, b)]][k];
     return num('Știm că lim x_n = ' + I(a) + ' și lim y_n = ' + I(b) + '. Calculează limita.', 'lim ' + (/^\{/.test(E[0]) ? E[0] : '(' + E[0] + ')'), E[1], 'Limita sumei este suma limitelor. La fel este la diferență, la produs și la cât, dacă limita numitorului nu este 0. Obținem ' + T(E[1]) + '.', 'Pune limitele în locul lui x_n și y_n.', { kind: 'ylaw' });

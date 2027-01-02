@@ -190,7 +190,7 @@
     /* fără spațiu înaintea semnelor de punctuație: „1/2 ?” devine „1/2?”, „3 + 4 .” devine „3 + 4.” */
     s = s.replace(/\s+([?!])/g, '$1').replace(/\s+\.(?=\s|$)/g, '.');
     /* o fracție singură în paranteză: parantezele sunt înalte cât ea */
-    s = s.replace(/\(((?:−|\d+ [+−] )?\{[^{}\/]+\/[^{}]+\})\)/g, '\uE002$1\uE003');
+    s = s.replace(/\(((?:−|\d+ [+−] )?\{[^{}\/]+\/[^{}]+\})\)/g, '\uE002$1\uE003').replace(/(^|[^√])\[(−?\{[^{}\/]+\/[^{}]+\})\]/g, '$1\uE0A1$2\uE0A2');   /* și partea întreagă a unei fracții: [{7/3}] */
     /* număr mixt (8{3/4}): întregul și fracția formează o singură unitate, care nu se rupe la capăt de rând */
     for (var lv = 0; lv < 3 && /\{[^{}]*\/[^{}]*\}/.test(s); lv++) {   /* fracția din fracție: întâi cea din interior */
       s = s.replace(/(\d+)\{([^{}\/]+)\/([^{}]+)\}/g, '\uE010$1\uE011$2\uE012$3\uE013\uE014').replace(/\{([^{}\/]+)\/([^{}]+)\}/g, '\uE011$1\uE012$2\uE013');
@@ -210,7 +210,7 @@
     /* integrala: „∫ x^2 dx” scurtă nu se rupe la capăt de rând; semnul ∫ e mai înalt (.int) */
     if (s.indexOf('∫') >= 0) s = s.replace(/∫ ([^∫]{1,1500}?) (d[xtuv]|dF)(?!\p{L})/gu, function (_, a, d) { var k = a.replace(/<[^>]*>/g, '').length; return (k <= 20 ? '<span class="nwg itg">' : '<span class="itg">') + '∫ ' + a + '\u00a0' + d + '</span>'; }).replace(/∫ ?/g, '<span class="int">∫</span>');
     s = s.replace(/(^|[^\p{L}])e(?=<sup>)/gu, '$1<span class="mt">e</span>');
-    return mathify(s).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>').replace(/\uE00D/g, LIM).replace(/(<span class="sv">[^]*?<\/sub><\/span>) (<span class="mt">[=<>≤≥≠≈][^<]{1,14}<\/span>)/g, '<span class="nwg">$1 $2</span>').replace(/\uE002/g, '<span class="bp">(</span>').replace(/\uE003/g, '<span class="bp">)</span>');
+    return mathify(s).replace(/⟨/g, '<span class="br">{</span>').replace(/⟩/g, '<span class="br">}</span>').replace(/∣/g, '<span class="br">|</span>').replace(/\uE00D/g, LIM).replace(/(<span class="sv">[^]*?<\/sub><\/span>) (<span class="mt">[=<>≤≥≠≈][^<]{1,14}<\/span>)/g, '<span class="nwg">$1 $2</span>').replace(/\uE002/g, '<span class="bp">(</span>').replace(/\uE003/g, '<span class="bp">)</span>').replace(/\uE0A1/g, '<span class="bp">[</span>').replace(/\uE0A2/g, '<span class="bp">]</span>');
   }
   /* aceeași scriere fără HTML, pentru titluri și aria */
   function plain(src) {

@@ -246,6 +246,25 @@
     var z = fam2(R, lvl), sup = R.bool();
     return num('Toți termenii șirului ' + eqn('x', z.t) + ' formează o mulțime. Care este ' + (sup ? 'marginea **superioară** (sup)' : 'marginea **inferioară** (inf)') + ' a acestei mulțimi?', undefined, sup ? z.hi : z.lo, (sup ? 'Sup este cel mai mic număr care nu este depășit de niciun termen' : 'Inf este cel mai mare număr sub care nu coboară niciun termen') + ', adică ' + I(sup ? z.hi : z.lo) + '. ' + ((sup === (z.s > 0)) ? 'Este chiar primul termen.' : 'Termenii se apropie oricât de el, dar nu îl ating.'), 'Unde încep termenii și de ce număr se apropie?', { kind: 'ysup' });
   };
+  /* cel mai mare și cel mai mic element: șirul își atinge o margine sau doar se apropie de ea */
+  G.yMaxMin = function (R, lvl) {
+    var k = R.int(0, tier(lvl, 0, 1, 2)), mx = R.bool(), t, v, W, why, no = 'Nu există', a = R.int(2, 7);
+    if (k === 0) {
+      var z = fam2(R, lvl), up = z.s > 0; t = z.t; v = mx === up ? (up ? z.hi : z.lo) : null; W = [up ? z.hi : z.lo, z.a, (up ? z.hi : z.lo) + z.s];
+      why = v === null ? 'Termenii se apropie oricât de ' + z.a + ', dar niciun termen nu este egal cu ' + z.a + '. De aceea mulțimea nu are un cel mai ' + (mx ? 'mare' : 'mic') + ' element.' : 'Primul termen este ' + sb('x', 1) + ' = ' + I(v) + ', iar toți ceilalți sunt mai ' + (mx ? 'mici' : 'mari') + '.';
+    } else if (k === 1) { var c = nz(R, -6, 9), s = R.pick([1, -1]); t = lin(s * a, c); v = mx === (s < 0) ? s * a + c : null; W = [s * a + c, c, s * a + c + 1]; why = v === null ? 'Termenii ' + (mx ? 'cresc' : 'scad') + ' oricât, deci după orice termen urmează unul și mai ' + (mx ? 'mare' : 'mic') + '.' : 'Șirul este ' + (mx ? 'descrescător' : 'crescător') + ', deci primul termen, ' + I(v) + ', este cel mai ' + (mx ? 'mare' : 'mic') + '.'; }
+    else { t = a + ' · (−1)^n'; v = mx ? a : -a; W = [-v, 0]; why = 'Termenii sunt doar ' + I(-a) + ' și ' + a + '. Mulțimea are două elemente, iar cel mai ' + (mx ? 'mare' : 'mic') + ' este ' + I(v) + '.'; }
+    W = W.filter(function (x, i) { return x !== v && W.indexOf(x) === i; }).map(I); if (v !== null) W.unshift(no);
+    return mcS(R, 'Mulțimea A este formată din toți termenii șirului ' + eqn('x', t) + ', unde n ≥ 1. Care este cel mai **' + (mx ? 'mare' : 'mic') + '** element al mulțimii A?', v === null ? no : I(v), W.slice(0, 3), { kind: 'ymaxmin', of: t, why: why, hint: 'Cel mai ' + (mx ? 'mare' : 'mic') + ' element trebuie să fie chiar unul dintre termeni.' });
+  };
+  G.yMaxSwipe = function (R, lvl) {
+    var A = [], B = []; for (var i = 0; i < 16; i++) {
+      var a = R.int(-4, 4), b = a + R.int(1, 5), ca = R.bool(), cb = R.bool(), mx = R.bool(), has = mx ? cb : ca, e = mx ? b : a, ok = i % 2 === 0, no = R.bool(0.4);
+      if (ok) no = !has; else if (!has) no = false;
+      var val = ok || !has ? e : e + (mx ? -1 : 1); (ok ? A : B).push({ t: 'A = ' + (ca ? '[' : '(') + I(a) + '; ' + I(b) + (cb ? ']' : ')') + '\n' + (mx ? 'max A' : 'min A') + (no ? ' nu există' : ' = ' + I(val)) });
+    }
+    return swipe(R, 'Adevărat sau fals? max A este cel mai mare element al lui A, iar min A este cel mai mic.', A, B, 'Capătul unui interval este element al mulțimii doar dacă paranteza este **dreaptă**. Dacă paranteza este rotundă, mulțimea se apropie de capăt, dar nu îl atinge, deci nu are acolo un cel mai mare sau cel mai mic element.', 'Uită-te la paranteza de la capătul potrivit.');
+  };
   G.yWhole = function (R, lvl) {
     var a = R.int(2, 7), d = R.int(1, 5), b = R.int(1, 8), top, tl; if (b === a) b++; top = a * d + b; tl = [a, b, top, d, a + 1, b + 1, a + b].filter(function (x) { return x > 0; });
     return fillK(fill(R, 'Desparte fracția într-un număr întreg și o fracție mai simplă.', [fr(lin(a, top), lin(1, d)) + ' = ▢ + ' + fr('▢', lin(1, d))], tl.slice(0, 6), function (S) { return +S[0] === a && +S[1] === b; }, lin(a, top) + ' = ' + a + '(n + ' + d + ') + ' + b + '. Împărțim la n + ' + d + ': rămân ' + a + ' și ' + fr(b, 'n + ' + d) + '. Se vede că termenii sunt puțin mai mari decât ' + a + '.', 'Cât este ' + a + ' · (n + ' + d + ')?'), 'yident');
