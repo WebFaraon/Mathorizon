@@ -159,7 +159,7 @@ Scădem:
 $$3 - 8 = -5$$
 = -5
 ? -11+14-8
-# c6-rat | Numere raționale | a/b | algebra | Fracții pozitive și negative, operații, ecuații
+# c6-rat | Numere raționale | a/b | algebra | Operații cu fracții cu semn, ecuații, mulțimi
 ## c6-rat-calcul | Operații cu numere raționale | ⅔ | Fracții cu semn, ordinea operațiilor
 * C | Diferența a două fracții
 Calculați:
@@ -241,6 +241,34 @@ O pătrime înseamnă $90$ de lei:
 $$90 \cdot 4 = 360$$
 = 360
 ? root(x=>x*3/4/3-90,0,5000)
+## c6-rat-multimi | Operații cu mulțimi | ∪ | Reuniune, intersecție, diferență
+* C | Intersecția a două mulțimi
+Se dau mulțimile $A = \{2; 4; 6; 8; 10\}$ și $B = \{1; 2; 4; 8; 16\}$. Calculați suma elementelor mulțimii $A \cap B$.
+> 1 | Aflarea elementelor comune
+Elementele care sunt în ambele mulțimi sunt $2$, $4$ și $8$.
+> 1 | Calcularea sumei
+Adunăm elementele:
+$$2 + 4 + 8 = 14$$
+= 14
+? [2,4,6,8,10].filter(x=>[1,2,4,8,16].includes(x)).reduce((a,b)=>a+b)
+* R | Reuniune și diferență
+Se dau mulțimile $A = \{x \in \mathbb{N} \mid x < 6\}$ și $B = \{3; 5; 7; 9\}$. Scrieți elementele mulțimii $B \setminus A$.
+> 1 | Scrierea elementelor mulțimii $A$
+Numerele naturale mai mici decât $6$ sunt $0, 1, 2, 3, 4, 5$.
+> 1 | Aflarea diferenței
+Eliminăm din $B$ numerele $3$ și $5$, care sunt și în $A$. Rămân celelalte două.
+= \{7; 9\}
+? [3,5,7,9].filter(x=>x>=6)
+* E | Elevi la două cercuri
+Într-o clasă sunt $30$ de elevi. La cercul de șah merg $14$ elevi, la cel de robotică $17$, iar $5$ elevi merg la ambele. Câți elevi nu merg la niciun cerc?
+> 2 | Aflarea numărului de elevi care merg la cel puțin un cerc
+Dacă adunăm, cei $5$ elevi sunt numărați de două ori, deci îi scădem o dată:
+$$14 + 17 - 5 = 26$$
+> 1 | Aflarea numărului cerut
+Scădem din totalul clasei:
+$$30 - 26 = 4$$
+= 4
+? 30-(14+17-5)
 # c6-rap | Rapoarte și proporții | a:b | algebra | Proporții, procente, scară, mărimi proporționale
 ## c6-rap-proportii | Proporții și mărimi proporționale | = | Termen necunoscut, regula de trei simplă
 * C | Termen necunoscut al unei proporții

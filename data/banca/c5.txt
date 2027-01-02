@@ -127,7 +127,7 @@ Fiecare iepure are cu $2$ picioare mai mult decât o găină:
 $$24 : 2 = 12$$
 = 12
 ? one(0,35,i=>4*i+2*(35-i)===94)
-# c5-mult | Mulțimi | ∈ | algebra | Elemente, submulțimi și operații cu mulțimi
+# c5-mult | Mulțimi | ∈ | algebra | Scrierea mulțimilor, elemente și submulțimi
 ## c5-mult-elemente | Elemente și submulțimi | ⊂ | Scrierea mulțimilor și numărul de elemente
 * C | Câte elemente are mulțimea
 Aflați câte elemente are mulțimea:
@@ -158,34 +158,6 @@ $$2 \cdot 2 \cdot 2 \cdot 2 = 2^4 = 16$$
 Am numărat și mulțimea vidă, și mulțimea $M$.
 = 16
 ? 2**4
-## c5-mult-operatii | Operații cu mulțimi | ∪ | Reuniune, intersecție, diferență
-* C | Intersecția a două mulțimi
-Se dau mulțimile $A = \{2; 4; 6; 8; 10\}$ și $B = \{1; 2; 4; 8; 16\}$. Calculați suma elementelor mulțimii $A \cap B$.
-> 1 | Aflarea elementelor comune
-Elementele care sunt în ambele mulțimi sunt $2$, $4$ și $8$.
-> 1 | Calcularea sumei
-Adunăm elementele:
-$$2 + 4 + 8 = 14$$
-= 14
-? [2,4,6,8,10].filter(x=>[1,2,4,8,16].includes(x)).reduce((a,b)=>a+b)
-* R | Reuniune și diferență
-Se dau mulțimile $A = \{x \in \mathbb{N} \mid x < 6\}$ și $B = \{3; 5; 7; 9\}$. Scrieți elementele mulțimii $B \setminus A$.
-> 1 | Scrierea elementelor mulțimii $A$
-Numerele naturale mai mici decât $6$ sunt $0, 1, 2, 3, 4, 5$.
-> 1 | Aflarea diferenței
-Eliminăm din $B$ numerele $3$ și $5$, care sunt și în $A$. Rămân celelalte două.
-= \{7; 9\}
-? [3,5,7,9].filter(x=>x>=6)
-* E | Elevi la două cercuri
-Într-o clasă sunt $30$ de elevi. La cercul de șah merg $14$ elevi, la cel de robotică $17$, iar $5$ elevi merg la ambele. Câți elevi nu merg la niciun cerc?
-> 2 | Aflarea numărului de elevi care merg la cel puțin un cerc
-Dacă adunăm, cei $5$ elevi sunt numărați de două ori, deci îi scădem o dată:
-$$14 + 17 - 5 = 26$$
-> 1 | Aflarea numărului cerut
-Scădem din totalul clasei:
-$$30 - 26 = 4$$
-= 4
-? 30-(14+17-5)
 # c5-div | Divizibilitate | ⋮ | algebra | Divizori, multipli, criterii și numere prime
 ## c5-div-criterii | Divizori, multipli, criterii | ⋮ | Criteriile cu 2, 3, 5, 9 și 10
 * C | Numărul de divizori
