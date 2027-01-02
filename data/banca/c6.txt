@@ -35,6 +35,17 @@ La înmulțire adunăm exponenții:
 $$n = 10 + 9 = 19$$
 = 19
 ? one(0,60,n=>2**n===4**5*8**3)
+* R | Înmulțirea și împărțirea puterilor cu aceeași bază
+Calculați, folosind regulile de calcul cu puteri:
+$$5^{12} \cdot 5^{7} : 5^{17}$$
+> 2 | Aplicarea regulilor pentru puteri cu aceeași bază
+La înmulțire adunăm exponenții, la împărțire îi scădem:
+$$12 + 7 - 17 = 2$$
+> 1 | Calcularea puterii
+Obținem:
+$$5^2 = 25$$
+= 25
+? 5**2
 ## c6-nat-div | Cmmdc și cmmmc | ⋮ | Descompuneri în factori primi, probleme
 * C | Cel mai mare divizor comun prin descompunere
 Calculați cel mai mare divizor comun al numerelor $84$ și $126$.
@@ -78,6 +89,53 @@ $$36 \cdot 3 + 3 = 111$$
 Multiplul dinainte ar da $75$, care are doar două cifre.
 = 111
 ? Math.min(...all(100,999,n=>n%4===3&&n%6===3&&n%9===3))
+* C | Cel mai mare divizor comun a două numere
+Calculați cel mai mare divizor comun al numerelor $24$ și $36$.
+> 2 | Scrierea divizorilor comuni
+Divizorii lui $24$ care îl împart și pe $36$ sunt $1, 2, 3, 4, 6, 12$.
+> 1 | Alegerea celui mai mare
+Cel mai mare dintre ei este $12$.
+= 12
+? gcd(24,36)
+* E | Două autobuze pornesc împreună
+Două autobuze pleacă din aceeași stație la ora $8{:}00$. Primul pleacă din $12$ în $12$ minute, iar al doilea din $18$ în $18$ minute. Peste câte minute vor pleca din nou împreună?
+> 2 | Recunoașterea celui mai mic multiplu comun
+Căutăm cel mai mic număr care se împarte și la $12$, și la $18$. Multiplii lui $18$ sunt $18, 36, 54$.
+> 1 | Aflarea răspunsului
+Numărul $18$ nu se împarte la $12$, dar $36 = 12 \cdot 3$.
+= 36
+? Math.min(...all(1,500,n=>n%12===0&&n%18===0))
+## c6-nat-criterii | Criterii și numere prime | 3∣n | Divizibilitatea cu 3, 5 și 9, numere prime
+* R | Cifră lipsă și divizibilitatea cu 9
+Aflați cifra $x$ pentru care numărul $\overline{47x2}$ se divide cu $9$.
+> 1 | Aplicarea criteriului de divizibilitate cu $9$
+Suma cifrelor trebuie să se dividă cu $9$:
+$$4 + 7 + x + 2 = 13 + x$$
+> 2 | Aflarea cifrei
+Primul multiplu al lui $9$ mai mare decât $13$ este $18$:
+$$x = 18 - 13 = 5$$
+Următorul este $27$, dar ar da $x = 14$, care nu este cifră.
+= 5
+? one(0,9,x=>(4702+10*x)%9===0)
+* E | Numere divizibile cu 3 și cu 5
+Câte numere naturale de două cifre se divid și cu $3$, și cu $5$?
+> 2 | Găsirea regulii comune
+Un număr care se divide cu $3$ și cu $5$ se divide cu $15$.
+> 1 | Numărarea multiplilor de două cifre
+Scriem multiplii și îi numărăm:
+$$15, 30, 45, 60, 75, 90$$
+Sunt $6$ numere.
+= 6
+? cnt(10,99,n=>n%3===0&&n%5===0)
+* R | Suma numerelor prime
+Calculați suma numerelor prime cuprinse între $20$ și $40$.
+> 2 | Găsirea numerelor prime
+Verificăm fiecare număr impar. Rămân $23$, $29$, $31$ și $37$.
+> 1 | Calcularea sumei
+Adunăm:
+$$23 + 29 + 31 + 37 = 120$$
+= 120
+? all(21,39,prime).reduce((a,b)=>a+b)
 # c6-int | Numere întregi | ±5 | algebra | Operații cu numere negative, modul, ecuații
 ## c6-int-calcul | Operații cu numere întregi | −3 | Adunare, înmulțire, puteri, modul
 * C | Suma unor numere întregi
@@ -209,6 +267,16 @@ $$\frac{4}{9} \cdot 9 = 4$$
 $$-2 + 4 = 2$$
 = 2
 ? (-0.5)**3*16+(2/3)**2*9
+* R | Media aritmetică a temperaturilor
+Timp de patru zile temperaturile la prânz au fost de $18{,}5$, $20$, $21{,}5$ și $16$ grade. Calculați media lor aritmetică.
+> 2 | Calcularea sumei
+Adunăm cele patru valori:
+$$18{,}5 + 20 + 21{,}5 + 16 = 76$$
+> 1 | Împărțirea la numărul de valori
+Împărțim suma la $4$:
+$$76 : 4 = 19$$
+= 19
+? (18.5+20+21.5+16)/4
 ## c6-rat-ecuatii | Ecuații cu numere raționale | x/3 | Ecuații și probleme cu fracții
 * C | Ecuație cu coeficient fracționar
 Rezolvați ecuația:
@@ -241,7 +309,7 @@ O pătrime înseamnă $90$ de lei:
 $$90 \cdot 4 = 360$$
 = 360
 ? root(x=>x*3/4/3-90,0,5000)
-## c6-rat-multimi | Operații cu mulțimi | ∪ | Reuniune, intersecție, diferență
+## c6-rat-multimi | Operații cu mulțimi | ∪ | Reuniune, intersecție, diferență, submulțimi
 * C | Intersecția a două mulțimi
 Se dau mulțimile $A = \{2; 4; 6; 8; 10\}$ și $B = \{1; 2; 4; 8; 16\}$. Calculați suma elementelor mulțimii $A \cap B$.
 > 1 | Aflarea elementelor comune
@@ -269,6 +337,16 @@ Scădem din totalul clasei:
 $$30 - 26 = 4$$
 = 4
 ? 30-(14+17-5)
+* E | Câte submulțimi are mulțimea
+Aflați câte submulțimi are mulțimea $M = \{1; 3; 5; 7\}$.
+> 2 | Observarea regulii de formare
+Pentru fiecare element avem două posibilități: îl luăm sau nu îl luăm.
+> 1 | Calcularea numărului de submulțimi
+Sunt $4$ elemente:
+$$2 \cdot 2 \cdot 2 \cdot 2 = 2^4 = 16$$
+Am numărat și mulțimea vidă, și mulțimea $M$.
+= 16
+? 2**4
 # c6-rap | Rapoarte și proporții | a:b | algebra | Proporții, procente, scară, mărimi proporționale
 ## c6-rap-proportii | Proporții și mărimi proporționale | = | Termen necunoscut, regula de trei simplă
 * C | Termen necunoscut al unei proporții

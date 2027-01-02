@@ -365,3 +365,114 @@ Avem $MD \perp AB$, iar în triunghiul dreptunghic $MCD$:
 $$MD = \sqrt{9 + \frac{1296}{25}} = \frac{39}{5}$$
 = \dfrac{39}{5}
 ? Math.hypot(3,9*12/dist([0,9],[12,0]))
+# c11-tra | Transformări geometrice | ↻ | geometrie | Simetrii, translație, asemănare, omotetie, rotație
+## c11-tra-izometrii | Simetrii și translație | ⇄ | Simetria față de un punct, o dreaptă, un plan, translația
+* C | Simetricul unui punct față de alt punct
+Punctul $B$ este simetricul punctului $A(3; -2)$ față de punctul $O(1; 1)$. Aflați ordonata punctului $B$.
+! [-3,5,-4,6] A(3,-2) O(1,1) AO
+> 1 | Folosirea definiției simetriei centrale
+Punctul $O$ este mijlocul segmentului $AB$.
+> 2 | Aflarea ordonatei
+Ordonata mijlocului este media aritmetică a ordonatelor:
+$$\frac{-2 + y}{2} = 1$$
+Înmulțim cu $2$ și adunăm $2$:
+$$y = 2 + 2 = 4$$
+= 4
+? one(-50,50,y=>(-2+y)/2===1)
+* R | Distanța dintre două imagini
+Planele $\alpha$ și $\beta$ sunt perpendiculare. Punctul $C$ este la distanța de $6$ cm de planul $\alpha$ și la $8$ cm de planul $\beta$. Punctele $A$ și $B$ sunt simetricele lui $C$ față de $\alpha$ și, respectiv, față de $\beta$. Aflați distanța $AB$, în centimetri.
+! .M(-10,0) .N(10,0) .P(0,-8) .Q(0,8) C(8,6) A(8,-6) B(-8,6) MN PQ ~CA ~CB AB ^BCA T:-9,0.9=α T:0.9,-7.4=β
+> 1 | Aflarea segmentelor $CA$ și $CB$
+Planul de simetrie împarte segmentul dintre un punct și imaginea lui în două părți egale:
+$$CA = 2 \cdot 6 = 12$$
+$$CB = 2 \cdot 8 = 16$$
+> 1 | Stabilirea unghiului dintre segmente
+Segmentele $CA$ și $CB$ sunt perpendiculare pe două plane perpendiculare între ele, deci triunghiul $ACB$ este dreptunghic în $C$.
+> 1 | Aplicarea teoremei lui Pitagora
+Calculăm ipotenuza:
+$$\begin{aligned} AB &= \sqrt{12^2 + 16^2} \\ &= \sqrt{400} \\ &= 20 \end{aligned}$$
+= 20
+? dist([8,-6],[-8,6])
+* R | Imaginea unui segment prin translație
+O translație aplică punctul $A(1; 2)$ pe punctul $C(4; 6)$ și punctul $B(-3; 1)$ pe punctul $D$. Aflați lungimea segmentului $BD$.
+! [-4,6,-1,8] A(1,2) C(4,6) B(-3,1) D(0,5) AC BD ~AB ~CD
+> 1 | Folosirea definiției translației
+Translația mută toate punctele în aceeași direcție și cu aceeași distanță, deci $BD = AC$.
+> 2 | Calcularea lungimii
+Folosim formula distanței dintre două puncte:
+$$\begin{aligned} AC &= \sqrt{(4-1)^2 + (6-2)^2} \\ &= \sqrt{9 + 16} \\ &= 5 \end{aligned}$$
+Deci $BD = 5$.
+= 5
+? dist([1,2],[4,6])
+* E | Cel mai scurt drum prin malul unui râu
+Casele $A$ și $B$ sunt de aceeași parte a unui râu drept, la $4$ km și la $5$ km de mal. Punctele $C$ și $D$ de pe mal, cele mai apropiate de case, sunt la $12$ km unul de altul. Un drum pleacă din $A$, atinge malul într-un punct $M$ și ajunge în $B$. Aflați cea mai mică lungime a drumului, în kilometri.
+! C(0,0) D(12,0) A(0,4) B(12,5) P(0,-4) M(5.333,0) CD AC BD AM MB ~CP ~PM ^ACD ^CDB
+> 1 | Folosirea simetriei față de mal
+Fie $P$ simetricul punctului $A$ față de mal. Simetria păstrează distanțele, deci:
+$$AM + MB = PM + MB$$
+> 1 | Găsirea drumului minim
+Suma $PM + MB$ este cea mai mică atunci când $P$, $M$ și $B$ sunt pe aceeași dreaptă. Atunci ea este egală cu $PB$.
+> 2 | Calcularea lungimii $PB$
+Pe direcția perpendiculară pe mal, $P$ și $B$ sunt la distanța:
+$$4 + 5 = 9$$
+De-a lungul malului sunt $12$ km:
+$$\begin{aligned} PB &= \sqrt{9^2 + 12^2} \\ &= \sqrt{225} \\ &= 15 \end{aligned}$$
+= 15
+? min(x=>Math.hypot(x,4)+Math.hypot(12-x,5),0,12)
+## c11-tra-asemanare | Asemănare, omotetie, rotație | k | Coeficient de asemănare, rotația în jurul unei drepte
+* C | Aria totală a imaginii
+Aria totală a unui tetraedru este de $20$ cm². O transformare de asemănare de coeficient $3$ aplică tetraedrul pe un alt tetraedru. Aflați aria totală a acestuia, în centimetri pătrați.
+> 2 | Aflarea raportului ariilor
+Lungimile se înmulțesc cu $3$, iar ariile se înmulțesc cu pătratul coeficientului:
+$$3^2 = 9$$
+> 1 | Calcularea ariei
+Înmulțim:
+$$9 \cdot 20 = 180$$
+= 180
+? 20*3**2
+* R | Omotetie cu coeficient negativ
+La omotetia de centru $O$ și coeficient $k = -2$, imaginea punctului $A$ este punctul $B$. Se știe că $OA = 5$ cm. Aflați lungimea segmentului $AB$, în centimetri.
+! A(-5,0) O(0,0) B(10,0) AO OB AO=5
+> 1 | Aflarea lungimii $OB$
+Distanța de la centru se înmulțește cu modulul coeficientului:
+$$OB = 2 \cdot 5 = 10$$
+> 1 | Stabilirea poziției punctelor
+Coeficientul este negativ, deci punctul $O$ se află între $A$ și $B$.
+> 1 | Calcularea lungimii $AB$
+Adunăm segmentele:
+$$AB = 5 + 10 = 15$$
+= 15
+? abs(5-(-2)*5)
+* R | Rotația unui punct în jurul unei drepte
+Punctul $A$ se află la distanța de $5\sqrt{2}$ cm de dreapta $d$. Rotația de axă $d$ și unghi de $90^\circ$ aplică punctul $A$ pe punctul $B$. Aflați lungimea segmentului $AB$, în centimetri.
+! O(0,0) A(5,0) B(0,5) OA OB ~AB ^AOB
+> 1 | Construirea triunghiului
+Fie $O$ piciorul perpendicularei din $A$ pe axa de rotație. Rotația păstrează distanța până la axă:
+$$OB = OA$$
+Triunghiul $AOB$ se află într-un plan perpendicular pe axă.
+> 1 | Recunoașterea triunghiului dreptunghic
+Unghiul $AOB$ este unghiul de rotație, deci are $90^\circ$.
+> 2 | Aplicarea teoremei lui Pitagora
+Pătratul fiecărei catete este:
+$$(5\sqrt{2})^2 = 25 \cdot 2 = 50$$
+Calculăm ipotenuza:
+$$AB = \sqrt{50 + 50} = 10$$
+= 10
+? Math.hypot(5*sq(2),5*sq(2))
+* E | Coeficientul aflat din arii
+O asemănare aplică triunghiul cu laturile de $5$ cm, $12$ cm și $13$ cm pe un triunghi cu aria de $270$ cm². Aflați perimetrul triunghiului obținut, în centimetri.
+> 1 | Calcularea ariei triunghiului dat
+Triunghiul este dreptunghic, pentru că:
+$$5^2 + 12^2 = 13^2$$
+Aria lui este:
+$$\frac{5 \cdot 12}{2} = 30$$
+> 2 | Aflarea coeficientului de asemănare
+Raportul ariilor este pătratul coeficientului $k$:
+$$k^2 = 270 : 30 = 9$$
+Coeficientul este pozitiv, deci $k = 3$.
+> 1 | Calcularea perimetrului
+Perimetrul se înmulțește cu coeficientul:
+$$5 + 12 + 13 = 30$$
+$$3 \cdot 30 = 90$$
+= 90
+? sq(270/30)*(5+12+13)

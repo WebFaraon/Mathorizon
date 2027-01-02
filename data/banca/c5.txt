@@ -61,17 +61,23 @@ Lucrăm de la stânga la dreapta:
 $$49 + 32 - 27 = 54$$
 = 54
 ? 7**2+2**5-3**3
-* R | Înmulțirea și împărțirea puterilor cu aceeași bază
-Calculați, folosind regulile de calcul cu puteri:
-$$5^{12} \cdot 5^{7} : 5^{17}$$
-> 2 | Aplicarea regulilor pentru puteri cu aceeași bază
-La înmulțire adunăm exponenții, la împărțire îi scădem:
-$$12 + 7 - 17 = 2$$
-> 1 | Calcularea puterii
-Obținem:
-$$5^2 = 25$$
-= 25
-? 5**2
+* R | Puteri și paranteze într-un calcul
+Calculați:
+$$(6^2 - 2^3) : 7 + 10^2$$
+> 1 | Calcularea puterilor
+Exponentul arată de câte ori se înmulțește baza cu ea însăși:
+$$6^2 = 6 \cdot 6 = 36$$
+$$2^3 = 2 \cdot 2 \cdot 2 = 8$$
+$$10^2 = 10 \cdot 10 = 100$$
+> 1 | Calculul din paranteză
+Scădem:
+$$36 - 8 = 28$$
+> 1 | Efectuarea împărțirii și a adunării
+Întâi împărțim, apoi adunăm:
+$$28 : 7 = 4$$
+$$4 + 100 = 104$$
+= 104
+? (6**2-2**3)/7+10**2
 * E | Ultima cifră a unei puteri
 Aflați ultima cifră a numărului $2^{2026}$.
 > 2 | Găsirea regulii după care se repetă ultima cifră
@@ -127,8 +133,8 @@ Fiecare iepure are cu $2$ picioare mai mult decât o găină:
 $$24 : 2 = 12$$
 = 12
 ? one(0,35,i=>4*i+2*(35-i)===94)
-# c5-mult | Mulțimi | ∈ | algebra | Scrierea mulțimilor, elemente și submulțimi
-## c5-mult-elemente | Elemente și submulțimi | ⊂ | Scrierea mulțimilor și numărul de elemente
+# c5-mult | Mulțimi | ∈ | algebra | Scrierea mulțimilor și numărul de elemente
+## c5-mult-elemente | Elementele unei mulțimi | { } | Enumerarea elementelor, cardinalul
 * C | Câte elemente are mulțimea
 Aflați câte elemente are mulțimea:
 $$A = \{x \in \mathbb{N} \mid 7 < x \le 20\}$$
@@ -148,18 +154,21 @@ $$2, 0, 2, 7, 7, 2, 0$$
 Într-o mulțime fiecare element se scrie o singură dată: $2$, $0$ și $7$. Sunt $3$ elemente.
 = 3
 ? new Set('2027720').size
-* E | Câte submulțimi are mulțimea
-Aflați câte submulțimi are mulțimea $M = \{1; 3; 5; 7\}$.
-> 2 | Observarea regulii de formare
-Pentru fiecare element avem două posibilități: îl luăm sau nu îl luăm.
-> 1 | Calcularea numărului de submulțimi
-Sunt $4$ elemente:
-$$2 \cdot 2 \cdot 2 \cdot 2 = 2^4 = 16$$
-Am numărat și mulțimea vidă, și mulțimea $M$.
-= 16
-? 2**4
-# c5-div | Divizibilitate | ⋮ | algebra | Divizori, multipli, criterii și numere prime
-## c5-div-criterii | Divizori, multipli, criterii | ⋮ | Criteriile cu 2, 3, 5, 9 și 10
+* E | Numere cu produsul cifrelor dat
+Fie $M$ mulțimea numerelor naturale de două cifre care au produsul cifrelor egal cu $12$. Aflați câte elemente are mulțimea $M$.
+> 2 | Găsirea perechilor de cifre
+Scriem numărul $12$ ca produs de două cifre:
+$$12 = 2 \cdot 6 = 3 \cdot 4$$
+Produsul $1 \cdot 12$ nu este bun, pentru că $12$ nu este o cifră.
+> 1 | Scrierea elementelor mulțimii
+Cu fiecare pereche formăm două numere, schimbând ordinea cifrelor:
+$$M = \{26; 34; 43; 62\}$$
+> 1 | Numărarea elementelor
+Mulțimea are $4$ elemente.
+= 4
+? cnt(10,99,n=>Math.floor(n/10)*(n%10)===12)
+# c5-div | Divizibilitate | ⋮ | algebra | Divizori, multipli și criterii de divizibilitate
+## c5-div-criterii | Divizori, multipli, criterii | ⋮ | Criteriile cu 2, 5 și 10
 * C | Numărul de divizori
 Aflați câți divizori naturali are numărul $18$.
 > 2 | Găsirea perechilor de divizori
@@ -169,53 +178,66 @@ $$1 \cdot 18 = 2 \cdot 9 = 3 \cdot 6$$
 Divizorii sunt $1, 2, 3, 6, 9, 18$, deci sunt $6$.
 = 6
 ? divs(18).length
-* R | Cifră lipsă și divizibilitatea cu 9
-Aflați cifra $x$ pentru care numărul $\overline{47x2}$ se divide cu $9$.
-> 1 | Aplicarea criteriului de divizibilitate cu $9$
-Suma cifrelor trebuie să se dividă cu $9$:
-$$4 + 7 + x + 2 = 13 + x$$
-> 2 | Aflarea cifrei
-Primul multiplu al lui $9$ mai mare decât $13$ este $18$:
-$$x = 18 - 13 = 5$$
-Următorul este $27$, dar ar da $x = 14$, care nu este cifră.
-= 5
-? one(0,9,x=>(4702+10*x)%9===0)
-* E | Numere divizibile cu 3 și cu 5
-Câte numere naturale de două cifre se divid și cu $3$, și cu $5$?
-> 2 | Găsirea regulii comune
-Un număr care se divide cu $3$ și cu $5$ se divide cu $15$.
-> 1 | Numărarea multiplilor de două cifre
-Scriem multiplii și îi numărăm:
-$$15, 30, 45, 60, 75, 90$$
-Sunt $6$ numere.
-= 6
-? cnt(10,99,n=>n%3===0&&n%5===0)
-## c5-div-prime | Numere prime, cmmdc, cmmmc | p | Descompuneri și probleme cu divizori comuni
-* C | Cel mai mare divizor comun a două numere
-Calculați cel mai mare divizor comun al numerelor $24$ și $36$.
-> 2 | Scrierea divizorilor comuni
-Divizorii lui $24$ care îl împart și pe $36$ sunt $1, 2, 3, 4, 6, 12$.
-> 1 | Alegerea celui mai mare
-Cel mai mare dintre ei este $12$.
-= 12
-? gcd(24,36)
-* R | Suma numerelor prime
-Calculați suma numerelor prime cuprinse între $20$ și $40$.
-> 2 | Găsirea numerelor prime
-Verificăm fiecare număr impar. Rămân $23$, $29$, $31$ și $37$.
-> 1 | Calcularea sumei
+* R | Aceleași cifre, în altă ordine
+Câte numere naturale de trei cifre, divizibile cu $5$, se pot scrie folosind cifrele $0$, $5$ și $8$, fiecare câte o singură dată?
+> 1 | Folosirea criteriului de divizibilitate cu $5$
+Ultima cifră trebuie să fie $0$ sau $5$.
+> 1 | Numerele care se termină în $0$
+Celelalte două cifre sunt $5$ și $8$, în orice ordine: $580$ și $850$.
+> 1 | Numerele care se termină în $5$
+Prima cifră nu poate fi $0$, deci avem doar $805$.
+> 1 | Aflarea numărului total
 Adunăm:
-$$23 + 29 + 31 + 37 = 120$$
-= 120
-? all(21,39,prime).reduce((a,b)=>a+b)
-* E | Două autobuze pornesc împreună
-Două autobuze pleacă din aceeași stație la ora $8{:}00$. Primul pleacă din $12$ în $12$ minute, iar al doilea din $18$ în $18$ minute. Peste câte minute vor pleca din nou împreună?
-> 2 | Recunoașterea celui mai mic multiplu comun
-Căutăm cel mai mic număr care se împarte și la $12$, și la $18$. Multiplii lui $18$ sunt $18, 36, 54$.
-> 1 | Aflarea răspunsului
-Numărul $18$ nu se împarte la $12$, dar $36 = 12 \cdot 3$.
-= 36
-? Math.min(...all(1,500,n=>n%12===0&&n%18===0))
+$$2 + 1 = 3$$
+= 3
+? cnt(100,999,n=>n%5===0&&[...String(n)].sort().join('')==='058')
+* E | Numere divizibile cu 2 și cu 5
+Câte numere naturale de trei cifre se divid și cu $2$, și cu $5$?
+> 2 | Aflarea ultimei cifre
+Divizibil cu $2$ înseamnă că ultima cifră este pară. Divizibil cu $5$ înseamnă că ultima cifră este zero sau cinci. Singura cifră care le îndeplinește pe amândouă este $0$.
+> 2 | Numărarea
+Dacă ștergem zeroul de la sfârșit, rămân toate numerele de la $10$ până la $99$:
+$$99 - 10 + 1 = 90$$
+= 90
+? cnt(100,999,n=>n%2===0&&n%5===0)
+## c5-div-probleme | Probleme cu divizori și multipli | a⋮b | Rânduri egale, multipli căutați, cifre lipsă
+* C | Cel mai mare multiplu de trei cifre
+Aflați cel mai mare număr natural de trei cifre care se divide cu $45$.
+> 2 | Împărțirea celui mai mare număr de trei cifre
+Împărțim $999$ la $45$:
+$$999 = 45 \cdot 22 + 9$$
+> 1 | Aflarea multiplului
+Scădem restul, ca împărțirea să fie exactă:
+$$999 - 9 = 990$$
+= 990
+? Math.max(...all(100,999,n=>n%45===0))
+* R | Elevi așezați în rânduri egale
+Cei $48$ de elevi dintr-un cor se așază în rânduri egale. Într-un rând trebuie să fie cel puțin $5$ și cel mult $12$ elevi. În câte feluri se pot așeza?
+> 1 | Legătura cu divizorii
+Rândurile sunt egale numai dacă numărul elevilor dintr-un rând este divizor al lui $48$.
+> 2 | Scrierea divizorilor
+Căutăm perechile care dau produsul $48$:
+$$48 = 1 \cdot 48 = 2 \cdot 24$$
+$$48 = 3 \cdot 16 = 4 \cdot 12$$
+$$48 = 6 \cdot 8$$
+> 1 | Alegerea divizorilor potriviți
+Dintre toți divizorii, rămân cei potriviți:
+$$6, 8, 12$$
+Sunt $3$ feluri de așezare.
+= 3
+? cnt(5,12,d=>48%d===0)
+* E | Codul unui lacăt
+Codul unui lacăt este numărul $\overline{5a3b}$. El se divide cu $10$, iar suma cifrelor lui este $14$. Aflați codul.
+> 1 | Aflarea ultimei cifre
+Un număr divizibil cu $10$ se termină în $0$, deci $b = 0$.
+> 2 | Aflarea cifrei $a$
+Scădem din sumă cifrele cunoscute:
+$$5 + 3 + 0 = 8$$
+$$a = 14 - 8 = 6$$
+> 1 | Scrierea codului
+Punem cifrele la locul lor și obținem $5630$.
+= 5630
+? one(5000,5999,n=>n%10===0&&Math.floor(n/10)%10===3&&digits(n).reduce((a,b)=>a+b)===14)
 # c5-frac | Fracții | ¾ | algebra | Fracții ordinare: simplificare, comparare, operații
 ## c5-frac-baza | Simplificare și comparare | ¾ | Fracții echivalente, părți dintr-un întreg
 * C | Simplificarea unei fracții
@@ -320,7 +342,7 @@ Adunăm:
 $$1{,}8 + 3{,}6 = 5{,}4$$
 = 5{,}4
 ? (7.2-2.7)*0.4+9/2.5
-## c5-zec-probleme | Probleme cu numere zecimale | lei | Prețuri, lungimi, medii
+## c5-zec-probleme | Probleme cu numere zecimale | lei | Prețuri, lungimi, cantități
 * C | Fructe la piață
 Un kilogram de mere costă $14{,}5$ lei, iar unul de pere $22$ de lei. Cât costă, în lei, $2$ kg de mere și $1{,}5$ kg de pere?
 > 2 | Aflarea costului fiecărui fel de fructe
@@ -332,16 +354,16 @@ Adunăm:
 $$29 + 33 = 62$$
 = 62
 ? 2*14.5+1.5*22
-* R | Media aritmetică a temperaturilor
-Timp de patru zile temperaturile la prânz au fost de $18{,}5$, $20$, $21{,}5$ și $16$ grade. Calculați media lor aritmetică.
-> 2 | Calcularea sumei
-Adunăm cele patru valori:
-$$18{,}5 + 20 + 21{,}5 + 16 = 76$$
-> 1 | Împărțirea la numărul de valori
-Împărțim suma la $4$:
-$$76 : 4 = 19$$
-= 19
-? (18.5+20+21.5+16)/4
+* R | Benzină pentru un drum
+Un automobil consumă $6{,}5$ l de benzină la $100$ km. Câți litri de benzină consumă pe un drum de $240$ km?
+> 1 | Aflarea consumului la un kilometru
+Împărțim la $100$, deci mutăm virgula cu două cifre la stânga:
+$$6{,}5 : 100 = 0{,}065$$
+> 2 | Aflarea consumului pe tot drumul
+Înmulțim cu numărul de kilometri:
+$$0{,}065 \cdot 240 = 15{,}6$$
+= 15{,}6
+? 6.5/100*240
 * E | Panglică tăiată în bucăți
 Dintr-o panglică de $7{,}5$ m s-au tăiat $8$ bucăți egale și au rămas $0{,}3$ m. Ce lungime are o bucată, în metri?
 > 1 | Aflarea lungimii tăiate
