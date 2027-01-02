@@ -133,7 +133,7 @@ $$a^2 + b^2 = (a + b)^2 - 2ab$$
 $$81 - 28 = 53$$
 = 53
 ? 7**2+2**2
-## c7-alg-factori | Descompunerea în factori | ab+ac | Factor comun, grupare, formule
+## c7-alg-factori | Descompunerea în factori | ab+ac | Factor comun, formule de calcul prescurtat
 * C | Scoaterea factorului comun
 Calculați cât mai simplu, folosind factorul comun:
 $$37 \cdot 64 + 37 \cdot 36$$
@@ -155,17 +155,20 @@ Pentru $x = 105$:
 $$100^2 = 10\,000$$
 = 10000
 ? 105**2-1050+25
-* E | Descompunere prin grupare
-Descompuneți în factori expresia $x^3 + 2x^2 - 9x - 18$ și aflați suma valorilor lui $x$ pentru care ea este egală cu zero.
-> 3 | Gruparea termenilor și descompunerea
-Grupăm câte doi termeni:
-$$x^2(x + 2) - 9(x + 2) = (x + 2)(x^2 - 9)$$
-$$x^2 - 9 = (x - 3)(x + 3)$$
-> 1 | Aflarea valorilor și a sumei
-Factorii se anulează pentru $-2$, $3$ și $-3$:
-$$-2 + 3 - 3 = -2$$
-= -2
-? all(-50,50,x=>x**3+2*x*x-9*x-18===0).reduce((a,b)=>a+b)
+* E | Factor comun și pătratul unei diferențe
+Descompuneți în factori expresia $2x^3 - 12x^2 + 18x$, apoi calculați valoarea ei pentru $x = 103$.
+> 1 | Scoaterea factorului comun
+Toți termenii se împart la $2x$:
+$$2x(x^2 - 6x + 9)$$
+> 2 | Restrângerea pătratului unei diferențe
+Termenul din mijloc este dublul produsului dintre $x$ și $3$:
+$$x^2 - 6x + 9 = (x - 3)^2$$
+Expresia este egală cu $2x(x - 3)^2$.
+> 1 | Calcularea valorii
+Pentru $x = 103$:
+$$2 \cdot 103 \cdot 100^2 = 2\,060\,000$$
+= 2060000
+? 2*103**3-12*103**2+18*103
 # c7-fun | Funcții | f(x) | analiza | Sistemul de coordonate și funcția de gradul I
 ## c7-fun-gr1 | Funcția de gradul I | ax+b | Valori, grafic, puncte, proporționalitate
 * C | Punct pe grafic

@@ -337,16 +337,18 @@ Scădem din totalul clasei:
 $$30 - 26 = 4$$
 = 4
 ? 30-(14+17-5)
-* E | Câte submulțimi are mulțimea
-Aflați câte submulțimi are mulțimea $M = \{1; 3; 5; 7\}$.
-> 2 | Observarea regulii de formare
-Pentru fiecare element avem două posibilități: îl luăm sau nu îl luăm.
-> 1 | Calcularea numărului de submulțimi
-Sunt $4$ elemente:
-$$2 \cdot 2 \cdot 2 \cdot 2 = 2^4 = 16$$
-Am numărat și mulțimea vidă, și mulțimea $M$.
-= 16
-? 2**4
+* E | Reuniunea a două submulțimi
+Fie mulțimea $A = \{x \in \mathbb{N} \mid 10 \le x \le 30\}$. Submulțimea $B$ conține numerele din $A$ divizibile cu $3$, iar submulțimea $C$ conține numerele din $A$ divizibile cu $4$. Câte elemente are mulțimea $B \cup C$?
+> 2 | Scrierea elementelor celor două submulțimi
+Mulțimea $B$ are $7$ elemente:
+$$12, 15, 18, 21, 24, 27, 30$$
+Mulțimea $C$ are $5$ elemente:
+$$12, 16, 20, 24, 28$$
+> 1 | Aflarea numărului de elemente ale reuniunii
+Numerele $12$ și $24$ sunt în ambele mulțimi, dar în reuniune se scriu o singură dată:
+$$7 + 5 - 2 = 10$$
+= 10
+? Array.from({length:21},(_,i)=>i+10).filter(x=>x%3===0||x%4===0).length
 # c6-rap | Rapoarte și proporții | a:b | algebra | Proporții, procente, scară, mărimi proporționale
 ## c6-rap-proportii | Proporții și mărimi proporționale | = | Termen necunoscut, regula de trei simplă
 * C | Termen necunoscut al unei proporții
@@ -420,8 +422,8 @@ $$1{,}15x = 920$$
 $$x = 920 : 1{,}15 = 800$$
 = 800
 ? one(1,2000,x=>x*115===92000)
-# c6-geo | Elemente de geometrie | △ | geometrie | Unghiuri, triunghiuri, perimetre, arii, cerc
-## c6-geo-unghiuri | Unghiuri și triunghiuri | ∠ | Unghiuri complementare, suplementare, triunghi
+# c6-geo | Elemente de geometrie | △ | geometrie | Unghiuri, perimetre, arii, cerc
+## c6-geo-unghiuri | Unghiuri | ∠ | Unghiuri complementare, suplementare, unghiul descris de acul orar
 * C | Unghiuri suplementare
 Două unghiuri sunt suplementare, iar unul are măsura de $64^\circ$. Aflați măsura celuilalt, în grade.
 ! O(0,0) .A(-4,0) .B(4,0) .C(1.75,3.6) AO OB OC <COB=64°
@@ -430,28 +432,27 @@ Unghiurile suplementare au suma $180^\circ$:
 $$180^\circ - 64^\circ = 116^\circ$$
 = 116
 ? 180-64
-* R | Unghiurile unui triunghi
-Într-un triunghi $ABC$, unghiul $A$ are $50^\circ$, iar unghiul $B$ este cu $20^\circ$ mai mare decât unghiul $C$. Aflați măsura unghiului $B$, în grade.
-! A(0,0) B(6,0) C(4.5,5.36) AB BC CA <BAC=50°
-> 1 | Aflarea sumei celorlalte două unghiuri
-Suma unghiurilor unui triunghi este $180^\circ$:
-$$180^\circ - 50^\circ = 130^\circ$$
-> 2 | Aflarea unghiului cerut
+* R | Două unghiuri complementare
+Unghiurile $AOC$ și $COB$ sunt complementare, iar unul dintre ele este cu $24^\circ$ mai mare decât celălalt. Aflați măsura unghiului mai mare, în grade.
+! O(0,0) A(5,0) B(0,5) C(2.723,4.193) OA OB OC ^AOB
+> 1 | Folosirea definiției
+Unghiurile complementare au suma măsurilor de $90^\circ$.
+> 2 | Aflarea unghiului mai mare
 Scădem diferența, împărțim la $2$ și o adunăm înapoi:
-$$(130 - 20) : 2 = 55$$
-$$55 + 20 = 75$$
-= 75
-? one(1,129,b=>b-(130-b)===20)
-* E | Unghiuri în jurul unui punct
-În jurul punctului $O$ sunt trei unghiuri ale căror măsuri sunt proporționale cu $2$, $3$ și $4$. Aflați măsura celui mai mare unghi, în grade.
-> 1 | Folosirea sumei unghiurilor din jurul unui punct
-Suma lor este $360^\circ$.
-> 2 | Aflarea unei părți și a unghiului cerut
-Sunt $9$ părți egale:
-$$360 : 9 = 40$$
-$$4 \cdot 40 = 160$$
-= 160
-? 360/9*4
+$$(90 - 24) : 2 = 33$$
+$$33 + 24 = 57$$
+= 57
+? one(1,89,b=>b-(90-b)===24)
+* E | Acul orar al unui ceas
+În $6$ ore, acul orar al unui ceas descrie un unghi alungit. Ce măsură, în grade, are unghiul descris de acul orar de la ora $13{:}00$ până la ora $17{:}30$?
+> 1 | Aflarea unghiului descris într-o oră
+Unghiul alungit are $180^\circ$:
+$$180^\circ : 6 = 30^\circ$$
+> 2 | Aflarea unghiului cerut
+De la $13{:}00$ la $17{:}30$ trec $4$ ore și jumătate:
+$$4{,}5 \cdot 30^\circ = 135^\circ$$
+= 135
+? 180/6*(17.5-13)
 ## c6-geo-arii | Perimetre, arii, cerc | cm² | Dreptunghi, pătrat, cerc, suprafețe
 * C | Aria unui dreptunghi din perimetru
 Un dreptunghi are perimetrul de $46$ cm și lungimea de $15$ cm. Calculați aria lui, în centimetri pătrați.

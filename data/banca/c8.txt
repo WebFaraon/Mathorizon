@@ -1,7 +1,7 @@
 // Clasa a 8-a. Exercitiile noi se adauga DOAR la sfarsitul unui tip (id-ul e pozitia).
 clasa 8
-# c8-real | Numere reale | ℝ | algebra | Radicali, puteri cu exponent întreg, raționalizare
-## c8-real-radicali | Operații cu radicali | √ | Reducere, produse, raționalizare
+# c8-real | Numere reale | ℝ | algebra | Radicali și puteri cu exponent întreg
+## c8-real-radicali | Operații cu radicali | √ | Reducere, produse, formule
 * C | Reducerea radicalilor asemenea
 Calculați și scrieți rezultatul în forma $a\sqrt{3}$:
 $$2\sqrt{27} - \sqrt{48} + \sqrt{3}$$
@@ -26,20 +26,21 @@ $$\sqrt{80} = 4\sqrt{5}$$
 $$9 - 4\sqrt{5} + 4\sqrt{5} = 9$$
 = 9
 ? (sq(5)-2)**2+sq(80)
-* R | Raționalizarea a două fracții
+* R | Diferența de pătrate sub radical
 Calculați:
-$$\frac{6}{\sqrt{3}} + \frac{1}{2 + \sqrt{3}}$$
-> 1 | Raționalizarea primei fracții
-Amplificăm cu radicalul:
-$$\frac{6\sqrt{3}}{3} = 2\sqrt{3}$$
-> 1 | Raționalizarea celei de-a doua fracții
-Amplificăm cu conjugata, iar numitorul devine $4 - 3 = 1$:
-$$\frac{2 - \sqrt{3}}{4 - 3} = 2 - \sqrt{3}$$
+$$\sqrt{41^2 - 9^2} + \left(\sqrt{5} - 2\right)\left(\sqrt{5} + 2\right)$$
+> 2 | Calcularea radicalului
+Folosim formula $(a-b)(a+b)$:
+$$41^2 - 9^2 = 32 \cdot 50 = 1600$$
+$$\sqrt{1600} = 40$$
+> 1 | Calcularea produsului
+Aplicăm aceeași formulă:
+$$(\sqrt{5})^2 - 2^2 = 5 - 4 = 1$$
 > 1 | Obținerea rezultatului
 Adunăm:
-$$2\sqrt{3} + 2 - \sqrt{3} = 2 + \sqrt{3}$$
-= 2 + \sqrt{3}
-? 6/sq(3)+1/(2+sq(3))
+$$40 + 1 = 41$$
+= 41
+? sq(41**2-9**2)+(sq(5)-2)*(sq(5)+2)
 ## c8-real-puteri | Puteri cu exponent întreg | a⁻ⁿ | Exponent negativ și zero
 * C | Exponent negativ și exponent zero
 Calculați:
@@ -66,10 +67,10 @@ Scădem exponenții:
 $$2^4 : 2^2 = 2^2 = 4$$
 = 4
 ? 2**-5*512/(16/4)
-# c8-alg | Calcul algebric | (a±b) | algebra | Formule, descompuneri, rapoarte algebrice
-## c8-alg-rapoarte | Formule și rapoarte algebrice | P/Q | Simplificări și operații cu fracții algebrice
-* C | Simplificarea unui raport algebric
-Simplificați raportul, apoi calculați valoarea lui pentru $x = 9$:
+# c8-alg | Calcul algebric | (a±b) | algebra | Formule de calcul prescurtat, descompuneri în factori
+## c8-alg-rapoarte | Formule și descompuneri | (a+b)³ | Cubul sumei, grupare, simplificări
+* C | Simplificarea unei expresii
+Aduceți expresia la forma cea mai simplă, apoi calculați valoarea ei pentru $x = 9$:
 $$\frac{x^2 - 16}{x^2 - 4x}$$
 > 2 | Descompunerea în factori și simplificarea
 Folosim diferența de pătrate și factorul comun:
@@ -79,17 +80,17 @@ Pentru $x = 9$:
 $$\frac{9 + 4}{9} = \frac{13}{9}$$
 = \dfrac{13}{9}
 ? (81-16)/(81-36)
-* R | Diferența a două rapoarte algebrice
-Aduceți expresia la forma cea mai simplă și calculați valoarea ei pentru $x = 4$:
-$$\frac{1}{x - 1} - \frac{1}{x + 1}$$
-> 2 | Aducerea la numitor comun
-Numitorul comun este $x^2 - 1$:
-$$\frac{(x + 1) - (x - 1)}{x^2 - 1} = \frac{2}{x^2 - 1}$$
-> 1 | Calcularea valorii
-Pentru $x = 4$:
-$$\frac{2}{16 - 1} = \frac{2}{15}$$
-= \dfrac{2}{15}
-? 1/3-1/5
+* E | Descompunere prin grupare
+Descompuneți în factori expresia $x^3 + 2x^2 - 9x - 18$ și aflați suma valorilor lui $x$ pentru care ea este egală cu zero.
+> 3 | Gruparea termenilor și descompunerea
+Grupăm câte doi termeni:
+$$x^2(x + 2) - 9(x + 2) = (x + 2)(x^2 - 9)$$
+$$x^2 - 9 = (x - 3)(x + 3)$$
+> 1 | Aflarea valorilor și a sumei
+Factorii se anulează pentru $-2$, $3$ și $-3$:
+$$-2 + 3 - 3 = -2$$
+= -2
+? all(-50,50,x=>x**3+2*x*x-9*x-18===0).reduce((a,b)=>a+b)
 * R | Cubul unei sume
 Calculați valoarea expresiei pentru $x = 9$, folosind o formulă de calcul prescurtat:
 $$x^3 + 3x^2 + 3x + 1$$
@@ -439,7 +440,7 @@ $$\frac{20 + 12}{2} \cdot 4\sqrt{3} = 64\sqrt{3}$$
 = 64\sqrt{3}
 ? area([0,0],[20,0],[16,8*sin(60)],[4,8*sin(60)])
 # c8-asem | Asemănarea triunghiurilor | ∼ | geometrie | Teorema lui Thales, criterii de asemănare
-## c8-asem-thales | Thales și asemănare | ∼ | Segmente proporționale, raportul ariilor
+## c8-asem-thales | Thales și asemănare | ∼ | Segmente proporționale, raportul de asemănare
 * C | Teorema lui Thales
 În triunghiul $ABC$, $M$ este pe $AB$, $N$ este pe $AC$ și $MN \parallel BC$. Dacă $AM = 6$ cm, $MB = 4$ cm și $AN = 9$ cm, aflați lungimea segmentului $NC$, în centimetri.
 ! B(0,0) C(8,0) A(3,7) M(1.2,2.8) N(6,2.8) AB BC CA MN AM=6 MB=4

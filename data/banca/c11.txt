@@ -336,14 +336,17 @@ $$2 \cdot 7 + 2 \cdot 5 = 24$$
 = 24
 ? 2*14/2+2*10/2
 ## c11-spa-perpendicularitate | Perpendicularitate în spațiu | ⊥ | Distanțe, unghiul dintre dreaptă și plan, trei perpendiculare
-* C | Diagonala unui paralelipiped dreptunghic
-Un paralelipiped dreptunghic are dimensiunile de $2$ cm, $3$ cm și $6$ cm. Aflați lungimea diagonalei lui, în centimetri.
-! A(0,0) B(6,0) C(7.2,1.2) D(1.2,1.2) .E(0,3) .F(6,3) G(7.2,4.2) .H(1.2,4.2) AB BC ~CD ~DA EF FG GH HE AE BF CG ~DH ~AG
-> 2 | Aplicarea formulei diagonalei
-Adunăm pătratele dimensiunilor:
-$$\sqrt{2^2 + 3^2 + 6^2} = \sqrt{49} = 7$$
-= 7
-? Math.hypot(2,3,6)
+* C | Perpendiculară pe planul unui dreptunghi
+Dreptunghiul $ABCD$ are laturile $AB = 3$ cm și $BC = 4$ cm. Segmentul $AM$ este perpendicular pe planul dreptunghiului și are $12$ cm. Aflați lungimea segmentului $MC$, în centimetri.
+! A(0,0) B(5,0) C(7,2.2) D(2,2.2) M(0,6) AB BC ~CD ~DA ~AC AM MC ^MAB AB=3 AM=12
+> 1 | Aflarea diagonalei $AC$
+Triunghiul $ABC$ are unghiul drept $B$:
+$$AC = \sqrt{3^2 + 4^2} = 5$$
+> 2 | Folosirea perpendicularei pe plan
+Dreapta $AM$ este perpendiculară pe orice dreaptă din plan, deci $AM \perp AC$. În triunghiul dreptunghic $MAC$:
+$$MC = \sqrt{144 + 25} = 13$$
+= 13
+? Math.hypot(12,3,4)
 * R | Unghiul dintre o dreaptă și un plan
 Segmentul $AB$ are $20$ cm, punctul $B$ este într-un plan, iar $AB$ formează cu planul un unghi de $30^\circ$. Aflați distanța de la $A$ la plan, în centimetri.
 ! B(0,0) O(8.66,0) A(8.66,5) .P(-2,-1.5) .Q(10,-1.5) .R(12,2) .S(0,2) BO BA AO ^AOB <OBA=30° BA=20 PQ QR ~RS ~SP
